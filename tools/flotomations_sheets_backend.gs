@@ -221,10 +221,22 @@ function listRefunds_(body) {
 function _dispatchSheet() {
   var ss = SpreadsheetApp.openById(DISPATCH_SHEET_ID);
   var sheets = ss.getSheets();
-  for (var i = 0; i < sheets.length; i++) {
-    if (String(sheets[i].getSheetId()) === String(DISPATCH_GID)) return sheets[i];
+  // Prefer Form Responses by name (gid can point at the wrong tab after sheet copies)
+  var i, name, lower;
+  for (i = 0; i < sheets.length; i++) {
+    name = String(sheets[i].getName() || '');
+    lower = name.toLowerCase();
+    if (lower === 'form responses 1' || lower === 'form responses' || lower.indexOf('form response') === 0) {
+      return sheets[i];
+    }
   }
-  return ss.getSheetByName('Form Responses 1') || ss.getSheets()[0];
+  for (i = 0; i < sheets.length; i++) {
+    if (String(sheets[i].getSheetId()) === String(DISPATCH_GID)) {
+      lower = String(sheets[i].getName() || '').toLowerCase();
+      if (lower.indexOf('form') >= 0 || lower.indexOf('response') >= 0) return sheets[i];
+    }
+  }
+  return ss.getSheetByName('Form Responses 1') || ss.getSheetByName('Form Responses') || sheets[0];
 }
 
 function submitDispatch_(body) {
