@@ -28,6 +28,10 @@
       <p id="rosterHint" class="text-[11px] text-slate-500"></p>
       <input id="password" type="password" placeholder="Password (min 8 chars)" />
       <select id="role"><option value="agent">Agent</option><option value="admin">Admin</option></select>
+      <label class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+        <input id="canViewRefunds" type="checkbox" class="rounded border-slate-300" />
+        Can view Refund pipeline cards
+      </label>
       <input id="photo" type="file" accept="image/*" />
       <button id="createBtn" class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">Create account</button>
       <p id="msg" class="text-xs font-medium"></p>
@@ -51,7 +55,7 @@
             ${u.photoDataUrl ? `<img src="${u.photoDataUrl}" class="w-full h-full object-cover" alt="" />` : esc((u.name||'?').slice(0,2).toUpperCase())}
           </div>
           <div class="min-w-0 flex-1">
-            <p class="text-sm font-semibold truncate">${esc(u.name)} <span class="text-[10px] uppercase text-slate-400">${esc(u.role)}</span></p>
+            <p class="text-sm font-semibold truncate">${esc(u.name)} <span class="text-[10px] uppercase text-slate-400">${esc(u.role)}${u.canViewRefunds ? " · pipeline" : ""}</span></p>
             <p class="text-xs text-slate-500 truncate">${esc(u.email)}</p>
           </div>
           <button data-del="${esc(u.email)}" class="text-[11px] font-semibold text-rose-600 border border-rose-200 rounded-lg px-2 py-1">Delete</button>
@@ -86,6 +90,7 @@
           password: document.getElementById('password').value,
           name: document.getElementById('name').value,
           role: document.getElementById('role').value,
+          canViewRefunds: document.getElementById('canViewRefunds').checked,
           photoDataUrl: photo,
         });
         if (!res.ok) { msg.textContent = res.error; msg.className='text-xs font-medium text-rose-600'; return; }

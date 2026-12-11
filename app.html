@@ -51,6 +51,41 @@
     td { padding: .7rem .75rem; border-top: 1px solid #e8eef7; vertical-align: middle; }
     .muted { color: #64748b; }
     .kpi { background: #fff; border: 1px solid #e2eefc; border-radius: 1rem; padding: 1rem; }
+    .sidebar-panel {
+      background: linear-gradient(165deg, #0b3a7a 0%, #0c4a9e 42%, #123f7a 100%);
+      border: 1px solid rgba(147,197,253,.28);
+      border-radius: 1.5rem;
+      color: #e8f1ff;
+      box-shadow: 0 22px 50px -28px rgba(12, 55, 120, .65);
+    }
+    .sidebar-panel .nav-btn { color: rgba(226,240,255,.88); }
+    .sidebar-panel .nav-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .sidebar-panel .nav-btn.active {
+      background: rgba(255,255,255,.16);
+      color: #fff;
+      border-color: rgba(125,211,252,.45);
+      box-shadow: inset 0 0 0 1px rgba(186,230,253,.25);
+    }
+    .sidebar-panel .muted { color: rgba(191,219,254,.75) !important; }
+    .sidebar-panel a { color: #bfdbfe; }
+    .sidebar-panel a:hover { color: #fff; }
+    .sidebar-panel .nav-btn .float-right {
+      background: rgba(255,255,255,.14) !important;
+      color: #e0f2fe !important;
+    }
+    .update-row {
+      display: grid;
+      grid-template-columns: 7.5rem 1fr auto;
+      gap: .75rem;
+      align-items: start;
+      border: 1px solid #e2e8f0;
+      border-radius: .9rem;
+      padding: .75rem .9rem;
+      background: #fff;
+    }
+    @media (max-width: 640px) {
+      .update-row { grid-template-columns: 1fr; gap: .25rem; }
+    }
   </style>
 </head>
 <body>
@@ -70,24 +105,25 @@
 
     <div class="grid lg:grid-cols-12 gap-4 items-start">
       <!-- Sidebar -->
-      <aside class="lg:col-span-3 shell p-4 space-y-4">
+      <aside class="lg:col-span-3 sidebar-panel p-4 space-y-4">
         <div class="flex items-center gap-3 pb-3 border-b border-slate-200/80">
           <div id="avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 text-white font-bold flex items-center justify-center overflow-hidden shrink-0"></div>
           <div class="min-w-0">
-            <p id="agentName" class="text-sm font-bold truncate">—</p>
-            <p id="agentEmail" class="text-xs muted truncate">—</p>
+            <p id="agentName" class="text-sm font-bold truncate text-white">—</p>
+            <p id="agentEmail" class="text-xs truncate text-sky-100/80">—</p>
           </div>
         </div>
-        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Workspace</p>
+        <p class="text-[10px] font-bold uppercase tracking-wider text-sky-200/80">Workspace</p>
         <nav class="space-y-1">
           <button class="nav-btn active" data-view="overview">Overview & Updates</button>
-          <button class="nav-btn" data-view="refunds">Refund Requests <span id="pillRefund" class="float-right text-[10px] bg-sky-100 text-blue-700 px-1.5 py-0.5 rounded-full">0</span></button>
-          <button class="nav-btn" data-view="dispatch">Dispatch Escalations <span id="pillDispatch" class="float-right text-[10px] bg-cyan-100 text-cyan-800 px-1.5 py-0.5 rounded-full">0</span></button>
+          <button class="nav-btn" data-view="refunds">Refund Requests <span id="pillRefund" class="float-right text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
+          <button class="nav-btn hidden" data-view="refundPipeline" id="navRefundPipeline">Refund pipeline</button>
+          <button class="nav-btn" data-view="dispatch">Dispatch Escalations <span id="pillDispatch" class="float-right text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
           <button class="nav-btn" data-view="moria">Moria / Strike</button>
           <button class="nav-btn hidden" data-view="admin" id="navAdmin">Admin accounts</button>
         </nav>
         <div class="pt-3 border-t border-slate-200/80 text-[11px] muted space-y-1">
-          <p class="font-bold text-slate-500 uppercase tracking-wide">Connected sheets</p>
+          <p class="font-bold text-sky-200/90 uppercase tracking-wide">Connected sheets</p>
           <p><a class="text-blue-600 font-semibold hover:underline" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit">Refund sheet</a></p>
           <p><a class="text-blue-600 font-semibold hover:underline" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954">Dispatch sheet</a></p>
           <p id="lastSyncLabel" class="pt-1">Last local update: —</p>
@@ -105,30 +141,21 @@
           </div>
           <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-3" id="overviewKpis"></div>
           <div class="shell p-5">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="font-bold">Recent updates</h2>
-              <span class="text-xs muted" id="updatesStamp"></span>
+            <div class="flex items-center justify-between mb-1">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Activity feed</p>
+                <h2 class="text-lg font-extrabold">Recent updates</h2>
+              </div>
+              <span class="text-xs font-semibold text-slate-500" id="updatesStamp"></span>
             </div>
-            <ul id="updatesFeed" class="space-y-2 text-sm"></ul>
+            <p class="text-xs muted mb-3">Refund requests, dispatch escalations, and desk actions from this browser session.</p>
+            <div id="updatesFeed" class="space-y-2"></div>
           </div>
         </section>
 
         <!-- REFUNDS -->
         <section id="view-refunds" class="view space-y-4">
-          <div class="shell p-5 space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
-              <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Bulk refund pipeline</p>
-                <h2 class="text-xl font-extrabold">Refund cards</h2>
-                <p id="refundPipeRange" class="text-xs muted mt-1"></p>
-              </div>
-              <a href="/reports/bulk-refunds" class="text-sm font-bold text-blue-600 hover:underline">Open full bulk view →</a>
-            </div>
-            <div id="refundStatusCards" class="grid grid-cols-2 xl:grid-cols-4 gap-2"></div>
-            <div id="refundBreakdownCards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2"></div>
-          </div>
-
-          <div class="shell p-5 space-y-4">
+<div class="shell p-5 space-y-4">
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Refund sheet</p>
               <h2 class="text-xl font-extrabold">Refund request form</h2>
@@ -188,7 +215,24 @@
         </section>
 
         <!-- DISPATCH -->
-        <section id="view-dispatch" class="view space-y-4">
+        
+        <section id="view-refundPipeline" class="view space-y-4">
+          <div class="shell p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Restricted desk view</p>
+                <h2 class="text-xl font-extrabold">Refund pipeline</h2>
+                <p class="text-sm muted mt-1">Bulk card metrics for ops leads. Request agents use <strong>Refund Requests</strong> only.</p>
+                <p id="refundPipeRange" class="text-xs muted mt-1"></p>
+              </div>
+              <a href="/reports/bulk-refunds" class="text-sm font-bold text-blue-600 hover:underline">Open full bulk view →</a>
+            </div>
+            <div id="refundStatusCards" class="grid grid-cols-2 xl:grid-cols-4 gap-2"></div>
+            <div id="refundBreakdownCards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2"></div>
+          </div>
+        </section>
+
+<section id="view-dispatch" class="view space-y-4">
           <div class="shell p-5 space-y-4">
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-cyan-700">Dispatch escalation sheet · gid 401818954</p>
@@ -365,6 +409,9 @@
               <input id="admEmail" class="field" placeholder="email@flomattress.com" />
               <input id="admPass" class="field" type="password" placeholder="Password (min 8)" />
               <select id="admRole" class="field"><option value="agent">Agent</option><option value="admin">Admin</option></select>
+              <label class="sm:col-span-2 flex items-center gap-2 text-xs font-semibold text-slate-600">
+                <input id="admCanPipe" type="checkbox" /> Can view Refund pipeline cards
+              </label>
             </div>
             <button id="admCreate" class="btn btn-primary" type="button">Create account</button>
             <p id="admMsg" class="text-sm font-semibold"></p>
@@ -554,8 +601,24 @@
     function renderUpdates() {
       const el = document.getElementById('updatesFeed');
       el.innerHTML = updates.length
-        ? updates.slice(0, 12).map(u => `<li class="flex justify-between gap-3 border border-slate-200 rounded-xl px-3 py-2 bg-white/70"><span>${esc(u.text)}</span><span class="text-xs muted shrink-0">${esc(u.time||'')}</span></li>`).join('')
-        : '<li class="muted text-sm">No updates yet.</li>';
+        ? (`<div class="update-row !bg-slate-50 !border-slate-200 mb-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Type</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Detail</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 text-right">When</div>
+            </div>` +
+           updates.slice(0, 12).map(u => {
+             const text = String(u.text || '');
+             let type = 'Update';
+             if (/^refund/i.test(text) || /order #/i.test(text)) type = 'Refund';
+             else if (/^dispatch/i.test(text) || /soic/i.test(text)) type = 'Dispatch';
+             else if (/moria|strike/i.test(text)) type = 'Moria';
+             return `<div class="update-row">
+               <div><span class="pill ${type==='Refund'?'st-pending':type==='Dispatch'?'st-consolidated':'st-blank'}">${esc(type)}</span></div>
+               <div class="text-sm font-semibold text-slate-800 leading-snug">${esc(text)}</div>
+               <div class="text-xs muted whitespace-nowrap text-right">${esc(u.time || '')}</div>
+             </div>`;
+           }).join(''))
+        : '<p class="muted text-sm">No updates yet.</p>';
       document.getElementById('updatesStamp').textContent = updates[0] ? 'Latest activity' : '';
     }
 
@@ -885,7 +948,7 @@
       document.getElementById('view-' + name).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
       if (name === 'moria') renderMoria();
-      if (name === 'refunds') renderRefundPipeline();
+      if (name === 'refundPipeline') renderRefundPipeline();
       if (name === 'admin') renderAdmin();
       if (name === 'dispatch') { renderDispatchChart(); loadMoria().catch(()=>{}); }
     }
@@ -1086,6 +1149,7 @@
         email: document.getElementById('admEmail').value,
         password: document.getElementById('admPass').value,
         role: document.getElementById('admRole').value,
+        canViewRefunds: document.getElementById('admCanPipe')?.checked,
       });
       msg.textContent = res.ok ? 'Created ' + res.user.email : (res.error || 'Failed');
       msg.className = 'text-sm font-semibold ' + (res.ok ? 'text-emerald-600' : 'text-rose-600');
@@ -1113,9 +1177,13 @@
       const av = document.getElementById('avatar');
       if (user.photoDataUrl) av.innerHTML = `<img src="${user.photoDataUrl}" class="w-full h-full object-cover" alt="" />`;
       else av.textContent = String(user.name || '?').split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase();
+      const canPipe = user.role === 'admin' || user.canViewRefunds === true;
       if (user.role === 'admin') {
         document.getElementById('adminTop').classList.remove('hidden');
         document.getElementById('navAdmin').classList.remove('hidden');
+      }
+      if (canPipe) {
+        document.getElementById('navRefundPipeline').classList.remove('hidden');
       }
       document.getElementById('signOutBtn').onclick = async () => { await FlotoAuth.signOut(); location.href = '/'; };
 

@@ -44,6 +44,7 @@
           email: adminEmail,
           name: 'Bhupesh Sahu',
           role: 'admin',
+          canViewRefunds: true,
           passwordHash: adminHash,
           photoDataUrl: '',
           dept: 'Admin',
@@ -97,6 +98,7 @@
         email: user.email,
         name: user.name,
         role: user.role,
+        canViewRefunds: user.role === 'admin' ? true : !!user.canViewRefunds,
         photoDataUrl: user.photoDataUrl || '',
         dept: user.dept || '',
         at: Date.now(),
@@ -203,13 +205,14 @@
       email: u.email,
       name: u.name,
       role: u.role,
+      canViewRefunds: u.role === 'admin' ? true : !!u.canViewRefunds,
       dept: u.dept || '',
       photoDataUrl: u.photoDataUrl || '',
       createdAt: u.createdAt || '',
     }));
   }
 
-  async function adminCreateUser({ email, password, name, role, photoDataUrl }) {
+  async function adminCreateUser({ email, password, name, role, photoDataUrl, canViewRefunds }) {
     const me = await currentUser();
     if (!me || me.role !== 'admin') return { ok: false, error: 'Admin only.' };
     const e = normalizeEmail(email);
@@ -220,10 +223,12 @@
     const store = loadStore();
     if (store.users[e]) return { ok: false, error: 'User already exists.' };
     const agent = await findAgent(e);
+    const isAdmin = role === 'admin';
     store.users[e] = {
       email: e,
       name: (name || (agent && agent.name) || e.split('@')[0]).trim(),
-      role: role === 'admin' ? 'admin' : 'agent',
+      role: isAdmin ? 'admin' : 'agent',
+      canViewRefunds: isAdmin ? true : !!canViewRefunds,
       passwordHash: await sha256(password),
       photoDataUrl: photoDataUrl || '',
       dept: (agent && agent.dept) || '',
