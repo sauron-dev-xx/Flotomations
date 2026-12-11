@@ -529,35 +529,81 @@
 
   async function listUsers() {
     await ensureBoot();
-    const creds = await adminCreds();
-    if (creds) {
-      const remote = await postGas({ action: 'authList', ...creds });
-      if (remote && remote.ok && Array.isArray(remote.users)) {
-        // merge into local cache (keep photo blobs)
-        const store = loadStore();
-        if (!store.users) store.users = {};
-        remote.users.forEach((u) => {
+    const store = loadStore();
+    const localUsers = Object.values(store.users || {}).map((u) => ({
+      ...u,
+      email: normalizeEmail(u.email),
+    }));
+
+    // 1) Static snapshot (instant on Vercel)
+    try {
+      const snap = await Promise.race([
+        fetch('/data/auth_users.json?t=' + Date.now()).then((r) => r.json()),
+        new Promise((resolve) => setTimeout(() => resolve(null), 1200)),
+      ]);
+      const arr = (snap && (snap.users || snap)) || null;
+      const list = Array.isArray(arr) ? arr : (arr && typeof arr === 'object' ? Object.values(arr) : null);
+      if (list && list.length) {
+        list.forEach((u) => {
           const e = normalizeEmail(u.email);
+          if (!e) return;
           const prev = store.users[e] || {};
           store.users[e] = {
             ...prev,
             ...u,
             email: e,
             passwordHash: prev.passwordHash || '',
-            photoDataUrl: prev.photoDataUrl || '',
+            photoDataUrl: prev.photoDataUrl || u.photoDataUrl || '',
           };
         });
         saveStore(store);
-        return Object.values(store.users).sort((a, b) =>
-          String(a.email).localeCompare(String(b.email))
-        );
+        // background GAS refresh — do not block UI
+        adminCreds().then((creds) => {
+          if (!creds) return;
+          Promise.race([
+            postGas({ action: 'authList', ...creds }),
+            new Promise((r) => setTimeout(() => r(null), 5000)),
+          ]).then((remote) => {
+            if (!(remote && remote.ok && Array.isArray(remote.users))) return;
+            const st = loadStore();
+            remote.users.forEach((u) => {
+              const e = normalizeEmail(u.email);
+              const prev = st.users[e] || {};
+              st.users[e] = { ...prev, ...u, email: e, passwordHash: prev.passwordHash || '', photoDataUrl: prev.photoDataUrl || '' };
+            });
+            saveStore(st);
+          }).catch(() => {});
+        }).catch(() => {});
+        return Object.values(store.users).sort((a, b) => String(a.name || a.email).localeCompare(String(b.name || b.email)));
       }
+    } catch (e) {}
+
+    // 2) Local store already has people
+    if (localUsers.length) {
+      return localUsers.sort((a, b) => String(a.name || a.email).localeCompare(String(b.name || b.email)));
     }
-    const store = loadStore();
-    return Object.values(store.users || {}).sort((a, b) =>
-      String(a.email).localeCompare(String(b.email))
-    );
+
+    // 3) GAS last resort (short timeout)
+    try {
+      const creds = await adminCreds();
+      if (creds) {
+        const remote = await Promise.race([
+          postGas({ action: 'authList', ...creds }),
+          new Promise((r) => setTimeout(() => r(null), 4000)),
+        ]);
+        if (remote && remote.ok && Array.isArray(remote.users)) {
+          remote.users.forEach((u) => {
+            const e = normalizeEmail(u.email);
+            const prev = store.users[e] || {};
+            store.users[e] = { ...prev, ...u, email: e, passwordHash: prev.passwordHash || '' };
+          });
+          saveStore(store);
+        }
+      }
+    } catch (e) {}
+    return Object.values(store.users || {}).sort((a, b) => String(a.name || a.email).localeCompare(String(b.name || b.email)));
   }
+
 
   async function adminCreateUser(opts) {
     const me = await currentUser();

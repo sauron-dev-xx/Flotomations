@@ -1428,6 +1428,36 @@
     }
     body.ui-mithril.light .inline-flex .text-white { color: #111 !important; }
 
+  
+    /* perf: soft CSS rain, no canvas */
+    body.ui-mithril.weather-rain #mithrilWeather::after {
+      content: "";
+      position: absolute; inset: 0;
+      background-image: repeating-linear-gradient(
+        12deg,
+        transparent 0 14px,
+        rgba(160,180,220,.04) 14px 15px
+      );
+      animation: softRain 1.2s linear infinite;
+      pointer-events: none;
+      opacity: .7;
+    }
+    @keyframes softRain {
+      from { transform: translateY(0); }
+      to { transform: translateY(16px); }
+    }
+    body.ui-mithril .view {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      height: auto !important;
+      min-height: calc(100vh - 3.5rem) !important;
+      max-height: none !important;
+    }
+    body.ui-mithril main {
+      height: calc(100vh - 3.5rem) !important;
+      overflow-y: auto !important;
+    }
+
   </style>
 </head>
 <body class="page-theme-overview min-h-screen ui-mithril">
@@ -3922,7 +3952,7 @@ function renderRefunds() {
     }
 
     async function boot() {
-      initAppSnow();
+      try { /* snow off for perf */ } catch(e) {} // initAppSnow();
       user = await FlotoAuth.requireAuth({ next: '/app' });
       if (!user) return;
       const displayName = user.name || user.email || 'Agent';
@@ -4155,10 +4185,26 @@ function renderRefunds() {
       document.getElementById('lastSyncLabel').textContent = 'Last local update: ' + (last || formatDateTime(Date.now()));
 
       renderAll();
-      loadMoria().catch(()=>{});
-      loadRefundPipe().catch(()=>{});
+      try { paintHomePair(); setMithrilFirstName(); } catch (e) {}
+      // hydrate desk data without blocking first paint
+      Promise.resolve().then(async () => {
+        try {
+          await loadRefundPipe();
+          if (typeof renderRefundPipeline === 'function') await renderRefundPipeline();
+        } catch (e) { console.warn('pipeline', e); }
+        try {
+          await loadMoria();
+          if (typeof renderMoria === 'function') await renderMoria();
+        } catch (e) { console.warn('moria', e); }
+        try {
+          if (typeof renderAdmin === 'function' && (user.role === 'admin' || user.role === 'manager')) {
+            renderAdmin();
+          }
+        } catch (e) { console.warn('admin', e); }
+      });
       const open = sessionStorage.getItem('floto_open_view');
       if (open) { sessionStorage.removeItem('floto_open_view'); showView(open); }
+      else { showView('overview'); }
     }
 
     function applyUiTheme(mode) {
@@ -4265,7 +4311,7 @@ function renderRefunds() {
       const el = document.getElementById('mithrilScreensaver');
       if (!el) return;
       let idle = null;
-      const IDLE_MS = 90000;
+      const IDLE_MS = 180000;
       const arm = () => {
         el.classList.remove('on');
         clearTimeout(idle);
@@ -4341,68 +4387,22 @@ function renderRefunds() {
 
     /* weather rain / snow */
     (function mithrilWeather() {
+      // Lightweight: CSS class only — no canvas rAF (was killing scroll/login feel)
+      const w = document.getElementById('mithrilWeather');
       const rain = document.getElementById('mithrilRainCanvas');
       const snow = document.getElementById('mithrilSnowCanvas');
-      if (!rain || !snow) return;
-      const rc = rain.getContext('2d');
-      const sc = snow.getContext('2d');
-      let W = 0, H = 0, mode = 'rain', drops = [], flakes = [], cling = [];
-      function resize() {
-        W = rain.width = snow.width = window.innerWidth;
-        H = rain.height = snow.height = window.innerHeight;
-      }
-      resize();
-      window.addEventListener('resize', resize);
-      function seed() {
-        drops = Array.from({ length: Math.floor(W / 14) }, () => ({
-          x: Math.random() * W, y: Math.random() * H, l: 8 + Math.random() * 14, sp: 4 + Math.random() * 8, w: 1 + Math.random()
-        }));
-        flakes = Array.from({ length: Math.floor(W / 28) }, () => ({
-          x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2.2, sp: 0.4 + Math.random() * 1.2, drift: Math.random() * 0.6
-        }));
-      }
-      seed();
-      function tick() {
-        rc.clearRect(0, 0, W, H);
-        sc.clearRect(0, 0, W, H);
-        if (mode === 'rain') {
-          rc.strokeStyle = 'rgba(170,190,230,0.28)';
-          drops.forEach(d => {
-            rc.lineWidth = d.w;
-            rc.beginPath(); rc.moveTo(d.x, d.y); rc.lineTo(d.x - 1.2, d.y + d.l); rc.stroke();
-            d.y += d.sp; d.x -= 0.4;
-            if (d.y > H) {
-              d.y = -10; d.x = Math.random() * W;
-              if (Math.random() < 0.08 && cling.length < 40) {
-                cling.push({ x: Math.random() * W, y: Math.random() * H * 0.7, life: 1, r: 1 + Math.random() * 1.8 });
-              }
-            }
-          });
-          cling = cling.filter(c => (c.life -= 0.004) > 0);
-          cling.forEach(c => {
-            rc.fillStyle = 'rgba(190,210,255,' + (0.22 * c.life) + ')';
-            rc.beginPath(); rc.ellipse(c.x, c.y, c.r * 0.7, c.r * 1.3, 0, 0, Math.PI * 2); rc.fill();
-          });
-        } else {
-          sc.fillStyle = 'rgba(255,255,255,0.55)';
-          flakes.forEach(f => {
-            sc.beginPath(); sc.arc(f.x, f.y, f.r, 0, Math.PI * 2); sc.fill();
-            f.y += f.sp; f.x += Math.sin(f.y * 0.01) * f.drift;
-            if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
-          });
-        }
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
+      if (rain) rain.style.display = 'none';
+      if (snow) snow.style.display = 'none';
+      let mode = 'rain';
       function setMode(m) {
         mode = m;
         document.body.classList.toggle('weather-rain', m === 'rain');
         document.body.classList.toggle('weather-snow', m === 'snow');
-        const w = document.getElementById('mithrilWeather');
         if (w) w.className = m === 'rain' ? 'rain' : '';
       }
-      setMode(Math.random() < 0.55 ? 'rain' : 'snow');
-      setInterval(() => setMode(mode === 'rain' ? 'snow' : 'rain'), 120000);
+      setMode('rain');
+      // rare swap, no animation cost
+      setInterval(() => setMode(mode === 'rain' ? 'snow' : 'rain'), 180000);
     })();
 
     /* typewriter feel: brief ghost trail on input */
