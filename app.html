@@ -171,65 +171,127 @@
 .seg-panel-h { padding:.7rem 1rem; border-bottom:1px solid #e5edf5; display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
 .seg-panel-h.refund { background: linear-gradient(90deg,#f3f7fc,#f8fbfe); }
 .seg-panel-h.dispatch { background: linear-gradient(90deg,#f1fafb,#f7fcfc); }
-.overview-segments {
+/* Overview request cards — always stacked, identical column geometry */
+    .overview-segments {
       width: 100%;
-      max-width: 52rem;
+      max-width: 40rem;
       margin: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 0.75rem;
     }
     .overview-segments .seg-panel {
+      width: 100%;
       display: flex;
       flex-direction: column;
-      width: 100%;
+      border-radius: 1rem;
+      overflow: hidden;
     }
     .overview-segments .seg-panel-h {
-      min-height: 3.5rem;
-      align-items: center;
-    }
-    .overview-segments .seg-body {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-height: 3.25rem;
+      padding: 0.75rem 1rem;
+      box-sizing: border-box;
     }
-    /* Fixed 4 columns — full width stack, no side-by-side mismatch */
+    .overview-segments .seg-panel-h > div:first-child { min-width: 0; }
+    .overview-segments .seg-panel-h h2 {
+      font-size: 0.92rem;
+      line-height: 1.2;
+      margin: 0;
+      font-weight: 800;
+    }
+    .overview-segments .seg-panel-h p {
+      font-size: 10px;
+      margin: 0;
+      letter-spacing: 0.04em;
+    }
+    .overview-segments .seg-panel-h a {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+    .overview-segments .seg-body { width: 100%; }
     .overview-segments .req-row,
     .overview-segments .req-row.dispatch-row {
-      grid-template-columns: 7rem minmax(10rem, 1.4fr) 7.5rem 10rem;
-      gap: 0.65rem;
-      padding: 0.65rem 1rem;
+      display: grid;
+      grid-template-columns: 6.75rem minmax(0,1fr) 6.25rem 9.5rem;
+      column-gap: 0.75rem;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.55rem 1rem;
+      box-sizing: border-box;
       font-size: 0.78rem;
-      align-items: start;
+      border-top: 1px solid #eef2f7;
+    }
+    .overview-segments .req-row.head {
+      min-height: 2.1rem;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #64748b;
+      background: #f8fafc;
+      border-top: 0;
     }
     .overview-segments .req-row > div {
       min-width: 0;
-      overflow-wrap: anywhere;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    /* Status column may wrap pill only; meta stays one line ellipsis */
+    .overview-segments .req-row > div:nth-child(2) {
+      white-space: normal;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.15rem;
     }
     .overview-segments .req-row .pill {
-      white-space: normal;
-      text-align: left;
-      line-height: 1.25;
+      display: inline-flex;
+      align-self: flex-start;
       max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.68rem;
+      padding: 0.16rem 0.5rem;
+      line-height: 1.2;
     }
-    .overview-segments .req-row.head {
-      font-size: 0.62rem;
-      color: #718096;
+    .overview-segments .req-row .status-meta {
+      font-size: 10px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .overview-segments .req-empty {
+      min-height: 4.5rem;
+      display: flex;
       align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      font-size: 0.8rem;
+      color: #64748b;
     }
-    .overview-segments .seg-panel-h p { font-size: 10px; }
-    .overview-segments .seg-panel-h h2 { font-size: 0.95rem; line-height: 1.25; }
-    .overview-segments .pill { font-size: 0.68rem; padding: 0.18rem 0.55rem; }
-    @media (max-width: 700px) {
+    @media (max-width: 640px) {
       .overview-segments .req-row,
       .overview-segments .req-row.dispatch-row {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 5.5rem minmax(0,1fr);
+        row-gap: 0.2rem;
       }
+      .overview-segments .req-row > div:nth-child(3),
+      .overview-segments .req-row > div:nth-child(4) {
+        grid-column: 2;
+      }
+      .overview-segments .req-row.head > div:nth-child(3),
+      .overview-segments .req-row.head > div:nth-child(4) { display: none; }
     }
-@media (max-width:700px) { .overview-segments .req-row { grid-template-columns:1fr 1fr; } .overview-segments .req-row.head { display:none; } }
-.req-row { display:grid; grid-template-columns:6.5rem 1fr 7rem 5.5rem; gap:.75rem; align-items:center; padding:.7rem 1.1rem; border-top:1px solid #f1f5f9; font-size:.8rem; }
-.req-row.head { border-top:0; background:#f8fafc; font-size:.65rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#64748b; }
-@media (max-width:700px) { .req-row { grid-template-columns:1fr 1fr; } .req-row.head { display:none; } }
-    .overview-activity .seg-panel { border-color:#dfe7ef; }
+
+.overview-activity .seg-panel { border-color:#dfe7ef; }
     .overview-activity .req-row { padding:.55rem 1rem; font-size:.74rem; }
     .overview-activity .req-row.head { font-size:.59rem; color:#718096; }
     .overview-activity h2 { font-size:.95rem; }
@@ -358,6 +420,198 @@
     .tag-box .tag-chip button { border:0; background:transparent; color:#0e7490; cursor:pointer; font-weight:800; line-height:1; }
     .tag-box select.field { border:0; padding:.25rem 0; box-shadow:none; background:transparent; }
 
+
+    /* ===== UI modes: default | brutal | minimal ===== */
+    body.ui-brutal {
+      --blue: #000;
+      background: #fff !important;
+      background-image: none !important;
+      color: #000;
+    }
+    body.ui-brutal .app-snow { display: none !important; }
+    body.ui-brutal .shell,
+    body.ui-brutal .seg-panel,
+    body.ui-brutal .sidebar-panel,
+    body.ui-brutal .modal-card,
+    body.ui-brutal .kpi {
+      background: #fff !important;
+      color: #000 !important;
+      border: 3px solid #000 !important;
+      border-radius: 0 !important;
+      box-shadow: 4px 4px 0 #000 !important;
+      backdrop-filter: none !important;
+    }
+    body.ui-brutal .sidebar-panel,
+    body.ui-brutal .sidebar-panel .nav-btn,
+    body.ui-brutal .sidebar-panel .muted,
+    body.ui-brutal .sidebar-panel a {
+      color: #000 !important;
+    }
+    body.ui-brutal .sidebar-panel {
+      background: #fff !important;
+    }
+    body.ui-brutal .sidebar-panel .nav-btn.active {
+      background: #000 !important;
+      color: #fff !important;
+      border-color: #000 !important;
+      box-shadow: none !important;
+    }
+    body.ui-brutal .sidebar-panel .nav-btn:hover {
+      background: #f3f3f3 !important;
+      color: #000 !important;
+    }
+    body.ui-brutal .seg-panel-h.refund,
+    body.ui-brutal .seg-panel-h.dispatch,
+    body.ui-brutal .overview-segments .req-row.head,
+    body.ui-brutal th {
+      background: #f3f3f3 !important;
+      border-color: #000 !important;
+      color: #000 !important;
+    }
+    body.ui-brutal .pill,
+    body.ui-brutal .btn,
+    body.ui-brutal .btn-primary,
+    body.ui-brutal .btn-ghost,
+    body.ui-brutal .field,
+    body.ui-brutal header.shell {
+      border: 2px solid #000 !important;
+      border-radius: 0 !important;
+      box-shadow: 2px 2px 0 #000 !important;
+    }
+    body.ui-brutal .btn-primary {
+      background: #000 !important;
+      color: #fff !important;
+    }
+    body.ui-brutal .pill {
+      background: #fff !important;
+      color: #000 !important;
+    }
+    body.ui-brutal .muted, body.ui-brutal .text-slate-500, body.ui-brutal .text-slate-600 {
+      color: #333 !important;
+    }
+    body.ui-brutal .brand-tomations {
+      background: none !important;
+      -webkit-text-fill-color: #000;
+      color: #000 !important;
+      animation: none !important;
+    }
+
+    body.ui-minimal {
+      --blue: #111;
+      background: #fff !important;
+      background-image: none !important;
+      color: #111;
+    }
+    body.ui-minimal .app-snow { display: none !important; }
+    body.ui-minimal .shell,
+    body.ui-minimal .seg-panel,
+    body.ui-minimal .sidebar-panel,
+    body.ui-minimal .modal-card,
+    body.ui-minimal .kpi {
+      background: #fff !important;
+      color: #111 !important;
+      border: 1px solid #d4d4d4 !important;
+      border-radius: 0.5rem !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+    body.ui-minimal .sidebar-panel {
+      background: #fafafa !important;
+    }
+    body.ui-minimal .sidebar-panel,
+    body.ui-minimal .sidebar-panel .nav-btn,
+    body.ui-minimal .sidebar-panel .muted,
+    body.ui-minimal .sidebar-panel a {
+      color: #111 !important;
+    }
+    body.ui-minimal .sidebar-panel .nav-btn.active {
+      background: #fff !important;
+      color: #111 !important;
+      border: 1px solid #111 !important;
+      box-shadow: none !important;
+    }
+    body.ui-minimal .sidebar-panel .nav-btn:hover {
+      background: #f0f0f0 !important;
+    }
+    body.ui-minimal .seg-panel-h.refund,
+    body.ui-minimal .seg-panel-h.dispatch,
+    body.ui-minimal .overview-segments .req-row.head,
+    body.ui-minimal th {
+      background: #fff !important;
+      border-color: #e5e5e5 !important;
+      color: #525252 !important;
+    }
+    body.ui-minimal .overview-segments .req-row {
+      border-top: 1px solid #ececec !important;
+    }
+    body.ui-minimal .pill {
+      background: #fff !important;
+      color: #111 !important;
+      border: 1px solid #cfcfcf !important;
+      border-radius: 0.25rem !important;
+    }
+    body.ui-minimal .btn-primary {
+      background: #111 !important;
+      color: #fff !important;
+      border: 1px solid #111 !important;
+      box-shadow: none !important;
+      border-radius: 0.35rem !important;
+    }
+    body.ui-minimal .btn-ghost, body.ui-minimal .field {
+      border: 1px solid #d4d4d4 !important;
+      border-radius: 0.35rem !important;
+      box-shadow: none !important;
+      background: #fff !important;
+    }
+    body.ui-minimal .brand-tomations {
+      background: none !important;
+      -webkit-text-fill-color: #111;
+      color: #111 !important;
+      animation: none !important;
+    }
+    body.ui-minimal .muted { color: #737373 !important; }
+
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      padding: 0.15rem;
+      border-radius: 999px;
+      border: 1px solid #dbe7f5;
+      background: #fff;
+    }
+    .theme-switch button {
+      border: 0;
+      background: transparent;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.55rem;
+      border-radius: 999px;
+      color: #64748b;
+      cursor: pointer;
+    }
+    .theme-switch button.on {
+      background: #0f172a;
+      color: #fff;
+    }
+    body.ui-brutal .theme-switch {
+      border: 2px solid #000;
+      border-radius: 0;
+      box-shadow: 2px 2px 0 #000;
+    }
+    body.ui-brutal .theme-switch button.on {
+      background: #000;
+    }
+    body.ui-minimal .theme-switch {
+      border: 1px solid #d4d4d4;
+      border-radius: 0.35rem;
+    }
+    body.ui-minimal .theme-switch button.on {
+      background: #111;
+    }
+
   </style>
 </head>
 <body class="page-theme-overview min-h-screen">
@@ -373,6 +627,11 @@
       <div class="flex items-center gap-2">
         <span id="headerEmail" class="hidden sm:inline text-xs font-semibold px-3 py-1.5 rounded-full bg-sky-50 border border-sky-100 text-slate-600"></span>
         <a id="adminTop" href="/admin" class="hidden text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-slate-200">Admin</a>
+        <div class="theme-switch" id="themeSwitch" title="UI mode">
+          <button type="button" data-theme="default" class="on">Default</button>
+          <button type="button" data-theme="brutal">Brutal</button>
+          <button type="button" data-theme="minimal">Minimal</button>
+        </div>
         <button type="button" id="changePwBtn" class="btn btn-ghost !py-2 !px-3 text-xs">Change password</button>
         <button id="signOutBtn" class="btn btn-ghost !py-1.5 !text-xs">Sign out</button>
       </div>
@@ -1292,12 +1551,12 @@
             <div class="font-mono font-bold">#${esc(r.orderId)}</div>
             <div>
               <span class="pill ${moneyStatusPill(st)}">${esc(st)}</span>
-              ${meta ? `<div class="text-[10px] muted mt-1 leading-snug">${esc(meta)}</div>` : ''}
+              ${meta ? `<div class="status-meta" title="${esc(meta)}">${esc(meta)}</div>` : ''}
             </div>
             <div class="font-semibold">${inr(enr.amount || r.amount)}</div>
-            <div class="text-xs muted whitespace-nowrap">${esc(formatDateTime(r.timestamp))}</div>
+            <div class="text-xs muted">${esc(formatDateTime(r.timestamp))}</div>
           </div>`;
-        }).join('') : `<div class="px-4 py-10 text-sm muted text-center flex-1 flex items-center justify-center">No refund requests from you yet.</div>`;
+        }).join('') : `<div class="req-empty">No refund requests yet.</div>`;
       }
       const dp = document.getElementById('overviewDispatch');
       if (dp) {
@@ -1307,10 +1566,10 @@
           return `<div class="req-row dispatch-row">
             <div class="font-mono font-bold text-xs">${esc(d.itemCode)}</div>
             <div><span class="pill ${statusClass(d.strikeStatus)}">${esc(st)}</span></div>
-            <div class="text-xs font-semibold text-slate-600 truncate" title="${esc(tab)}">${esc(tab)}</div>
-            <div class="text-xs muted whitespace-nowrap">${esc(formatDateTime(d.timestamp))}</div>
+            <div class="text-xs font-semibold text-slate-600" title="${esc(tab || '—')}">${esc(tab || '—')}</div>
+            <div class="text-xs muted">${esc(formatDateTime(d.timestamp))}</div>
           </div>`;
-        }).join('') : `<div class="px-4 py-10 text-sm muted text-center flex-1 flex items-center justify-center">No dispatch requests from you yet.</div>`;
+        }).join('') : `<div class="req-empty">No dispatch requests yet.</div>`;
       }
       const pr = document.getElementById('pillRefund');
       const pd = document.getElementById('pillDispatch');
@@ -2905,6 +3164,28 @@ function renderRefunds() {
       const open = sessionStorage.getItem('floto_open_view');
       if (open) { sessionStorage.removeItem('floto_open_view'); showView(open); }
     }
+
+    function applyUiTheme(mode) {
+      const m = (mode === 'brutal' || mode === 'minimal') ? mode : 'default';
+      document.body.classList.remove('ui-brutal', 'ui-minimal');
+      if (m === 'brutal') document.body.classList.add('ui-brutal');
+      if (m === 'minimal') document.body.classList.add('ui-minimal');
+      try { localStorage.setItem('floto_ui_theme', m); } catch (e) {}
+      document.querySelectorAll('#themeSwitch [data-theme]').forEach(btn => {
+        btn.classList.toggle('on', btn.getAttribute('data-theme') === m);
+      });
+    }
+    (function initTheme() {
+      let m = 'default';
+      try { m = localStorage.getItem('floto_ui_theme') || 'default'; } catch (e) {}
+      applyUiTheme(m);
+      document.getElementById('themeSwitch')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-theme]');
+        if (!btn) return;
+        applyUiTheme(btn.getAttribute('data-theme'));
+      });
+    })();
+
     boot();
   })();
   </script>
