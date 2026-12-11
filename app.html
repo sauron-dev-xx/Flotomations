@@ -28,7 +28,7 @@
     }
     .brand-tomations {
       display: inline-block;
-      background: linear-gradient(90deg, #38bdf8, #60a5fa, #a78bfa, #38bdf8);
+      background: linear-gradient(90deg, #1e3a8a, #0f172a, #1e1b4b, #172554, #1e3a8a);
       background-size: 300% 100%;
       -webkit-background-clip: text; background-clip: text; color: transparent;
       animation: tomationsShift 4.5s ease-in-out infinite;
@@ -149,6 +149,7 @@
           <button class="nav-btn" data-view="dispatch" id="navDispatch">Dispatch requests <span id="pillDispatch" class="float-right text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
           <button class="nav-btn hidden" data-view="refundPipeline" id="navRefundPipeline">Returns / Refunds</button>
           <button class="nav-btn hidden" data-view="moria" id="navMoria">Moria / Strike</button>
+          <button class="nav-btn hidden" data-view="people" id="navPeople">People</button>
           <button class="nav-btn hidden" data-view="admin" id="navAdmin">Admin</button>
         </nav>
         <div class="pt-3 border-t border-slate-200/80 text-[11px] muted space-y-1">
@@ -452,11 +453,27 @@
         </section>
 
         <!-- ADMIN<!-- ADMIN (embedded) -->
-                <section id="view-admin" class="view space-y-4">
+                <section id="view-people" class="view space-y-4">
+          <div class="shell p-5 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-sky-600">Team</p>
+            <h2 class="text-xl font-extrabold">People</h2>
+            <p class="text-sm muted">Accounts on this workspace · photo · last login. “Online” = active in the last 15 minutes (this store).</p>
+            <p id="peopleSummary" class="text-sm font-bold text-slate-700"></p>
+          </div>
+          <div id="peopleGrid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        </section>
+
+        <section id="view-admin" class="view space-y-4">
           <div class="shell p-5 space-y-2">
             <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Admin</p>
             <h2 class="text-xl font-extrabold">People & access</h2>
             <p class="text-sm muted">Default agents: landing + request forms. Opt-in desk cards (Returns / Moria).</p>
+            <div class="rounded-xl border border-indigo-100 bg-indigo-50/80 px-3 py-2 text-xs text-indigo-900 leading-relaxed">
+              <strong>How to give access:</strong> Create an account below (or tick boxes on an existing row).
+              <em>Refund/Dispatch req</em> = forms. <em>Returns</em> = pipeline cards. <em>Moria</em> = strike desk.
+              Only admins see this page. Primary admin: <code>customer.experience@flomattress.com</code>
+              · Passwords are hashed in-browser; this is still a <strong>local store</strong>, not a hardened server auth. Do not put secrets here.
+            </div>
             <p id="adminCount" class="text-sm font-bold text-slate-700"></p>
           </div>
           <div class="shell p-5 space-y-3">
@@ -685,12 +702,8 @@
         const soicM = text.match(/\b(FSO\d[\w-]*|\d{10,})\b/i);
         if (/refund/i.test(text) || orderM) { type = 'Refund'; if (orderM) ref = '#' + orderM[1]; }
         if (/dispatch/i.test(text) || /soic/i.test(text)) { type = 'Dispatch'; if (soicM) ref = soicM[1]; }
-        let detail = text
-          .replace(/^Refund\s+/i, '')
-          .replace(/^Dispatch\s+/i, '')
-          .replace(/submitted by [^ ]+/i, 'submitted')
-          .replace(/\(local only[^)]*\)/ig, '· local only');
-        return `<div class="req-row">
+        let detail = 'submitted';
+        return `<div class="req-row">return `<div class="req-row">
           <div><span class="pill ${type==='Refund'?'st-pending':type==='Dispatch'?'st-consolidated':'st-blank'}">${esc(type)}</span></div>
           <div class="font-semibold text-slate-800">${esc(detail)}</div>
           <div class="font-mono text-xs font-bold text-slate-600">${esc(ref)}</div>
@@ -1056,6 +1069,7 @@
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
       if (name === 'moria') renderMoria();
       if (name === 'refundPipeline') renderRefundPipeline();
+      if (name === 'people') renderPeople();
       if (name === 'admin') renderAdmin();
       if (name === 'dispatch') { renderDispatchChart(); loadMoria().catch(()=>{}); }
     }
@@ -1240,6 +1254,40 @@
     });
 
     // admin embed
+    async function renderPeople() {
+      const users = await FlotoAuth.listUsers();
+      const now = Date.now();
+      const ONLINE_MS = 15 * 60 * 1000;
+      let online = 0;
+      const cards = users.map(u => {
+        const last = u.lastLoginAt ? new Date(u.lastLoginAt).getTime() : 0;
+        const isOn = last && (now - last) < ONLINE_MS;
+        if (isOn) online++;
+        const lastLabel = u.lastLoginAt
+          ? new Date(u.lastLoginAt).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })
+          : 'Never';
+        const initials = String(u.name || '?').split(/\s+/).map(p => p[0]).slice(0,2).join('').toUpperCase();
+        const photo = u.photoDataUrl
+          ? `<img src="${u.photoDataUrl}" alt="" class="w-full h-full object-cover" />`
+          : `<span class="text-sm font-bold text-white">${esc(initials)}</span>`;
+        return `<article class="shell !rounded-2xl p-4 flex items-center gap-3">
+          <div class="w-14 h-14 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-600 to-indigo-800 flex items-center justify-center shrink-0">${photo}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <p class="font-bold text-slate-900 truncate">${esc(u.name || 'Agent')}</p>
+              <span class="pill ${isOn ? 'st-shipped' : 'st-blank'}">${isOn ? 'Online' : 'Offline'}</span>
+            </div>
+            <p class="text-xs muted truncate">${esc(u.email)}</p>
+            <p class="text-[11px] text-slate-500 mt-1">Last login · ${esc(lastLabel)}</p>
+            <p class="text-[10px] uppercase tracking-wide text-slate-400 mt-0.5">${esc(u.role)}${u.canViewRefunds ? ' · returns' : ''}${u.canViewMoria ? ' · moria' : ''}</p>
+          </div>
+        </article>`;
+      }).join('') || '<p class="muted text-sm">No accounts yet.</p>';
+      document.getElementById('peopleGrid').innerHTML = cards;
+      document.getElementById('peopleSummary').textContent =
+        users.length + ' people · ' + online + ' online (last 15 min)';
+    }
+
     async function renderAdmin() {
       const users = await FlotoAuth.listUsers();
       const countEl = document.getElementById('adminCount');
@@ -1308,7 +1356,6 @@
     async function boot() {
       user = await FlotoAuth.requireAuth({ next: '/app' });
       if (!user) return;
-
       document.getElementById('agentName').textContent = user.name || 'Agent';
       document.getElementById('agentEmail').textContent = user.email || '';
       document.getElementById('welcomeName').textContent = (user.name || 'agent').split(' ')[0];
@@ -1318,7 +1365,9 @@
       const av = document.getElementById('avatar');
       if (user.photoDataUrl) av.innerHTML = `<img src="${user.photoDataUrl}" class="w-full h-full object-cover" alt="" />`;
       else av.textContent = String(user.name || '?').split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase();
-      const isAdmin = user.role === 'admin';
+      // store is source of truth after ensureBoot (CX + Bhupesh seeded as admin)
+      const isAdmin = user.role === 'admin' || user.email === 'customer.experience@flomattress.com' || user.email === 'bhupesh.sahu@flomattress.com';
+      if (isAdmin && user.role !== 'admin') user.role = 'admin';
       const canRefund = isAdmin || user.canRefund !== false;
       const canDispatch = isAdmin || user.canDispatch !== false;
       const canPipe = isAdmin || user.canViewRefunds === true;
@@ -1330,6 +1379,7 @@
       if (isAdmin) {
         document.getElementById('adminTop')?.classList.remove('hidden');
         document.getElementById('navAdmin')?.classList.remove('hidden');
+        document.getElementById('navPeople')?.classList.remove('hidden');
       }
       document.querySelectorAll('[data-go]').forEach(a => {
         a.addEventListener('click', (ev) => {

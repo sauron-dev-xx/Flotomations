@@ -22,12 +22,12 @@
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       color: #0f172a;
       min-height: 100vh;
-      background-color: #071428;
+      background-color: #030b18;
       background-image:
-        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(56,189,248,.4), transparent 55%),
-        radial-gradient(ellipse 60% 45% at 90% 10%, rgba(99,102,241,.3), transparent 50%),
-        radial-gradient(ellipse 50% 40% at 40% 110%, rgba(14,165,233,.2), transparent 50%),
-        linear-gradient(165deg, #0a1a33, #0c2347 45%, #071428);
+        radial-gradient(ellipse 90% 55% at 18% -15%, rgba(37,99,235,.45), transparent 58%),
+        radial-gradient(ellipse 55% 45% at 92% 8%, rgba(67,56,202,.32), transparent 52%),
+        radial-gradient(ellipse 45% 35% at 50% 115%, rgba(8,47,73,.55), transparent 55%),
+        linear-gradient(168deg, #020617 0%, #0a1628 40%, #030b18 100%);
       overflow-x: hidden;
     }
     .glass {
@@ -85,7 +85,7 @@
   
     .brand-tomations {
       display: inline-block;
-      background: linear-gradient(90deg, #38bdf8, #2563eb, #818cf8, #38bdf8);
+      background: linear-gradient(90deg, #1e3a8a, #0f172a, #1e1b4b, #172554, #1e3a8a);
       background-size: 300% 100%;
       -webkit-background-clip: text; background-clip: text; color: transparent;
       animation: tomationsShift 4.5s ease-in-out infinite;
@@ -97,6 +97,7 @@
 </style>
 </head>
 <body class="relative flex flex-col min-h-screen px-4 py-6 sm:py-8">
+  <div id="rippleLayer" aria-hidden="true"></div>
   <div class="snow-layer" id="snow" aria-hidden="true"></div>
 
   <header class="relative z-10 w-full max-w-6xl mx-auto flex items-center justify-between mb-8">
@@ -165,14 +166,35 @@
         <span id="footerPrompt">New to Flotomations?</span>
         <button type="button" id="footerSwitch" class="ml-1 font-semibold text-flotoBlue hover:underline">Create an account</button>
       </p>
-      <p class="mt-3 text-[10px] text-center text-slate-400">
-        Admin: bhupesh.sahu@flomattress.com / Flotomations@2026
-      </p>
+      <p class="mt-3 text-[10px] text-center text-slate-400">Protected agent console · access by invitation only</p>
     </section>
   </main>
 
   <script>
   (function () {
+    // cursor ripples on background
+    const rippleLayer = document.getElementById('rippleLayer');
+    let lastRipple = 0;
+    function spawnRipple(x, y) {
+      if (!rippleLayer) return;
+      const now = Date.now();
+      if (now - lastRipple < 40) return;
+      lastRipple = now;
+      const r = document.createElement('span');
+      r.className = 'ripple';
+      const size = 120 + Math.random() * 160;
+      r.style.width = size + 'px';
+      r.style.height = size + 'px';
+      r.style.left = x + 'px';
+      r.style.top = y + 'px';
+      rippleLayer.appendChild(r);
+      setTimeout(() => r.remove(), 1100);
+    }
+    window.addEventListener('pointermove', (e) => {
+      // only when not over the glass card heavily — still subtle everywhere
+      spawnRipple(e.clientX, e.clientY);
+    }, { passive: true });
+
     // snow
     const snow = document.getElementById('snow');
     const n = window.innerWidth < 640 ? 18 : 32;

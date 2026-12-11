@@ -37,30 +37,38 @@
     _boot = (async () => {
       const store = loadStore();
       if (!store.users) store.users = {};
-      const adminEmail = 'bhupesh.sahu@flomattress.com';
       const adminHash = await sha256('Flotomations@2026');
-      if (!store.users[adminEmail]) {
-        store.users[adminEmail] = {
-          email: adminEmail,
-          name: 'Bhupesh Sahu',
-          role: 'admin',
-          canRefund: true,
-          canDispatch: true,
-          canViewRefunds: true,
-          canViewMoria: true,
-          passwordHash: adminHash,
-          photoDataUrl: '',
-          dept: 'Admin',
-          createdAt: new Date().toISOString(),
-        };
-      } else {
-        store.users[adminEmail].role = 'admin';
-        store.users[adminEmail].canRefund = true;
-        store.users[adminEmail].canDispatch = true;
-        store.users[adminEmail].canViewRefunds = true;
-        store.users[adminEmail].canViewMoria = true;
-        if (!store.users[adminEmail].passwordHash || store.users[adminEmail].passwordHash.length < 40) {
-          store.users[adminEmail].passwordHash = adminHash;
+      const seedAdmins = [
+        { email: 'customer.experience@flomattress.com', name: 'Nazgul', dept: 'CX' },
+        { email: 'bhupesh.sahu@flomattress.com', name: 'Bhupesh Sahu', dept: 'Admin' },
+      ];
+      for (const seed of seedAdmins) {
+        const email = seed.email;
+        if (!store.users[email]) {
+          store.users[email] = {
+            email,
+            name: seed.name,
+            role: 'admin',
+            canRefund: true,
+            canDispatch: true,
+            canViewRefunds: true,
+            canViewMoria: true,
+            passwordHash: adminHash,
+            photoDataUrl: '',
+            dept: seed.dept,
+            createdAt: new Date().toISOString(),
+          };
+        } else {
+          // promote / repair admin flags (does not reset password if already set)
+          store.users[email].role = 'admin';
+          store.users[email].canRefund = true;
+          store.users[email].canDispatch = true;
+          store.users[email].canViewRefunds = true;
+          store.users[email].canViewMoria = true;
+          if (!store.users[email].name) store.users[email].name = seed.name;
+          if (!store.users[email].passwordHash || store.users[email].passwordHash.length < 40) {
+            store.users[email].passwordHash = adminHash;
+          }
         }
       }
       saveStore(store);
@@ -156,6 +164,9 @@
     if (hash !== user.passwordHash) {
       return { ok: false, error: 'Incorrect password.' };
     }
+    user.lastLoginAt = new Date().toISOString();
+    store.users[e] = user;
+    saveStore(store);
     setSession(user);
     return { ok: true, user };
   }
@@ -198,6 +209,7 @@
       rosterName: agent.name || '',
       createdAt: new Date().toISOString(),
     };
+    user.lastLoginAt = new Date().toISOString();
     store.users[e] = user;
     saveStore(store);
     setSession(user);
@@ -221,6 +233,7 @@
       dept: u.dept || '',
       photoDataUrl: u.photoDataUrl || '',
       createdAt: u.createdAt || '',
+      lastLoginAt: u.lastLoginAt || '',
     }));
   }
 
