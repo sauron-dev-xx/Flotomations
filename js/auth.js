@@ -71,6 +71,41 @@
           }
         }
       }
+      // seed known managers (password default only if new)
+      try {
+        // teams.json loaded later by UI; hardcode core managers here for boot
+        const coreManagers = [
+          { email: 'mansi.revagade@flomattress.com', name: 'Mansi', teamId: 'mansi', teamName: 'Order Confirmation' },
+          { email: 'heth.kansara@flomattress.com', name: 'Heth', teamId: 'heth', teamName: 'Availability / Cancellations' },
+          { email: 'karan@flomattress.com', name: 'Karan', teamId: 'karan', teamName: 'Social Media' },
+          { email: 'momin.shaikh@flomattress.com', name: 'Momin', teamId: 'momin', teamName: 'Delivery / RTO' },
+        ];
+        for (const m of coreManagers) {
+          const em = m.email.toLowerCase();
+          if (!store.users[em]) {
+            store.users[em] = {
+              email: em,
+              name: m.name,
+              role: 'manager',
+              canRefund: true,
+              canDispatch: true,
+              canViewRefunds: true,
+              canViewMoria: true,
+              canManageAccounts: true,
+              teamId: m.teamId,
+              teamName: m.teamName,
+              managerEmail: em,
+              passwordHash: adminHash,
+              photoDataUrl: '',
+              dept: m.teamName,
+              createdAt: new Date().toISOString(),
+            };
+          } else if (store.users[em].role === 'agent') {
+            // do not demote admins; promote plain agents only if never customized
+            // leave existing role; UI can set manager
+          }
+        }
+      } catch (e) {}
       saveStore(store);
       return store;
     })();
@@ -115,7 +150,11 @@
         canRefund: user.role === 'admin' ? true : user.canRefund !== false,
         canDispatch: user.role === 'admin' ? true : user.canDispatch !== false,
         canViewRefunds: user.role === 'admin' ? true : !!user.canViewRefunds,
-        canViewMoria: user.role === 'admin' ? true : !!user.canViewMoria,
+        canViewMoria: (user.role === 'admin' || user.role === 'manager') ? true : !!user.canViewMoria,
+        canManageAccounts: user.role === 'admin' || user.role === 'manager' || !!user.canManageAccounts,
+        teamId: user.teamId || '',
+        teamName: user.teamName || '',
+        managerEmail: user.managerEmail || '',
         photoDataUrl: user.photoDataUrl || '',
         dept: user.dept || '',
         at: Date.now(),
@@ -229,7 +268,11 @@
       canRefund: u.role === 'admin' ? true : u.canRefund !== false,
       canDispatch: u.role === 'admin' ? true : u.canDispatch !== false,
       canViewRefunds: u.role === 'admin' ? true : !!u.canViewRefunds,
-      canViewMoria: u.role === 'admin' ? true : !!u.canViewMoria,
+      canViewMoria: (u.role === 'admin' || u.role === 'manager') ? true : !!u.canViewMoria,
+      canManageAccounts: u.role === 'admin' || u.role === 'manager' || !!u.canManageAccounts,
+      teamId: u.teamId || '',
+      teamName: u.teamName || '',
+      managerEmail: u.managerEmail || '',
       dept: u.dept || '',
       photoDataUrl: u.photoDataUrl || '',
       createdAt: u.createdAt || '',
@@ -237,7 +280,7 @@
     }));
   }
 
-  async function adminCreateUser({ email, password, name, role, photoDataUrl, canRefund, canDispatch, canViewRefunds, canViewMoria }) {
+  async function adminCreateUser({ email, password, name, role, photoDataUrl, canRefund, canDispatch, canViewRefunds, canViewMoria, canManageAccounts, teamId, teamName, managerEmail }) {
     const me = await currentUser();
     if (!me || me.role !== 'admin') return { ok: false, error: 'Admin only.' };
     const e = normalizeEmail(email);
@@ -248,15 +291,21 @@
     const store = loadStore();
     if (store.users[e]) return { ok: false, error: 'User already exists.' };
     const agent = await findAgent(e);
-    const isAdmin = role === 'admin';
+    const r = (role || 'agent').toLowerCase();
+    const isAdmin = r === 'admin';
+    const isManager = r === 'manager';
     store.users[e] = {
       email: e,
       name: (name || (agent && agent.name) || e.split('@')[0]).trim(),
-      role: isAdmin ? 'admin' : 'agent',
-      canRefund: isAdmin ? true : canRefund !== false,
-      canDispatch: isAdmin ? true : canDispatch !== false,
-      canViewRefunds: isAdmin ? true : !!canViewRefunds,
-      canViewMoria: isAdmin ? true : !!canViewMoria,
+      role: isAdmin ? 'admin' : isManager ? 'manager' : 'agent',
+      canRefund: isAdmin || isManager ? true : canRefund !== false,
+      canDispatch: isAdmin || isManager ? true : canDispatch !== false,
+      canViewRefunds: isAdmin || isManager ? true : !!canViewRefunds,
+      canViewMoria: isAdmin || isManager ? true : !!canViewMoria,
+      canManageAccounts: isAdmin || isManager ? true : !!canManageAccounts,
+      teamId: teamId || '',
+      teamName: teamName || '',
+      managerEmail: managerEmail || (isManager ? e : ''),
       passwordHash: await sha256(password),
       photoDataUrl: photoDataUrl || '',
       dept: (agent && agent.dept) || '',
@@ -270,30 +319,75 @@
 
   async function adminUpdateAccess(email, flags) {
     const me = await currentUser();
-    if (!me || me.role !== 'admin') return { ok: false, error: 'Admin only.' };
+    if (!me) return { ok: false, error: 'Not signed in.' };
+    const canManage = me.role === 'admin' || me.role === 'manager' || me.canManageAccounts;
+    if (!canManage) return { ok: false, error: 'Managers/admins only.' };
     const e = normalizeEmail(email);
     const store = loadStore();
     const u = store.users[e];
     if (!u) return { ok: false, error: 'User not found.' };
-    if (flags.role === 'admin' || flags.role === 'agent') u.role = flags.role;
-    ['canRefund','canDispatch','canViewRefunds','canViewMoria'].forEach((k) => {
+    // managers cannot elevate to admin or edit other managers/admins
+    if (me.role !== 'admin') {
+      if (u.role === 'admin' || u.role === 'manager') return { ok: false, error: 'Managers can only edit agents.' };
+      if (flags.role === 'admin' || flags.role === 'manager') return { ok: false, error: 'Managers cannot assign manager/admin.' };
+      // optional: restrict to same team
+      if (me.teamId && u.teamId && u.teamId !== me.teamId && u.managerEmail !== me.email) {
+        // allow if unassigned or mapped to this manager
+        if (u.managerEmail && u.managerEmail !== me.email) {
+          return { ok: false, error: 'Not on your team.' };
+        }
+      }
+    }
+    if (flags.role === 'admin' || flags.role === 'manager' || flags.role === 'agent') u.role = flags.role;
+    ['canRefund','canDispatch','canViewRefunds','canViewMoria','canManageAccounts'].forEach((k) => {
       if (k in flags) u[k] = !!flags[k];
     });
+    if ('teamId' in flags) u.teamId = flags.teamId || '';
+    if ('teamName' in flags) u.teamName = flags.teamName || '';
+    if ('managerEmail' in flags) u.managerEmail = normalizeEmail(flags.managerEmail || '');
     if (u.role === 'admin') {
-      u.canRefund = u.canDispatch = u.canViewRefunds = u.canViewMoria = true;
+      u.canRefund = u.canDispatch = u.canViewRefunds = u.canViewMoria = u.canManageAccounts = true;
+    }
+    if (u.role === 'manager') {
+      u.canManageAccounts = true;
+      u.canViewRefunds = true;
+      u.canViewMoria = true;
+      u.canRefund = true;
+      u.canDispatch = true;
     }
     store.users[e] = u;
     saveStore(store);
     return { ok: true, user: u };
   }
 
+  async function adminSaveDirectory(rows) {
+    const me = await currentUser();
+    if (!me || (me.role !== 'admin' && me.role !== 'manager')) {
+      return { ok: false, error: 'Managers/admins only.' };
+    }
+    const store = loadStore();
+    let n = 0;
+    for (const row of rows || []) {
+      const e = normalizeEmail(row.email);
+      if (!store.users[e]) continue;
+      const res = await adminUpdateAccess(e, row);
+      if (res.ok) n++;
+    }
+    return { ok: true, saved: n };
+  }
+
   async function adminDeleteUser(email) {
     const me = await currentUser();
-    if (!me || me.role !== 'admin') return { ok: false, error: 'Admin only.' };
+    if (!me) return { ok: false, error: 'Not signed in.' };
+    if (!(me.role === 'admin' || me.role === 'manager')) return { ok: false, error: 'Managers/admins only.' };
     const e = normalizeEmail(email);
-    if (e === me.email) return { ok: false, error: 'Cannot delete your own admin account.' };
+    if (e === me.email) return { ok: false, error: 'Cannot delete your own account.' };
     const store = loadStore();
-    if (!store.users[e]) return { ok: false, error: 'User not found.' };
+    const u = store.users[e];
+    if (!u) return { ok: false, error: 'User not found.' };
+    if (me.role !== 'admin' && u.role !== 'agent') {
+      return { ok: false, error: 'Managers can only delete agents.' };
+    }
     delete store.users[e];
     saveStore(store);
     return { ok: true };
@@ -346,6 +440,7 @@
     listUsers,
     adminCreateUser,
     adminUpdateAccess,
+    adminSaveDirectory,
     adminDeleteUser,
     updateProfile,
     fileToDataUrl,

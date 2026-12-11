@@ -1,0 +1,327 @@
+{
+  "source": "Anduril people_directory + direct-report manager map",
+  "managers": [
+    {
+      "id": "mansi",
+      "name": "Mansi",
+      "email": "mansi.revagade@flomattress.com",
+      "team_name": "Order Confirmation",
+      "depts": [
+        "Order Confirmation",
+        "Order & WhatsApp"
+      ],
+      "members": [],
+      "member_count": 0
+    },
+    {
+      "id": "heth",
+      "name": "Heth",
+      "email": "heth.kansara@flomattress.com",
+      "team_name": "Availability / Cancellations",
+      "depts": [
+        "Availability / Cancellations",
+        "Cancellations"
+      ],
+      "members": [],
+      "member_count": 0
+    },
+    {
+      "id": "karan",
+      "name": "Karan",
+      "email": "karan@flomattress.com",
+      "team_name": "Social Media",
+      "depts": [
+        "Social Media"
+      ],
+      "members": [
+        {
+          "name": "Julius Dcruze",
+          "email": "julius.dcruze@flomattress.com",
+          "dept": "Social Media"
+        },
+        {
+          "name": "Mahek Khan",
+          "email": "mahek.khan@flomattress.com",
+          "dept": "Social Media"
+        },
+        {
+          "name": "Reena Rodrigues",
+          "email": "reena.rodrigues1@flomattress.com",
+          "dept": "Social Media"
+        },
+        {
+          "name": "Samuel Dsouza",
+          "email": "samuel.dsouza@flomattress.com",
+          "dept": "Social Media"
+        }
+      ],
+      "member_count": 4
+    },
+    {
+      "id": "momin",
+      "name": "Momin",
+      "email": "momin.shaikh@flomattress.com",
+      "team_name": "Delivery / RTO",
+      "depts": [
+        "Delivery / RTO",
+        "Inbound & RTO",
+        "RTO/NDR",
+        "Logistics"
+      ],
+      "members": [
+        {
+          "name": "Logistics",
+          "email": "logistics2@flomattress.com",
+          "dept": "Logistics"
+        },
+        {
+          "name": "Logistics",
+          "email": "logistics@flomattress.com",
+          "dept": "Logistics"
+        }
+      ],
+      "member_count": 2
+    },
+    {
+      "id": "cx",
+      "name": "Nazgul / CX",
+      "email": "customer.experience@flomattress.com",
+      "team_name": "Customer Support",
+      "depts": [
+        "Customer Support",
+        "CSAT",
+        "Escalations",
+        "Returns",
+        "Returns Escalations"
+      ],
+      "members": [
+        {
+          "name": "Aakash",
+          "email": "aakash.wagh@flomattress.com",
+          "dept": "Returns Escalations"
+        },
+        {
+          "name": "Akshata Rupesh Jadhav",
+          "email": "akshata.kamble@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Amaan Aslam Khan",
+          "email": "aman.khan@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Anam Jamaluddin Sayeed",
+          "email": "anam.sayyed@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Aniket Jay Prakash Gupta",
+          "email": "aniket.gupta@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Arun Giri",
+          "email": "arun.giri@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Arun Pramesh Jaiswar",
+          "email": "arun.jaiswar@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Bhargav",
+          "email": "bhargav.vyas@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "CS Management",
+          "email": "cs-management@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Diana John Dsouza",
+          "email": "diana.dsouza@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Divya Dilip Kadam",
+          "email": "divya.kadam@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Falak Fatima Sayyed",
+          "email": "falak.jafri@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Harsha Kumar Kourani",
+          "email": "harsha.kourani@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Joseph",
+          "email": "joseph.pinto@flomattress.com",
+          "dept": "CSAT"
+        },
+        {
+          "name": "Krupal Ravi Acharya",
+          "email": "krupal.acharya@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Mohammad Imtiyaz Mohammad Hanif Siddiqui",
+          "email": "imtiyaz.siddique@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Mudassar Masroor Bagwan",
+          "email": "mudassar.bagwan@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Mustafa Juzer Natalwala",
+          "email": "mustafa.natalwala@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Mustafa Sham",
+          "email": "mustafa.sham@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Nida Asif Shaikh",
+          "email": "nida.shaikh@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Nida Jalaluddin Ansari",
+          "email": "nida.ansari@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Obaidullah Sayed",
+          "email": "obaidullah.sayed@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Pragati Kondiram Palvankar",
+          "email": "pragati.palvankar@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Pramod Kumar Gopal Verma",
+          "email": "pramod.kumar@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Rehnuma Bano Raeen",
+          "email": "rahnuma.raeen@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Returns Accounts",
+          "email": "returns.accounts@flomattress.com",
+          "dept": "Returns"
+        },
+        {
+          "name": "Rocky Mekwan",
+          "email": "rocky.mekwan@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Roshanara",
+          "email": "roshanara@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Sana Bano Waheed Ahmad Shah",
+          "email": "sana.shah@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Sanskruti Lambor",
+          "email": "sanskruti.lambor@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Sarah Zameendar",
+          "email": "sarah.zamindar@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Sargam Sah",
+          "email": "sargam.sah@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Sarthak",
+          "email": "sarthak.deshmukh@flomattress.com",
+          "dept": "Returns"
+        },
+        {
+          "name": "Sarthak",
+          "email": "returns.refunds@flomattress.com",
+          "dept": "Returns"
+        },
+        {
+          "name": "Shruti Daniyal George",
+          "email": "shruti.george@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Sujal Maurya",
+          "email": "sujal.maurya@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Tanmay Nandkumar Mane",
+          "email": "tanmay.mane@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Tejal",
+          "email": "escalations@flomattress.com",
+          "dept": "Escalations"
+        },
+        {
+          "name": "Tejal",
+          "email": "tejal.keni@flomattress.com",
+          "dept": "Escalations"
+        },
+        {
+          "name": "Tejal Keni",
+          "email": "rajshri.yadav@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Urvi Gajraj Yadav",
+          "email": "urvi.yadav1@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Vinoj",
+          "email": "vinoj.kumar@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Vivek Yadav",
+          "email": "vivek.yadav@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Yash Satya Lakshetty",
+          "email": "yash.lakshetty@flomattress.com",
+          "dept": "Customer Support"
+        },
+        {
+          "name": "Yashraj Digamber Dalvi",
+          "email": "yashraj.dalvi@flomattress.com",
+          "dept": "Customer Support"
+        }
+      ],
+      "member_count": 45
+    }
+  ]
+}

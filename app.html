@@ -8,6 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="/js/auth.js"></script>
+  <script src="/js/social.js"></script>
   <style>
     :root {
       --bg: #eef7ff;
@@ -215,6 +216,7 @@
           <button class="nav-btn" data-view="dispatch" id="navDispatch">Dispatch requests <span id="pillDispatch" class="float-right text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
           <button class="nav-btn hidden" data-view="refundPipeline" id="navRefundPipeline">Returns / Refunds</button>
           <button class="nav-btn hidden" data-view="moria" id="navMoria">Moria / Strike</button>
+          <button class="nav-btn hidden" data-view="lounge" id="navLounge">Manager lounge</button>
           <button class="nav-btn hidden" data-view="people" id="navPeople">People</button>
           <button class="nav-btn hidden" data-view="admin" id="navAdmin">Admin</button>
         </nav>
@@ -519,7 +521,26 @@
         </section>
 
         <!-- ADMIN<!-- ADMIN (embedded) -->
-                <section id="view-people" class="view space-y-4">
+                
+        <section id="view-lounge" class="view space-y-4">
+          <div class="shell p-5 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-violet-600">Managers only</p>
+            <h2 class="text-xl font-extrabold">Manager lounge</h2>
+            <p class="text-sm muted">Share updates and photos with other managers. React and comment — Facebook-style, inside Flotomations.</p>
+          </div>
+          <div class="shell p-5 space-y-3">
+            <h3 class="font-bold">New post</h3>
+            <textarea id="loungeText" class="field min-h-[88px]" placeholder="What's happening on your team?"></textarea>
+            <div class="flex flex-wrap items-center gap-3">
+              <input id="loungeImage" type="file" accept="image/*" class="text-xs" />
+              <button type="button" id="loungePostBtn" class="btn btn-primary">Post</button>
+              <span id="loungeMsg" class="text-xs font-semibold"></span>
+            </div>
+          </div>
+          <div id="loungeFeed" class="space-y-3"></div>
+        </section>
+
+        <section id="view-people" class="view space-y-4">
           <div class="shell p-5 space-y-2">
             <p class="text-xs font-bold uppercase tracking-wider text-sky-600">Team</p>
             <h2 class="text-xl font-extrabold">People</h2>
@@ -529,26 +550,35 @@
           <div id="peopleGrid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
         </section>
 
-        <section id="view-admin" class="view space-y-4">
+                <section id="view-admin" class="view space-y-4">
           <div class="shell p-5 space-y-2">
-            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Admin</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Admin / Manager</p>
             <h2 class="text-xl font-extrabold">People & access</h2>
-            <p class="text-sm muted">Default agents: landing + request forms. Opt-in desk cards (Returns / Moria).</p>
+            <p class="text-sm muted">Agents get landing + request forms by default. Managers can create/delete agents and run the lounge. Admins control everything.</p>
             <div class="rounded-xl border border-indigo-100 bg-indigo-50/80 px-3 py-2 text-xs text-indigo-900 leading-relaxed">
-              <strong>How to give access:</strong> Create an account below (or tick boxes on an existing row).
-              <em>Refund/Dispatch req</em> = forms. <em>Returns</em> = pipeline cards. <em>Moria</em> = strike desk.
-              Only admins see this page. Primary admin: <code>customer.experience@flomattress.com</code>
-              · Passwords are hashed in-browser; this is still a <strong>local store</strong>, not a hardened server auth. Do not put secrets here.
+              <strong>How to give access:</strong> Create a user, set role (Agent / Manager / Admin), pick team for managers, tick form/desk permissions, then press <strong>Save changes</strong>.
+              Primary admin: <code>customer.experience@flomattress.com</code>
             </div>
             <p id="adminCount" class="text-sm font-bold text-slate-700"></p>
           </div>
+
           <div class="shell p-5 space-y-3">
             <h3 class="font-bold">Create account</h3>
             <div class="grid sm:grid-cols-2 gap-3">
               <input id="admName" class="field" placeholder="Full name" />
               <input id="admEmail" class="field" placeholder="email@flomattress.com" />
               <input id="admPass" class="field" type="password" placeholder="Password (min 8)" />
-              <select id="admRole" class="field"><option value="agent">Agent</option><option value="admin">Admin</option></select>
+              <select id="admRole" class="field">
+                <option value="agent">Agent</option>
+                <option value="manager">Manager</option>
+                <option value="admin">Admin</option>
+              </select>
+              <select id="admTeam" class="field sm:col-span-2">
+                <option value="">Team (required for managers)</option>
+              </select>
+              <select id="admManager" class="field sm:col-span-2">
+                <option value="">Reports to manager (agents)</option>
+              </select>
             </div>
             <div class="grid sm:grid-cols-2 gap-2 text-xs font-semibold text-slate-700">
               <label class="flex items-center gap-2"><input id="admCanRefund" type="checkbox" checked /> Refund requests form</label>
@@ -559,16 +589,33 @@
             <button id="admCreate" class="btn btn-primary" type="button">Create account</button>
             <p id="admMsg" class="text-sm font-semibold"></p>
           </div>
-          <div class="shell p-5">
-            <h3 class="font-bold mb-3">Directory</h3>
+
+          <div class="shell p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold">Directory</h3>
+              <button type="button" id="admSaveBtn" class="btn btn-primary">Save changes</button>
+            </div>
+            <p id="admSaveMsg" class="text-xs font-semibold"></p>
             <div class="overflow-x-auto rounded-xl border border-slate-200">
               <table>
-                <thead><tr><th>Person</th><th>Role</th><th>Refund req</th><th>Dispatch req</th><th>Returns</th><th>Moria</th><th></th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>Person</th>
+                    <th>Role</th>
+                    <th>Team / Manager</th>
+                    <th>Refund</th>
+                    <th>Dispatch</th>
+                    <th>Returns</th>
+                    <th>Moria</th>
+                    <th></th>
+                  </tr>
+                </thead>
                 <tbody id="admList"></tbody>
               </table>
             </div>
           </div>
         </section>
+
 
       </main>
     </div>
@@ -1136,12 +1183,13 @@
       el.classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
       // per-page background theme
-      const themes = ['overview','refunds','dispatch','refundPipeline','moria','people','admin'];
+      const themes = ['overview','refunds','dispatch','refundPipeline','moria','lounge','people','admin'];
       themes.forEach(t => document.body.classList.remove('page-theme-' + t));
       document.body.classList.add('page-theme-' + (themes.includes(name) ? name : 'overview'));
       try {
         if (name === 'moria') renderMoria();
         if (name === 'refundPipeline') renderRefundPipeline();
+        if (name === 'lounge') renderLounge();
         if (name === 'people') renderPeople();
         if (name === 'admin') renderAdmin();
         if (name === 'dispatch') { renderDispatchChart(); loadMoria().catch(()=>{}); }
@@ -1336,6 +1384,80 @@
     });
 
     // admin embed
+    
+    let teamsData = null;
+    async function loadTeams() {
+      if (teamsData) return teamsData;
+      try {
+        teamsData = await (await fetch('/data/teams.json?t=' + Date.now())).json();
+      } catch {
+        teamsData = { managers: [] };
+      }
+      return teamsData;
+    }
+
+    function fillTeamSelects() {
+      const teamSel = document.getElementById('admTeam');
+      const mgrSel = document.getElementById('admManager');
+      if (!teamSel || !teamsData) return;
+      const managers = teamsData.managers || [];
+      teamSel.innerHTML = '<option value="">Team (required for managers)</option>' +
+        managers.map(m => `<option value="${esc(m.id)}" data-name="${esc(m.team_name)}">${esc(m.name)} — ${esc(m.team_name)}</option>`).join('');
+      if (mgrSel) {
+        mgrSel.innerHTML = '<option value="">Reports to manager (agents)</option>' +
+          managers.map(m => `<option value="${esc(m.email)}">${esc(m.name)} (${esc(m.team_name)})</option>`).join('');
+      }
+    }
+
+    async function renderLounge() {
+      if (!window.FlotoSocial) {
+        document.getElementById('loungeFeed').innerHTML = '<p class="muted text-sm">Social module missing.</p>';
+        return;
+      }
+      const posts = await FlotoSocial.listPosts();
+      const me = user.email;
+      const feed = document.getElementById('loungeFeed');
+      if (!posts.length) {
+        feed.innerHTML = '<div class="shell p-6 text-sm muted text-center">No posts yet — be the first manager to share an update.</div>';
+        return;
+      }
+      feed.innerHTML = posts.map(p => {
+        const reactions = p.reactions || {};
+        const reacted = (reactions['👍'] || []).includes(me);
+        const count = (reactions['👍'] || []).length;
+        const loveCount = (reactions['❤️'] || []).length;
+        const loved = (reactions['❤️'] || []).includes(me);
+        const comments = p.comments || [];
+        const when = p.createdAt ? new Date(p.createdAt).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+        const av = p.authorPhoto
+          ? `<img src="${p.authorPhoto}" class="w-full h-full object-cover" alt="" />`
+          : `<span class="text-xs font-bold text-white">${esc(String(p.authorName||'?').slice(0,2).toUpperCase())}</span>`;
+        return `<article class="shell p-4 space-y-3" data-post="${esc(p.id)}">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full overflow-hidden bg-gradient-to-br from-violet-600 to-indigo-800 flex items-center justify-center shrink-0">${av}</div>
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-slate-900 truncate">${esc(p.authorName)}</p>
+              <p class="text-[11px] muted">${esc(when)}${p.teamId ? ' · ' + esc(p.teamId) : ''}</p>
+            </div>
+            ${(p.authorEmail===me || user.role==='admin') ? `<button type="button" class="text-xs font-semibold text-rose-600" data-del-post="${esc(p.id)}">Delete</button>` : ''}
+          </div>
+          ${p.text ? `<p class="text-sm text-slate-800 whitespace-pre-wrap">${esc(p.text)}</p>` : ''}
+          ${p.imageDataUrl ? `<img src="${p.imageDataUrl}" alt="" class="rounded-xl max-h-80 object-cover border border-slate-200" />` : ''}
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn btn-ghost !py-1 !text-xs" data-react="${esc(p.id)}" data-emoji="👍">${reacted?'Unlike':'Like'} · ${count}</button>
+            <button type="button" class="btn btn-ghost !py-1 !text-xs" data-react="${esc(p.id)}" data-emoji="❤️">${loved?'💔':'❤️'} · ${loveCount}</button>
+          </div>
+          <div class="space-y-2 border-t border-slate-100 pt-2">
+            ${comments.map(c => `<div class="text-xs"><span class="font-bold">${esc(c.name||c.email)}</span> <span class="text-slate-700">${esc(c.text)}</span></div>`).join('') || '<p class="text-[11px] muted">No comments yet</p>'}
+            <div class="flex gap-2">
+              <input class="field !py-1.5 !text-xs" data-cmt-input="${esc(p.id)}" placeholder="Write a comment…" />
+              <button type="button" class="btn btn-ghost !py-1 !text-xs" data-cmt="${esc(p.id)}">Reply</button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
     async function renderPeople() {
       const users = await FlotoAuth.listUsers();
       const now = Date.now();
@@ -1371,67 +1493,164 @@
     }
 
     async function renderAdmin() {
+      await loadTeams();
+      fillTeamSelects();
       const users = await FlotoAuth.listUsers();
       const countEl = document.getElementById('adminCount');
       if (countEl) countEl.textContent = users.length + ' account' + (users.length === 1 ? '' : 's');
+      const managers = (teamsData && teamsData.managers) || [];
+      const teamOpts = (selected) => managers.map(m =>
+        `<option value="${esc(m.id)}" ${selected===m.id?'selected':''}>${esc(m.team_name)}</option>`
+      ).join('');
+      const mgrOpts = (selected) => managers.map(m =>
+        `<option value="${esc(m.email)}" ${selected===m.email?'selected':''}>${esc(m.name)}</option>`
+      ).join('');
       const box = (email, key, on) =>
-        `<label class="inline-flex items-center justify-center"><input type="checkbox" data-acc="${esc(email)}" data-flag="${key}" ${on ? 'checked' : ''} /></label>`;
+        `<label class="inline-flex items-center justify-center"><input type="checkbox" data-acc="${esc(email)}" data-flag="${key}" ${on?'checked':''} /></label>`;
       document.getElementById('admList').innerHTML = users.map(u => `
-        <tr>
+        <tr data-email="${esc(u.email)}">
           <td><div class="font-bold text-sm">${esc(u.name)}</div><div class="text-xs muted">${esc(u.email)}</div></td>
           <td>
             <select data-role="${esc(u.email)}" class="field !py-1 !text-xs !w-auto">
-              <option value="agent" ${u.role !== 'admin' ? 'selected' : ''}>Agent</option>
-              <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+              <option value="agent" ${u.role==='agent'?'selected':''}>Agent</option>
+              <option value="manager" ${u.role==='manager'?'selected':''}>Manager</option>
+              <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
             </select>
           </td>
-          <td class="text-center">${box(u.email, 'canRefund', u.canRefund !== false)}</td>
-          <td class="text-center">${box(u.email, 'canDispatch', u.canDispatch !== false)}</td>
-          <td class="text-center">${box(u.email, 'canViewRefunds', !!u.canViewRefunds)}</td>
-          <td class="text-center">${box(u.email, 'canViewMoria', !!u.canViewMoria)}</td>
+          <td class="min-w-[11rem]">
+            <select data-team="${esc(u.email)}" class="field !py-1 !text-xs mb-1">
+              <option value="">Team…</option>
+              ${teamOpts(u.teamId||'')}
+            </select>
+            <select data-manager="${esc(u.email)}" class="field !py-1 !text-xs">
+              <option value="">Manager…</option>
+              ${mgrOpts(u.managerEmail||'')}
+            </select>
+          </td>
+          <td class="text-center">${box(u.email,'canRefund', u.canRefund !== false)}</td>
+          <td class="text-center">${box(u.email,'canDispatch', u.canDispatch !== false)}</td>
+          <td class="text-center">${box(u.email,'canViewRefunds', !!u.canViewRefunds || u.role==='manager' || u.role==='admin')}</td>
+          <td class="text-center">${box(u.email,'canViewMoria', !!u.canViewMoria || u.role==='manager' || u.role==='admin')}</td>
           <td><button class="btn btn-ghost !py-1 !text-[11px] text-rose-600" data-del="${esc(u.email)}">Delete</button></td>
-        </tr>`).join('') || '<tr><td colspan="7" class="text-center muted py-6">No accounts</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="8" class="text-center muted py-6">No accounts</td></tr>';
     }
-    (function bindAdminOnce() {
+    (function bindAdminAndLounge() {
       const admCreate = document.getElementById('admCreate');
-      if (!admCreate || admCreate.dataset.bound) return;
-      admCreate.dataset.bound = '1';
-      admCreate.addEventListener('click', async () => {
-        const msg = document.getElementById('admMsg');
-        const res = await FlotoAuth.adminCreateUser({
-          name: document.getElementById('admName').value,
-          email: document.getElementById('admEmail').value,
-          password: document.getElementById('admPass').value,
-          role: document.getElementById('admRole').value,
-          canRefund: document.getElementById('admCanRefund')?.checked,
-          canDispatch: document.getElementById('admCanDispatch')?.checked,
-          canViewRefunds: document.getElementById('admCanPipe')?.checked,
-          canViewMoria: document.getElementById('admCanMoria')?.checked,
+      if (admCreate && !admCreate.dataset.bound) {
+        admCreate.dataset.bound = '1';
+        admCreate.addEventListener('click', async () => {
+          const msg = document.getElementById('admMsg');
+          const teamSel = document.getElementById('admTeam');
+          const teamId = teamSel.value;
+          const teamName = teamSel.selectedOptions[0]?.getAttribute('data-name') || teamSel.selectedOptions[0]?.textContent || '';
+          const res = await FlotoAuth.adminCreateUser({
+            name: document.getElementById('admName').value,
+            email: document.getElementById('admEmail').value,
+            password: document.getElementById('admPass').value,
+            role: document.getElementById('admRole').value,
+            teamId,
+            teamName,
+            managerEmail: document.getElementById('admManager').value,
+            canRefund: document.getElementById('admCanRefund')?.checked,
+            canDispatch: document.getElementById('admCanDispatch')?.checked,
+            canViewRefunds: document.getElementById('admCanPipe')?.checked,
+            canViewMoria: document.getElementById('admCanMoria')?.checked,
+          });
+          msg.textContent = res.ok ? 'Created ' + res.user.email : (res.error || 'Failed');
+          msg.className = 'text-sm font-semibold ' + (res.ok ? 'text-emerald-600' : 'text-rose-600');
+          if (res.ok) {
+            document.getElementById('admPass').value = '';
+            // if creating agent and teams known, auto-map from teams.json members list is optional
+            renderAdmin();
+          }
         });
-        msg.textContent = res.ok ? 'Created ' + res.user.email : (res.error || 'Failed');
-        msg.className = 'text-sm font-semibold ' + (res.ok ? 'text-emerald-600' : 'text-rose-600');
-        if (res.ok) { document.getElementById('admPass').value = ''; renderAdmin(); }
-      });
-      document.getElementById('admList').addEventListener('change', async (e) => {
-        const roleSel = e.target.closest('[data-role]');
-        if (roleSel) {
-          await FlotoAuth.adminUpdateAccess(roleSel.getAttribute('data-role'), { role: roleSel.value });
+      }
+      const saveBtn = document.getElementById('admSaveBtn');
+      if (saveBtn && !saveBtn.dataset.bound) {
+        saveBtn.dataset.bound = '1';
+        saveBtn.addEventListener('click', async () => {
+          const msg = document.getElementById('admSaveMsg');
+          const rows = [];
+          document.querySelectorAll('#admList tr[data-email]').forEach(tr => {
+            const email = tr.getAttribute('data-email');
+            const role = tr.querySelector('[data-role]')?.value;
+            const teamId = tr.querySelector('[data-team]')?.value || '';
+            const managerEmail = tr.querySelector('[data-manager]')?.value || '';
+            const teamName = tr.querySelector('[data-team]')?.selectedOptions?.[0]?.textContent || '';
+            const flags = { role, teamId, teamName, managerEmail };
+            tr.querySelectorAll('[data-flag]').forEach(cb => { flags[cb.getAttribute('data-flag')] = cb.checked; });
+            rows.push({ email, ...flags });
+          });
+          const res = await FlotoAuth.adminSaveDirectory(rows);
+          msg.textContent = res.ok ? ('Saved ' + res.saved + ' account(s).') : (res.error || 'Save failed');
+          msg.className = 'text-xs font-semibold ' + (res.ok ? 'text-emerald-600' : 'text-rose-600');
           renderAdmin();
-          return;
-        }
-        const cb = e.target.closest('[data-acc][data-flag]');
-        if (!cb) return;
-        const flags = {};
-        flags[cb.getAttribute('data-flag')] = cb.checked;
-        await FlotoAuth.adminUpdateAccess(cb.getAttribute('data-acc'), flags);
-      });
-      document.getElementById('admList').addEventListener('click', async (e) => {
-        const b = e.target.closest('[data-del]');
-        if (!b) return;
-        if (!confirm('Delete ' + b.dataset.del + '?')) return;
-        await FlotoAuth.adminDeleteUser(b.dataset.del);
-        renderAdmin();
-      });
+        });
+      }
+      const admList = document.getElementById('admList');
+      if (admList && !admList.dataset.bound) {
+        admList.dataset.bound = '1';
+        admList.addEventListener('click', async (e) => {
+          const b = e.target.closest('[data-del]');
+          if (!b) return;
+          if (!confirm('Delete ' + b.dataset.del + '?')) return;
+          const res = await FlotoAuth.adminDeleteUser(b.dataset.del);
+          if (!res.ok) alert(res.error || 'Delete failed');
+          renderAdmin();
+        });
+      }
+      // lounge binds
+      const postBtn = document.getElementById('loungePostBtn');
+      if (postBtn && !postBtn.dataset.bound) {
+        postBtn.dataset.bound = '1';
+        postBtn.addEventListener('click', async () => {
+          const msg = document.getElementById('loungeMsg');
+          let imageDataUrl = '';
+          try {
+            const f = document.getElementById('loungeImage').files[0];
+            if (f) imageDataUrl = await FlotoAuth.fileToDataUrl(f, 900 * 1024);
+          } catch (err) {
+            msg.textContent = err.message; msg.className = 'text-xs font-semibold text-rose-600'; return;
+          }
+          const res = await FlotoSocial.createPost({
+            authorEmail: user.email,
+            authorName: user.name,
+            authorPhoto: user.photoDataUrl || '',
+            text: document.getElementById('loungeText').value,
+            imageDataUrl,
+            teamId: user.teamId || '',
+          });
+          msg.textContent = res.ok ? 'Posted' : (res.error || 'Failed');
+          msg.className = 'text-xs font-semibold ' + (res.ok ? 'text-emerald-600' : 'text-rose-600');
+          if (res.ok) {
+            document.getElementById('loungeText').value = '';
+            document.getElementById('loungeImage').value = '';
+            renderLounge();
+          }
+        });
+        document.getElementById('loungeFeed').addEventListener('click', async (e) => {
+          const react = e.target.closest('[data-react]');
+          if (react) {
+            await FlotoSocial.toggleReaction(react.getAttribute('data-react'), user.email, react.getAttribute('data-emoji'));
+            renderLounge();
+            return;
+          }
+          const cmt = e.target.closest('[data-cmt]');
+          if (cmt) {
+            const id = cmt.getAttribute('data-cmt');
+            const input = document.querySelector(`[data-cmt-input="${id}"]`);
+            await FlotoSocial.addComment(id, { email: user.email, name: user.name, text: input?.value || '' });
+            renderLounge();
+            return;
+          }
+          const del = e.target.closest('[data-del-post]');
+          if (del) {
+            if (!confirm('Delete this post?')) return;
+            await FlotoSocial.deletePost(del.getAttribute('data-del-post'), user.email, user.role === 'admin');
+            renderLounge();
+          }
+        });
+      }
     })();
 
     // boot
@@ -1473,19 +1692,22 @@
       // store is source of truth after ensureBoot (CX + Bhupesh seeded as admin)
       const isAdmin = user.role === 'admin' || user.email === 'customer.experience@flomattress.com' || user.email === 'bhupesh.sahu@flomattress.com';
       if (isAdmin && user.role !== 'admin') user.role = 'admin';
-      const canRefund = isAdmin || user.canRefund !== false;
-      const canDispatch = isAdmin || user.canDispatch !== false;
-      const canPipe = isAdmin || user.canViewRefunds === true;
-      const canMoria = isAdmin || user.canViewMoria === true;
+      const isManager = isAdmin || user.role === 'manager';
+      const canRefund = isAdmin || isManager || user.canRefund !== false;
+      const canDispatch = isAdmin || isManager || user.canDispatch !== false;
+      const canPipe = isAdmin || isManager || user.canViewRefunds === true;
+      const canMoria = isAdmin || isManager || user.canViewMoria === true;
+      const canManage = isAdmin || isManager || user.canManageAccounts === true;
       document.getElementById('navRefundReq')?.classList.toggle('hidden', !canRefund);
       document.getElementById('navDispatch')?.classList.toggle('hidden', !canDispatch);
       document.getElementById('navRefundPipeline')?.classList.toggle('hidden', !canPipe);
       document.getElementById('navMoria')?.classList.toggle('hidden', !canMoria);
-      if (isAdmin) {
-        document.getElementById('adminTop')?.classList.remove('hidden');
-        document.getElementById('navAdmin')?.classList.remove('hidden');
-        document.getElementById('navPeople')?.classList.remove('hidden');
-      }
+      document.getElementById('navLounge')?.classList.toggle('hidden', !isManager);
+      document.getElementById('navPeople')?.classList.toggle('hidden', !isManager);
+      document.getElementById('navAdmin')?.classList.toggle('hidden', !canManage);
+      if (isAdmin) document.getElementById('adminTop')?.classList.remove('hidden');
+      // load teams for admin mapping
+      loadTeams().catch(()=>{});
       document.querySelectorAll('[data-go]').forEach(a => {
         a.addEventListener('click', (ev) => {
           ev.preventDefault();
