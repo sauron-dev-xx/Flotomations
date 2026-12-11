@@ -914,6 +914,19 @@
               </table>
             </div>
           </div>
+          <div class="shell p-5 space-y-3 mt-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold">Auth activity log</h3>
+                <p class="text-xs muted">Logins, resets, creates — from Anduril SQLite (not Google Sheet reads).</p>
+              </div>
+              <button type="button" id="authLogRefresh" class="btn btn-ghost !text-xs">Refresh</button>
+            </div>
+            <div id="authEventsBox" class="overflow-x-auto rounded-xl border border-slate-200 max-h-64 overflow-y-auto">
+              <p class="text-xs muted p-3">Open Admin to load…</p>
+            </div>
+          </div>
+
         </section>
 
 
@@ -2101,6 +2114,7 @@ function renderRefunds() {
     }
     async function fillLoungePeopleSelects() {
       const users = await FlotoAuth.listUsers();
+      loadAuthEvents();
       const tagSel = document.getElementById('loungeTagSelect');
       const assignee = document.getElementById('taskAssignee');
       const opts = users
@@ -2269,6 +2283,7 @@ function renderRefunds() {
 
     async function renderPeople() {
       const users = await FlotoAuth.listUsers();
+      loadAuthEvents();
       const now = Date.now();
       const ONLINE_MS = 15 * 60 * 1000;
       let online = 0;
@@ -2301,10 +2316,36 @@ function renderRefunds() {
         users.length + ' people · ' + online + ' online (last 15 min)';
     }
 
+    async function loadAuthEvents() {
+      const box = document.getElementById('authEventsBox');
+      if (!box) return;
+      try {
+        const base = (localStorage.getItem('floto_anduril_url') || 'http://127.0.0.1:8000').replace(/\/$/, '');
+        const r = await fetch(base + '/api/flotomations/auth/events?limit=80');
+        const d = await r.json();
+        const rows = d.events || [];
+        if (!rows.length) {
+          box.innerHTML = '<p class="text-xs muted p-3">No auth events yet.</p>';
+          return;
+        }
+        box.innerHTML = `<table class="w-full text-left text-xs"><thead><tr>
+          <th class="p-2">When</th><th class="p-2">Action</th><th class="p-2">Email</th><th class="p-2">By</th><th class="p-2">Detail</th>
+        </tr></thead><tbody>${rows.map(e => `<tr class="border-t border-slate-100">
+          <td class="p-2 whitespace-nowrap">${esc(e.at||'')}</td>
+          <td class="p-2 font-semibold">${esc(e.action||'')}</td>
+          <td class="p-2">${esc(e.email||'')}</td>
+          <td class="p-2">${esc(e.by_email||'')}</td>
+          <td class="p-2 muted">${esc(e.detail||'')}</td>
+        </tr>`).join('')}</tbody></table>`;
+      } catch (err) {
+        box.innerHTML = '<p class="text-xs text-rose-600 p-3">Auth log needs Anduril running on this network.</p>';
+      }
+    }
     async function renderAdmin() {
       await loadTeams();
       fillTeamSelects();
       const users = await FlotoAuth.listUsers();
+      loadAuthEvents();
       const countEl = document.getElementById('adminCount');
       if (countEl) countEl.textContent = users.length + ' account' + (users.length === 1 ? '' : 's');
       const managers = (teamsData && teamsData.managers) || [];
@@ -2359,6 +2400,8 @@ function renderRefunds() {
       }).join('') || '<tr><td colspan="10" class="text-center muted py-6">No accounts</td></tr>';
     }
     (function bindAdminAndLounge() {
+      document.getElementById('authLogRefresh')?.addEventListener('click', () => loadAuthEvents());
+
       const admCreate = document.getElementById('admCreate');
       if (admCreate && !admCreate.dataset.bound) {
         admCreate.dataset.bound = '1';

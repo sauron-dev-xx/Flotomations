@@ -70,7 +70,8 @@
       authUpsert: '/api/flotomations/auth/upsert',
       authReset: '/api/flotomations/auth/reset',
       authList: '/api/flotomations/auth/list',
-      authDelete: '/api/flotomations/auth/list',
+      authDelete: '/api/flotomations/auth/delete',
+      authEvents: '/api/flotomations/auth/events',
     };
     return base + (map[action] || '/api/flotomations/auth/verify');
   }
@@ -91,6 +92,18 @@
   }
 
   async function postGas(payload) {
+    const action = String(payload.action || '');
+    const isAuth = action.indexOf('auth') === 0;
+    // Auth: prefer Anduril SQLite (no Sheets quota) when reachable
+    if (isAuth) {
+      const anduFirst = await postAndurilAuth(payload);
+      if (anduFirst && anduFirst.ok) return anduFirst;
+      if (anduFirst && (anduFirst.code === 'BAD_PASSWORD' || anduFirst.code === 'NO_ACCOUNT')) {
+        // still try GAS in case devices only synced there
+      } else if (anduFirst && !anduFirst.networkError && anduFirst.ok === false && anduFirst.code) {
+        // keep going to GAS
+      }
+    }
     const url = await gasUrl();
     let gasResult = null;
     if (url) {
