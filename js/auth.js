@@ -1,11 +1,15 @@
 /**
- * Flotomations auth — local accounts + productivity roster gate.
+ * Flotomations auth — shared passwords via Apps Script AuthUsers sheet.
+ * LocalStorage is a cache only; source of truth is Google Sheet "AuthUsers".
  */
 (function (global) {
   const STORAGE_KEY = 'flotomations_auth_v1';
   const SESSION_KEY = 'flotomations_session_v1';
   const ROSTER_URL = '/data/agents.json';
+  const BRIDGE_URL = '/data/sheet_bridge.json';
   const DEFAULT_SEED_PASSWORD = 'Flotomations@2026';
+  const DEFAULT_GAS_URL =
+    'https://script.google.com/macros/s/AKfycbw4pGXiN9BCBte8ZE7kMMYFj3JC4gcHRSSSHpO6tEd-kE4HIAwXxuYQovzcX-TtbNUj/exec';
 
   function loadStore() {
     try {
@@ -32,13 +36,157 @@
       .toLowerCase();
   }
 
+  let bridgeCache = null;
+  async function loadBridge() {
+    if (bridgeCache) return bridgeCache;
+    try {
+      bridgeCache = await (await fetch(BRIDGE_URL + '?t=' + Date.now())).json();
+    } catch {
+      bridgeCache = {};
+    }
+    return bridgeCache;
+  }
+  function normalizeGasUrl(raw) {
+    let u = String(raw || '').trim();
+    if (!u) return '';
+    // heal truncated pastes
+    if (u.indexOf('/exec') < 0 && u.indexOf('script.google.com') >= 0) {
+      if (!u.endsWith('/')) u += '/';
+      if (u.indexOf('/exec') < 0) u = u.replace(/\/?$/, '/exec');
+    }
+    return u;
+  }
+  async function gasUrl() {
+    const local = normalizeGasUrl(localStorage.getItem('floto_gas_url') || '');
+    const bridge = await loadBridge();
+    const shared = normalizeGasUrl(bridge.gas_web_app_url || '');
+    return shared || local || DEFAULT_GAS_URL;
+  }
+
+  function andurilAuthUrl(action) {
+    const base = (localStorage.getItem('floto_anduril_url') || 'http://127.0.0.1:8000').replace(/\/$/, '');
+    const map = {
+      authVerify: '/api/flotomations/auth/verify',
+      authUpsert: '/api/flotomations/auth/upsert',
+      authReset: '/api/flotomations/auth/reset',
+      authList: '/api/flotomations/auth/list',
+      authDelete: '/api/flotomations/auth/list',
+    };
+    return base + (map[action] || '/api/flotomations/auth/verify');
+  }
+
+  async function postAndurilAuth(payload) {
+    const action = String(payload.action || '');
+    try {
+      const res = await fetch(andurilAuthUrl(action), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) return { ok: false, message: 'Anduril auth HTTP ' + res.status };
+      return await res.json();
+    } catch (e) {
+      return { ok: false, networkError: true, message: String(e.message || e) };
+    }
+  }
+
+  async function postGas(payload) {
+    const url = await gasUrl();
+    let gasResult = null;
+    if (url) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow',
+        });
+        const text = await res.text();
+        let data = {};
+        try {
+          data = JSON.parse(text);
+        } catch {
+          gasResult = {
+            ok: false,
+            message:
+              'Auth bridge returned non-JSON. Redeploy Apps Script (tools/flotomations_sheets_backend.gs) as Web App → Anyone.',
+            raw: text.slice(0, 180),
+          };
+          data = gasResult;
+        }
+        if (data && data.message && String(data.message).indexOf('Unknown action') >= 0) {
+          gasResult = {
+            ok: false,
+            code: 'GAS_OLD',
+            message:
+              'Shared auth is not on the live Apps Script yet. Open the refund sheet → Extensions → Apps Script → paste latest flotomations_sheets_backend.gs → Deploy → Manage deployments → New version (Anyone).',
+          };
+        } else {
+          gasResult = data;
+        }
+        if (gasResult && gasResult.ok) return gasResult;
+        // fall through to Anduril if GAS missing auth actions / failed soft
+        if (!(gasResult && (gasResult.code === 'GAS_OLD' || gasResult.code === 'NO_ACCOUNT' || gasResult.code === 'BAD_PASSWORD' || gasResult.ok === false))) {
+          return gasResult;
+        }
+        if (gasResult.code === 'BAD_PASSWORD' || gasResult.code === 'NO_ACCOUNT') {
+          // Prefer authoritative shared answers when GAS is current
+          if (gasResult.code === 'BAD_PASSWORD') return gasResult;
+          // NO_ACCOUNT on current GAS is authoritative — still try Anduril only if GAS_OLD
+        }
+        if (gasResult.code !== 'GAS_OLD' && gasResult.code !== 'NO_ACCOUNT') {
+          // keep going only for GAS_OLD / unreachable
+        }
+        if (gasResult.code === 'BAD_PASSWORD') return gasResult;
+        if (gasResult.code === 'NO_ACCOUNT' && !String(gasResult.message || '').includes('Unknown')) {
+          // GAS is live and says no account — still try Anduril sheet (same sheet) in case
+        }
+      } catch (e) {
+        gasResult = {
+          ok: false,
+          message: 'Cannot reach Apps Script (' + (e.message || e) + ').',
+          networkError: true,
+        };
+      }
+    }
+
+    // Anduril fallback (same AuthUsers Google Sheet)
+    const andu = await postAndurilAuth(payload);
+    if (andu && andu.ok) return andu;
+    if (andu && (andu.code === 'BAD_PASSWORD' || andu.code === 'NO_ACCOUNT')) return andu;
+
+    return (
+      gasResult ||
+      andu || {
+        ok: false,
+        message: 'Sheet bridge URL missing and Anduril auth unreachable.',
+        localOnly: true,
+      }
+    );
+  }
+
+  function cacheUser(user, passwordHash) {
+    if (!user || !user.email) return;
+    const store = loadStore();
+    if (!store.users) store.users = {};
+    const e = normalizeEmail(user.email);
+    store.users[e] = {
+      ...(store.users[e] || {}),
+      ...user,
+      email: e,
+      passwordHash: passwordHash || (store.users[e] && store.users[e].passwordHash) || '',
+      photoDataUrl: (store.users[e] && store.users[e].photoDataUrl) || user.photoDataUrl || '',
+    };
+    saveStore(store);
+  }
+
   let _boot;
   async function ensureBoot() {
     if (_boot) return _boot;
     _boot = (async () => {
       const store = loadStore();
       if (!store.users) store.users = {};
-      const adminHash = await sha256('Flotomations@2026');
+      const adminHash = await sha256(DEFAULT_SEED_PASSWORD);
       const seedAdmins = [
         { email: 'customer.experience@flomattress.com', name: 'Nazgul', dept: 'CX' },
         { email: 'bhupesh.sahu@flomattress.com', name: 'Bhupesh Sahu', dept: 'Admin' },
@@ -54,57 +202,37 @@
             canDispatch: true,
             canViewRefunds: true,
             canViewMoria: true,
+            canManageAccounts: true,
             passwordHash: adminHash,
             photoDataUrl: '',
             dept: seed.dept,
             createdAt: new Date().toISOString(),
           };
         } else {
-          // promote / repair admin flags (does not reset password if already set)
           store.users[email].role = 'admin';
           store.users[email].canRefund = true;
           store.users[email].canDispatch = true;
           store.users[email].canViewRefunds = true;
           store.users[email].canViewMoria = true;
+          store.users[email].canManageAccounts = true;
           if (!store.users[email].name) store.users[email].name = seed.name;
           if (!store.users[email].passwordHash || store.users[email].passwordHash.length < 40) {
             store.users[email].passwordHash = adminHash;
           }
         }
       }
-      // seed known managers (password default only if new)
+      // best-effort: seed shared AuthUsers with admins if sheet empty / first run
       try {
-        // teams.json loaded later by UI; hardcode core managers here for boot
-        const coreManagers = [
-          { email: 'mansi.revagade@flomattress.com', name: 'Mansi', teamId: 'mansi', teamName: 'Order Confirmation' },
-          { email: 'heth.kansara@flomattress.com', name: 'Heth', teamId: 'heth', teamName: 'Availability / Cancellations' },
-          { email: 'karan@flomattress.com', name: 'Karan', teamId: 'karan', teamName: 'Social Media' },
-          { email: 'momin.shaikh@flomattress.com', name: 'Momin', teamId: 'momin', teamName: 'Delivery / RTO' },
-        ];
-        for (const m of coreManagers) {
-          const em = m.email.toLowerCase();
-          if (!store.users[em]) {
-            store.users[em] = {
-              email: em,
-              name: m.name,
-              role: 'manager',
-              canRefund: true,
-              canDispatch: true,
-              canViewRefunds: true,
-              canViewMoria: true,
-              canManageAccounts: true,
-              teamId: m.teamId,
-              teamName: m.teamName,
-              managerEmail: em,
-              passwordHash: adminHash,
-              photoDataUrl: '',
-              dept: m.teamName,
-              createdAt: new Date().toISOString(),
-            };
-          } else if (store.users[em].role === 'agent') {
-            // do not demote admins; promote plain agents only if never customized
-            // leave existing role; UI can set manager
-          }
+        for (const seed of seedAdmins) {
+          await postGas({
+            action: 'authReset',
+            bootstrapAdmin: true,
+            email: seed.email,
+            name: seed.name,
+            role: 'admin',
+            passwordHash: adminHash,
+            dept: seed.dept,
+          });
         }
       } catch (e) {}
       saveStore(store);
@@ -151,7 +279,7 @@
         canRefund: user.role === 'admin' ? true : user.canRefund !== false,
         canDispatch: user.role === 'admin' ? true : user.canDispatch !== false,
         canViewRefunds: user.role === 'admin' ? true : !!user.canViewRefunds,
-        canViewMoria: (user.role === 'admin' || user.role === 'manager') ? true : !!user.canViewMoria,
+        canViewMoria: user.role === 'admin' || user.role === 'manager' ? true : !!user.canViewMoria,
         canManageAccounts: user.role === 'admin' || user.role === 'manager' || !!user.canManageAccounts,
         teamId: user.teamId || '',
         teamName: user.teamName || '',
@@ -174,9 +302,7 @@
   async function requireAuth(opts) {
     const u = await currentUser();
     if (!u) {
-      const next = encodeURIComponent(
-        (opts && opts.next) || location.pathname + location.search
-      );
+      const next = encodeURIComponent((opts && opts.next) || location.pathname + location.search);
       location.href = '/?next=' + next;
       return null;
     }
@@ -187,30 +313,96 @@
     return u;
   }
 
+  async function adminCreds() {
+    const me = await currentUser();
+    if (!me || me.role !== 'admin') return null;
+    const store = loadStore();
+    const u = store.users[normalizeEmail(me.email)];
+    if (!u || !u.passwordHash) return null;
+    return { adminEmail: u.email, adminPasswordHash: u.passwordHash };
+  }
+
   async function signIn(email, password) {
     await ensureBoot();
     const e = normalizeEmail(email);
     if (!e) return { ok: false, error: 'Email is required.' };
     if (!password) return { ok: false, error: 'Password is required.' };
-    const store = loadStore();
-    let user = store.users[e];
     const hash = await sha256(password);
     const seedHash = await sha256(DEFAULT_SEED_PASSWORD);
 
-    // Accounts are stored in THIS browser only (localStorage). A password set
-    // on a laptop does not exist on a phone until that browser has an account.
-    if (!user) {
+    // 1) Shared auth (Google Sheet AuthUsers via Apps Script)
+    const remote = await postGas({ action: 'authVerify', email: e, passwordHash: hash });
+    if (remote && remote.ok && remote.user) {
+      cacheUser(remote.user, hash);
+      const store = loadStore();
+      const user = store.users[e];
+      user.lastLoginAt = new Date().toISOString();
+      store.users[e] = user;
+      saveStore(store);
+      setSession(user);
+      return { ok: true, user, shared: true };
+    }
+    if (remote && remote.code === 'BAD_PASSWORD') {
+      return { ok: false, error: 'Incorrect password.' };
+    }
+
+    // 2) No shared account yet — allow first-time provision with seed password if on roster
+    if (remote && (remote.code === 'NO_ACCOUNT' || remote.ok === false)) {
       const agent = await findAgent(e);
-      if (!agent) {
+      const gasOld = remote.code === 'GAS_OLD' || remote.networkError;
+
+      // Try local cache only if shared auth unreachable/old (offline fallback)
+      if (gasOld || remote.networkError) {
+        const store = loadStore();
+        const local = store.users[e];
+        if (local && local.passwordHash === hash) {
+          local.lastLoginAt = new Date().toISOString();
+          store.users[e] = local;
+          saveStore(store);
+          setSession(local);
+          return {
+            ok: true,
+            user: local,
+            shared: false,
+            warning: remote.message || 'Signed in from device cache — shared auth unreachable.',
+          };
+        }
+        if (local && local.passwordHash && local.passwordHash !== hash) {
+          return { ok: false, error: 'Incorrect password.' };
+        }
+      }
+
+      if (!agent && remote.code === 'NO_ACCOUNT') {
         return {
           ok: false,
           error:
-            'No access for this email — it is not on the productivity roster. Ask admin to add you, then sign in.',
+            'No shared account for this email and it is not on the productivity roster. Ask admin to create access.',
         };
       }
-      // First login on this device: default seed password provisions the account.
-      if (hash === seedHash) {
-        user = {
+
+      if (hash === seedHash && agent) {
+        // Create shared account with default password
+        const up = await postGas({
+          action: 'authUpsert',
+          mode: 'signup',
+          email: e,
+          name: agent.name || e.split('@')[0],
+          passwordHash: hash,
+          role: 'agent',
+          dept: agent.dept || '',
+          canRefund: true,
+          canDispatch: true,
+        });
+        if (up && up.ok && up.user) {
+          cacheUser(up.user, hash);
+          const store = loadStore();
+          const user = store.users[e];
+          setSession(user);
+          return { ok: true, user, shared: true, provisioned: true };
+        }
+        // Shared create failed — local provision so they are not blocked
+        const store = loadStore();
+        const user = {
           email: e,
           name: agent.name || e.split('@')[0],
           role: 'agent',
@@ -219,40 +411,57 @@
           canViewRefunds: false,
           canViewMoria: false,
           canManageAccounts: false,
-          passwordHash: seedHash,
+          passwordHash: hash,
           photoDataUrl: '',
           dept: agent.dept || '',
           createdAt: new Date().toISOString(),
-          provisionedOnLogin: true,
+          localOnly: true,
         };
         store.users[e] = user;
         saveStore(store);
-      } else {
+        setSession(user);
+        return {
+          ok: true,
+          user,
+          shared: false,
+          warning:
+            (up && up.message) ||
+            'Signed in on this device only. Admin must redeploy Apps Script for one password everywhere.',
+        };
+      }
+
+      if (remote.code === 'NO_ACCOUNT') {
         return {
           ok: false,
           error:
-            'No account on THIS device yet (passwords do not sync across phones/laptops). ' +
-            'First login here uses the default password Flotomations@2026 — then change it under profile. ' +
-            'If that is rejected, the password you typed is wrong for an existing account on this device.',
+            'No shared account yet. First login uses default password Flotomations@2026 (if you are on the roster), or ask admin to Reset password in Admin.',
         };
       }
+      if (remote.code === 'GAS_OLD') {
+        return { ok: false, error: remote.message };
+      }
+      // fall through to local
     }
 
-    if (hash !== user.passwordHash) {
-      // Wrong password on an account that DOES exist here
-      const maybeSeed = hash === seedHash;
+    // 3) Local-only fallback
+    const store = loadStore();
+    const user = store.users[e];
+    if (!user) {
       return {
         ok: false,
-        error: maybeSeed
-          ? 'Incorrect password. This device already has an account with a different password (not the default). Use that password, or ask admin to Reset password on Admin → Directory (on this same browser).'
-          : 'Incorrect password. Try again, or ask admin to Reset password on the Admin page (must be done on this browser).',
+        error:
+          (remote && remote.message) ||
+          'No account found. Use default password Flotomations@2026 on first login, or ask admin.',
       };
+    }
+    if (hash !== user.passwordHash) {
+      return { ok: false, error: 'Incorrect password.' };
     }
     user.lastLoginAt = new Date().toISOString();
     store.users[e] = user;
     saveStore(store);
     setSession(user);
-    return { ok: true, user };
+    return { ok: true, user, shared: false };
   }
 
   async function signUp({ email, password, name, photoDataUrl }) {
@@ -260,10 +469,7 @@
     const e = normalizeEmail(email);
     if (!e) return { ok: false, error: 'Email is required.' };
     if (!e.endsWith('@flomattress.com')) {
-      return {
-        ok: false,
-        error: 'Use your @flomattress.com work email (not Gmail).',
-      };
+      return { ok: false, error: 'Use your @flomattress.com work email (not Gmail).' };
     }
     if (!password || String(password).length < 8) {
       return { ok: false, error: 'Password must be at least 8 characters.' };
@@ -275,133 +481,207 @@
     if (!agent) {
       return {
         ok: false,
-        error:
-          'This email is not on the productivity roster. Ask an admin to create your account at /admin.',
+        error: 'This email is not on the productivity roster. Ask an admin to create your account at /admin.',
       };
     }
-    const store = loadStore();
-    if (store.users[e]) {
+    const hash = await sha256(password);
+    const up = await postGas({
+      action: 'authUpsert',
+      mode: 'signup',
+      email: e,
+      name: String(name).trim(),
+      passwordHash: hash,
+      role: 'agent',
+      dept: agent.dept || '',
+      canRefund: true,
+      canDispatch: true,
+    });
+    if (up && up.ok && up.user) {
+      cacheUser({ ...up.user, photoDataUrl: photoDataUrl || '' }, hash);
+      const store = loadStore();
+      if (photoDataUrl) {
+        store.users[e].photoDataUrl = photoDataUrl;
+        saveStore(store);
+      }
+      setSession(store.users[e]);
+      return { ok: true, user: store.users[e], shared: !!up.shared };
+    }
+    if (up && up.code === 'EXISTS') {
       return { ok: false, error: 'Account already exists. Sign in instead.' };
     }
+    // Local fallback if GAS not updated yet
+    const store = loadStore();
+    if (store.users[e]) return { ok: false, error: 'Account already exists. Sign in instead.' };
     const user = {
       email: e,
       name: String(name).trim(),
       role: 'agent',
-      passwordHash: await sha256(password),
+      canRefund: true,
+      canDispatch: true,
+      canViewRefunds: false,
+      canViewMoria: false,
+      passwordHash: hash,
       photoDataUrl: photoDataUrl || '',
       dept: agent.dept || '',
-      rosterName: agent.name || '',
       createdAt: new Date().toISOString(),
+      localOnly: true,
     };
-    user.lastLoginAt = new Date().toISOString();
     store.users[e] = user;
     saveStore(store);
     setSession(user);
-    return { ok: true, user, agent };
+    return {
+      ok: true,
+      user,
+      shared: false,
+      warning: (up && up.message) || 'Account saved on this device only until Apps Script is redeployed.',
+    };
   }
 
   async function signOut() {
     setSession(null);
+    return { ok: true };
   }
 
   async function listUsers() {
     await ensureBoot();
-    return Object.values(loadStore().users || {}).map((u) => ({
-      email: u.email,
-      name: u.name,
-      role: u.role,
-      canRefund: u.role === 'admin' ? true : u.canRefund !== false,
-      canDispatch: u.role === 'admin' ? true : u.canDispatch !== false,
-      canViewRefunds: u.role === 'admin' ? true : !!u.canViewRefunds,
-      canViewMoria: (u.role === 'admin' || u.role === 'manager') ? true : !!u.canViewMoria,
-      canManageAccounts: u.role === 'admin' || u.role === 'manager' || !!u.canManageAccounts,
-      teamId: u.teamId || '',
-      teamName: u.teamName || '',
-      managerEmail: u.managerEmail || '',
-      dept: u.dept || '',
-      photoDataUrl: u.photoDataUrl || '',
-      createdAt: u.createdAt || '',
-      lastLoginAt: u.lastLoginAt || '',
-    }));
-  }
-
-  async function adminCreateUser({ email, password, name, role, photoDataUrl, canRefund, canDispatch, canViewRefunds, canViewMoria, canManageAccounts, teamId, teamName, managerEmail }) {
-    const me = await currentUser();
-    if (!me || me.role !== 'admin') return { ok: false, error: 'Admin only.' };
-    const e = normalizeEmail(email);
-    if (!e) return { ok: false, error: 'Email required.' };
-    if (!password || String(password).length < 8) {
-      return { ok: false, error: 'Password must be at least 8 characters.' };
+    const creds = await adminCreds();
+    if (creds) {
+      const remote = await postGas({ action: 'authList', ...creds });
+      if (remote && remote.ok && Array.isArray(remote.users)) {
+        // merge into local cache (keep photo blobs)
+        const store = loadStore();
+        if (!store.users) store.users = {};
+        remote.users.forEach((u) => {
+          const e = normalizeEmail(u.email);
+          const prev = store.users[e] || {};
+          store.users[e] = {
+            ...prev,
+            ...u,
+            email: e,
+            passwordHash: prev.passwordHash || '',
+            photoDataUrl: prev.photoDataUrl || '',
+          };
+        });
+        saveStore(store);
+        return Object.values(store.users).sort((a, b) =>
+          String(a.email).localeCompare(String(b.email))
+        );
+      }
     }
     const store = loadStore();
-    if (store.users[e]) return { ok: false, error: 'User already exists.' };
+    return Object.values(store.users || {}).sort((a, b) =>
+      String(a.email).localeCompare(String(b.email))
+    );
+  }
+
+  async function adminCreateUser(opts) {
+    const me = await currentUser();
+    if (!me || me.role !== 'admin') return { ok: false, error: 'Admin only.' };
+    const e = normalizeEmail(opts.email);
+    if (!e) return { ok: false, error: 'Email required.' };
+    if (!opts.password || String(opts.password).length < 8) {
+      return { ok: false, error: 'Password must be at least 8 characters.' };
+    }
     const agent = await findAgent(e);
-    const r = (role || 'agent').toLowerCase();
+    const hash = await sha256(String(opts.password));
+    const creds = await adminCreds();
+    const payload = {
+      action: 'authUpsert',
+      email: e,
+      name: (opts.name || (agent && agent.name) || e.split('@')[0]).trim(),
+      passwordHash: hash,
+      role: (opts.role || 'agent').toLowerCase(),
+      canRefund: opts.canRefund !== false,
+      canDispatch: opts.canDispatch !== false,
+      canViewRefunds: !!opts.canViewRefunds,
+      canViewMoria: !!opts.canViewMoria,
+      canManageAccounts: !!opts.canManageAccounts,
+      teamId: opts.teamId || '',
+      teamName: opts.teamName || '',
+      managerEmail: opts.managerEmail || '',
+      dept: opts.dept || (agent && agent.dept) || '',
+      ...(creds || {}),
+    };
+    const up = await postGas(payload);
+    if (up && up.ok && up.user) {
+      cacheUser({ ...up.user, photoDataUrl: opts.photoDataUrl || '' }, hash);
+      return { ok: true, user: up.user, shared: true };
+    }
+    // local fallback
+    const store = loadStore();
+    if (store.users[e]) return { ok: false, error: 'User already exists.' };
+    const r = (opts.role || 'agent').toLowerCase();
     const isAdmin = r === 'admin';
     const isManager = r === 'manager';
     store.users[e] = {
       email: e,
-      name: (name || (agent && agent.name) || e.split('@')[0]).trim(),
+      name: (opts.name || (agent && agent.name) || e.split('@')[0]).trim(),
       role: isAdmin ? 'admin' : isManager ? 'manager' : 'agent',
-      canRefund: isAdmin || isManager ? true : canRefund !== false,
-      canDispatch: isAdmin || isManager ? true : canDispatch !== false,
-      canViewRefunds: isAdmin || isManager ? true : !!canViewRefunds,
-      canViewMoria: isAdmin || isManager ? true : !!canViewMoria,
-      canManageAccounts: isAdmin || isManager ? true : !!canManageAccounts,
-      teamId: teamId || '',
-      teamName: teamName || '',
-      managerEmail: managerEmail || (isManager ? e : ''),
-      passwordHash: await sha256(password),
-      photoDataUrl: photoDataUrl || '',
-      dept: (agent && agent.dept) || '',
-      rosterName: (agent && agent.name) || '',
+      canRefund: isAdmin || isManager ? true : opts.canRefund !== false,
+      canDispatch: isAdmin || isManager ? true : opts.canDispatch !== false,
+      canViewRefunds: isAdmin || isManager ? true : !!opts.canViewRefunds,
+      canViewMoria: isAdmin || isManager ? true : !!opts.canViewMoria,
+      canManageAccounts: isAdmin || isManager ? true : !!opts.canManageAccounts,
+      teamId: opts.teamId || '',
+      teamName: opts.teamName || '',
+      managerEmail: normalizeEmail(opts.managerEmail || ''),
+      passwordHash: hash,
+      photoDataUrl: opts.photoDataUrl || '',
+      dept: opts.dept || (agent && agent.dept) || '',
       createdAt: new Date().toISOString(),
-      createdBy: me.email,
+      localOnly: true,
     };
     saveStore(store);
-    return { ok: true, user: store.users[e] };
+    return {
+      ok: true,
+      user: store.users[e],
+      shared: false,
+      warning: (up && up.message) || 'Saved locally only — redeploy Apps Script for shared passwords.',
+    };
   }
 
   async function adminUpdateAccess(email, flags) {
     const me = await currentUser();
-    if (!me) return { ok: false, error: 'Not signed in.' };
-    const canManage = me.role === 'admin' || me.role === 'manager' || me.canManageAccounts;
-    if (!canManage) return { ok: false, error: 'Managers/admins only.' };
+    if (!me || (me.role !== 'admin' && me.role !== 'manager')) {
+      return { ok: false, error: 'Managers/admins only.' };
+    }
     const e = normalizeEmail(email);
     const store = loadStore();
     const u = store.users[e];
     if (!u) return { ok: false, error: 'User not found.' };
-    // managers cannot elevate to admin or edit other managers/admins
-    if (me.role !== 'admin') {
-      if (u.role === 'admin' || u.role === 'manager') return { ok: false, error: 'Managers can only edit agents.' };
-      if (flags.role === 'admin' || flags.role === 'manager') return { ok: false, error: 'Managers cannot assign manager/admin.' };
-      // optional: restrict to same team
-      if (me.teamId && u.teamId && u.teamId !== me.teamId && u.managerEmail !== me.email) {
-        // allow if unassigned or mapped to this manager
-        if (u.managerEmail && u.managerEmail !== me.email) {
-          return { ok: false, error: 'Not on your team.' };
-        }
-      }
-    }
-    if (flags.role === 'admin' || flags.role === 'manager' || flags.role === 'agent') u.role = flags.role;
-    ['canRefund','canDispatch','canViewRefunds','canViewMoria','canManageAccounts'].forEach((k) => {
-      if (k in flags) u[k] = !!flags[k];
+    if (flags.role) u.role = String(flags.role).toLowerCase();
+    ['canRefund', 'canDispatch', 'canViewRefunds', 'canViewMoria', 'canManageAccounts'].forEach((k) => {
+      if (flags[k] != null) u[k] = !!flags[k];
     });
-    if ('teamId' in flags) u.teamId = flags.teamId || '';
-    if ('teamName' in flags) u.teamName = flags.teamName || '';
-    if ('managerEmail' in flags) u.managerEmail = normalizeEmail(flags.managerEmail || '');
-    if (u.role === 'admin') {
+    ['teamId', 'teamName', 'managerEmail', 'name', 'dept'].forEach((k) => {
+      if (flags[k] != null) u[k] = flags[k];
+    });
+    if (u.role === 'admin' || u.role === 'manager') {
       u.canRefund = u.canDispatch = u.canViewRefunds = u.canViewMoria = u.canManageAccounts = true;
-    }
-    if (u.role === 'manager') {
-      u.canManageAccounts = true;
-      u.canViewRefunds = true;
-      u.canViewMoria = true;
-      u.canRefund = true;
-      u.canDispatch = true;
     }
     store.users[e] = u;
     saveStore(store);
+    // push flags to shared store if admin and we know hash
+    const creds = await adminCreds();
+    if (creds && u.passwordHash) {
+      await postGas({
+        action: 'authUpsert',
+        email: e,
+        name: u.name,
+        passwordHash: u.passwordHash,
+        role: u.role,
+        canRefund: u.canRefund,
+        canDispatch: u.canDispatch,
+        canViewRefunds: u.canViewRefunds,
+        canViewMoria: u.canViewMoria,
+        canManageAccounts: u.canManageAccounts,
+        teamId: u.teamId,
+        teamName: u.teamName,
+        managerEmail: u.managerEmail,
+        dept: u.dept,
+        ...creds,
+      });
+    }
     return { ok: true, user: u };
   }
 
@@ -410,11 +690,10 @@
     if (!me || (me.role !== 'admin' && me.role !== 'manager')) {
       return { ok: false, error: 'Managers/admins only.' };
     }
-    const store = loadStore();
     let n = 0;
     for (const row of rows || []) {
       const e = normalizeEmail(row.email);
-      if (!store.users[e]) continue;
+      if (!e) continue;
       const res = await adminUpdateAccess(e, row);
       if (res.ok) n++;
     }
@@ -429,12 +708,20 @@
     if (e === me.email) return { ok: false, error: 'Cannot delete your own account.' };
     const store = loadStore();
     const u = store.users[e];
-    if (!u) return { ok: false, error: 'User not found.' };
-    if (me.role !== 'admin' && u.role !== 'agent') {
+    if (me.role !== 'admin' && u && u.role !== 'agent') {
       return { ok: false, error: 'Managers can only delete agents.' };
     }
-    delete store.users[e];
-    saveStore(store);
+    const creds = await adminCreds();
+    if (creds) {
+      const remote = await postGas({ action: 'authDelete', email: e, ...creds });
+      if (remote && remote.ok === false && remote.code !== 'GAS_OLD') {
+        // continue to local delete anyway
+      }
+    }
+    if (store.users[e]) {
+      delete store.users[e];
+      saveStore(store);
+    }
     return { ok: true };
   }
 
@@ -446,12 +733,25 @@
     if (!newPassword || String(newPassword).length < 8) {
       return { ok: false, error: 'Password must be at least 8 characters.' };
     }
+    const hash = await sha256(String(newPassword));
+    const agent = await findAgent(e);
+    const creds = await adminCreds();
+    const remote = await postGas({
+      action: 'authReset',
+      email: e,
+      name: (agent && agent.name) || e.split('@')[0],
+      passwordHash: hash,
+      role: 'agent',
+      dept: (agent && agent.dept) || '',
+      ...(creds || {}),
+      // if shared auth empty, allow bootstrap with admin's own seed push first
+    });
+
+    // Always update local cache so this browser works immediately
     const store = loadStore();
     let u = store.users[e];
     let created = false;
     if (!u) {
-      // Create the account on THIS browser so reset actually works before first login
-      const agent = await findAgent(e);
       u = {
         email: e,
         name: (agent && agent.name) || e.split('@')[0],
@@ -461,26 +761,40 @@
         canViewRefunds: false,
         canViewMoria: false,
         canManageAccounts: false,
-        passwordHash: '',
+        passwordHash: hash,
         photoDataUrl: '',
         dept: (agent && agent.dept) || '',
         createdAt: new Date().toISOString(),
-        createdByAdminReset: true,
       };
       created = true;
+    } else {
+      u.passwordHash = hash;
     }
-    u.passwordHash = await sha256(String(newPassword));
     u.passwordResetAt = new Date().toISOString();
     u.passwordResetBy = me.email;
     store.users[e] = u;
     saveStore(store);
+
+    if (remote && remote.ok) {
+      return {
+        ok: true,
+        email: e,
+        created: !!remote.created || created,
+        shared: true,
+        message:
+          'Password updated in shared AuthUsers — works on every device after hard-refresh. New password: (see dialog)',
+      };
+    }
     return {
       ok: true,
       email: e,
       created,
-      message: created
-        ? 'Account created on this browser and password set. They must sign in on THIS same browser/device with the new password (accounts do not sync across devices).'
-        : 'Password updated on this browser. They must use it on this same device/browser.',
+      shared: false,
+      message:
+        (remote && remote.message
+          ? remote.message + ' — '
+          : '') +
+        'Password saved on THIS browser only. Redeploy Apps Script (AuthUsers) so the same password works everywhere.',
     };
   }
 
@@ -497,6 +811,23 @@
         return { ok: false, error: 'Password must be at least 8 characters.' };
       }
       u.passwordHash = await sha256(password);
+      // push to shared
+      await postGas({
+        action: 'authUpsert',
+        email: u.email,
+        name: u.name,
+        passwordHash: u.passwordHash,
+        role: u.role,
+        canRefund: u.canRefund,
+        canDispatch: u.canDispatch,
+        canViewRefunds: u.canViewRefunds,
+        canViewMoria: u.canViewMoria,
+        canManageAccounts: u.canManageAccounts,
+        teamId: u.teamId,
+        teamName: u.teamName,
+        managerEmail: u.managerEmail,
+        dept: u.dept,
+      });
     }
     store.users[me.email] = u;
     saveStore(store);
@@ -504,14 +835,11 @@
     return { ok: true, user: u };
   }
 
-
   function fileToDataUrl(file, maxBytes) {
     return new Promise((resolve, reject) => {
       if (!file) return resolve('');
       if (maxBytes && file.size > maxBytes) {
-        return reject(
-          new Error('Photo must be under ' + Math.round(maxBytes / 1024) + 'KB')
-        );
+        return reject(new Error('Photo must be under ' + Math.round(maxBytes / 1024) + 'KB'));
       }
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result || ''));

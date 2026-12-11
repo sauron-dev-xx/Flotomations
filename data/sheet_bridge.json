@@ -4,5 +4,6 @@
   "dispatch_sheet_id": "1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI",
   "dispatch_sheet_url": "https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954",
   "gas_web_app_url": "https://script.google.com/macros/s/AKfycbw4pGXiN9BCBte8ZE7kMMYFj3JC4gcHRSSSHpO6tEd-kE4HIAwXxuYQovzcX-TtbNUj/exec",
-  "note": "Full /exec URL. Redeploy tools/flotomations_sheets_backend.gs as New version for lounge + bulkUpsert + testBothSheets."
+  "note": "Redeploy tools/flotomations_sheets_backend.gs as New version for shared AuthUsers (one password everywhere) + listRefundEnrichment.",
+  "auth_sheet_tab": "AuthUsers"
 }

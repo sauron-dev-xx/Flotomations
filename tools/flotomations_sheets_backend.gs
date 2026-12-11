@@ -118,6 +118,11 @@ function doPost(e) {
     if (action === 'loungeDelete') return loungeDelete_(body);
     if (action === 'tasksList') return tasksList_();
     if (action === 'tasksSave') return tasksSave_(body);
+    if (action === 'authVerify') return authVerify_(body);
+    if (action === 'authUpsert') return authUpsert_(body);
+    if (action === 'authReset') return authReset_(body);
+    if (action === 'authList') return authList_(body);
+    if (action === 'authDelete') return authDelete_(body);
     return _json({ ok: false, message: 'Unknown action: ' + action });
   } catch (err) {
     return _json({ ok: false, message: String(err) });
@@ -637,3 +642,355 @@ function listRefundEnrichment_(body) {
   });
 }
 
+
+
+// ===== Shared auth (one password everywhere) =====
+// Tab "AuthUsers" on the refund spreadsheet. Hash only — never store plaintext.
+var AUTH_SHEET_NAME = 'AuthUsers';
+var AUTH_HEADERS = [
+  'Email', 'Name', 'Role', 'PasswordHash',
+  'CanRefund', 'CanDispatch', 'CanViewRefunds', 'CanViewMoria', 'CanManageAccounts',
+  'TeamId', 'TeamName', 'ManagerEmail', 'Dept',
+  'UpdatedAt', 'UpdatedBy'
+];
+
+function _authBook() {
+  return SpreadsheetApp.openById(REFUND_SHEET_ID);
+}
+
+function _authSheet() {
+  var ss = _authBook();
+  var sh = ss.getSheetByName(AUTH_SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(AUTH_SHEET_NAME);
+    sh.appendRow(AUTH_HEADERS);
+    sh.getRange(1, 1, 1, AUTH_HEADERS.length).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  } else if (sh.getLastRow() === 0) {
+    sh.appendRow(AUTH_HEADERS);
+    sh.getRange(1, 1, 1, AUTH_HEADERS.length).setFontWeight('bold');
+  } else {
+    // ensure header width
+    var lastCol = Math.max(sh.getLastColumn(), AUTH_HEADERS.length);
+    var hdr = sh.getRange(1, 1, 1, lastCol).getValues()[0];
+    var need = false;
+    var newH = [];
+    var i;
+    for (i = 0; i < AUTH_HEADERS.length; i++) {
+      if (!hdr[i] || String(hdr[i]).trim() === '') { need = true; newH.push(AUTH_HEADERS[i]); }
+      else newH.push(hdr[i]);
+    }
+    if (need) sh.getRange(1, 1, 1, newH.length).setValues([newH]);
+  }
+  return sh;
+}
+
+function _authNormEmail(email) {
+  return String(email || '').trim().toLowerCase();
+}
+
+function _authBool(v, fallback) {
+  if (v === true || v === false) return v;
+  var s = String(v == null ? '' : v).trim().toLowerCase();
+  if (s === 'true' || s === '1' || s === 'yes' || s === 'y') return true;
+  if (s === 'false' || s === '0' || s === 'no' || s === 'n') return false;
+  return fallback;
+}
+
+function _authRowToUser(row, header) {
+  function col(name) {
+    var i, n = String(name).toLowerCase();
+    for (i = 0; i < header.length; i++) {
+      if (String(header[i] || '').trim().toLowerCase() === n) return i;
+    }
+    return -1;
+  }
+  function cell(name) {
+    var i = col(name);
+    return i >= 0 ? row[i] : '';
+  }
+  var email = _authNormEmail(cell('Email'));
+  if (!email) return null;
+  var role = String(cell('Role') || 'agent').trim().toLowerCase() || 'agent';
+  var isAdmin = role === 'admin';
+  var isManager = role === 'manager';
+  return {
+    email: email,
+    name: String(cell('Name') || email.split('@')[0]),
+    role: role,
+    passwordHash: String(cell('PasswordHash') || '').trim(),
+    canRefund: isAdmin || isManager ? true : _authBool(cell('CanRefund'), true),
+    canDispatch: isAdmin || isManager ? true : _authBool(cell('CanDispatch'), true),
+    canViewRefunds: isAdmin || isManager ? true : _authBool(cell('CanViewRefunds'), false),
+    canViewMoria: isAdmin || isManager ? true : _authBool(cell('CanViewMoria'), false),
+    canManageAccounts: isAdmin || isManager ? true : _authBool(cell('CanManageAccounts'), false),
+    teamId: String(cell('TeamId') || ''),
+    teamName: String(cell('TeamName') || ''),
+    managerEmail: _authNormEmail(cell('ManagerEmail')),
+    dept: String(cell('Dept') || ''),
+    photoDataUrl: '',
+    updatedAt: String(cell('UpdatedAt') || ''),
+    updatedBy: String(cell('UpdatedBy') || '')
+  };
+}
+
+function _authLoadAll() {
+  var sh = _authSheet();
+  var last = sh.getLastRow();
+  var lastCol = Math.max(sh.getLastColumn(), AUTH_HEADERS.length);
+  if (last < 2) return { header: AUTH_HEADERS, users: [], index: {} };
+  var values = sh.getRange(1, 1, last, lastCol).getValues();
+  var header = values[0];
+  var users = [];
+  var index = {};
+  var r;
+  for (r = 1; r < values.length; r++) {
+    var u = _authRowToUser(values[r], header);
+    if (!u) continue;
+    users.push(u);
+    index[u.email] = r + 1; // 1-based sheet row
+  }
+  return { header: header, users: users, index: index, sheet: sh };
+}
+
+function _authUserToLine(u, header, width) {
+  var line = [];
+  var i;
+  for (i = 0; i < width; i++) line.push('');
+  function set(name, val) {
+    var i, n = String(name).toLowerCase();
+    for (i = 0; i < header.length; i++) {
+      if (String(header[i] || '').trim().toLowerCase() === n) {
+        line[i] = val;
+        return;
+      }
+    }
+  }
+  set('Email', u.email || '');
+  set('Name', u.name || '');
+  set('Role', u.role || 'agent');
+  set('PasswordHash', u.passwordHash || '');
+  set('CanRefund', u.canRefund === false ? 'false' : 'true');
+  set('CanDispatch', u.canDispatch === false ? 'false' : 'true');
+  set('CanViewRefunds', u.canViewRefunds ? 'true' : 'false');
+  set('CanViewMoria', u.canViewMoria ? 'true' : 'false');
+  set('CanManageAccounts', u.canManageAccounts ? 'true' : 'false');
+  set('TeamId', u.teamId || '');
+  set('TeamName', u.teamName || '');
+  set('ManagerEmail', u.managerEmail || '');
+  set('Dept', u.dept || '');
+  set('UpdatedAt', u.updatedAt || new Date().toISOString());
+  set('UpdatedBy', u.updatedBy || '');
+  return line;
+}
+
+function _authPublicUser(u) {
+  if (!u) return null;
+  return {
+    email: u.email,
+    name: u.name,
+    role: u.role,
+    canRefund: !!u.canRefund,
+    canDispatch: !!u.canDispatch,
+    canViewRefunds: !!u.canViewRefunds,
+    canViewMoria: !!u.canViewMoria,
+    canManageAccounts: !!u.canManageAccounts,
+    teamId: u.teamId || '',
+    teamName: u.teamName || '',
+    managerEmail: u.managerEmail || '',
+    dept: u.dept || '',
+    photoDataUrl: '',
+    updatedAt: u.updatedAt || ''
+  };
+}
+
+function _authRequireAdmin(body) {
+  var email = _authNormEmail(body && body.adminEmail);
+  var hash = String((body && body.adminPasswordHash) || '').trim();
+  if (!email || !hash) return { ok: false, message: 'Admin auth required.' };
+  var all = _authLoadAll();
+  var u = null;
+  var i;
+  for (i = 0; i < all.users.length; i++) {
+    if (all.users[i].email === email) { u = all.users[i]; break; }
+  }
+  if (!u) return { ok: false, message: 'Admin account not found in shared AuthUsers.' };
+  if (u.role !== 'admin') return { ok: false, message: 'Admin only.' };
+  if (u.passwordHash !== hash) return { ok: false, message: 'Admin password incorrect.' };
+  return { ok: true, admin: u, all: all };
+}
+
+function authVerify_(body) {
+  var email = _authNormEmail(body.email);
+  var hash = String(body.passwordHash || '').trim();
+  if (!email) return _json({ ok: false, message: 'Email is required.' });
+  if (!hash) return _json({ ok: false, message: 'Password is required.' });
+  var all = _authLoadAll();
+  var u = null;
+  var i;
+  for (i = 0; i < all.users.length; i++) {
+    if (all.users[i].email === email) { u = all.users[i]; break; }
+  }
+  if (!u) {
+    return _json({
+      ok: false,
+      code: 'NO_ACCOUNT',
+      message: 'No shared account for this email. Use Create Account once, or ask admin to create/reset it.'
+    });
+  }
+  if (!u.passwordHash || u.passwordHash !== hash) {
+    return _json({ ok: false, code: 'BAD_PASSWORD', message: 'Incorrect password.' });
+  }
+  return _json({ ok: true, user: _authPublicUser(u), shared: true });
+}
+
+function authUpsert_(body) {
+  // Create/update self (sign-up) or admin upsert
+  var email = _authNormEmail(body.email);
+  var hash = String(body.passwordHash || '').trim();
+  if (!email) return _json({ ok: false, message: 'Email is required.' });
+  if (!hash || hash.length < 40) return _json({ ok: false, message: 'Password hash missing.' });
+  if (email.indexOf('@flomattress.com') < 0) {
+    return _json({ ok: false, message: 'Use your @flomattress.com work email.' });
+  }
+
+  var all = _authLoadAll();
+  var existing = null;
+  var i;
+  for (i = 0; i < all.users.length; i++) {
+    if (all.users[i].email === email) { existing = all.users[i]; break; }
+  }
+
+  var isAdminCall = false;
+  if (body.adminEmail && body.adminPasswordHash) {
+    var gate = _authRequireAdmin(body);
+    if (!gate.ok) return _json(gate);
+    isAdminCall = true;
+    all = gate.all;
+  }
+
+  if (existing && !isAdminCall && body.mode === 'signup') {
+    return _json({ ok: false, code: 'EXISTS', message: 'Account already exists. Sign in instead.' });
+  }
+
+  var role = String(body.role || (existing && existing.role) || 'agent').toLowerCase();
+  if (!isAdminCall) {
+    // self sign-up cannot self-promote
+    role = existing ? existing.role : 'agent';
+    if (role !== 'admin' && role !== 'manager') role = 'agent';
+  }
+
+  var u = {
+    email: email,
+    name: String(body.name || (existing && existing.name) || email.split('@')[0]).trim(),
+    role: role,
+    passwordHash: hash,
+    canRefund: body.canRefund != null ? !!body.canRefund : (existing ? existing.canRefund : true),
+    canDispatch: body.canDispatch != null ? !!body.canDispatch : (existing ? existing.canDispatch : true),
+    canViewRefunds: body.canViewRefunds != null ? !!body.canViewRefunds : (existing ? existing.canViewRefunds : false),
+    canViewMoria: body.canViewMoria != null ? !!body.canViewMoria : (existing ? existing.canViewMoria : false),
+    canManageAccounts: body.canManageAccounts != null ? !!body.canManageAccounts : (existing ? existing.canManageAccounts : false),
+    teamId: body.teamId != null ? String(body.teamId) : (existing ? existing.teamId : ''),
+    teamName: body.teamName != null ? String(body.teamName) : (existing ? existing.teamName : ''),
+    managerEmail: body.managerEmail != null ? _authNormEmail(body.managerEmail) : (existing ? existing.managerEmail : ''),
+    dept: body.dept != null ? String(body.dept) : (existing ? existing.dept : ''),
+    updatedAt: new Date().toISOString(),
+    updatedBy: isAdminCall ? _authNormEmail(body.adminEmail) : email
+  };
+  if (u.role === 'admin' || u.role === 'manager') {
+    u.canRefund = u.canDispatch = u.canViewRefunds = u.canViewMoria = u.canManageAccounts = true;
+  }
+
+  var sh = all.sheet || _authSheet();
+  var header = all.header && all.header.length ? all.header : AUTH_HEADERS;
+  var width = Math.max(header.length, AUTH_HEADERS.length);
+  var line = _authUserToLine(u, header, width);
+  var rowNum = all.index[email];
+  if (rowNum) {
+    sh.getRange(rowNum, 1, rowNum, width).setValues([line]);
+  } else {
+    sh.appendRow(line);
+  }
+  return _json({ ok: true, user: _authPublicUser(u), shared: true, created: !existing });
+}
+
+function authReset_(body) {
+  var gate = _authRequireAdmin(body);
+  if (!gate.ok) {
+    // Bootstrap: if AuthUsers empty, allow first admin seed with known bootstrap flag
+    var all0 = _authLoadAll();
+    if (all0.users.length === 0 && body.bootstrapAdmin === true) {
+      // fall through as bootstrap create
+      body.role = 'admin';
+      body.mode = 'signup';
+      return authUpsert_(body);
+    }
+    return _json(gate);
+  }
+  var email = _authNormEmail(body.email);
+  var hash = String(body.passwordHash || '').trim();
+  if (!email) return _json({ ok: false, message: 'Email required.' });
+  if (!hash || hash.length < 40) return _json({ ok: false, message: 'Password hash required.' });
+
+  var all = gate.all;
+  var existing = null;
+  var i;
+  for (i = 0; i < all.users.length; i++) {
+    if (all.users[i].email === email) { existing = all.users[i]; break; }
+  }
+  var u = existing || {
+    email: email,
+    name: String(body.name || email.split('@')[0]),
+    role: String(body.role || 'agent').toLowerCase(),
+    canRefund: true,
+    canDispatch: true,
+    canViewRefunds: false,
+    canViewMoria: false,
+    canManageAccounts: false,
+    teamId: '', teamName: '', managerEmail: '', dept: String(body.dept || '')
+  };
+  u.passwordHash = hash;
+  u.updatedAt = new Date().toISOString();
+  u.updatedBy = gate.admin.email;
+  if (body.name) u.name = String(body.name).trim();
+  if (body.role && (body.role === 'admin' || body.role === 'manager' || body.role === 'agent')) {
+    u.role = body.role;
+  }
+  if (u.role === 'admin' || u.role === 'manager') {
+    u.canRefund = u.canDispatch = u.canViewRefunds = u.canViewMoria = u.canManageAccounts = true;
+  }
+
+  var sh = all.sheet || _authSheet();
+  var header = all.header && all.header.length ? all.header : AUTH_HEADERS;
+  var width = Math.max(header.length, AUTH_HEADERS.length);
+  var line = _authUserToLine(u, header, width);
+  var rowNum = all.index[email];
+  if (rowNum) sh.getRange(rowNum, 1, rowNum, width).setValues([line]);
+  else sh.appendRow(line);
+  return _json({
+    ok: true,
+    email: email,
+    created: !existing,
+    shared: true,
+    message: existing ? 'Password updated in shared AuthUsers.' : 'Account created in shared AuthUsers.'
+  });
+}
+
+function authList_(body) {
+  var gate = _authRequireAdmin(body);
+  if (!gate.ok) return _json(gate);
+  var users = gate.all.users.map(_authPublicUser);
+  return _json({ ok: true, users: users, shared: true, count: users.length });
+}
+
+function authDelete_(body) {
+  var gate = _authRequireAdmin(body);
+  if (!gate.ok) return _json(gate);
+  var email = _authNormEmail(body.email);
+  if (!email) return _json({ ok: false, message: 'Email required.' });
+  if (email === gate.admin.email) return _json({ ok: false, message: 'Cannot delete your own account.' });
+  var rowNum = gate.all.index[email];
+  if (!rowNum) return _json({ ok: false, message: 'User not found.' });
+  (gate.all.sheet || _authSheet()).deleteRow(rowNum);
+  return _json({ ok: true, email: email, shared: true });
+}
