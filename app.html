@@ -1663,19 +1663,19 @@
           <div id="homePair" aria-label="Pending requests">
             <button type="button" class="home-glass refund" id="homeCardRefund" data-go="refunds">
               <div>
-                <div class="hg-kicker">Pending</div>
+                <div class="hg-kicker">Your requests</div>
                 <div class="hg-count" id="homeRefundCount">0</div>
                 <div class="hg-title">Refunds</div>
-                <div class="hg-sub">Requests you raised still open</div>
+                <div class="hg-sub" id="homeRefundSub">Requests you raised still open</div>
               </div>
               <div class="hg-foot">Open →</div>
             </button>
             <button type="button" class="home-glass dispatch" id="homeCardDispatch" data-go="dispatch">
               <div>
-                <div class="hg-kicker">Pending</div>
+                <div class="hg-kicker">Your requests</div>
                 <div class="hg-count" id="homeDispatchCount">0</div>
                 <div class="hg-title">Dispatches</div>
-                <div class="hg-sub">SOIC / dispatch work still open</div>
+                <div class="hg-sub" id="homeDispatchSub">SOIC / dispatch work still open</div>
               </div>
               <div class="hg-foot">Open →</div>
             </button>
@@ -2452,6 +2452,14 @@
       setCheckResult(targetEl, 'free', 'Not on any worksheet/list — <strong>' + esc(itemCode) + '</strong> can be submitted.');
       return { ok: true, reason: 'free', itemCode };
     }
+    function fmtWhen(raw) {
+      if (!raw) return '—';
+      const d = new Date(raw);
+      if (isNaN(d.getTime())) return String(raw);
+      return d.toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true,
+      });
+    }
     function statusLabel(raw) {
       const s = String(raw || '').trim();
       if (!s || s === '(blank)') return 'No update';
@@ -2872,7 +2880,7 @@ function renderRefunds() {
           ? 'st-refunded' : 'st-refund-pending';
         const canMark = !String(st).toLowerCase().includes('refunded') || String(st).toLowerCase().includes('not marked');
         return `<tr>
-          <td class="text-xs muted">${esc(r.timestamp||'')}</td>
+          <td class="text-xs muted">${esc(fmtWhen(r.timestamp))}</td>
           <td class="font-mono font-bold">#${esc(r.orderId)}</td>
           <td>${esc(r.email)}</td>
           <td>${inr(r.amount)}</td>
@@ -4299,6 +4307,8 @@ function renderRefunds() {
 
       renderAll();
       try { paintHomePair(); setMithrilFirstName(); } catch (e) {}
+      // shared request list: makes Pending correct on any device/origin
+      Promise.resolve().then(() => hydrateRequestsFromSheet()).catch(() => {});
       // hydrate desk data without blocking first paint
       Promise.resolve().then(async () => {
         try {
@@ -4318,6 +4328,78 @@ function renderRefunds() {
       const open = sessionStorage.getItem('floto_open_view');
       if (open) { sessionStorage.removeItem('floto_open_view'); showView(open); }
       else { showView('overview'); }
+    }
+
+
+    /* Pull the shared request list so counts work on any browser/origin.
+       Rows live in the refund sheet; localStorage is only this device. */
+    async function hydrateRequestsFromSheet() {
+      const gas = (typeof GAS_URL === 'function' ? GAS_URL() : '') || DEFAULT_GAS_URL || '';
+      if (!gas) return;
+      const call = async (payload, ms) => {
+        try {
+          const res = await Promise.race([
+            fetch(gas, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload),
+              redirect: 'follow',
+            }),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms)),
+          ]);
+          const txt = await res.text();
+          return JSON.parse(txt);
+        } catch (e) { return null; }
+      };
+
+      const norm = (v) => String(v == null ? '' : v).replace(/[^0-9]/g, '').slice(-6);
+
+      // ---- refunds ----
+      try {
+        const r = await call({ action: 'listRefunds' }, 9000);
+        if (r && r.ok && Array.isArray(r.rows)) {
+          const seen = new Set((refunds || []).map((x) => norm(x.orderId)).filter(Boolean));
+          let added = 0;
+          r.rows.forEach((row) => {
+            const id = norm(row.orderId);
+            if (!id || seen.has(id)) return;
+            seen.add(id);
+            refunds.push({
+              timestamp: row.timestamp || '',
+              orderId: id,
+              email: String(row.email || '').toLowerCase(),
+              agentName: row.agentName || '',
+              amount: Number(row.amount) || 0,
+              stage: row.stage || 'Verified',
+              status: row.status || 'Pending',
+              note: row.note || '',
+            });
+            added++;
+          });
+          if (added) {
+            saveLS(LS_REFUND, refunds);
+            try { renderAll(); } catch (e) {}
+            try { paintHomePair(); } catch (e) {}
+          }
+        }
+      } catch (e) { console.warn('refund hydrate', e); }
+
+      // ---- dispatch snapshot refresh (sheet tab is read through the static file) ----
+      try {
+        if (!dispatches || !dispatches.length) {
+          const seed = await (await fetch('/data/dispatch_entries.json?t=' + Date.now())).json();
+          const rows = (seed.entries || []).map((e) => ({
+            ...e,
+            strikeStatus: e.strikeStatus === '(blank)' ? '' : (e.strikeStatus || ''),
+          }));
+          if (rows.length) {
+            dispatches = rows;
+            saveLS(LS_DISPATCH, dispatches);
+            try { renderAll(); } catch (e) {}
+            try { paintHomePair(); } catch (e) {}
+          }
+        }
+      } catch (e) { console.warn('dispatch hydrate', e); }
     }
 
     function applyUiTheme(mode) {
@@ -4471,12 +4553,45 @@ function renderRefunds() {
     function paintHomePair() {
       const rc = document.getElementById('homeRefundCount');
       const dc = document.getElementById('homeDispatchCount');
-      const pr = document.getElementById('pillRefund');
-      const pd = document.getElementById('pillDispatch');
-      if (rc && pr) rc.textContent = (pr.textContent || '0').trim() || '0';
-      if (dc && pd) dc.textContent = (pd.textContent || '0').trim() || '0';
-      const more = document.getElementById('homeMore');
-      if (more) more.innerHTML = '';
+      const rSub = document.getElementById('homeRefundSub');
+      const dSub = document.getElementById('homeDispatchSub');
+      const me = String((user && user.email) || '').toLowerCase();
+
+      // In flight until the gateway finished it. "Refunded but not marked"
+      // and "initiated" still need someone to close the loop.
+      const refundOpen = (r) => {
+        const label = String(moneyStatusLabel(r.status) || '').toLowerCase();
+        if (!label || label === 'no update') return true;
+        if (label.includes('not marked')) return true;
+        if (label.includes('processed') || label.includes('completed') || label.includes('done')) return false;
+        if (label === 'refunded') return false;
+        return true;
+      };
+      const dispatchOpen = (d) => {
+        const st = String(statusLabel(d.strikeStatus) || '').toLowerCase();
+        if (!st || st === 'no update') return true;
+        if (st.includes('shipped') || st.includes('delivered')) return false;
+        if (st.includes('consolidated')) return false;
+        return st.includes('pending') || st.includes('hold') || st.includes('priority');
+      };
+
+      const mineR = (refunds || []).filter((r) => String(r.email || '').toLowerCase() === me);
+      const mineD = (dispatches || []).filter((d) => String(d.email || '').toLowerCase() === me);
+      const openR = mineR.filter(refundOpen).length;
+      const openD = mineD.filter(dispatchOpen).length;
+
+      if (rc) rc.textContent = String(mineR.length);
+      if (dc) dc.textContent = String(mineD.length);
+      if (rSub) {
+        rSub.textContent = mineR.length
+          ? (openR + ' still open · you raised ' + mineR.length)
+          : 'None raised yet · open to add';
+      }
+      if (dSub) {
+        dSub.textContent = mineD.length
+          ? (openD + ' still open · you raised ' + mineD.length)
+          : 'None raised yet · open to add';
+      }
     }
 
     /* refund period filter */
