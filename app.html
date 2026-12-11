@@ -2352,7 +2352,7 @@ function renderRefunds() {
             if (pw == null) return;
             const res = await FlotoAuth.adminResetPassword(email, pw);
             if (!res.ok) alert(res.error || 'Reset failed');
-            else alert('Password reset for ' + email + '.\nThey must use this password on the same browser where their account lives.\nNew password: ' + pw);
+            else alert((res.message || ('Password reset for ' + email)) + '\n\nNew password: ' + pw + '\n\nImportant: they must sign in on THIS same browser/device. Passwords do not sync to their phone automatically.');
             return;
           }
           const b = e.target.closest('[data-del]');

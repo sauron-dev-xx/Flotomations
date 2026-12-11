@@ -5,6 +5,7 @@
   const STORAGE_KEY = 'flotomations_auth_v1';
   const SESSION_KEY = 'flotomations_session_v1';
   const ROSTER_URL = '/data/agents.json';
+  const DEFAULT_SEED_PASSWORD = 'Flotomations@2026';
 
   function loadStore() {
     try {
@@ -192,16 +193,60 @@
     if (!e) return { ok: false, error: 'Email is required.' };
     if (!password) return { ok: false, error: 'Password is required.' };
     const store = loadStore();
-    const user = store.users[e];
+    let user = store.users[e];
+    const hash = await sha256(password);
+    const seedHash = await sha256(DEFAULT_SEED_PASSWORD);
+
+    // Accounts are stored in THIS browser only (localStorage). A password set
+    // on a laptop does not exist on a phone until that browser has an account.
     if (!user) {
+      const agent = await findAgent(e);
+      if (!agent) {
+        return {
+          ok: false,
+          error:
+            'No access for this email — it is not on the productivity roster. Ask admin to add you, then sign in.',
+        };
+      }
+      // First login on this device: default seed password provisions the account.
+      if (hash === seedHash) {
+        user = {
+          email: e,
+          name: agent.name || e.split('@')[0],
+          role: 'agent',
+          canRefund: true,
+          canDispatch: true,
+          canViewRefunds: false,
+          canViewMoria: false,
+          canManageAccounts: false,
+          passwordHash: seedHash,
+          photoDataUrl: '',
+          dept: agent.dept || '',
+          createdAt: new Date().toISOString(),
+          provisionedOnLogin: true,
+        };
+        store.users[e] = user;
+        saveStore(store);
+      } else {
+        return {
+          ok: false,
+          error:
+            'No account on THIS device yet (passwords do not sync across phones/laptops). ' +
+            'First login here uses the default password Flotomations@2026 — then change it under profile. ' +
+            'If that is rejected, the password you typed is wrong for an existing account on this device.',
+        };
+      }
+    }
+
+    if (hash !== user.passwordHash) {
+      // Wrong password on an account that DOES exist here
+      const maybeSeed = hash === seedHash;
       return {
         ok: false,
-        error: 'No account for this email. Use Create Account (work email on roster) or ask admin.',
+        error: maybeSeed
+          ? 'Incorrect password. This device already has an account with a different password (not the default). Use that password, or ask admin to Reset password on Admin → Directory (on this same browser).'
+          : 'Incorrect password. Try again, or ask admin to Reset password on the Admin page (must be done on this browser).',
       };
-    }
-    const hash = await sha256(password);
-    if (hash !== user.passwordHash) {
-      return { ok: false, error: 'Incorrect password.' };
     }
     user.lastLoginAt = new Date().toISOString();
     store.users[e] = user;
@@ -402,14 +447,41 @@
       return { ok: false, error: 'Password must be at least 8 characters.' };
     }
     const store = loadStore();
-    const u = store.users[e];
-    if (!u) return { ok: false, error: 'User not found on this browser. They must sign in once here, or create the account first.' };
+    let u = store.users[e];
+    let created = false;
+    if (!u) {
+      // Create the account on THIS browser so reset actually works before first login
+      const agent = await findAgent(e);
+      u = {
+        email: e,
+        name: (agent && agent.name) || e.split('@')[0],
+        role: 'agent',
+        canRefund: true,
+        canDispatch: true,
+        canViewRefunds: false,
+        canViewMoria: false,
+        canManageAccounts: false,
+        passwordHash: '',
+        photoDataUrl: '',
+        dept: (agent && agent.dept) || '',
+        createdAt: new Date().toISOString(),
+        createdByAdminReset: true,
+      };
+      created = true;
+    }
     u.passwordHash = await sha256(String(newPassword));
     u.passwordResetAt = new Date().toISOString();
     u.passwordResetBy = me.email;
     store.users[e] = u;
     saveStore(store);
-    return { ok: true, email: e };
+    return {
+      ok: true,
+      email: e,
+      created,
+      message: created
+        ? 'Account created on this browser and password set. They must sign in on THIS same browser/device with the new password (accounts do not sync across devices).'
+        : 'Password updated on this browser. They must use it on this same device/browser.',
+    };
   }
 
   async function updateProfile({ name, photoDataUrl, password }) {
@@ -466,6 +538,6 @@
     updateProfile,
     fileToDataUrl,
     getSession,
-    DEFAULT_SEED_PASSWORD: 'Flotomations@2026',
+    DEFAULT_SEED_PASSWORD,
   };
 })(window);
