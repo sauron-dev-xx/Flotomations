@@ -1420,6 +1420,14 @@
       overflow: auto !important;
     }
 
+  
+    body.ui-mithril.light .inline-flex.border-white\/10 {
+      border-color: rgba(0,0,0,.08) !important;
+      background: rgba(0,0,0,.04) !important;
+      color: #111 !important;
+    }
+    body.ui-mithril.light .inline-flex .text-white { color: #111 !important; }
+
   </style>
 </head>
 <body class="page-theme-overview min-h-screen ui-mithril">
@@ -2742,20 +2750,10 @@ function renderRefunds() {
     let refundPipeData = null;
 
     function chip(label, count, tone) {
-      const tones = {
-        blue: 'bg-sky-50 border-sky-200 text-sky-900',
-        green: 'bg-emerald-50 border-emerald-200 text-emerald-900',
-        amber: 'bg-amber-50 border-amber-200 text-amber-900',
-        red: 'bg-rose-50 border-rose-200 text-rose-900',
-        purple: 'bg-violet-50 border-violet-200 text-violet-900',
-        slate: 'bg-slate-50 border-slate-200 text-slate-800',
-        yellow: 'bg-yellow-50 border-yellow-200 text-yellow-900',
-      };
-      const t = tones[tone] || tones.slate;
-      return `<div class="rounded-xl border px-3 py-2 ${t}">
-        <p class="text-[10px] font-bold uppercase tracking-wide opacity-70">${esc(label)}</p>
-        <p class="text-xl font-extrabold leading-tight mt-0.5">${esc(count ?? '—')}</p>
-      </div>`;
+      const val = (count == null || count === '') ? '—' : count;
+      return `<span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-semibold text-slate-100 backdrop-blur-sm">` +
+        `<span class="opacity-60 uppercase tracking-wide">${esc(label)}</span>` +
+        `<span class="text-white font-bold">${esc(val)}</span></span>`;
     }
     function miniChip(label, count) {
       return `<span class="inline-flex items-center gap-2 rounded-lg shell rounded-2xl px-2.5 py-1.5 text-xs font-semibold">
