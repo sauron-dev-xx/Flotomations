@@ -4,5 +4,5 @@
   "dispatch_sheet_id": "1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI",
   "dispatch_sheet_url": "https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954",
   "gas_web_app_url": "https://script.google.com/macros/s/AKfycbw4pGXiN9BCBte8ZE7kMMYFj3JC4gcHRSSSHpO6tEd-kE4HIAwXxuYQovzcX/exec",
-  "note": "One Apps Script Web App URL links BOTH refund and dispatch sheets, plus shared lounge/tasks. Redeploy tools/flotomations_sheets_backend.gs when backend actions change."
+  "note": "Web app must be Deployed with access Anyone + URL ending /exec. If agents see Failed to fetch, redeploy New version and replace gas_web_app_url."
 }
