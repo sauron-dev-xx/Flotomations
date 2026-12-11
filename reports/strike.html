@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flotomations // Strike Report</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="/js/auth.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f7fafc; color: #0f172a; }
+    .glass {
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(148,163,184,.35);
+      border-radius: 1.25rem;
+      box-shadow: 0 18px 40px -28px rgba(15,23,42,.35);
+      backdrop-filter: blur(14px);
+    }
+    .reveal { opacity: 0; transform: translateY(16px); transition: .55s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <a href="/app.html" class="text-sm font-semibold text-blue-600">← Console</a>
+      <h1 class="text-sm sm:text-base font-bold">Strike report</h1>
+    </div>
+    <button id="signOutBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-white">Sign out</button>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-5">
+    <p class="text-sm text-slate-500 reveal">Palantir strike feed snapshot — escalations raised onto the bulk sheet. Card-level only for now.</p>
+    <section id="kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3"></section>
+    <section class="glass p-5 reveal">
+      <h2 class="text-sm font-bold mb-3">Recent raises</h2>
+      <div id="recent" class="space-y-2 text-sm"></div>
+    </section>
+    <section class="glass p-5 reveal">
+      <h2 class="text-sm font-bold mb-3">State keys</h2>
+      <pre id="state" class="text-xs overflow-auto max-h-80 bg-slate-50 border border-slate-200 rounded-xl p-3"></pre>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    function reveal() {
+      const io = new IntersectionObserver((ents) => ents.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: 0.1 });
+      document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    }
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));}
+
+    async function boot() {
+      const u = await FlotoAuth.requireAuth({ next: '/reports/strike.html' });
+      if (!u) return;
+      document.getElementById('signOutBtn').onclick = async () => { await FlotoAuth.signOut(); location.href='/'; };
+
+      const data = await (await fetch('/data/strike_report.json?t=' + Date.now())).json();
+      const raised = data.raised_count || (data.recent || []).length || 0;
+      const state = data.state || {};
+      const kpis = [
+        { label: 'Raised on sheet', value: raised },
+        { label: 'Snapshot', value: data.updated_at ? new Date(data.updated_at).toLocaleDateString() : '—' },
+        { label: 'Source', value: data.source || 'ledger' },
+        { label: 'State fields', value: Object.keys(state).length },
+      ];
+      document.getElementById('kpi').innerHTML = kpis.map(k => `
+        <article class="glass p-4 reveal">
+          <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">${esc(k.label)}</p>
+          <p class="text-2xl font-extrabold mt-1 text-slate-900">${esc(k.value)}</p>
+        </article>`).join('');
+
+      const recent = data.recent || [];
+      document.getElementById('recent').innerHTML = recent.length ? recent.slice().reverse().map(r => {
+        if (typeof r !== 'object' || !r) return `<div class="border border-slate-200 rounded-xl px-3 py-2">${esc(r)}</div>`;
+        const title = r.customer || r.order_id || r.soic || r.email || r.id || 'Case';
+        const detail = r.reason || r.status || r.source || '';
+        const when = r.at || r.created_at || r.date || '';
+        return `<div class="border border-slate-200 rounded-xl px-3 py-2 flex justify-between gap-3">
+          <div><p class="font-semibold">${esc(title)}</p><p class="text-xs text-slate-500">${esc(detail)}</p></div>
+          <span class="text-[11px] text-slate-400 shrink-0">${esc(when)}</span>
+        </div>`;
+      }).join('') : '<p class="text-slate-500">No recent feed rows in snapshot.</p>';
+
+      document.getElementById('state').textContent = JSON.stringify(state, null, 2);
+      reveal();
+    }
+    boot();
+  })();
+  </script>
+</body>
+</html>

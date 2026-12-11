@@ -1,6 +1,4 @@
 {
-  "version": 2,
-  "name": "flotomations",
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [

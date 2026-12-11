@@ -1,0 +1,1207 @@
+{
+  "updated_at": "2026-12-11T09:04:41+05:30",
+  "source": "Anduril people_directory / productivity roster",
+  "count": 150,
+  "agents": [
+    {
+      "name": "Tejal",
+      "email": "escalations@flomattress.com",
+      "dept": "Escalations",
+      "knowlarity_name": "Tejal Keni",
+      "konnect_name": "Tejal",
+      "flobridge_name": "tejal"
+    },
+    {
+      "name": "Tejal",
+      "email": "tejal.keni@flomattress.com",
+      "dept": "Escalations",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Bhargav",
+      "email": "bhargav.vyas@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Sarthak",
+      "email": "sarthak.deshmukh@flomattress.com",
+      "dept": "Returns",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Sarthak",
+      "email": "returns.refunds@flomattress.com",
+      "dept": "Returns",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Aakash",
+      "email": "aakash.wagh@flomattress.com",
+      "dept": "Returns Escalations",
+      "knowlarity_name": "Aakash Wagh",
+      "konnect_name": "",
+      "flobridge_name": "aakash wagh"
+    },
+    {
+      "name": "Momin",
+      "email": "momin.shaikh@flomattress.com",
+      "dept": "Delivery / RTO",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Karan",
+      "email": "karan@flomattress.com",
+      "dept": "Social Media",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Fahim",
+      "email": "fahim.sayyed@flomattress.com",
+      "dept": "QC",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Fahim",
+      "email": "cs.qc@flomattress.com",
+      "dept": "QC",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Joseph",
+      "email": "joseph.pinto@flomattress.com",
+      "dept": "CSAT",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Heth",
+      "email": "heth.kansara@flomattress.com",
+      "dept": "Availability / Cancellations",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Mansi",
+      "email": "mansi.revagade@flomattress.com",
+      "dept": "Order Confirmation",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Sagar",
+      "email": "reviews3@flomattress.com",
+      "dept": "Reviews / Emails",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Zoya",
+      "email": "zoya@flomattress.com",
+      "dept": "QA",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Osama Ansari",
+      "email": "osama.ansari@flomattress.com",
+      "dept": "QA",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Varsh Mithrh",
+      "email": "varsh.mithrh@flomattress.com",
+      "dept": "Supply Chain",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Varsh Mithrh",
+      "email": "supply.chain@flomattress.com",
+      "dept": "Supply Chain",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Sandipan Ghosh",
+      "email": "people@flomattress.com",
+      "dept": "HR",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Finance (Dinesh)",
+      "email": "finance@flomattress.com",
+      "dept": "Finance",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Procurement (Adnan)",
+      "email": "procurement@flomattress.com",
+      "dept": "Procurement",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Recruitment (Sanchi)",
+      "email": "recruitment@flomattress.com",
+      "dept": "Recruitment",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Ajinkya Shewale",
+      "email": "ajinkya.shewale@flomattress.com",
+      "dept": "Operations",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Shahzad Chaudhary",
+      "email": "shahzad.chaudhary@flomattress.com",
+      "dept": "Operations",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Julius Dcruze",
+      "email": "julius.dcruze@flomattress.com",
+      "dept": "Social Media",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Samuel Dsouza",
+      "email": "samuel.dsouza@flomattress.com",
+      "dept": "Social Media",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Gaurav Zatakia",
+      "email": "gaurav.zatakia@flomattress.com",
+      "dept": "Founder & CEO",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Sonia Chavan",
+      "email": "sonia.chavan@flomattress.com",
+      "dept": "Operations",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Adnan Ansari",
+      "email": "adnan.ansari@flomattress.com",
+      "dept": "Procurement",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Rushikesh Biradar",
+      "email": "procurement.intern@flomattress.com",
+      "dept": "Procurement",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Rushikesh Biradar",
+      "email": "procurement1@flomattress.com",
+      "dept": "Procurement",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Supply Chain",
+      "email": "supply.chain1@flomattress.com",
+      "dept": "Supply Chain",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "HR",
+      "email": "hr@flomattress.com",
+      "dept": "HR",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Arbaz Aga",
+      "email": "arbaz.aga@flomattress.com",
+      "dept": "Operations",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Data Analyst",
+      "email": "data.analyst@flomattress.com",
+      "dept": "Data",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Dev",
+      "email": "dev@flomattress.com",
+      "dept": "Tech",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Logistics",
+      "email": "logistics2@flomattress.com",
+      "dept": "Logistics",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Quality Assurance",
+      "email": "quality.assurance1@flomattress.com",
+      "dept": "QA",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Asmita Pathkala",
+      "email": "asmita.pathkala@flomattress.com",
+      "dept": "Operations",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Web Developer",
+      "email": "web.developer1@flomattress.com",
+      "dept": "Tech",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Rakesh",
+      "email": "production.vasai1@flomattress.com",
+      "dept": "Production",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Production Vasai 2",
+      "email": "production.vasai2@flomattress.com",
+      "dept": "Production",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Business Development",
+      "email": "business.development@flomattress.com",
+      "dept": "BD",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Returns Accounts",
+      "email": "returns.accounts@flomattress.com",
+      "dept": "Returns",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "CS Management",
+      "email": "cs-management@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Quality Assurance",
+      "email": "quality.assurance@flomattress.com",
+      "dept": "QA",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Logistics",
+      "email": "logistics@flomattress.com",
+      "dept": "Logistics",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Production Vasai",
+      "email": "production.vasai@flomattress.com",
+      "dept": "Production",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Juzer Fida Hussain Natalwala",
+      "email": "inward@flomattress.com",
+      "dept": "Operations",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Ansari Mohammed Madni Rashid",
+      "email": "product.development1@flomattress.com",
+      "dept": "Operations",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Santosh Venkat Phad",
+      "email": "logistics1@flomattress.com",
+      "dept": "Operations",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Deepak Uttam Jadhav",
+      "email": "quality.control@flomattress.com",
+      "dept": "Operations",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Sumedh Kiran Jagtap",
+      "email": "product.development2@flomattress.com",
+      "dept": "Operations",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Aman Kahar",
+      "email": "ops.trainee@flomattress.com",
+      "dept": "Operations",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Lekha Shekhar Satare",
+      "email": "marketplaces1@flomattress.com",
+      "dept": "Marketplace",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Pawan Kumar Barnwal",
+      "email": "accounts1@flomattress.com",
+      "dept": "Accounts",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Dipika Dinesh Jadhav",
+      "email": "refunds@flomattress.com",
+      "dept": "Accounts",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Siddhesh Ashok Rane",
+      "email": "statutory.compliances@flomattress.com",
+      "dept": "Accounts",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Nayana Satish Shetty",
+      "email": "receivables@flomattress.com",
+      "dept": "Accounts",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Rohit Yadav",
+      "email": "accounts@flomattress.com",
+      "dept": "Accounts",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Amisha Borkar",
+      "email": "accounts.payable1@flomattress.com",
+      "dept": "Accounts",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Samir Tambe",
+      "email": "invoicing1@flomattress.com",
+      "dept": "Accounts",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Bhupesh Sahu",
+      "email": "customer.experience@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Pragati Kondiram Palvankar",
+      "email": "pragati.palvankar@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Divya Dilip Kadam",
+      "email": "divya.kadam@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Akshata Rupesh Jadhav",
+      "email": "akshata.kamble@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Yashraj Digamber Dalvi",
+      "email": "yashraj.dalvi@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Mustafa Juzer Natalwala",
+      "email": "mustafa.natalwala@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Arun Giri",
+      "email": "arun.giri@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Anam Jamaluddin Sayeed",
+      "email": "anam.sayyed@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Krupal Ravi Acharya",
+      "email": "krupal.acharya@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Rehnuma Bano Raeen",
+      "email": "rahnuma.raeen@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Nida Asif Shaikh",
+      "email": "nida.shaikh@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Pramod Kumar Gopal Verma",
+      "email": "pramod.kumar@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Falak Fatima Sayyed",
+      "email": "falak.jafri@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Mustafa Sham",
+      "email": "mustafa.sham@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Harsha Kumar Kourani",
+      "email": "harsha.kourani@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Mudassar Masroor Bagwan",
+      "email": "mudassar.bagwan@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Sanskruti Lambor",
+      "email": "sanskruti.lambor@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Obaidullah Sayed",
+      "email": "obaidullah.sayed@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Shruti Daniyal George",
+      "email": "shruti.george@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Yash Satya Lakshetty",
+      "email": "yash.lakshetty@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Tanmay Nandkumar Mane",
+      "email": "tanmay.mane@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Mohammad Imtiyaz Mohammad Hanif Siddiqui",
+      "email": "imtiyaz.siddique@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Amaan Aslam Khan",
+      "email": "aman.khan@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Nida Jalaluddin Ansari",
+      "email": "nida.ansari@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Aniket Jay Prakash Gupta",
+      "email": "aniket.gupta@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Arun Pramesh Jaiswar",
+      "email": "arun.jaiswar@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Diana John Dsouza",
+      "email": "diana.dsouza@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Sujal Maurya",
+      "email": "sujal.maurya@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Sargam Sah",
+      "email": "sargam.sah@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Vivek Yadav",
+      "email": "vivek.yadav@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Sarah Zameendar",
+      "email": "sarah.zamindar@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Rocky Mekwan",
+      "email": "rocky.mekwan@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Urvi Gajraj Yadav",
+      "email": "urvi.yadav1@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Sana Bano Waheed Ahmad Shah",
+      "email": "sana.shah@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Roshanara",
+      "email": "roshanara@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Tejal Keni",
+      "email": "rajshri.yadav@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Vinoj",
+      "email": "vinoj.kumar@flomattress.com",
+      "dept": "Customer Support",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Adnan Yunus Sayed",
+      "email": "marketing@flomattress.com",
+      "dept": "Marketing",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Haripriya Venugopal Nair",
+      "email": "influencer.marketing2@flomattress.com",
+      "dept": "Marketing",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Yashshree Sunil Kasare",
+      "email": "influencer.marketing@flomattress.com",
+      "dept": "Marketing",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Nikhil Salian",
+      "email": "influencer.marketing1@flomattress.com",
+      "dept": "Marketing",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Bhavya Harakchand Haria",
+      "email": "bhavya.haria@flomattress.com",
+      "dept": "Sales",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Sanjay Surwade",
+      "email": "admin@flomattress.com",
+      "dept": "HR",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Pradeep Pandey",
+      "email": "recruitment1@flomattress.com",
+      "dept": "HR",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Kashiram",
+      "email": "admin1@flomattress.com",
+      "dept": "HR",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Himanshu Govind Mishra",
+      "email": "web.developer@flomattress.com",
+      "dept": "Tech",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Anandhakrishanan Madhu Nair",
+      "email": "analyst.sc@flomattress.com",
+      "dept": "Tech",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Anas Khan",
+      "email": "web.developer2@flomattress.com",
+      "dept": "Tech",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Flomattress Com",
+      "email": "flomattress.com@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Intern2",
+      "email": "intern2@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Mahiboob Pawaskar",
+      "email": "mahiboob.pawaskar@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Logistics Intern",
+      "email": "logistics.intern@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Lekha Satare",
+      "email": "lekha.satare@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Operations Hyderabad",
+      "email": "operations.hyderabad@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Preethi Vishwanathan",
+      "email": "preethi.vishwanathan@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Community Engagement",
+      "email": "community.engagement@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Production Hyderabad",
+      "email": "production.hyderabad@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Production1",
+      "email": "production1@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Cs-Team-Flo-Mattress",
+      "email": "cs-team-flo-mattress@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Recruitment3",
+      "email": "recruitment3@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Marketplaces",
+      "email": "marketplaces@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Devesh Mahakal",
+      "email": "devesh.mahakal@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Arshi Khan",
+      "email": "arshi.khan@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Invoicing",
+      "email": "invoicing@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Production2",
+      "email": "production2@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Production Hyderabad1",
+      "email": "production.hyderabad1@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Product Development",
+      "email": "product.development@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Chahat Pandey",
+      "email": "chahat.pandey@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Amjad Qureshi1",
+      "email": "amjad.qureshi1@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Awaish Iqbal",
+      "email": "awaish.iqbal@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Shahbaz Khan",
+      "email": "shahbaz.khan@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Sahil Nayak",
+      "email": "sahil.nayak@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Reviews4",
+      "email": "reviews4@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Content Marketing",
+      "email": "content.marketing@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Procurement Intern",
+      "email": "procurement.intern@flomattress.com, supply.chain@flomattress.com, \r\n\tsupply.chain1@flomattress.com, shahzad.chaudhary@flomattress.com, \r\n\tajinkya.shewale@flomattress.com, production.vasai2@flomattress.com, \r\n\tprocurement1@flomattress.com, joseph.pinto@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Support",
+      "email": "support@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Kiran Lad",
+      "email": "kiran.lad@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Sakina Bhati",
+      "email": "sakina.bhati@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Almas Khan",
+      "email": "almas.khan@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Zubair Khan",
+      "email": "zubair.khan@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Returnsteam",
+      "email": "returnsteam@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Aaisha Shaikh",
+      "email": "aaisha.shaikh@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Huda Sayyed",
+      "email": "huda.sayyed@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Vaibhav Pathare",
+      "email": "vaibhav.pathare@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Supervisor Vasai",
+      "email": "supervisor.vasai@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Production Pune",
+      "email": "production.pune@flomattress.com",
+      "dept": "",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Reena Rodrigues",
+      "email": "reena.rodrigues1@flomattress.com",
+      "dept": "Social Media",
+      "knowlarity_name": "Reena Rodrigues",
+      "konnect_name": "Reena Rodrigues",
+      "flobridge_name": ""
+    },
+    {
+      "name": "Mahek Khan",
+      "email": "mahek.khan@flomattress.com",
+      "dept": "Social Media",
+      "knowlarity_name": "",
+      "konnect_name": "",
+      "flobridge_name": ""
+    }
+  ]
+}

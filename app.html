@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flotomations // Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="/js/auth.js"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+      colors: { flotoBlue: '#2563EB', flotoSky: '#38BDF8', flotoNeon: '#00E5FF' }
+    }}};
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #F8FBFF; color: #0F172A; }
+    .ambient {
+      background-image:
+        radial-gradient(at 12% 10%, rgba(56,189,248,.22) 0, transparent 50%),
+        radial-gradient(at 88% 12%, rgba(0,229,255,.14) 0, transparent 46%),
+        radial-gradient(at 70% 88%, rgba(37,99,235,.12) 0, transparent 50%),
+        linear-gradient(180deg,#fff,#F2F8FF 55%,#EBF5FF);
+    }
+    .glass {
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(255,255,255,.92);
+      border-radius: 1.5rem;
+      backdrop-filter: blur(18px) saturate(150%);
+      box-shadow: 0 24px 60px -18px rgba(15,23,42,.12), 0 0 0 1px rgba(56,189,248,.16);
+    }
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+    .reveal.in { opacity: 1; transform: none; }
+    .nav-btn.active { background: #fff; color: #2563EB; border-color: rgba(34,211,238,.7); box-shadow: 0 1px 2px rgba(15,23,42,.06); }
+    .tile { transition: transform .25s ease, box-shadow .25s ease; }
+    .tile:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 20px 40px -24px rgba(37,99,235,.45); }
+  </style>
+</head>
+<body class="ambient min-h-screen">
+  <div class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+    <header class="flex items-center justify-between gap-3">
+      <a href="/" class="inline-flex items-center gap-2.5 font-bold text-lg">
+        <span class="w-9 h-9 rounded-xl bg-white border border-sky-200 flex items-center justify-center shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 28 28" fill="none"><path d="M8.5 4.5C8.5 9.5 19.5 10.5 19.5 14C19.5 17.5 8.5 18.5 8.5 23.5" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round"/><path d="M19.5 4.5C19.5 9.5 8.5 10.5 8.5 14C8.5 17.5 19.5 18.5 19.5 23.5" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <span><span class="text-flotoBlue">FLO</span>tomations</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <span id="headerEmail" class="hidden sm:inline text-xs font-medium px-3 py-1 rounded-full bg-white/80 border border-sky-100 text-slate-600"></span>
+        <a id="adminLink" href="/admin.html" class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl bg-white border border-slate-200">Admin</a>
+        <button id="signOutBtn" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white border border-slate-200">Sign out</button>
+      </div>
+    </header>
+
+    <div class="grid lg:grid-cols-12 gap-5 items-start">
+      <aside class="lg:col-span-3 glass p-5 space-y-4 reveal">
+        <div class="flex items-center gap-3 pb-4 border-b border-slate-200/80">
+          <div id="avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-flotoBlue to-cyan-400 text-white font-bold text-sm flex items-center justify-center overflow-hidden shrink-0"></div>
+          <div class="min-w-0">
+            <p id="agentName" class="text-sm font-bold truncate">—</p>
+            <p id="agentEmail" class="text-xs text-slate-500 truncate">—</p>
+          </div>
+        </div>
+        <nav class="space-y-1.5 text-sm">
+          <button data-nav="home" class="nav-btn active w-full text-left px-3.5 py-2.5 rounded-xl font-semibold border border-transparent">Overview</button>
+          <a href="/refunds.html" class="block px-3.5 py-2.5 rounded-xl font-medium text-slate-600 hover:bg-white/70">Refund request</a>
+          <a href="/dispatch.html" class="block px-3.5 py-2.5 rounded-xl font-medium text-slate-600 hover:bg-white/70">Dispatch escalations</a>
+          <a href="/reports/bulk-refunds.html" class="block px-3.5 py-2.5 rounded-xl font-medium text-slate-600 hover:bg-white/70">Bulk refund cards</a>
+          <a href="/reports/strike.html" class="block px-3.5 py-2.5 rounded-xl font-medium text-slate-600 hover:bg-white/70">Strike report</a>
+          <a href="/admin.html" id="adminNav" class="hidden block px-3.5 py-2.5 rounded-xl font-medium text-slate-600 hover:bg-white/70">Accounts admin</a>
+        </nav>
+        <div class="pt-3 border-t border-slate-200/80 space-y-2">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Profile photo</label>
+          <input id="photoInput" type="file" accept="image/*" class="block w-full text-xs" />
+          <button id="savePhotoBtn" class="w-full text-xs font-semibold py-2 rounded-xl bg-flotoBlue text-white">Save photo</button>
+          <p id="photoMsg" class="text-[11px] text-slate-500"></p>
+        </div>
+      </aside>
+
+      <div class="lg:col-span-9 space-y-5">
+        <section class="glass p-6 reveal">
+          <p class="text-xs font-semibold uppercase tracking-wider text-flotoBlue">Operations console</p>
+          <h1 class="text-2xl font-bold mt-1">Welcome, <span id="welcomeName">agent</span></h1>
+          <p class="text-sm text-slate-500 mt-1">Refunds · dispatch · Palantir card views. Accounts are roster-gated.</p>
+        </section>
+
+        <section class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <a href="/refunds.html" class="glass p-5 tile reveal">
+            <p class="text-[11px] font-bold uppercase text-flotoBlue">Segment 01</p>
+            <h2 class="text-lg font-bold mt-1">Refund request</h2>
+            <p class="text-xs text-slate-500 mt-2">6-digit order form · Google Sheet source of truth · duplicate block</p>
+          </a>
+          <a href="/dispatch.html" class="glass p-5 tile reveal">
+            <p class="text-[11px] font-bold uppercase text-cyan-600">Segment 02</p>
+            <h2 class="text-lg font-bold mt-1">Dispatch escalations</h2>
+            <p class="text-xs text-slate-500 mt-2">Same sheet pattern — form lands when you share the page</p>
+          </a>
+          <a href="/reports/bulk-refunds.html" class="glass p-5 tile reveal">
+            <p class="text-[11px] font-bold uppercase text-indigo-600">Palantir</p>
+            <h2 class="text-lg font-bold mt-1">Bulk refund cards</h2>
+            <p class="text-xs text-slate-500 mt-2">Verified / ready / blocked metrics — cards only</p>
+          </a>
+          <a href="/reports/strike.html" class="glass p-5 tile reveal">
+            <p class="text-[11px] font-bold uppercase text-rose-600">Palantir</p>
+            <h2 class="text-lg font-bold mt-1">Strike report</h2>
+            <p class="text-xs text-slate-500 mt-2">Feed raises + state snapshot</p>
+          </a>
+          <div class="glass p-5 reveal sm:col-span-2 xl:col-span-2">
+            <p class="text-[11px] font-bold uppercase text-slate-500">Live bulk snapshot</p>
+            <div id="miniCards" class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    function reveal() {
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach((e, i) => {
+          if (e.isIntersecting) setTimeout(() => e.target.classList.add('in'), 40 * i);
+        });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    }
+    function initials(name) {
+      return String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || '?';
+    }
+    function inr(n) {
+      try { return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(n)||0); }
+      catch { return '₹' + Math.round(Number(n)||0).toLocaleString('en-IN'); }
+    }
+
+    async function boot() {
+      const u = await FlotoAuth.requireAuth({ next: '/app.html' });
+      if (!u) return;
+      document.getElementById('agentName').textContent = u.name || 'Agent';
+      document.getElementById('agentEmail').textContent = u.email || '';
+      document.getElementById('welcomeName').textContent = (u.name || 'agent').split(' ')[0];
+      document.getElementById('headerEmail').textContent = u.email || '';
+      const av = document.getElementById('avatar');
+      if (u.photoDataUrl) {
+        av.innerHTML = '<img src="' + u.photoDataUrl + '" class="w-full h-full object-cover" alt="" />';
+      } else {
+        av.textContent = initials(u.name);
+      }
+      if (u.role === 'admin') {
+        document.getElementById('adminLink').classList.remove('hidden');
+        document.getElementById('adminNav').classList.remove('hidden');
+      }
+      document.getElementById('signOutBtn').onclick = async () => { await FlotoAuth.signOut(); location.href = '/'; };
+      document.getElementById('savePhotoBtn').onclick = async () => {
+        const f = document.getElementById('photoInput').files[0];
+        const msg = document.getElementById('photoMsg');
+        try {
+          const data = f ? await FlotoAuth.fileToDataUrl(f, 400 * 1024) : '';
+          const res = await FlotoAuth.updateProfile({ photoDataUrl: data });
+          msg.textContent = res.ok ? 'Photo saved' : (res.error || 'Failed');
+          if (res.ok && data) av.innerHTML = '<img src="' + data + '" class="w-full h-full object-cover" alt="" />';
+        } catch (e) { msg.textContent = e.message; }
+      };
+
+      try {
+        const d = await (await fetch('/data/refund_pipeline.json?t=' + Date.now())).json();
+        const cards = d.status_cards || d.cards || [];
+        document.getElementById('miniCards').innerHTML = cards.slice(0, 4).map(c => `
+          <div class="rounded-xl bg-white/80 border border-slate-200/80 p-3">
+            <p class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">${c.label || c.id}</p>
+            <p class="text-lg font-extrabold text-slate-900">${Number(c.count||0).toLocaleString('en-IN')}</p>
+            <p class="text-[11px] font-semibold text-flotoBlue">${inr(c.amount)}</p>
+          </div>`).join('') || '<p class="text-xs text-slate-500 col-span-4">No snapshot</p>';
+      } catch (e) {
+        document.getElementById('miniCards').innerHTML = '<p class="text-xs text-slate-500">Snapshot unavailable</p>';
+      }
+      reveal();
+    }
+    boot();
+  })();
+  </script>
+</body>
+</html>

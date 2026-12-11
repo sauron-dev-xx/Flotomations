@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flotomations // Dispatch Escalations</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="/js/auth.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f8fbff; color: #0f172a; }
+    .glass { background: rgba(255,255,255,.8); border: 1px solid rgba(56,189,248,.25); border-radius: 1.25rem; box-shadow: 0 20px 50px -30px rgba(37,99,235,.35); backdrop-filter: blur(16px); }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur px-4 py-3 flex justify-between items-center">
+    <a href="/app.html" class="text-sm font-semibold text-blue-600">← Console</a>
+    <button id="signOutBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg border">Sign out</button>
+  </header>
+  <main class="max-w-3xl mx-auto px-4 py-16">
+    <div class="glass p-8 text-center space-y-3">
+      <p class="text-xs font-bold uppercase tracking-wider text-cyan-600">Segment 02</p>
+      <h1 class="text-3xl font-extrabold">Dispatch escalations</h1>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        Same pattern as refunds: authenticated agents submit 6-digit order escalations,
+        Google Sheet is the source of truth, duplicates blocked. Form UI arrives when you share the dispatch page code.
+      </p>
+      <p id="who" class="text-xs text-slate-500"></p>
+    </div>
+  </main>
+  <script>
+    (async () => {
+      const u = await FlotoAuth.requireAuth({ next: '/dispatch.html' });
+      if (!u) return;
+      document.getElementById('who').textContent = (u.name || '') + ' · ' + (u.email || '');
+      document.getElementById('signOutBtn').onclick = async () => { await FlotoAuth.signOut(); location.href = '/'; };
+    })();
+  </script>
+</body>
+</html>

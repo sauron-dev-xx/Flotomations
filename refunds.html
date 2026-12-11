@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flotomations // Refund Request</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="/js/auth.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+          },
+          colors: { neoRed: '#FF2A2A', neoRedDark: '#E61919' },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      background: #fff;
+      color: #000;
+      background-image: radial-gradient(#000 1.1px, transparent 1.1px);
+      background-size: 22px 22px;
+    }
+    .font-mono-code { font-family: 'Space Mono', monospace; }
+    .neo-box {
+      background: #fff;
+      border: 3px solid #000;
+      border-radius: 12px;
+      box-shadow: 4px 4px 0 #000;
+    }
+    .neo-box-lg {
+      background: #fff;
+      border: 4px solid #000;
+      border-radius: 16px;
+      box-shadow: 6px 6px 0 #000;
+    }
+    .neo-input {
+      width: 100%;
+      border: 3px solid #000;
+      border-radius: 10px;
+      padding: 0.7rem 0.9rem;
+      font-weight: 700;
+      background: #fff;
+    }
+    .neo-input:focus { outline: 3px solid #FF2A2A; outline-offset: 1px; }
+    .submit-lit {
+      background: #FF2A2A !important;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 #000 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="sticky top-0 z-40 bg-white border-b-4 border-black px-4 py-3 flex items-center justify-between gap-3">
+    <a href="/app.html" class="font-black text-sm sm:text-base tracking-tight hover:underline">← Flotomations</a>
+    <div class="flex items-center gap-3 text-xs font-bold">
+      <a class="underline" href="/reports/bulk-refunds.html">Bulk refunds</a>
+      <a class="underline" href="/reports/strike.html">Strike</a>
+      <a class="underline" href="/dispatch.html">Dispatch</a>
+      <button type="button" id="signOutBtn" class="px-3 py-1.5 border-2 border-black rounded bg-neoRed text-white font-black">Sign out</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+    <section class="neo-box-lg p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <p class="font-mono-code text-xs font-bold uppercase text-neoRedDark">Flotomations · Refunds</p>
+          <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight mt-1">Refund Request</h1>
+          <p class="mt-2 text-sm font-semibold text-black/70 max-w-2xl">
+            Submit only when the order is in the <span class="underline font-black">Verified</span> stage on FloBridge.
+            Google Sheet is the source of truth — duplicate 6-digit Order IDs are blocked.
+          </p>
+        </div>
+        <a class="inline-flex items-center justify-center px-4 py-2 border-3 border-black rounded-xl bg-black text-white text-xs font-black uppercase"
+           href="https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit" target="_blank" rel="noopener">Open sheet</a>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mt-5">
+        <div class="neo-box p-3"><p class="text-[10px] font-black uppercase text-black/50">Logged</p><p id="statTotalCount" class="text-2xl font-black">0</p></div>
+        <div class="neo-box p-3"><p class="text-[10px] font-black uppercase text-black/50">Active</p><p id="statActiveCount" class="text-2xl font-black text-neoRed">0</p></div>
+        <div class="neo-box p-3"><p class="text-[10px] font-black uppercase text-black/50">Refunded</p><p id="statRefundedCount" class="text-2xl font-black">0</p></div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-6 neo-box-lg p-5 sm:p-7">
+        <div class="flex items-center justify-between pb-4 mb-5 border-b-4 border-black">
+          <div>
+            <span class="font-mono-code text-xs font-bold uppercase text-neoRedDark">Step 01 // New entry</span>
+            <h2 class="text-2xl font-black uppercase">Request form</h2>
+          </div>
+          <span class="px-2.5 py-1 text-[10px] font-mono-code font-bold uppercase border-2 border-black rounded">No duplicates</span>
+        </div>
+
+        <div class="mb-5 p-3.5 bg-[#FFF0F0] border-3 border-black rounded flex gap-3">
+          <div class="w-7 h-7 bg-neoRed text-white border-2 border-black rounded flex items-center justify-center font-black text-sm shrink-0">!</div>
+          <p class="text-xs sm:text-sm font-bold leading-snug">
+            <span class="font-black uppercase text-neoRedDark">Reminder:</span>
+            Order must be <span class="underline font-black">Verified</span> on FloBridge before sheet processing.
+          </p>
+        </div>
+
+        <form id="refundForm" class="space-y-4" novalidate>
+          <div class="neo-box p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[11px] font-black uppercase tracking-wider text-black/60">Signed-in agent</p>
+              <p id="sessionEmailDisplay" class="text-sm font-black font-mono-code mt-1 truncate">—</p>
+              <input type="hidden" id="submitterEmail" name="email" value="" />
+            </div>
+            <span class="font-mono-code text-[10px] font-black uppercase px-2.5 py-1 bg-black text-white rounded shrink-0">Session</span>
+          </div>
+          <p id="emailError" class="text-xs font-bold text-neoRed hidden"></p>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="orderId" class="text-xs font-black uppercase">6-digit Order ID <span class="text-neoRed">*</span></label>
+              <span id="orderIdCounter" class="font-mono-code text-[10px] font-bold px-2 py-0.5 bg-black text-white rounded">0 / 6</span>
+            </div>
+            <input id="orderId" name="orderId" class="neo-input font-mono-code" inputmode="numeric" maxlength="6" placeholder="482910" required />
+            <p class="mt-1 text-[11px] font-semibold text-black/60">Strictly 6 digits. Duplicates blocked against the sheet log.</p>
+            <p id="orderIdError" class="mt-1 text-xs font-bold text-neoRed hidden"></p>
+          </div>
+
+          <div>
+            <label for="refundAmount" class="text-xs font-black uppercase">Refund amount (₹) <span class="text-neoRed">*</span></label>
+            <input id="refundAmount" name="amount" type="number" min="1" step="0.01" class="neo-input mt-1.5" placeholder="4950.00" required />
+            <p id="amountError" class="mt-1 text-xs font-bold text-neoRed hidden"></p>
+          </div>
+
+          <div>
+            <label for="flobridgeNote" class="text-xs font-black uppercase">Note (optional)</label>
+            <textarea id="flobridgeNote" rows="2" class="neo-input mt-1.5 font-semibold" placeholder="Context for the desk…"></textarea>
+          </div>
+
+          <label class="flex items-start gap-3 neo-box p-3 cursor-pointer">
+            <input id="verifiedStageCheck" type="checkbox" class="mt-1 w-4 h-4 border-2 border-black" />
+            <span class="text-xs sm:text-sm font-bold leading-snug">I confirm this order is in the <span class="underline">Verified</span> stage on FloBridge.</span>
+          </label>
+
+          <button id="submitRefundBtn" type="submit"
+            class="w-full py-3.5 px-4 bg-white border-4 border-black rounded-xl font-black uppercase tracking-wide shadow-[4px_4px_0_#000] hover:bg-neoRed hover:text-white transition flex items-center justify-center gap-2">
+            <span id="submitBtnDot" class="w-3.5 h-3.5 rounded-full bg-white border-2 border-black inline-block"></span>
+            <span id="submitBtnText">Submit refund request</span>
+          </button>
+          <p id="submitLightStatus" class="text-center font-mono-code text-[10px] font-bold uppercase text-black/60">Ready</p>
+        </form>
+      </div>
+
+      <div class="lg:col-span-6 space-y-5">
+        <div id="statusAlertCard" class="neo-box-lg p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="font-mono-code text-xs font-black uppercase">Submission status</span>
+            <span id="alertBadge" class="font-mono-code text-[10px] font-black uppercase px-2.5 py-1 bg-black text-white rounded">Standing by</span>
+          </div>
+          <div id="alertContent" class="space-y-2 text-sm font-bold text-black/80">
+            <p>Submit a verified 6-digit Order ID. Status updates land here; the Google Sheet remains the original source of truth.</p>
+          </div>
+        </div>
+
+        <div class="neo-box-lg p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-lg font-black uppercase">Your recent submissions</h3>
+            <span class="font-mono-code text-[10px] font-bold uppercase text-black/50">Local + sheet</span>
+          </div>
+          <div id="emailLogContainer" class="space-y-2 max-h-72 overflow-y-auto text-xs font-semibold"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="neo-box-lg p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-xl font-black uppercase">Sheet log</h2>
+          <p class="text-xs font-semibold text-black/60">Local mirror used for duplicate checks. Mark Refunded when the desk completes payout.</p>
+        </div>
+        <div class="flex gap-2">
+          <input id="tableSearchInput" class="neo-input !w-auto min-w-[12rem] text-xs" placeholder="Search order or email…" />
+          <select id="statusFilterSelect" class="neo-input !w-auto text-xs font-bold">
+            <option value="all">All</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Processing">Processing</option>
+            <option value="Refunded">Refunded</option>
+          </select>
+        </div>
+      </div>
+      <div class="overflow-x-auto border-3 border-black rounded-xl">
+        <table class="min-w-full text-left text-xs sm:text-sm font-bold">
+          <thead class="bg-black text-white">
+            <tr>
+              <th class="py-3 px-3">When</th>
+              <th class="py-3 px-3">Order</th>
+              <th class="py-3 px-3">Agent</th>
+              <th class="py-3 px-3">Amount</th>
+              <th class="py-3 px-3">Status</th>
+              <th class="py-3 px-3">Action</th>
+            </tr>
+          </thead>
+          <tbody id="refundTableBody" class="divide-y-2 divide-black bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const SPREADSHEET_ID = '1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ';
+    const SHEET_URL = 'https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/edit';
+    // Deploy tools/refund_sheet_backend.gs as a Web App, then:
+    // localStorage.setItem('floto_gas_refund_url', 'https://script.google.com/macros/s/.../exec')
+    const GAS_WEB_APP_URL = localStorage.getItem('floto_gas_refund_url') || '';
+    const STORAGE_KEY = 'floto_refund_records_v1';
+
+    const emailInput = document.getElementById('submitterEmail');
+    const orderIdInput = document.getElementById('orderId');
+    const amountInput = document.getElementById('refundAmount');
+    const flobridgeNoteInput = document.getElementById('flobridgeNote');
+    const verifiedStageCheck = document.getElementById('verifiedStageCheck');
+    const form = document.getElementById('refundForm');
+    const submitBtn = document.getElementById('submitRefundBtn');
+    const submitBtnText = document.getElementById('submitBtnText');
+    const submitLightStatus = document.getElementById('submitLightStatus');
+    const emailError = document.getElementById('emailError');
+    const orderIdError = document.getElementById('orderIdError');
+    const amountError = document.getElementById('amountError');
+    const orderIdCounter = document.getElementById('orderIdCounter');
+    const statusAlertCard = document.getElementById('statusAlertCard');
+    const alertBadge = document.getElementById('alertBadge');
+    const alertContent = document.getElementById('alertContent');
+    const refundTableBody = document.getElementById('refundTableBody');
+    const emailLogContainer = document.getElementById('emailLogContainer');
+    const tableSearchInput = document.getElementById('tableSearchInput');
+    const statusFilterSelect = document.getElementById('statusFilterSelect');
+
+    let records = [];
+    try { records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') || []; } catch (e) { records = []; }
+
+    function escapeHtml(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+    function findRecordByOrderId(id) {
+      return records.find(r => String(r.orderId) === String(id));
+    }
+    function fmtMoney(n) {
+      try { return new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:2 }).format(n); }
+      catch { return '₹' + Number(n).toFixed(2); }
+    }
+    function renderStats() {
+      const total = records.length;
+      const refunded = records.filter(r => r.status === 'Refunded').length;
+      const active = total - refunded;
+      document.getElementById('statTotalCount').textContent = total;
+      document.getElementById('statActiveCount').textContent = active;
+      document.getElementById('statRefundedCount').textContent = refunded;
+    }
+    function renderAlert({ type, badge, title, message, record }) {
+      alertBadge.textContent = badge || 'Status';
+      if (type === 'success') {
+        alertBadge.className = 'font-mono-code text-[10px] font-black uppercase px-2.5 py-1 bg-black text-white rounded';
+        alertContent.innerHTML = `<h3 class="text-xl font-black uppercase">${escapeHtml(title)}</h3>
+          <p class="text-sm font-bold text-black/85">${escapeHtml(message)}</p>
+          <div class="mt-3 p-3 bg-[#FFF5F5] border-2 border-black rounded text-xs font-mono-code space-y-1">
+            <div><strong>ORDER:</strong> #${escapeHtml(record.orderId)}</div>
+            <div><strong>AGENT:</strong> ${escapeHtml(record.email)}</div>
+            <div><strong>AMOUNT:</strong> ${fmtMoney(record.amount)}</div>
+            <div><strong>STATUS:</strong> ${escapeHtml(record.status)}</div>
+          </div>
+          <a class="inline-block mt-3 px-3 py-1.5 bg-black text-white text-xs font-black uppercase rounded" href="${SHEET_URL}" target="_blank" rel="noopener">Open sheet</a>`;
+      } else if (type === 'duplicate') {
+        alertBadge.className = 'font-mono-code text-[10px] font-black uppercase px-2.5 py-1 bg-neoRed text-white rounded';
+        alertContent.innerHTML = `<h3 class="text-xl font-black uppercase text-neoRed">${escapeHtml(title)}</h3>
+          <p class="text-sm font-bold">${escapeHtml(message)}</p>
+          ${record ? `<p class="mt-2 text-xs font-mono-code">Existing: #${escapeHtml(record.orderId)} · ${escapeHtml(record.status)} · ${escapeHtml(record.email)}</p>` : ''}`;
+      } else {
+        alertBadge.className = 'font-mono-code text-[10px] font-black uppercase px-2.5 py-1 bg-neoRed text-white rounded';
+        alertContent.innerHTML = `<h3 class="text-xl font-black uppercase text-neoRed">${escapeHtml(title)}</h3>
+          <p class="text-sm font-bold">${escapeHtml(message)}</p>`;
+      }
+    }
+    function renderTable() {
+      const q = (tableSearchInput.value || '').trim().toLowerCase();
+      const st = statusFilterSelect.value;
+      const rows = records.filter(r => {
+        if (st !== 'all' && r.status !== st) return false;
+        if (!q) return true;
+        return String(r.orderId).includes(q) || String(r.email).toLowerCase().includes(q);
+      });
+      refundTableBody.innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td class="py-2.5 px-3 font-mono-code text-[11px]">${escapeHtml(r.timestamp || '')}</td>
+          <td class="py-2.5 px-3 font-mono-code">#${escapeHtml(r.orderId)}</td>
+          <td class="py-2.5 px-3">${escapeHtml(r.email)}</td>
+          <td class="py-2.5 px-3">${fmtMoney(r.amount)}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 border-2 border-black rounded text-[10px] font-black uppercase ${r.status==='Refunded'?'bg-black text-white':'bg-white'}">${escapeHtml(r.status)}</span></td>
+          <td class="py-2.5 px-3">
+            ${r.status !== 'Refunded' ? `<button type="button" data-mark="${escapeHtml(r.orderId)}" class="px-2 py-1 border-2 border-black rounded text-[10px] font-black uppercase hover:bg-neoRed hover:text-white">Mark refunded</button>` : '—'}
+          </td>
+        </tr>`).join('') : `<tr><td colspan="6" class="py-8 text-center text-black/50">No rows yet</td></tr>`;
+      emailLogContainer.innerHTML = records.slice(0, 12).map(r => `
+        <div class="neo-box p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-mono-code font-black">#${escapeHtml(r.orderId)} · ${fmtMoney(r.amount)}</p>
+            <p class="text-[11px] text-black/60 truncate">${escapeHtml(r.email)} · ${escapeHtml(r.status)}</p>
+          </div>
+          <span class="text-[10px] font-mono-code shrink-0">${escapeHtml((r.timestamp||'').slice(0,16))}</span>
+        </div>`).join('') || '<p class="text-black/50">No submissions yet.</p>';
+      renderStats();
+    }
+
+    async function pushToSheet(record) {
+      if (!GAS_WEB_APP_URL) {
+        return { ok: true, localOnly: true, message: 'Saved locally. Set GAS web app URL to write the Google Sheet.' };
+      }
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'submit', ...record }),
+        });
+        const data = await res.json().catch(() => ({}));
+        return data && data.ok !== false ? { ok: true, ...data } : { ok: false, message: (data && data.message) || 'Sheet write failed' };
+      } catch (err) {
+        return { ok: false, message: String(err.message || err) };
+      }
+    }
+
+    orderIdInput.addEventListener('input', () => {
+      const v = orderIdInput.value.replace(/\D/g, '').slice(0, 6);
+      orderIdInput.value = v;
+      orderIdCounter.textContent = v.length + ' / 6';
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      emailError.classList.add('hidden');
+      orderIdError.classList.add('hidden');
+      amountError.classList.add('hidden');
+      submitBtn.classList.add('submit-lit');
+      submitBtnText.textContent = 'Processing…';
+      submitLightStatus.textContent = 'Checking duplicates';
+
+      const email = (emailInput.value || '').trim();
+      const orderId = (orderIdInput.value || '').trim();
+      const amount = Number(amountInput.value);
+      const note = (flobridgeNoteInput.value || '').trim();
+
+      let bad = false;
+      if (!email || !/[^\s@]+@[^\s@]+\.[^\s@]+/.test(email)) {
+        emailError.textContent = 'Sign in required — agent email missing.';
+        emailError.classList.remove('hidden');
+        bad = true;
+      }
+      if (!/^\d{6}$/.test(orderId)) {
+        orderIdError.textContent = 'Order ID must be exactly 6 digits.';
+        orderIdError.classList.remove('hidden');
+        bad = true;
+      }
+      if (!amount || amount <= 0) {
+        amountError.textContent = 'Enter a valid amount.';
+        amountError.classList.remove('hidden');
+        bad = true;
+      }
+      if (bad) {
+        submitBtn.classList.remove('submit-lit');
+        submitBtnText.textContent = 'Submit refund request';
+        renderAlert({ type:'error', badge:'Validation', title:'Fix the form', message:'Check highlighted fields.' });
+        return;
+      }
+      const existing = findRecordByOrderId(orderId);
+      if (existing) {
+        submitBtn.classList.remove('submit-lit');
+        submitBtnText.textContent = 'Submit refund request';
+        orderIdError.textContent = 'Already logged (' + existing.status + ').';
+        orderIdError.classList.remove('hidden');
+        renderAlert({ type:'duplicate', badge:'Duplicate', title:'Entry already exists', message:'Order #' + orderId + ' is already on the log.', record: existing });
+        return;
+      }
+      if (!verifiedStageCheck.checked) {
+        submitBtn.classList.remove('submit-lit');
+        submitBtnText.textContent = 'Submit refund request';
+        renderAlert({ type:'error', badge:'Verified stage', title:'Confirm FloBridge stage', message:'Tick the Verified-stage confirmation before submitting.' });
+        return;
+      }
+
+      const record = {
+        timestamp: new Date().toISOString(),
+        orderId,
+        email,
+        amount,
+        stage: 'Verified',
+        status: 'Submitted',
+        note,
+      };
+
+      const sheet = await pushToSheet(record);
+      if (!sheet.ok) {
+        submitBtn.classList.remove('submit-lit');
+        submitBtnText.textContent = 'Submit refund request';
+        renderAlert({ type:'error', badge:'Sheet error', title:'Could not write sheet', message: sheet.message || 'Try again' });
+        return;
+      }
+
+      records.unshift(record);
+      save();
+      renderTable();
+      form.reset();
+      // restore session email after reset
+      emailInput.value = email;
+      document.getElementById('sessionEmailDisplay').textContent = sessionLabel;
+      orderIdCounter.textContent = '0 / 6';
+      verifiedStageCheck.checked = false;
+      submitBtn.classList.remove('submit-lit');
+      submitBtnText.textContent = 'Submit refund request';
+      submitLightStatus.textContent = sheet.localOnly ? 'Saved locally (configure GAS URL for live sheet)' : 'Written to Google Sheet';
+      renderAlert({
+        type: 'success',
+        badge: sheet.localOnly ? 'Local save' : 'Sheet updated',
+        title: 'Request logged',
+        message: sheet.localOnly
+          ? 'Duplicate guard is active locally. Deploy the Apps Script web app to sync the Google Sheet.'
+          : 'Row appended to the refund sheet. Duplicates will now block on this Order ID.',
+        record,
+      });
+    });
+
+    refundTableBody.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-mark]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-mark');
+      const rec = findRecordByOrderId(id);
+      if (!rec) return;
+      rec.status = 'Refunded';
+      rec.refundedAt = new Date().toISOString();
+      save();
+      if (GAS_WEB_APP_URL) {
+        try {
+          await fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'mark_refunded', orderId: id, email: rec.email }),
+          });
+        } catch (err) {}
+      }
+      renderTable();
+    });
+
+    tableSearchInput.addEventListener('input', renderTable);
+    statusFilterSelect.addEventListener('change', renderTable);
+
+    let sessionLabel = '—';
+    (async function boot() {
+      const u = await FlotoAuth.requireAuth({ next: '/refunds.html' });
+      if (!u) return;
+      emailInput.value = u.email || '';
+      sessionLabel = (u.name ? u.name + ' · ' : '') + (u.email || '');
+      document.getElementById('sessionEmailDisplay').textContent = sessionLabel;
+      document.getElementById('signOutBtn').addEventListener('click', async () => {
+        await FlotoAuth.signOut();
+        location.href = '/';
+      });
+      renderTable();
+    })();
+  })();
+  </script>
+</body>
+</html>

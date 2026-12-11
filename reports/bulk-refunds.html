@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flotomations // Bulk Refunds</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="/js/auth.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #0b1020; color: #e8eefc; }
+    .card {
+      border-radius: 1rem;
+      border: 1px solid rgba(148,163,184,.18);
+      background: linear-gradient(180deg, rgba(30,41,59,.9), rgba(15,23,42,.92));
+      box-shadow: 0 18px 40px -24px rgba(0,0,0,.7);
+      transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: rgba(56,189,248,.45); }
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    .tone-green { box-shadow: inset 0 0 0 1px rgba(52,211,153,.25); }
+    .tone-red { box-shadow: inset 0 0 0 1px rgba(248,113,113,.28); }
+    .tone-amber { box-shadow: inset 0 0 0 1px rgba(251,191,36,.28); }
+    .tone-purple { box-shadow: inset 0 0 0 1px rgba(192,132,252,.28); }
+    .tone-orange { box-shadow: inset 0 0 0 1px rgba(251,146,60,.28); }
+    .tone-blue { box-shadow: inset 0 0 0 1px rgba(56,189,248,.28); }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0b1020]/90 backdrop-blur px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <a href="/app.html" class="text-sm font-semibold text-sky-300 hover:text-white">← Console</a>
+      <h1 class="text-sm sm:text-base font-bold tracking-wide">BULK REFUND PIPELINE</h1>
+    </div>
+    <div class="flex items-center gap-2 text-xs">
+      <span id="rangeLabel" class="text-slate-400"></span>
+      <span id="updatedLabel" class="text-slate-500"></span>
+      <button id="signOutBtn" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10">Sign out</button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-8 space-y-6">
+    <p class="text-sm text-slate-400 max-w-3xl reveal">
+      Card metrics only — FloBridge verified refund pipeline. Numbers mirror the Palantir bulk upload desk (no raw row dump here).
+    </p>
+
+    <section id="statusGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></section>
+    <section id="breakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></section>
+
+    <section class="card p-5 reveal">
+      <h2 class="text-sm font-bold text-slate-200 mb-3">Amount by bucket</h2>
+      <div id="bucketBars" class="space-y-2"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const inr = (n) => {
+      const v = Number(n) || 0;
+      try {
+        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v);
+      } catch {
+        return '₹' + Math.round(v).toLocaleString('en-IN');
+      }
+    };
+    const toneClass = (t) => ({
+      green: 'tone-green', red: 'tone-red', amber: 'tone-amber',
+      purple: 'tone-purple', orange: 'tone-orange', blue: 'tone-blue', yellow: 'tone-amber'
+    }[t] || 'tone-blue');
+
+    function reveal() {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('in'); });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    }
+
+    function cardHtml(c, big) {
+      const count = c.count ?? c.value ?? 0;
+      const amount = c.amount ?? c.total ?? 0;
+      const label = c.label || c.title || c.id;
+      const desc = c.desc || c.subtitle || '';
+      return `<article class="card p-4 reveal ${toneClass(c.tone)}">
+        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">${label}</p>
+        <p class="${big ? 'text-3xl' : 'text-2xl'} font-extrabold mt-1 text-white">${Number(count).toLocaleString('en-IN')}</p>
+        <p class="text-sm font-semibold text-sky-300/90 mt-0.5">${inr(amount)}</p>
+        ${desc ? `<p class="text-[11px] text-slate-400 mt-2 leading-snug">${desc}</p>` : ''}
+      </article>`;
+    }
+
+    async function boot() {
+      const u = await FlotoAuth.requireAuth({ next: '/reports/bulk-refunds.html' });
+      if (!u) return;
+      document.getElementById('signOutBtn').onclick = async () => { await FlotoAuth.signOut(); location.href = '/'; };
+
+      const res = await fetch('/data/refund_pipeline.json?t=' + Date.now());
+      const data = await res.json();
+      document.getElementById('rangeLabel').textContent =
+        (data.start || data.range?.start || '—') + ' → ' + (data.end || data.range?.end || '—');
+      document.getElementById('updatedLabel').textContent = data.updated_at
+        ? '· snapshot ' + new Date(data.updated_at).toLocaleString()
+        : '';
+
+      const status = data.status_cards || data.cards || [];
+      document.getElementById('statusGrid').innerHTML = status.map((c) => cardHtml(c, true)).join('');
+
+      const br = data.breakdown || [];
+      document.getElementById('breakdownGrid').innerHTML = br.map((c) => cardHtml(c, false)).join('');
+
+      const buckets = data.amount_by_bucket || {};
+      const entries = Object.entries(buckets).sort((a, b) => Number(b[1]) - Number(a[1]));
+      const max = Math.max(...entries.map(([, v]) => Number(v) || 0), 1);
+      document.getElementById('bucketBars').innerHTML = entries.map(([k, v]) => {
+        const pct = Math.max(4, Math.round((Number(v) / max) * 100));
+        return `<div class="reveal">
+          <div class="flex justify-between text-[11px] mb-1"><span class="text-slate-300 font-medium">${k}</span><span class="text-slate-400">${inr(v)}</span></div>
+          <div class="h-2 rounded-full bg-white/5 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-300" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('') || '<p class="text-slate-500 text-sm">No bucket data</p>';
+
+      reveal();
+    }
+    boot();
+  })();
+  </script>
+</body>
+</html>

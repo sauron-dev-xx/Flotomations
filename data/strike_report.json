@@ -1,0 +1,166 @@
+{
+  "updated_at": "2026-12-11T09:04:41+05:30",
+  "ok": true,
+  "source": "local ledger",
+  "feed_keys": [
+    "raised",
+    "runs",
+    "by_order",
+    "by_email"
+  ],
+  "raised_count": 86,
+  "recent": [
+    {
+      "at": "2026-12-07T10:27:28",
+      "reason": "founder queue sweep",
+      "case_id": "c2462e09-d969-427d-a320-e731b1ac8d36",
+      "customer": "gourab.babin5@gmail.com",
+      "added": [],
+      "skipped": 1
+    },
+    {
+      "at": "2026-12-07T10:27:24",
+      "reason": "founder queue sweep",
+      "case_id": "496e4065-ea85-4f0b-8f80-d7008cdbe7c2",
+      "customer": "shahbajp32@gmail.com",
+      "added": [
+        "18132324712610"
+      ],
+      "skipped": 0
+    },
+    {
+      "at": "2026-12-07T10:27:19",
+      "reason": "founder queue sweep",
+      "case_id": "977061a5-531c-46ca-a52d-e0bf77f4703a",
+      "customer": "roy.amankmr2000@gmail.com",
+      "added": [
+        "18044306653346"
+      ],
+      "skipped": 0
+    },
+    {
+      "at": "2026-12-07T10:27:14",
+      "reason": "founder queue sweep",
+      "case_id": "54c03a20-bd87-4aa0-9504-53f7d052089a",
+      "customer": "jaswantrai5@gmail.com",
+      "added": [
+        "FSO0109600-1"
+      ],
+      "skipped": 0
+    },
+    {
+      "at": "2026-12-07T10:27:09",
+      "reason": "founder queue sweep",
+      "case_id": "7249be17-e47e-49fa-bc37-b80b8f66d086",
+      "customer": "prakashgirigoswami5@gmail.com",
+      "added": [
+        "FSO0111370-1"
+      ],
+      "skipped": 0
+    },
+    {
+      "at": "2026-12-07T10:27:04",
+      "reason": "founder queue sweep",
+      "case_id": "a4b0215e-afde-4bc4-97f0-505a3feea566",
+      "customer": "cooldude.prabodh@gmail.com",
+      "added": [
+        "FSO0107152-1"
+      ],
+      "skipped": 0
+    },
+    {
+      "at": "2026-12-07T10:26:59",
+      "reason": "founder queue sweep",
+      "case_id": "9ebe3768-84f6-4ad3-a57e-8412acfcdc4d",
+      "customer": "sunil.sharma06@gmail.com",
+      "added": [],
+      "skipped": 1
+    },
+    {
+      "at": "2026-12-07T10:10:08",
+      "reason": "wizard queue sweep",
+      "case_id": "d23fbdfd-0334-4697-9f02-2f3b66ed6192",
+      "customer": "lakshmiuadi@gmail.com",
+      "added": [
+        "18074984874146"
+      ],
+      "skipped": 0
+    },
+    {
+      "at": "2026-12-07T10:10:04",
+      "reason": "wizard queue sweep",
+      "case_id": "f0958e1c-a91a-4dcd-84e1-05f9132f6916",
+      "customer": "mirzasaniya5920@gmail.com",
+      "added": [],
+      "skipped": 1
+    },
+    {
+      "at": "2026-12-07T10:09:59",
+      "reason": "wizard queue sweep",
+      "case_id": "63ec0a37-29c8-450e-a0ac-116830488a57",
+      "customer": "mardiviren@gmail.com",
+      "added": [
+        "18041344295074"
+      ],
+      "skipped": 0
+    },
+    {
+      "at": "2026-12-07T10:09:54",
+      "reason": "wizard queue sweep",
+      "case_id": "1f3722c2-5a4f-4ca9-afb6-a6184b1cb1cf",
+      "customer": "monudeoghar11@gmail.com",
+      "added": [
+        "FSO0111543-1"
+      ],
+      "skipped": 0
+    },
+    {
+      "at": "2026-12-07T10:09:49",
+      "reason": "wizard queue sweep",
+      "case_id": "76744e73-f19d-4824-8b22-3e007791d17b",
+      "customer": "prodipmandal959@gmail.com",
+      "added": [
+        "FSO0110304-1"
+      ],
+      "skipped": 0
+    },
+    {
+      "at": "2026-12-07T10:09:43",
+      "reason": "wizard queue sweep",
+      "case_id": "0036dd6e-8019-4050-96a8-3b55efee9a2e",
+      "customer": "kmswamy78@gmail.com",
+      "added": [
+        "18092104188066"
+      ],
+      "skipped": 0
+    },
+    {
+      "at": "2026-12-07T10:09:36",
+      "reason": "wizard queue sweep",
+      "case_id": "06a4e465-1a57-44f6-964e-f291795deb22",
+      "customer": "ryuonsharma@gmail.com",
+      "added": [
+        "FSO0111614-1"
+      ],
+      "skipped": 0
+    },
+    {
+      "at": "2026-12-07T08:50:58",
+      "reason": "Wizard \u00b7 Exchange Priority (Divya)",
+      "case_id": "smoke",
+      "customer": "amardeepjraval@gmail.com",
+      "added": [
+        "FSO0112208-1"
+      ],
+      "skipped": 0
+    }
+  ],
+  "state": {
+    "overflow": [],
+    "working_facilities": [
+      "talegaon",
+      "medchal"
+    ],
+    "working_facilities_set_at": "2026-12-06T12:07:30"
+  }
+}
