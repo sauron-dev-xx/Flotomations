@@ -112,6 +112,7 @@ function doPost(e) {
     if (action === 'ping') return _json({ ok: true, pong: true });
     if (action === 'testBothSheets') return testBothSheets_();
     if (action === 'bulkUpsertRefunds') return bulkUpsertRefunds_(body);
+    if (action === 'listRefundEnrichment') return listRefundEnrichment_(body);
     if (action === 'loungeList') return loungeList_();
     if (action === 'loungeSave') return loungeSave_(body);
     if (action === 'loungeDelete') return loungeDelete_(body);
@@ -563,5 +564,76 @@ function tasksSave_(body) {
     }
   }
   return _json({ ok: true, saved: tasks.length });
+}
+
+
+function listRefundEnrichment_(body) {
+  var sheet = _refundSheet();
+  _ensureRefundHeaderColumns(sheet);
+  var last = sheet.getLastRow();
+  var lastCol = Math.max(sheet.getLastColumn(), REFUND_HEADERS.length);
+  if (last < 2) return _json({ ok: true, rows: [], updated_at: new Date().toISOString() });
+  var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  function col() {
+    var names = Array.prototype.slice.call(arguments);
+    var i, h, n, hl;
+    for (i = 0; i < headers.length; i++) {
+      hl = String(headers[i] || '').trim().toLowerCase();
+      for (n = 0; n < names.length; n++) {
+        if (hl === String(names[n]).toLowerCase()) return i;
+      }
+    }
+    for (i = 0; i < headers.length; i++) {
+      hl = String(headers[i] || '').trim().toLowerCase();
+      for (n = 0; n < names.length; n++) {
+        var w = String(names[n]).toLowerCase();
+        if (w === 'status' && hl !== 'status') continue;
+        if (hl.indexOf(w) >= 0) return i;
+      }
+    }
+    return -1;
+  }
+  var cOid = col('order id (6-digit)', 'order id', 'order');
+  var cStatus = col('status');
+  var cFb = col('flobridge status', 'flobridge stage');
+  var cPal = col('palantir stage');
+  var cRail = col('payment gateway', 'gateway');
+  var cPay = col('payment id');
+  var cApp = col('app id');
+  var cAmt = col('amount');
+  var cNote = col('note');
+  var cEmail = col('agent email', 'email');
+  var cName = col('agent name', 'name');
+  var cTs = col('timestamp');
+  var values = sheet.getRange(2, 1, last - 1, lastCol).getValues();
+  var rows = [];
+  for (var r = 0; r < values.length; r++) {
+    var row = values[r];
+    function cell(i) { return i >= 0 ? row[i] : ''; }
+    var oid = String(cell(cOid) || '').replace(/^'/, '').replace(/\D/g, '');
+    if (oid.length > 6) oid = oid.slice(-6);
+    if (!oid) continue;
+    rows.push({
+      orderId: oid,
+      status: String(cell(cStatus) || 'Pending'),
+      flobridgeStatus: String(cell(cFb) || ''),
+      palantirStage: String(cell(cPal) || ''),
+      rail: String(cell(cRail) || ''),
+      paymentId: String(cell(cPay) || ''),
+      appId: String(cell(cApp) || ''),
+      amount: Number(cell(cAmt)) || 0,
+      note: String(cell(cNote) || ''),
+      email: String(cell(cEmail) || ''),
+      agentName: String(cell(cName) || ''),
+      timestamp: String(cell(cTs) || '')
+    });
+  }
+  return _json({
+    ok: true,
+    rows: rows,
+    updated_at: new Date().toISOString(),
+    source: 'google_sheet',
+    count: rows.length
+  });
 }
 

@@ -1284,15 +1284,39 @@
     let refundSheetIndex = {};
     async function loadRefundSheetEnrichment() {
       try {
-        const r = await fetch('/data/refund_sheet_rows.json?t=' + Date.now());
-        if (!r.ok) return;
-        const data = await r.json();
+        let data = null;
+        // 1) Live Google Sheet via Apps Script (auto-sync)
+        const gas = (typeof GAS_URL === 'function' ? GAS_URL() : '') || '';
+        if (gas) {
+          try {
+            const res = await fetch(gas, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'listRefundEnrichment' }),
+              redirect: 'follow',
+            });
+            const text = await res.text();
+            const parsed = JSON.parse(text);
+            if (parsed && parsed.ok && Array.isArray(parsed.rows)) data = parsed;
+          } catch (e1) { /* fall through */ }
+        }
+        // 2) Static snapshot fallback
+        if (!data) {
+          const r = await fetch('/data/refund_sheet_rows.json?t=' + Date.now());
+          if (r.ok) data = await r.json();
+        }
+        if (!data) return;
         const idx = {};
         (data.rows || []).forEach(row => {
           const id = String(row.orderId || '').replace(/\D/g, '').slice(-6);
           if (id) idx[id] = row;
         });
         refundSheetIndex = idx;
+        window.__refundEnrichMeta = {
+          updated_at: data.updated_at || data.generated_at || '',
+          source: data.source || 'snapshot',
+          count: (data.rows || []).length,
+        };
         renderRefunds();
         try { renderOverview(); } catch (e) {}
       } catch (e) {}
@@ -1684,6 +1708,9 @@
       setCheckResult(checkEl, 'muted', '');
       renderAll();
       loadRefundSheetEnrichment();
+      if (!window.__refundEnrichPoll) {
+        window.__refundEnrichPoll = setInterval(() => { loadRefundSheetEnrichment(); }, 60000);
+      }
     });
 
     document.getElementById('dispatchForm').addEventListener('submit', async (e) => {
