@@ -327,9 +327,16 @@
     return u;
   }
 
+
+  function isManagerOrAdmin(user) {
+    if (!user) return false;
+    const role = String(user.role || '').toLowerCase();
+    return role === 'admin' || role === 'manager' || user.canManageAccounts === true;
+  }
+
   async function adminCreds() {
     const me = await currentUser();
-    if (!me || me.role !== 'admin') return null;
+    if (!me || !isManagerOrAdmin(me)) return null;
     const store = loadStore();
     const u = store.users[normalizeEmail(me.email)];
     if (!u || !u.passwordHash) return null;
@@ -590,7 +597,7 @@
 
   async function adminCreateUser(opts) {
     const me = await currentUser();
-    if (!me || me.role !== 'admin') return { ok: false, error: 'Admin only.' };
+    if (!me || !isManagerOrAdmin(me)) return { ok: false, error: 'Managers/admins only.' };
     const e = normalizeEmail(opts.email);
     if (!e) return { ok: false, error: 'Email required.' };
     if (!opts.password || String(opts.password).length < 8) {
@@ -729,9 +736,7 @@
     if (e === me.email) return { ok: false, error: 'Cannot delete your own account.' };
     const store = loadStore();
     const u = store.users[e];
-    if (me.role !== 'admin' && u && u.role !== 'agent') {
-      return { ok: false, error: 'Managers can only delete agents.' };
-    }
+    // Managers and admins can delete any account except their own (blocked above).
     const creds = await adminCreds();
     if (creds) {
       const remote = await postGas({ action: 'authDelete', email: e, ...creds });
@@ -748,7 +753,7 @@
 
   async function adminResetPassword(email, newPassword) {
     const me = await currentUser();
-    if (!me || me.role !== 'admin') return { ok: false, error: 'Admin only.' };
+    if (!me || !isManagerOrAdmin(me)) return { ok: false, error: 'Managers/admins only.' };
     const e = normalizeEmail(email);
     if (!e) return { ok: false, error: 'Email required.' };
     if (!newPassword || String(newPassword).length < 8) {
