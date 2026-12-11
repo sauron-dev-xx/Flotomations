@@ -175,7 +175,7 @@
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-cyan-700">Dispatch escalation sheet · gid 401818954</p>
               <h2 class="text-xl font-extrabold">Dispatch escalation form</h2>
-              <p class="text-sm muted mt-1">Agents only submit <strong>Sale Order Item Code</strong>. Status is maintained on the sheet — not chosen on the form.</p>
+              <p class="text-sm muted mt-1">Agents only submit <strong>Sale Order Item Code</strong>. Status is maintained on the sheet — not chosen on the form. Submits go to Google only after <code class="text-[11px]">floto_gas_url</code> is set; otherwise they stay in this browser and never hit the Form.</p>
             </div>
             <form id="dispatchForm" class="grid sm:grid-cols-2 gap-3" novalidate>
               <div class="sm:col-span-2 shell !shadow-none !rounded-xl p-3 bg-cyan-50/50 border border-cyan-100 flex justify-between items-center">
@@ -328,6 +328,25 @@
     }
     function saveLS(key, val) { localStorage.setItem(key, JSON.stringify(val)); touchSync(); }
 
+    function normalizeSoic(code) {
+      return String(code || '')
+        .trim()
+        .toUpperCase()
+        // strip spaces and common separators people paste
+        .replace(/[\s._]/g, '')
+        // keep alphanumerics and hyphen only for FSO-style, then compare both raw-compact forms
+        ;
+    }
+    function soicKey(code) {
+      // comparison key: uppercase, no spaces/underscores; keep hyphen for FSO forms but also provide compact
+      const n = normalizeSoic(code);
+      return n.replace(/-/g, '');
+    }
+    function findDispatchBySoic(code) {
+      const key = soicKey(code);
+      if (!key) return null;
+      return dispatches.find(d => soicKey(d.itemCode) === key) || null;
+    }
     function statusLabel(raw) {
       const s = String(raw || '').trim();
       if (!s || s === '(blank)') return 'No update';
@@ -631,10 +650,19 @@
       e.preventDefault();
       const alert = document.getElementById('dispatchAlert');
       alert.textContent = '';
-      const itemCode = document.getElementById('dispatchItemCode').value.trim();
-      if (!itemCode) { alert.textContent = 'Sale Order Item Code is required.'; alert.className='text-sm font-semibold mt-2 text-rose-600'; return; }
-      if (dispatches.some(d => String(d.itemCode).toLowerCase() === itemCode.toLowerCase())) {
-        alert.textContent = 'This SOIC is already on the form.';
+      const rawCode = document.getElementById('dispatchItemCode').value.trim();
+      const itemCode = rawCode.replace(/\s+/g, '');
+      if (!itemCode) {
+        alert.textContent = 'Sale Order Item Code is required.';
+        alert.className = 'text-sm font-semibold mt-2 text-rose-600';
+        return;
+      }
+      const existing = findDispatchBySoic(itemCode);
+      if (existing) {
+        alert.innerHTML =
+          'Blocked — <strong>' + esc(existing.itemCode) + '</strong> is already on the list' +
+          (existing.timestamp ? ' (logged ' + esc(existing.timestamp) + ')' : '') +
+          '. Status: <strong>' + esc(statusLabel(existing.strikeStatus)) + '</strong>. Nothing was written.';
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
         return;
       }
@@ -652,12 +680,19 @@
       }
       dispatches.unshift(rec);
       saveLS(LS_DISPATCH, dispatches);
-      pushUpdate(`Dispatch ${itemCode} submitted by ${user.email}`);
+      pushUpdate(`Dispatch ${itemCode} submitted by ${user.email}` + (sheet.localOnly ? ' (local only — not on Google Sheet)' : ' → Google Sheet'));
       document.getElementById('dispatchItemCode').value = '';
-      alert.textContent = sheet.localOnly
-        ? 'Saved locally (status: No update until sheet updates). Configure floto_gas_url for live sheet.'
-        : 'Added to dispatch sheet. Status starts as No update until ops updates the sheet.';
-      alert.className = 'text-sm font-semibold mt-2 text-emerald-600';
+      if (sheet.localOnly) {
+        alert.innerHTML =
+          'Stored <strong>only in this browser</strong> for SOIC <strong>' + esc(itemCode) + '</strong>. ' +
+          'It was <strong>not</strong> sent to the Google Sheet/Form (no <code>floto_gas_url</code>). ' +
+          'Status: No update until the live sheet is connected.';
+        alert.className = 'text-sm font-semibold mt-2 text-amber-700';
+      } else {
+        alert.innerHTML =
+          'Added <strong>' + esc(itemCode) + '</strong> to the dispatch Google Sheet. Status starts as No update until ops updates the sheet.';
+        alert.className = 'text-sm font-semibold mt-2 text-emerald-600';
+      }
       renderAll();
     });
 
@@ -702,7 +737,7 @@
       const q = document.getElementById('soicSearch').value.trim();
       const box = document.getElementById('soicResult');
       if (!q) { box.innerHTML = '<span class="text-rose-600">Enter a SOIC</span>'; return; }
-      const hit = dispatches.find(d => String(d.itemCode).toLowerCase() === q.toLowerCase());
+      const hit = findDispatchBySoic(q);
       if (!hit) {
         box.innerHTML = `<div class="border border-rose-200 bg-rose-50 rounded-xl p-3 text-rose-700">Not on the form · <strong>${esc(q)}</strong></div>`;
         return;
@@ -768,15 +803,28 @@
       refunds = loadLS(LS_REFUND, []);
       updates = loadLS(LS_UPDATES, []);
       dispatches = loadLS(LS_DISPATCH, null);
-      if (!dispatches) {
-        try {
-          const seed = await (await fetch('/data/dispatch_entries.json?t=' + Date.now())).json();
-          dispatches = (seed.entries || []).map(e => ({
-            ...e,
-            strikeStatus: e.strikeStatus === '(blank)' ? '' : (e.strikeStatus || ''),
-          }));
-          saveLS(LS_DISPATCH, dispatches);
-        } catch { dispatches = []; }
+      try {
+        const seed = await (await fetch('/data/dispatch_entries.json?t=' + Date.now())).json();
+        const seedRows = (seed.entries || []).map(e => ({
+          ...e,
+          strikeStatus: e.strikeStatus === '(blank)' ? '' : (e.strikeStatus || ''),
+        }));
+        if (!dispatches || !dispatches.length) {
+          dispatches = seedRows;
+        } else {
+          // merge: keep local rows, add any seed SOICs missing locally (dedupe by soicKey)
+          const have = new Set(dispatches.map(d => soicKey(d.itemCode)));
+          seedRows.forEach(row => {
+            const k = soicKey(row.itemCode);
+            if (k && !have.has(k)) {
+              dispatches.push(row);
+              have.add(k);
+            }
+          });
+        }
+        saveLS(LS_DISPATCH, dispatches);
+      } catch (e) {
+        if (!dispatches) dispatches = [];
       }
 
       const last = localStorage.getItem('floto_last_sync');
