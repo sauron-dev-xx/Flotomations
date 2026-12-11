@@ -1,0 +1,9 @@
+{
+  "name": "flotomations",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Flotomations — Flo refund request & status portal",
+  "scripts": {
+    "start": "npx --yes serve . -p 3000"
+  }
+}

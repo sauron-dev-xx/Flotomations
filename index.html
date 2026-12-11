@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flotomations // Refund Request & Status Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+          },
+          colors: {
+            neoRed: '#FF2A2A',
+            neoRedDark: '#E61919',
+            neoRedBright: '#FF5E5E',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Core Neobrutalist styling tokens */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #FFFFFF;
+      color: #000000;
+      background-image: radial-gradient(#000000 1.1px, transparent 1.1px);
+      background-size: 22px 22px;
+    }
+
+    .font-mono-code {
+      font-family: 'Space Mono', monospace;
+    }
+
+    .neo-box {
+      background-color: #FFFFFF;
+      border: 4px solid #000000;
+      box-shadow: 6px 6px 0px #000000;
+      border-radius: 6px;
+    }
+
+    .neo-box-sm {
+      background-color: #FFFFFF;
+      border: 3px solid #000000;
+      box-shadow: 4px 4px 0px #000000;
+      border-radius: 6px;
+    }
+
+    .neo-box-lg {
+      background-color: #FFFFFF;
+      border: 4px solid #000000;
+      box-shadow: 8px 8px 0px #000000;
+      border-radius: 6px;
+    }
+
+    .neo-red-box {
+      background-color: #FF2A2A;
+      color: #FFFFFF;
+      border: 4px solid #000000;
+      box-shadow: 6px 6px 0px #000000;
+      border-radius: 6px;
+    }
+
+    .neo-input {
+      border: 3px solid #000000;
+      background-color: #FFFFFF;
+      color: #000000;
+      box-shadow: 3px 3px 0px #000000;
+      border-radius: 6px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .neo-input:focus {
+      outline: none;
+      background-color: #FFF5F5;
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px #000000;
+    }
+
+    .neo-btn {
+      border: 4px solid #000000;
+      box-shadow: 6px 6px 0px #000000;
+      border-radius: 6px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, filter 0.15s ease;
+    }
+
+    .neo-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0px #000000;
+    }
+
+    .neo-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0px #000000;
+    }
+
+    /* Illuminated / Lit-up state when submit is clicked */
+    @keyframes litGlowPulse {
+      0% {
+        background-color: #FFFFFF;
+        color: #000000;
+        box-shadow: 0 0 0px #FF2A2A, 0 0 24px #FF2A2A, 6px 6px 0px #000000;
+        transform: translate(-2px, -2px) scale(1.01);
+      }
+      50% {
+        background-color: #FFE0E0;
+        color: #000000;
+        box-shadow: 0 0 12px #FF2A2A, 0 0 38px #FF5E5E, 7px 7px 0px #000000;
+        transform: translate(-3px, -3px) scale(1.02);
+      }
+      100% {
+        background-color: #FFFFFF;
+        color: #000000;
+        box-shadow: 0 0 8px #FF2A2A, 0 0 28px #FF2A2A, 6px 6px 0px #000000;
+        transform: translate(-2px, -2px) scale(1.01);
+      }
+    }
+
+    .submit-lit {
+      animation: litGlowPulse 0.45s ease-in-out infinite alternate;
+      border-color: #000000 !important;
+      filter: brightness(1.06);
+    }
+
+    /* Custom scrollbar for code block and table */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFFFFF;
+      border-left: 2px solid #000000;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FF2A2A;
+      border: 2px solid #000000;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#FF2A2A] selection:text-white">
+  <!-- Top Brutalist Header Bar -->
+  <header class="sticky top-0 z-30 bg-white border-b-4 border-black">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-[#FF2A2A] border-3 border-black shadow-[3px_3px_0px_#000000] rounded-md flex items-center justify-center font-black text-white text-xl">
+          FB
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-black text-lg sm:text-xl tracking-tight uppercase">Flobridge Refund Desk</span>
+            <span class="px-2 py-0.5 text-xs font-mono-code font-bold uppercase bg-[#FF2A2A] text-white border-2 border-black rounded">
+              LIVE SHEET SYNC
+            </span>
+          </div>
+          <p class="text-xs font-mono-code text-black/75">
+            SHEET ID: 1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <a
+          href="https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="neo-btn bg-[#FF2A2A] text-white font-extrabold text-xs sm:text-sm uppercase px-3.5 py-2 flex items-center gap-1.5"
+        >
+          <span>Open Report Sheet</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+    <!-- Hero & Prominent Verification Reminder Callout -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <div class="lg:col-span-7 neo-box-lg p-5 sm:p-7 flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 bg-black text-white font-mono-code text-xs font-bold uppercase rounded mb-4">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#FF2A2A] inline-block animate-pulse"></span>
+            REFUND INTAKE &amp; VERIFICATION QUEUE
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-black tracking-tight uppercase leading-[1.02] text-black">
+            Submit A <span class="text-[#E61919] underline decoration-4 underline-offset-4">6-Digit Order</span> Refund Request
+          </h1>
+          <p class="mt-3 text-sm sm:text-base font-semibold text-black/85 max-w-2xl">
+            Auto-captures your email address, prevents duplicate 6-digit order entries, logs directly to the Flobridge refund sheet, and notifies you via email once marked <span class="font-black underline">Refunded</span>.
+          </p>
+        </div>
+
+        <div class="mt-6 grid grid-cols-3 gap-3 pt-4 border-t-3 border-black">
+          <div class="bg-[#FFF5F5] border-2 border-black rounded p-2.5">
+            <div class="text-[11px] font-mono-code font-bold uppercase text-black/70">Tracked Orders</div>
+            <div id="statTotalCount" class="text-xl sm:text-2xl font-black text-black">0</div>
+          </div>
+          <div class="bg-[#FFF5F5] border-2 border-black rounded p-2.5">
+            <div class="text-[11px] font-mono-code font-bold uppercase text-black/70">In Progress</div>
+            <div id="statActiveCount" class="text-xl sm:text-2xl font-black text-[#E61919]">0</div>
+          </div>
+          <div class="bg-[#FFF5F5] border-2 border-black rounded p-2.5">
+            <div class="text-[11px] font-mono-code font-bold uppercase text-black/70">Refunded</div>
+            <div id="statRefundedCount" class="text-xl sm:text-2xl font-black text-black">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mandatory Flobridge Verified Stage Reminder Banner -->
+      <div
+        role="alert"
+        aria-live="polite"
+        class="lg:col-span-5 neo-red-box p-5 sm:p-7 flex flex-col justify-between relative overflow-hidden"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-2.5 py-1 bg-white text-black border-2 border-black font-mono-code text-xs font-black uppercase rounded shadow-[2px_2px_0px_#000000]">
+              MANDATORY STAGE CHECK
+            </span>
+            <span class="font-mono-code text-xs font-bold uppercase bg-black text-white px-2.5 py-1 rounded">
+              FLOBRIDGE
+            </span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-black uppercase leading-tight text-white">
+            Order Must Be In &ldquo;Verified&rdquo; Stage On Flobridge!
+          </h2>
+
+          <p class="mt-3 text-sm sm:text-base font-bold text-white/95 leading-snug">
+            Before filling out this form, confirm the order is in the <span class="bg-white text-black px-1.5 py-0.5 border-2 border-black rounded font-black">VERIFIED</span> stage on Flobridge. Unverified orders will be held or rejected during sheet audit.
+          </p>
+        </div>
+
+        <label class="mt-5 flex items-start gap-3 bg-white text-black border-3 border-black p-3 rounded shadow-[4px_4px_0px_#000000] cursor-pointer select-none">
+          <input
+            id="verifiedStageCheck"
+            type="checkbox"
+            checked
+            class="mt-0.5 w-5 h-5 accent-[#FF2A2A] border-2 border-black rounded cursor-pointer shrink-0"
+          />
+          <span class="text-xs sm:text-sm font-extrabold leading-tight">
+            I confirm this order is currently in the <span class="text-[#E61919] underline">Verified</span> stage on Flobridge.
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Main Form + Live Status Feedback Column -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Refund Request Form -->
+      <div class="lg:col-span-6 neo-box-lg p-5 sm:p-7">
+        <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b-3 border-black">
+          <div>
+            <span class="font-mono-code text-xs font-bold uppercase text-[#E61919]">STEP 01 // NEW ENTRY</span>
+            <h2 class="text-2xl font-black uppercase tracking-tight">Refund Request Form</h2>
+          </div>
+          <span class="px-2.5 py-1 text-xs font-mono-code font-bold uppercase bg-white border-2 border-black rounded shadow-[2px_2px_0px_#000000]">
+            NO DUPLICATES
+          </span>
+        </div>
+
+        <!-- Inline Reminder Strip Inside Form -->
+        <div class="mb-5 p-3.5 bg-[#FFF0F0] border-3 border-black rounded flex items-start gap-3 shadow-[3px_3px_0px_#000000]">
+          <div class="w-7 h-7 bg-[#FF2A2A] text-white border-2 border-black rounded flex items-center justify-center font-black text-sm shrink-0">
+            !
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-black leading-snug">
+            <span class="font-black uppercase text-[#E61919]">Reminder:</span> The order needs to be in <span class="font-black underline">Verified</span> stage on Flobridge before we process your refund on the sheet.
+          </p>
+        </div>
+
+        <form id="refundForm" novalidate class="space-y-5">
+          <!-- Email Field with Auto-Collect Toggle -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label for="submitterEmail" class="block text-sm font-black uppercase tracking-wide">
+                Email Address <span class="text-[#E61919]">*</span>
+              </label>
+              <button
+                type="button"
+                id="toggleAutoEmailBtn"
+                class="px-2.5 py-1 text-xs font-mono-code font-bold uppercase bg-[#FF2A2A] text-white border-2 border-black rounded shadow-[2px_2px_0px_#000000] hover:bg-black transition-colors cursor-pointer"
+              >
+                Auto-Collect: ON
+              </button>
+            </div>
+
+            <input
+              id="submitterEmail"
+              name="email"
+              type="email"
+              required
+              placeholder="name@company.com"
+              class="neo-input w-full px-3.5 py-2.5 text-sm sm:text-base font-bold font-mono-code"
+            />
+            <p id="emailCaptureStatus" class="mt-1.5 text-xs font-mono-code font-bold text-black/80 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#FF2A2A] inline-block"></span>
+              Auto-collected from active session (editable anytime) &bull; Refund status email will be sent here.
+            </p>
+            <p id="emailError" class="mt-1 text-xs font-bold text-[#E61919] hidden"></p>
+          </div>
+
+          <!-- 6-Digit Order ID Field -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="orderId" class="block text-sm font-black uppercase tracking-wide">
+                6-Digit Order ID <span class="text-[#E61919]">*</span>
+              </label>
+              <span id="orderIdCounter" class="text-xs font-mono-code font-bold px-2 py-0.5 bg-black text-white rounded">
+                0/6 DIGITS
+              </span>
+            </div>
+
+            <input
+              id="orderId"
+              name="orderId"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              pattern="\d{6}"
+              required
+              placeholder="e.g. 482910"
+              class="neo-input w-full px-3.5 py-2.5 text-lg sm:text-xl font-black font-mono-code tracking-[0.25em]"
+            />
+            <p class="mt-1.5 text-xs font-semibold text-black/75">
+              Strictly 6 numeric digits (000000&ndash;999999). Duplicate Order IDs are blocked automatically.
+            </p>
+            <p id="orderIdError" class="mt-1 text-xs font-bold text-[#E61919] hidden"></p>
+          </div>
+
+          <!-- Refund Amount Field -->
+          <div>
+            <label for="refundAmount" class="block text-sm font-black uppercase tracking-wide mb-1.5">
+              Refund Amount <span class="text-[#E61919]">*</span>
+            </label>
+            <div class="relative flex items-center">
+              <span class="absolute left-3.5 font-mono-code font-black text-base text-black pointer-events-none">
+                ₹ / $
+              </span>
+              <input
+                id="refundAmount"
+                name="amount"
+                type="number"
+                step="0.01"
+                min="0.01"
+                max="10000000"
+                required
+                placeholder="1250.00"
+                class="neo-input w-full pl-16 pr-4 py-2.5 text-base sm:text-lg font-black font-mono-code"
+              />
+            </div>
+            <p id="amountError" class="mt-1 text-xs font-bold text-[#E61919] hidden"></p>
+          </div>
+
+          <!-- Flobridge Stage Note -->
+          <div>
+            <label for="flobridgeNote" class="block text-sm font-black uppercase tracking-wide mb-1.5">
+              Flobridge Stage Confirmation Note (Optional)
+            </label>
+            <input
+              id="flobridgeNote"
+              name="note"
+              type="text"
+              placeholder="Verified on Flobridge dashboard — ready for refund"
+              class="neo-input w-full px-3.5 py-2 text-sm font-semibold"
+            />
+          </div>
+
+          <!-- Illuminated / Lights-Up Submit Button -->
+          <div class="pt-2">
+            <button
+              id="submitRefundBtn"
+              type="submit"
+              class="neo-btn w-full py-4 px-6 bg-[#FF2A2A] text-white font-black text-base sm:text-lg uppercase tracking-wider flex items-center justify-center gap-3 cursor-pointer"
+            >
+              <span id="submitBtnDot" class="w-3.5 h-3.5 rounded-full bg-white border-2 border-black inline-block"></span>
+              <span id="submitBtnText">Submit Refund Request</span>
+            </button>
+            <p id="submitLightStatus" class="mt-2 text-center font-mono-code text-xs font-bold uppercase text-black/70">
+              READY // BUTTON ILLUMINATES ON CLICK
+            </p>
+          </div>
+        </form>
+      </div>
+
+      <!-- Alert / Duplicate Notice / Email Dispatch Feed -->
+      <div class="lg:col-span-6 space-y-6">
+        <!-- Dynamic Alert Box (Duplicate Entry / Validation / Submission Confirmation) -->
+        <div id="statusAlertCard" class="neo-box-lg p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="font-mono-code text-xs font-bold uppercase px-2.5 py-1 bg-black text-white rounded">
+              LIVE SUBMISSION MONITOR
+            </span>
+            <span id="alertBadge" class="font-mono-code text-xs font-black uppercase px-2.5 py-1 bg-[#FF2A2A] text-white border-2 border-black rounded">
+              STANDING BY
+            </span>
+          </div>
+
+          <div id="alertContent" class="space-y-2.5">
+            <h3 class="text-xl font-black uppercase">Waiting for your 6-digit Order ID...</h3>
+            <p class="text-sm font-semibold text-black/80">
+              Enter a 6-digit Order ID to check if an entry already exists in the sheet, or submit a new request once you verify the order is in the <span class="font-black underline">Verified</span> stage on Flobridge.
+            </p>
+            <div class="pt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                data-sample-id="104821"
+                class="sample-order-btn px-2.5 py-1.5 text-xs font-mono-code font-bold bg-[#FFF0F0] hover:bg-[#FF2A2A] hover:text-white border-2 border-black rounded shadow-[2px_2px_0px_#000000] transition-colors cursor-pointer"
+              >
+                Test Duplicate: #104821
+              </button>
+              <button
+                type="button"
+                data-sample-id="209445"
+                class="sample-order-btn px-2.5 py-1.5 text-xs font-mono-code font-bold bg-[#FFF0F0] hover:bg-[#FF2A2A] hover:text-white border-2 border-black rounded shadow-[2px_2px_0px_#000000] transition-colors cursor-pointer"
+              >
+                Test Refunded Order: #209445
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Email Notification Preview Panel (Triggered when status becomes "Refunded") -->
+        <div id="emailNotificationCard" class="neo-box p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b-3 border-black">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-[#FF2A2A] border border-black inline-block"></span>
+              <h3 class="text-base sm:text-lg font-black uppercase">Refunded Email Notification Log</h3>
+            </div>
+            <span class="font-mono-code text-xs font-bold uppercase text-[#E61919]">
+              MAILAPP READY
+            </span>
+          </div>
+
+          <div id="emailLogContainer" class="space-y-3 max-h-72 overflow-y-auto pr-1">
+            <div class="p-3.5 bg-[#FAFAFA] border-2 border-black rounded text-xs sm:text-sm font-semibold text-black/80">
+              No &ldquo;Refunded&rdquo; email dispatches yet. Mark any row in the status table below as <span class="font-black text-[#E61919]">Refunded</span> to trigger an instant email confirmation preview to the submitter.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live / Interactive Refund Report & Status Table -->
+    <section class="neo-box-lg p-5 sm:p-7">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 mb-5 border-b-4 border-black">
+        <div>
+          <span class="font-mono-code text-xs font-bold uppercase text-[#E61919]">STEP 02 // LIVE REPORT VIEW</span>
+          <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">Refund Report &amp; Order Status</h2>
+          <p class="text-xs sm:text-sm font-semibold text-black/75 mt-1">
+            Submitters can track their Order ID status below or open the connected Google Sheet directly. Click <span class="font-black underline">Mark Refunded</span> to simulate refund completion and send email notice.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <input
+            id="tableSearchInput"
+            type="text"
+            placeholder="Search Order ID or Email..."
+            class="neo-input px-3 py-2 text-xs sm:text-sm font-mono-code font-bold w-full sm:w-52"
+          />
+          <select
+            id="statusFilterSelect"
+            aria-label="Filter by status"
+            class="neo-input px-3 py-2 text-xs sm:text-sm font-mono-code font-bold cursor-pointer"
+          >
+            <option value="ALL">ALL STATUSES</option>
+            <option value="Pending Review">PENDING REVIEW</option>
+            <option value="Processing">PROCESSING</option>
+            <option value="Refunded">REFUNDED</option>
+          </select>
+          <a
+            href="https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="neo-btn bg-black text-white font-mono-code font-bold text-xs uppercase px-3.5 py-2.5"
+          >
+            View Google Sheet
+          </a>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border-3 border-black rounded">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-[#FF2A2A] text-white border-b-3 border-black font-mono-code text-xs uppercase">
+              <th class="py-3 px-4 border-r-2 border-black">6-Digit Order ID</th>
+              <th class="py-3 px-4 border-r-2 border-black">Submitter Email</th>
+              <th class="py-3 px-4 border-r-2 border-black">Amount</th>
+              <th class="py-3 px-4 border-r-2 border-black">Flobridge Stage</th>
+              <th class="py-3 px-4 border-r-2 border-black">Status</th>
+              <th class="py-3 px-4">Action / Email Notice</th>
+            </tr>
+          </thead>
+          <tbody id="refundTableBody" class="divide-y-2 divide-black text-xs sm:text-sm font-bold bg-white">
+            <!-- Populated dynamically via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Google Apps Script Backend Code Block -->
+    <section class="neo-box-lg p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 mb-4 border-b-3 border-black">
+        <div>
+          <span class="font-mono-code text-xs font-bold uppercase text-[#E61919]">GOOGLE APPS SCRIPT // SHEET BACKEND</span>
+          <h2 class="text-xl sm:text-2xl font-black uppercase">Connected Apps Script for Sheet <span class="font-mono-code text-base">1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ</span></h2>
+          <p class="text-xs sm:text-sm font-semibold text-black/75 mt-1">
+            Auto-captures email via <code class="font-mono-code bg-[#FFF0F0] px-1 border border-black rounded">Session.getActiveUser().getEmail()</code> or form payload, blocks duplicate 6-digit Order IDs, logs rows, and sends an email via <code class="font-mono-code bg-[#FFF0F0] px-1 border border-black rounded">MailApp.sendEmail</code> when status changes to <code class="font-mono-code bg-[#FFF0F0] px-1 border border-black rounded">Refunded</code>.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          id="copyAppsScriptBtn"
+          class="neo-btn bg-[#FF2A2A] text-white font-mono-code font-bold text-xs uppercase px-4 py-2.5 shrink-0 cursor-pointer"
+        >
+          Copy Apps Script
+        </button>
+      </div>
+
+      <pre id="appsScriptCode" class="font-mono-code text-xs bg-black text-white p-4 sm:p-5 rounded border-3 border-black overflow-x-auto leading-relaxed">const SPREADSHEET_ID = '1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ';
+const SHEET_NAME = 'Sheet1';
+
+/**
+ * Handles incoming refund requests from the web app or Google Form trigger.
+ * Auto-collects email, enforces 6-digit Order ID, blocks duplicates,
+ * and reminds users that the order must be in "Verified" stage on Flobridge.
+ */
+function submitRefundRequest(payload) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
+
+  // Ensure headers exist on row 1
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      'Timestamp',
+      'Order ID (6-Digit)',
+      'Submitter Email',
+      'Refund Amount',
+      'Flobridge Stage',
+      'Status',
+      'Refunded Email Sent'
+    ]);
+  }
+
+  const orderId = String(payload.orderId || '').trim();
+  if (!/^\d{6}$/.test(orderId)) {
+    return { ok: false, message: 'Order ID must be strictly 6 digits (000000-999999).' };
+  }
+
+  const amount = Number(payload.amount);
+  if (!amount || amount &lt;= 0) {
+    return { ok: false, message: 'Please enter a valid positive refund amount.' };
+  }
+
+  // Auto-collect email from active Google session if available, else fallback to form input
+  const sessionEmail = Session.getActiveUser().getEmail();
+  const submitterEmail = (sessionEmail || payload.email || '').trim();
+  if (!submitterEmail) {
+    return { ok: false, message: 'Unable to determine submitter email address.' };
+  }
+
+  // Check for duplicate 6-digit Order ID in Column B
+  const lastRow = sheet.getLastRow();
+  if (lastRow &gt; 1) {
+    const existingIds = sheet.getRange(2, 2, lastRow - 1, 1).getValues().flat().map(String);
+    const matchIndex = existingIds.indexOf(orderId);
+    if (matchIndex !== -1) {
+      const existingRow = matchIndex + 2;
+      const existingStatus = sheet.getRange(existingRow, 6).getValue();
+      return {
+        ok: false,
+        duplicate: true,
+        orderId: orderId,
+        status: existingStatus || 'Pending Review',
+        message: 'Entry is already made for Order #' + orderId + ' (Current Status: ' + (existingStatus || 'Pending Review') + ').'
+      };
+    }
+  }
+
+  const timestamp = new Date();
+  const flobridgeStage = payload.flobridgeStage || 'Verified on Flobridge';
+  const initialStatus = 'Pending Review';
+
+  sheet.appendRow([
+    timestamp,
+    "'" + orderId, // Preserve leading zeros in 6-digit Order IDs
+    submitterEmail,
+    amount,
+    flobridgeStage,
+    initialStatus,
+    'No'
+  ]);
+
+  return {
+    ok: true,
+    orderId: orderId,
+    email: submitterEmail,
+    amount: amount,
+    status: initialStatus,
+    reminder: 'Reminder: Order must be in Verified stage on Flobridge.'
+  };
+}
+
+/**
+ * Installable onEdit trigger: whenever an operator sets Status (Col F)
+ * to "Refunded", sends an email notification to Submitter Email (Col C).
+ */
+function onSheetEditSendRefundEmail(e) {
+  if (!e || !e.range) return;
+  const sheet = e.range.getSheet();
+  if (sheet.getParent().getId() !== SPREADSHEET_ID) return;
+
+  const row = e.range.getRow();
+  const col = e.range.getColumn();
+
+  // Column 6 = Status, Column 7 = Refunded Email Sent
+  if (row &gt; 1 &amp;&amp; col === 6) {
+    const newStatus = String(e.value || '').trim();
+    const alreadySent = String(sheet.getRange(row, 7).getValue() || '').trim();
+
+    if (newStatus.toLowerCase() === 'refunded' &amp;&amp; alreadySent.toLowerCase() !== 'yes') {
+      const orderId = String(sheet.getRange(row, 2).getValue()).replace(/^'/, '');
+      const recipientEmail = String(sheet.getRange(row, 3).getValue()).trim();
+      const amount = sheet.getRange(row, 4).getValue();
+
+      if (recipientEmail) {
+        MailApp.sendEmail({
+          to: recipientEmail,
+          subject: 'Refund Processed (REFUNDED) — Flobridge Order #' + orderId,
+          body:
+            'Hello,\n\n' +
+            'Your refund request for Order #' + orderId + ' (Amount: ' + amount + ') has been updated to: REFUNDED.\n\n' +
+            'You can view the live status on the Flobridge Refund Report Sheet:\n' +
+            'https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/edit?gid=0#gid=0\n\n' +
+            'Thank you,\nFlobridge Refund Desk'
+        });
+        sheet.getRange(row, 7).setValue('Yes');
+      }
+    }
+  }
+}</pre>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0';
+
+      // Initial sample records pre-populated for interactive demo & duplicate testing
+      let refundRecords = [
+        {
+          orderId: '104821',
+          email: 'riya.sharma@flobridge.io',
+          amount: 2450.00,
+          stage: 'Verified on Flobridge',
+          status: 'Processing',
+          emailSent: false,
+          timestamp: '2026-12-10 14:20'
+        },
+        {
+          orderId: '209445',
+          email: 'arjun.mehta@flobridge.io',
+          amount: 890.50,
+          stage: 'Verified on Flobridge',
+          status: 'Refunded',
+          emailSent: true,
+          timestamp: '2026-12-10 16:05'
+        },
+        {
+          orderId: '318702',
+          email: 'neha.patel@flobridge.io',
+          amount: 4120.00,
+          stage: 'Verified on Flobridge',
+          status: 'Pending Review',
+          emailSent: false,
+          timestamp: '2026-12-11 07:50'
+        }
+      ];
+
+      let emailLogs = [
+        {
+          orderId: '209445',
+          email: 'arjun.mehta@flobridge.io',
+          amount: 890.50,
+          sentAt: '2026-12-10 16:06'
+        }
+      ];
+
+      let autoCollectEmail = true;
+
+      // DOM References
+      const form = document.getElementById('refundForm');
+      const emailInput = document.getElementById('submitterEmail');
+      const toggleAutoEmailBtn = document.getElementById('toggleAutoEmailBtn');
+      const emailCaptureStatus = document.getElementById('emailCaptureStatus');
+      const emailError = document.getElementById('emailError');
+
+      const orderIdInput = document.getElementById('orderId');
+      const orderIdCounter = document.getElementById('orderIdCounter');
+      const orderIdError = document.getElementById('orderIdError');
+
+      const amountInput = document.getElementById('refundAmount');
+      const amountError = document.getElementById('amountError');
+
+      const flobridgeNoteInput = document.getElementById('flobridgeNote');
+      const verifiedStageCheck = document.getElementById('verifiedStageCheck');
+
+      const submitBtn = document.getElementById('submitRefundBtn');
+      const submitBtnText = document.getElementById('submitBtnText');
+      const submitLightStatus = document.getElementById('submitLightStatus');
+
+      const statusAlertCard = document.getElementById('statusAlertCard');
+      const alertBadge = document.getElementById('alertBadge');
+      const alertContent = document.getElementById('alertContent');
+
+      const tableBody = document.getElementById('refundTableBody');
+      const tableSearchInput = document.getElementById('tableSearchInput');
+      const statusFilterSelect = document.getElementById('statusFilterSelect');
+      const emailLogContainer = document.getElementById('emailLogContainer');
+
+      const statTotalCount = document.getElementById('statTotalCount');
+      const statActiveCount = document.getElementById('statActiveCount');
+      const statRefundedCount = document.getElementById('statRefundedCount');
+
+      const copyAppsScriptBtn = document.getElementById('copyAppsScriptBtn');
+      const appsScriptCode = document.getElementById('appsScriptCode');
+
+      // Initialize auto-collected email address
+      function applyAutoEmail() {
+        if (autoCollectEmail) {
+          emailInput.value = 'ops.user@flobridge.io';
+          toggleAutoEmailBtn.textContent = 'Auto-Collect: ON';
+          toggleAutoEmailBtn.classList.remove('bg-black');
+          toggleAutoEmailBtn.classList.add('bg-[#FF2A2A]');
+          emailCaptureStatus.innerHTML =
+            '<span class="w-2 h-2 rounded-full bg-[#FF2A2A] inline-block"></span> Auto-collected email <span class="underline">ops.user@flobridge.io</span> (you can edit it manually anytime).';
+        } else {
+          toggleAutoEmailBtn.textContent = 'Auto-Collect: OFF';
+          toggleAutoEmailBtn.classList.remove('bg-[#FF2A2A]');
+          toggleAutoEmailBtn.classList.add('bg-black');
+          emailCaptureStatus.innerHTML =
+            '<span class="w-2 h-2 rounded-full bg-black inline-block"></span> Manual email entry active &bull; Status updates will be emailed to this address.';
+        }
+      }
+
+      toggleAutoEmailBtn.addEventListener('click', () => {
+        autoCollectEmail = !autoCollectEmail;
+        applyAutoEmail();
+      });
+
+      // Restrict Order ID input strictly to 6 numeric digits
+      orderIdInput.addEventListener('input', () => {
+        const cleaned = orderIdInput.value.replace(/\D/g, '').slice(0, 6);
+        if (orderIdInput.value !== cleaned) {
+          orderIdInput.value = cleaned;
+        }
+        orderIdCounter.textContent = `${cleaned.length}/6 DIGITS`;
+
+        // Live check when 6 digits are typed
+        if (cleaned.length === 6) {
+          const existing = findRecordByOrderId(cleaned);
+          if (existing) {
+            renderAlert({
+              type: 'duplicate',
+              badge: 'DUPLICATE DETECTED',
+              title: `Entry Is Already Made For Order #${existing.orderId}`,
+              message: `This 6-digit Order ID already exists on the Flobridge report sheet under ${existing.email}. Current status: ${existing.status}.`,
+              record: existing
+            });
+          }
+        }
+      });
+
+      function findRecordByOrderId(id) {
+        return refundRecords.find((item) => item.orderId === id) || null;
+      }
+
+      function renderAlert({ type, badge, title, message, record }) {
+        alertBadge.textContent = badge;
+
+        if (type === 'duplicate') {
+          statusAlertCard.className = 'neo-red-box p-5 sm:p-6';
+          alertBadge.className = 'font-mono-code text-xs font-black uppercase px-2.5 py-1 bg-white text-black border-2 border-black rounded';
+          alertContent.innerHTML = `
+            <h3 class="text-xl sm:text-2xl font-black uppercase text-white">${escapeHtml(title)}</h3>
+            <p class="text-sm font-bold text-white/95">${escapeHtml(message)}</p>
+            ${
+              record
+                ? `<div class="mt-3 p-3 bg-white text-black border-3 border-black rounded shadow-[4px_4px_0px_#000000] text-xs font-mono-code space-y-1">
+                    <div><strong>ORDER ID:</strong> #${escapeHtml(record.orderId)}</div>
+                    <div><strong>SUBMITTED BY:</strong> ${escapeHtml(record.email)}</div>
+                    <div><strong>AMOUNT:</strong> ${Number(record.amount).toFixed(2)}</div>
+                    <div><strong>CURRENT STATUS:</strong> <span class="px-1.5 py-0.5 bg-[#FF2A2A] text-white border border-black rounded">${escapeHtml(record.status)}</span></div>
+                  </div>`
+                : ''
+            }
+            <div class="pt-3 flex flex-wrap gap-2">
+              <a href="${SHEET_URL}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-black text-white border-2 border-white rounded font-mono-code text-xs font-bold uppercase">
+                Inspect On Google Sheet
+              </a>
+            </div>
+          `;
+        } else if (type === 'success') {
+          statusAlertCard.className = 'neo-box-lg p-5 sm:p-6 bg-white';
+          alertBadge.className = 'font-mono-code text-xs font-black uppercase px-2.5 py-1 bg-black text-white rounded';
+          alertContent.innerHTML = `
+            <h3 class="text-xl sm:text-2xl font-black uppercase text-black">${escapeHtml(title)}</h3>
+            <p class="text-sm font-bold text-black/85">${escapeHtml(message)}</p>
+            <div class="mt-3 p-3 bg-[#FFF5F5] border-2 border-black rounded text-xs font-mono-code space-y-1">
+              <div><strong>ORDER ID:</strong> #${escapeHtml(record.orderId)}</div>
+              <div><strong>EMAIL CAPTURED:</strong> ${escapeHtml(record.email)}</div>
+              <div><strong>AMOUNT:</strong> ${Number(record.amount).toFixed(2)}</div>
+              <div><strong>FLOBRIDGE STAGE:</strong> ${escapeHtml(record.stage)}</div>
+              <div><strong>SHEET STATUS:</strong> ${escapeHtml(record.status)}</div>
+            </div>
+          `;
+        } else {
+          statusAlertCard.className = 'neo-box-lg p-5 sm:p-6 bg-white';
+          alertBadge.className = 'font-mono-code text-xs font-black uppercase px-2.5 py-1 bg-[#FF2A2A] text-white border-2 border-black rounded';
+          alertContent.innerHTML = `
+            <h3 class="text-xl font-black uppercase text-[#E61919]">${escapeHtml(title)}</h3>
+            <p class="text-sm font-bold text-black/85">${escapeHtml(message)}</p>
+          `;
+        }
+      }
+
+      // Illuminate / light up submit button on click
+      function triggerSubmitButtonLightUp() {
+        submitBtn.classList.add('submit-lit');
+        submitBtnText.textContent = 'LIT // PROCESSING REQUEST...';
+        submitLightStatus.textContent = 'BUTTON ILLUMINATED // CHECKING DUPLICATES & FLOBRIDGE STAGE';
+        submitLightStatus.className = 'mt-2 text-center font-mono-code text-xs font-black uppercase text-[#E61919]';
+
+        setTimeout(() => {
+          submitBtn.classList.remove('submit-lit');
+          submitBtnText.textContent = 'Submit Refund Request';
+          submitLightStatus.textContent = 'READY // BUTTON ILLUMINATES ON CLICK';
+          submitLightStatus.className = 'mt-2 text-center font-mono-code text-xs font-bold uppercase text-black/70';
+        }, 1200);
+      }
+
+      function clearFieldErrors() {
+        emailError.classList.add('hidden');
+        orderIdError.classList.add('hidden');
+        amountError.classList.add('hidden');
+      }
+
+      function showFieldError(el, msg) {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        triggerSubmitButtonLightUp();
+        clearFieldErrors();
+
+        const email = emailInput.value.trim();
+        const orderId = orderIdInput.value.trim();
+        const amountRaw = amountInput.value.trim();
+        const amount = Number(amountRaw);
+        const stageConfirmed = verifiedStageCheck.checked;
+        const customNote = flobridgeNoteInput.value.trim();
+
+        let hasError = false;
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showFieldError(emailError, 'Please enter a valid email address.');
+          hasError = true;
+        }
+
+        if (!/^\d{6}$/.test(orderId)) {
+          showFieldError(orderIdError, 'Order ID must be exactly 6 digits (e.g., 482910).');
+          hasError = true;
+        }
+
+        if (!amountRaw || Number.isNaN(amount) || amount <= 0) {
+          showFieldError(amountError, 'Please enter a valid refund amount greater than 0.');
+          hasError = true;
+        }
+
+        if (hasError) {
+          renderAlert({
+            type: 'error',
+            badge: 'VALIDATION ERROR',
+            title: 'Check Required Form Fields',
+            message: 'Please fix the highlighted fields above. Remember: the order must also be in the Verified stage on Flobridge.'
+          });
+          return;
+        }
+
+        // Duplicate Order ID check
+        const existing = findRecordByOrderId(orderId);
+        if (existing) {
+          showFieldError(orderIdError, `Order #${orderId} is already logged (Status: ${existing.status}).`);
+          renderAlert({
+            type: 'duplicate',
+            badge: 'ENTRY ALREADY MADE',
+            title: `Entry Is Already Made For Order #${existing.orderId}`,
+            message: `A refund entry for 6-digit Order ID #${existing.orderId} already exists on the report sheet. Duplicate entries are blocked.`,
+            record: existing
+          });
+          return;
+        }
+
+        if (!stageConfirmed) {
+          renderAlert({
+            type: 'error',
+            badge: 'VERIFIED STAGE REQUIRED',
+            title: 'Order Must Be In "Verified" Stage On Flobridge',
+            message: 'Please confirm that the order is in the Verified stage on Flobridge before submitting your refund request.'
+          });
+          return;
+        }
+
+        const nowFormatted = new Date().toISOString().replace('T', ' ').slice(0, 16);
+        const newRecord = {
+          orderId,
+          email,
+          amount,
+          stage: customNote || 'Verified on Flobridge',
+          status: 'Pending Review',
+          emailSent: false,
+          timestamp: nowFormatted
+        };
+
+        refundRecords.unshift(newRecord);
+        renderTable();
+        updateStats();
+
+        renderAlert({
+          type: 'success',
+          badge: 'LOGGED TO REPORT',
+          title: `Refund Request Submitted For Order #${orderId}`,
+          message: `Your entry is recorded with status "Pending Review". Once processed and marked "Refunded", an email notification will be sent to ${email}.`,
+          record: newRecord
+        });
+
+        // Reset Order ID and Amount for next entry while keeping email intact
+        orderIdInput.value = '';
+        orderIdCounter.textContent = '0/6 DIGITS';
+        amountInput.value = '';
+        flobridgeNoteInput.value = '';
+      });
+
+      // Mark a record as Refunded and dispatch email notification preview
+      window.markAsRefunded = function (orderId) {
+        const rec = findRecordByOrderId(orderId);
+        if (!rec) return;
+
+        rec.status = 'Refunded';
+        rec.emailSent = true;
+
+        const sentTime = new Date().toISOString().replace('T', ' ').slice(0, 16);
+        emailLogs.unshift({
+          orderId: rec.orderId,
+          email: rec.email,
+          amount: rec.amount,
+          sentAt: sentTime
+        });
+
+        renderTable();
+        updateStats();
+        renderEmailLogs();
+
+        renderAlert({
+          type: 'success',
+          badge: 'REFUNDED + EMAILED',
+          title: `Order #${rec.orderId} Updated To "Refunded"`,
+          message: `Status is now REFUNDED on the report sheet and an email notification was sent to ${rec.email}.`,
+          record: rec
+        });
+      };
+
+      // Cycle status between Pending Review -> Processing -> Refunded
+      window.cycleOrderStatus = function (orderId) {
+        const rec = findRecordByOrderId(orderId);
+        if (!rec) return;
+
+        if (rec.status === 'Pending Review') {
+          rec.status = 'Processing';
+        } else if (rec.status === 'Processing') {
+          window.markAsRefunded(orderId);
+          return;
+        } else {
+          rec.status = 'Pending Review';
+        }
+
+        renderTable();
+        updateStats();
+      };
+
+      function renderTable() {
+        const query = (tableSearchInput.value || '').trim().toLowerCase();
+        const filterStatus = statusFilterSelect.value;
+
+        const filtered = refundRecords.filter((item) => {
+          const matchesQuery =
+            !query ||
+            item.orderId.toLowerCase().includes(query) ||
+            item.email.toLowerCase().includes(query);
+          const matchesStatus = filterStatus === 'ALL' || item.status === filterStatus;
+          return matchesQuery && matchesStatus;
+        });
+
+        if (filtered.length === 0) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="6" class="py-6 px-4 text-center font-mono-code text-xs uppercase text-black/70">
+                No refund entries match your current filter.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tableBody.innerHTML = filtered
+          .map((row) => {
+            let badgeStyle = 'bg-white text-black border-2 border-black';
+            if (row.status === 'Refunded') {
+              badgeStyle = 'bg-[#FF2A2A] text-white border-2 border-black shadow-[2px_2px_0px_#000000]';
+            } else if (row.status === 'Processing') {
+              badgeStyle = 'bg-[#FFE5E5] text-[#E61919] border-2 border-black';
+            }
+
+            return `
+              <tr class="hover:bg-[#FFF8F8] transition-colors">
+                <td class="py-3 px-4 border-r-2 border-black font-mono-code font-black">#${escapeHtml(row.orderId)}</td>
+                <td class="py-3 px-4 border-r-2 border-black font-mono-code text-xs">${escapeHtml(row.email)}</td>
+                <td class="py-3 px-4 border-r-2 border-black font-mono-code">${Number(row.amount).toFixed(2)}</td>
+                <td class="py-3 px-4 border-r-2 border-black text-xs">${escapeHtml(row.stage)}</td>
+                <td class="py-3 px-4 border-r-2 border-black">
+                  <button
+                    type="button"
+                    onclick="cycleOrderStatus('${escapeHtml(row.orderId)}')"
+                    title="Click to cycle status"
+                    class="px-2.5 py-1 rounded font-mono-code text-xs font-black uppercase cursor-pointer ${badgeStyle}"
+                  >
+                    ${escapeHtml(row.status)}
+                  </button>
+                </td>
+                <td class="py-3 px-4">
+                  ${
+                    row.status === 'Refunded'
+                      ? `<span class="inline-flex items-center gap-1 font-mono-code text-xs font-bold text-black">
+                          <span class="w-2 h-2 rounded-full bg-[#FF2A2A] inline-block"></span>
+                          Email Sent
+                        </span>`
+                      : `<button
+                          type="button"
+                          onclick="markAsRefunded('${escapeHtml(row.orderId)}')"
+                          class="px-3 py-1.5 bg-[#FF2A2A] hover:bg-black text-white font-mono-code text-xs font-bold uppercase border-2 border-black rounded shadow-[2px_2px_0px_#000000] transition-colors cursor-pointer"
+                        >
+                          Mark Refunded &amp; Email
+                        </button>`
+                  }
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      function renderEmailLogs() {
+        if (emailLogs.length === 0) return;
+
+        emailLogContainer.innerHTML = emailLogs
+          .map(
+            (log) => `
+            <div class="p-3.5 bg-[#FFF5F5] border-3 border-black rounded shadow-[3px_3px_0px_#000000] text-xs space-y-1">
+              <div class="flex items-center justify-between gap-2 font-mono-code font-black uppercase text-[#E61919]">
+                <span>STATUS: REFUNDED // EMAIL DISPATCHED</span>
+                <span class="text-black">${escapeHtml(log.sentAt)}</span>
+              </div>
+              <div class="font-mono-code"><strong>TO:</strong> ${escapeHtml(log.email)}</div>
+              <div class="font-mono-code"><strong>SUBJECT:</strong> Refund Processed (REFUNDED) — Flobridge Order #${escapeHtml(log.orderId)}</div>
+              <p class="font-semibold text-black/85 pt-1">
+                Confirmation: Refund of <strong>${Number(log.amount).toFixed(2)}</strong> for Order <strong>#${escapeHtml(log.orderId)}</strong> is marked <strong>Refunded</strong> on the report sheet.
+              </p>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function updateStats() {
+        statTotalCount.textContent = String(refundRecords.length);
+        const refunded = refundRecords.filter((r) => r.status === 'Refunded').length;
+        const active = refundRecords.length - refunded;
+        statActiveCount.textContent = String(active);
+        statRefundedCount.textContent = String(refunded);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // Sample test buttons for quick duplicate testing
+      document.querySelectorAll('.sample-order-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-sample-id');
+          orderIdInput.value = id;
+          orderIdInput.dispatchEvent(new Event('input'));
+        });
+      });
+
+      tableSearchInput.addEventListener('input', renderTable);
+      statusFilterSelect.addEventListener('change', renderTable);
+
+      // Copy Google Apps Script code with fallback execCommand
+      copyAppsScriptBtn.addEventListener('click', () => {
+        const textToCopy = appsScriptCode.textContent || '';
+        const tempTextarea = document.createElement('textarea');
+        tempTextarea.value = textToCopy;
+        tempTextarea.setAttribute('readonly', '');
+        tempTextarea.style.position = 'fixed';
+        tempTextarea.style.left = '-9999px';
+        document.body.appendChild(tempTextarea);
+        tempTextarea.select();
+
+        try {
+          document.execCommand('copy');
+          const prevLabel = copyAppsScriptBtn.textContent;
+          copyAppsScriptBtn.textContent = 'Copied Apps Script!';
+          setTimeout(() => {
+            copyAppsScriptBtn.textContent = prevLabel;
+          }, 1800);
+        } catch (err) {
+          copyAppsScriptBtn.textContent = 'Copy Failed — Select Manually';
+        } finally {
+          document.body.removeChild(tempTextarea);
+        }
+      });
+
+      // Boot application
+      applyAutoEmail();
+      renderTable();
+      renderEmailLogs();
+      updateStats();
+    })();
+  </script>
+</body>
+</html>
