@@ -115,6 +115,7 @@
         linear-gradient(165deg, #111827, #1e1b4b 48%, #0b1020);
     }
     .app-frame { position: relative; z-index: 1; }
+    .rx-emoji { font-size: 1.35rem; line-height: 1; display: inline-block; filter: saturate(1.15); }
     .rx-btn {
       display: inline-flex; align-items: center; gap: .25rem;
       border: 1px solid #e9d5ff; background: #faf5ff;
@@ -2532,7 +2533,7 @@ function renderRefunds() {
       const feed = document.getElementById('loungeFeed');
       const REACTIONS = FlotoSocial.REACTIONS || [];
       const reactionSvg = FlotoSocial.reactionSvg || (() => '');
-      const canModerate = user.role === 'admin' || user.role === 'manager';
+      const canModerate = user.role === 'admin'; // only admins moderate; authors delete own
       if (!posts.length) {
         feed.innerHTML = '<div class="shell p-6 text-sm muted text-center">No posts yet — share an update or start a poll.</div>';
         return;
@@ -2572,7 +2573,7 @@ function renderRefunds() {
             <p class="text-[11px] muted">${totalVotes} vote${totalVotes===1?'':'s'}</p>
           </div>`;
         }
-        const canDelete = canModerate || p.authorEmail === me;
+        const canDelete = canModerate || String(p.authorEmail || '').toLowerCase() === me;
         return `<article class="shell p-4 space-y-3" data-post="${esc(p.id)}">
           <div class="flex items-start gap-3">
             <div class="w-11 h-11 rounded-full overflow-hidden bg-gradient-to-br from-violet-600 to-indigo-800 flex items-center justify-center shrink-0">${av}</div>

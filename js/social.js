@@ -17,16 +17,16 @@
   ];
 
   const REACTIONS = [
-    { id: 'love', label: 'Love' },
-    { id: 'clap', label: 'Clap' },
-    { id: 'fire', label: 'Fire' },
-    { id: 'wow', label: 'Wow' },
-    { id: 'sad', label: 'Sad' },
-    { id: 'angry', label: 'Angry' },
-    { id: 'hate', label: 'Hate' },
-    { id: 'crazy', label: 'Crazy' },
-    { id: 'puke', label: 'Puke' },
-    { id: 'party', label: 'Party' },
+    { id: 'love', label: 'Love', emoji: '❤️' },
+    { id: 'clap', label: 'Clap', emoji: '👏' },
+    { id: 'fire', label: 'Fire', emoji: '🔥' },
+    { id: 'wow', label: 'Wow', emoji: '😮' },
+    { id: 'sad', label: 'Sad', emoji: '😢' },
+    { id: 'laugh', label: 'Laugh', emoji: '😂' },
+    { id: 'angry', label: 'Angry', emoji: '😡' },
+    { id: 'think', label: 'Think', emoji: '🤔' },
+    { id: 'party', label: 'Party', emoji: '🥳' },
+    { id: 'thumbsup', label: 'Yes', emoji: '👍' },
   ];
   const REACTION_IDS = REACTIONS.map((r) => r.id);
 
@@ -79,9 +79,9 @@
   function normalizeReactions(reactions) {
     const out = {};
     const map = {
-      '👍': 'clap', '❤️': 'love', '😂': 'crazy', '😮': 'wow', '😢': 'sad',
-      '😡': 'angry', '🤮': 'puke', '🤢': 'puke', '🤯': 'crazy', '💩': 'hate',
-      '👎': 'hate', '🔥': 'fire',
+      '👍': 'thumbsup', '❤️': 'love', '😂': 'laugh', '😮': 'wow', '😢': 'sad',
+      '😡': 'angry', '🤔': 'think', '🥳': 'party', '🔥': 'fire', '👏': 'clap',
+      '🤮': 'puke', '🤢': 'puke', '🤯': 'crazy', '💩': 'hate', '👎': 'hate',
     };
     Object.entries(reactions || {}).forEach(([k, arr]) => {
       const id = map[k] || (REACTION_IDS.includes(k) ? k : null);
@@ -194,12 +194,19 @@
   }
 
   async function toggleReaction(postId, email, reactionId) {
-    const listed = await listPosts();
-    const post = (listed.posts || []).find((p) => p.id === postId);
+    // Prefer local cache first so UI doesn't lose the click if sheet list is laggy
+    const data = loadLocal();
+    let post = (data.posts || []).find((p) => p.id === postId);
+    if (!post) {
+      const listed = await listPosts();
+      post = (listed.posts || []).find((p) => p.id === postId);
+    }
     if (!post) return { ok: false, error: 'Post not found' };
+    post = normalizePost(JSON.parse(JSON.stringify(post)));
     post.reactions = normalizeReactions(post.reactions);
     const key = REACTION_IDS.includes(reactionId) ? reactionId : 'love';
     const em = String(email || '').toLowerCase();
+    // one reaction type toggle; keep multi-type allowed
     const arr = new Set(post.reactions[key] || []);
     if (arr.has(em)) arr.delete(em);
     else arr.add(em);
@@ -223,11 +230,16 @@
   }
 
   async function addComment(postId, { email, name, text }) {
-    const listed = await listPosts();
-    const post = (listed.posts || []).find((p) => p.id === postId);
-    if (!post) return { ok: false, error: 'Post not found' };
     const t = String(text || '').trim();
     if (!t) return { ok: false, error: 'Empty comment' };
+    const data = loadLocal();
+    let post = (data.posts || []).find((p) => p.id === postId);
+    if (!post) {
+      const listed = await listPosts();
+      post = (listed.posts || []).find((p) => p.id === postId);
+    }
+    if (!post) return { ok: false, error: 'Post not found' };
+    post = normalizePost(JSON.parse(JSON.stringify(post)));
     post.comments = post.comments || [];
     post.comments.push({
       id: uid(),
@@ -262,21 +274,9 @@
   }
 
   function reactionSvg(id) {
-    const common =
-      'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"';
-    const faces = {
-      love: `<svg ${common}><circle cx="32" cy="32" r="30" fill="#FFB7C5"/><circle cx="22" cy="26" r="4" fill="#5B2C2C"/><circle cx="42" cy="26" r="4" fill="#5B2C2C"/><path d="M20 40c4 8 20 8 24 0" fill="none" stroke="#5B2C2C" stroke-width="3" stroke-linecap="round"/><path d="M14 18c3-6 9-4 10 1M40 19c2-6 8-5 10 1" fill="none" stroke="#FF4D6D" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="38" r="5" fill="#FF8FAB" opacity=".9"/></svg>`,
-      clap: `<svg ${common}><circle cx="32" cy="32" r="30" fill="#FFE08A"/><circle cx="22" cy="26" r="4" fill="#4A3728"/><circle cx="42" cy="26" r="4" fill="#4A3728"/><path d="M22 40c3 6 17 6 20 0" fill="none" stroke="#4A3728" stroke-width="3" stroke-linecap="round"/><path d="M8 30l8 4M56 30l-8 4M10 42l8 2M54 42l-8 2" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/></svg>`,
-      fire: `<svg ${common}><circle cx="32" cy="34" r="28" fill="#FFD6A5"/><path d="M32 8c8 10 4 14 4 20 0 2 2 4 4 4-6 10-20 10-20-2 0-8 6-12 12-22z" fill="#FF6B35"/><path d="M30 22c3 4 2 7 2 10 0 1 1 2 2 2-3 5-10 5-10-1 0-4 3-6 6-11z" fill="#FFD166"/><circle cx="24" cy="30" r="3" fill="#4A3728"/><circle cx="40" cy="30" r="3" fill="#4A3728"/><path d="M24 42c3 5 13 5 16 0" fill="none" stroke="#4A3728" stroke-width="2.5" stroke-linecap="round"/></svg>`,
-      wow: `<svg ${common}><circle cx="32" cy="32" r="30" fill="#C7F0FF"/><circle cx="22" cy="24" r="5" fill="#1E3A5F"/><circle cx="42" cy="24" r="5" fill="#1E3A5F"/><circle cx="22" cy="24" r="2" fill="#fff"/><circle cx="42" cy="24" r="2" fill="#fff"/><ellipse cx="32" cy="44" rx="7" ry="9" fill="#1E3A5F"/></svg>`,
-      sad: `<svg ${common}><circle cx="32" cy="32" r="30" fill="#B8C5FF"/><circle cx="22" cy="28" r="4" fill="#2C3E6B"/><circle cx="42" cy="28" r="4" fill="#2C3E6B"/><path d="M22 48c4-7 16-7 20 0" fill="none" stroke="#2C3E6B" stroke-width="3" stroke-linecap="round"/><path d="M18 22c2 4 6 4 8 0M38 22c2 4 6 4 8 0" fill="none" stroke="#7B8CDE" stroke-width="3" stroke-linecap="round"/></svg>`,
-      angry: `<svg ${common}><circle cx="32" cy="32" r="30" fill="#FFADAD"/><path d="M14 20l14 6M50 20L36 26" stroke="#5B1A1A" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="30" r="4" fill="#5B1A1A"/><circle cx="42" cy="30" r="4" fill="#5B1A1A"/><path d="M24 46c5-4 11-4 16 0" fill="none" stroke="#5B1A1A" stroke-width="3" stroke-linecap="round"/></svg>`,
-      hate: `<svg ${common}><circle cx="32" cy="32" r="30" fill="#D8B4FE"/><path d="M16 22l12 4M48 22L36 26" stroke="#3B0764" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="30" r="3.5" fill="#3B0764"/><circle cx="42" cy="30" r="3.5" fill="#3B0764"/><path d="M24 44h16" stroke="#3B0764" stroke-width="3" stroke-linecap="round"/></svg>`,
-      crazy: `<svg ${common}><circle cx="32" cy="32" r="30" fill="#BBF7D0"/><circle cx="20" cy="26" r="6" fill="#fff" stroke="#14532D" stroke-width="2"/><circle cx="44" cy="26" r="6" fill="#fff" stroke="#14532D" stroke-width="2"/><circle cx="20" cy="26" r="2.5" fill="#14532D"/><circle cx="46" cy="26" r="2.5" fill="#14532D"/><path d="M22 42c2 8 18 8 22 0" fill="none" stroke="#14532D" stroke-width="3" stroke-linecap="round"/></svg>`,
-      puke: `<svg ${common}><circle cx="32" cy="30" r="28" fill="#A7F3D0"/><circle cx="22" cy="24" r="4" fill="#064E3B"/><circle cx="42" cy="24" r="4" fill="#064E3B"/><path d="M20 36c4 2 8 8 12 8s8-6 12-8" fill="none" stroke="#064E3B" stroke-width="3" stroke-linecap="round"/><path d="M28 44c0 6 2 12 4 14 4-2 6-8 6-14" fill="#86EFAC"/></svg>`,
-      party: `<svg ${common}><circle cx="32" cy="34" r="26" fill="#FDE68A"/><path d="M18 10h28l-4 12H22z" fill="#A78BFA"/><circle cx="32" cy="8" r="4" fill="#F472B6"/><circle cx="22" cy="30" r="3.5" fill="#78350F"/><circle cx="42" cy="30" r="3.5" fill="#78350F"/><path d="M24 42c3 6 13 6 16 0" fill="none" stroke="#78350F" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="22" r="3" fill="#34D399"/><circle cx="54" cy="20" r="3" fill="#60A5FA"/></svg>`,
-    };
-    return faces[id] || faces.love;
+    const hit = REACTIONS.find((r) => r.id === id);
+    const emoji = (hit && hit.emoji) || '❤️';
+    return `<span class="rx-emoji" role="img" aria-label="${id}">${emoji}</span>`;
   }
 
   global.FlotoSocial = {

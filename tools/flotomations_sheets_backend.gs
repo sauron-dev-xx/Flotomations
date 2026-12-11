@@ -466,7 +466,7 @@ function loungeList_() {
   var sh = _loungeSheet();
   var last = sh.getLastRow();
   if (last < 2) return _json({ ok: true, posts: [] });
-  var values = sh.getRange(2, 1, last - 1, 3).getValues();
+  var values = sh.getRange(2, 1, last, 3).getValues();
   var posts = [];
   for (var i = 0; i < values.length; i++) {
     var raw = values[i][2];
@@ -495,7 +495,7 @@ function loungeSave_(body) {
   var payload = JSON.stringify(post);
   var now = new Date().toISOString();
   if (last >= 2) {
-    var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+    var ids = sh.getRange(2, 1, last, 1).getValues();
     for (var i = 0; i < ids.length; i++) {
       if (String(ids[i][0]) === id) {
         sh.getRange(i + 2, 2, i + 2, 3).setValues([[now, payload]]);
@@ -513,7 +513,7 @@ function loungeDelete_(body) {
   var sh = _loungeSheet();
   var last = sh.getLastRow();
   if (last < 2) return _json({ ok: false, message: 'not found' });
-  var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  var ids = sh.getRange(2, 1, last, 1).getValues();
   for (var i = 0; i < ids.length; i++) {
     if (String(ids[i][0]) === id) {
       sh.deleteRow(i + 2);
@@ -527,7 +527,7 @@ function tasksList_() {
   var sh = _tasksSheet();
   var last = sh.getLastRow();
   if (last < 2) return _json({ ok: true, tasks: [] });
-  var values = sh.getRange(2, 1, last - 1, 3).getValues();
+  var values = sh.getRange(2, 1, last, 3).getValues();
   var tasks = [];
   for (var i = 0; i < values.length; i++) {
     var raw = values[i][2];
@@ -552,7 +552,7 @@ function tasksSave_(body) {
   var last = sh.getLastRow();
   var index = {};
   if (last >= 2) {
-    var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+    var ids = sh.getRange(2, 1, last, 1).getValues();
     for (var i = 0; i < ids.length; i++) index[String(ids[i][0])] = i + 2;
   }
   var now = new Date().toISOString();
