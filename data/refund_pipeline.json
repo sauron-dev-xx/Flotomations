@@ -1,38 +1,38 @@
 {
   "amount_by_bucket": {
-    "cod_manual": 18466.5,
-    "manual_bank": 47670.08,
-    "needs_gateway": 139978.91,
-    "razorpay_already": 1748990.15,
-    "razorpay_emi": 599323.99,
-    "razorpay_orange": 1819109.46,
-    "razorpay_upload": 3353226.6,
-    "snapmint_split": 130719.58,
-    "snapmint_upload": 1739898.0,
-    "snapmint_yellow": 11242.02
+    "cod_manual": 64763.2,
+    "manual_bank": 132883.4,
+    "needs_gateway": 284578.71,
+    "razorpay_already": 1933557.07,
+    "razorpay_emi": 627176.51,
+    "razorpay_orange": 1910058.66,
+    "razorpay_upload": 3526081.07,
+    "snapmint_split": 160562.78,
+    "snapmint_upload": 1763095.49,
+    "snapmint_yellow": 28373.25
   },
   "breakdown": [
     {
-      "amount": 3353226.6,
-      "count": 373,
+      "amount": 3526081.07,
+      "count": 399,
       "desc": "pay_ id matched \u2014 download CSV and upload in Razorpay",
       "id": "razorpay_ready",
       "label": "Razorpay ready",
       "tone": "green"
     },
     {
-      "amount": 1739898.0,
-      "count": 236,
+      "amount": 1763095.49,
+      "count": 238,
       "desc": "App ID matched \u2014 download XLSX and upload in Snapmint",
       "id": "snapmint_ready",
       "label": "Snapmint ready",
       "merged_lines": 32,
       "tone": "green",
-      "upload_rows": 204
+      "upload_rows": 206
     },
     {
-      "amount": 599323.99,
-      "count": 54,
+      "amount": 627176.51,
+      "count": 59,
       "desc": "Razorpay EMI or FloBridge amount \u2260 settled payment amount",
       "id": "emi",
       "label": "EMI / amount mismatch",
@@ -47,32 +47,32 @@
       "tone": "green"
     },
     {
-      "amount": 1748990.15,
-      "count": 205,
+      "amount": 1933557.07,
+      "count": 231,
       "desc": "Razorpay already shows a refund for this payment",
       "id": "already",
       "label": "Already refunded",
       "tone": "red"
     },
     {
-      "amount": 130719.58,
-      "count": 12,
+      "amount": 160562.78,
+      "count": 15,
       "desc": "Capped to what Snapmint holds; the balance must be refunded on Razorpay by hand before these are marked Refunded",
       "id": "split_rail",
       "label": "Split refund \u2014 Razorpay leg pending",
       "tone": "orange"
     },
     {
-      "amount": 34575.9,
-      "count": 8,
+      "amount": 35350.28,
+      "count": 9,
       "desc": "New SO is cheaper than the original \u2014 a further refund entry is still expected",
       "id": "reissue_lower",
       "label": "SO re-issued \u2014 refund still due",
       "tone": "purple"
     },
     {
-      "amount": 2036466.97,
-      "count": 300,
+      "amount": 2420657.22,
+      "count": 347,
       "desc": "Missing pay_ id, gateway, COD, or Snapmint App ID",
       "id": "blocked",
       "label": "Blocked / needs work",
@@ -80,53 +80,53 @@
     }
   ],
   "buckets": {
-    "cod_manual": 7,
-    "manual_bank": 5,
-    "needs_gateway": 16,
-    "razorpay_already": 205,
-    "razorpay_emi": 54,
-    "razorpay_orange": 267,
-    "razorpay_upload": 373,
-    "snapmint_split": 12,
-    "snapmint_upload": 236,
-    "snapmint_yellow": 5
+    "cod_manual": 21,
+    "manual_bank": 16,
+    "needs_gateway": 30,
+    "razorpay_already": 231,
+    "razorpay_emi": 59,
+    "razorpay_orange": 273,
+    "razorpay_upload": 399,
+    "snapmint_split": 15,
+    "snapmint_upload": 238,
+    "snapmint_yellow": 7
   },
   "cards": [
     {
-      "amount": 22819262.18,
-      "count": 2773,
+      "amount": 78487088.3,
+      "count": 9817,
       "desc": "All FloBridge refund rows in range",
       "id": "fb_total",
       "label": "Total Refunds",
       "tone": "blue"
     },
     {
-      "amount": 1904577.03,
-      "count": 252,
+      "amount": 2447693.31,
+      "count": 318,
       "desc": "Awaiting verification on FloBridge",
       "id": "fb_pending",
       "label": "Pending Refunds",
       "tone": "amber"
     },
     {
-      "amount": 9608625.29,
-      "count": 1180,
+      "amount": 10431130.14,
+      "count": 1289,
       "desc": "Click for bulk-ready breakdown",
       "id": "fb_verified",
       "label": "Verified Refunds",
       "tone": "green"
     },
     {
-      "amount": 8617456.88,
-      "count": 952,
+      "amount": 54607179.4,
+      "count": 6647,
       "desc": "Already marked Refunded",
       "id": "fb_refunded",
       "label": "Refunded",
       "tone": "purple"
     }
   ],
-  "emi_amount": 599323.99,
-  "emi_count": 54,
+  "emi_amount": 627176.51,
+  "emi_count": 59,
   "end": "2026-12-11",
   "latest_batch": {
     "batch_id": "batch_20261208_062524",
@@ -143,76 +143,72 @@
   },
   "lookup_stats": {},
   "ok": true,
-  "razorpay_amount": 3353226.6,
-  "razorpay_ready": 373,
-  "snapmint_amount": 1739898.0,
-  "snapmint_ready": 236,
-  "start": "2026-11-30",
+  "razorpay_amount": 3526081.07,
+  "razorpay_ready": 399,
+  "snapmint_amount": 1763095.49,
+  "snapmint_ready": 238,
+  "start": "2026-11-01",
   "status": {
     "amount_by_status": {
-      "actioned": 111787.63,
-      "cod": 396302.48,
-      "cod_entry_done": 246125.33,
-      "dont_refund": 1787130.45,
-      "partial_refund": 147257.09,
-      "pending": 1904577.03,
-      "refunded": 8617456.88,
-      "verified": 9608625.29
+      "actioned": 608520.96,
+      "cod": 407181.03,
+      "cod_entry_done": 262619.21,
+      "dont_refund": 9520431.47,
+      "partial_refund": 202332.78,
+      "pending": 2447693.31,
+      "refunded": 54607179.4,
+      "verified": 10431130.14
     },
-    "amount_total": 22819262.18,
+    "amount_total": 78487088.3,
     "by_status": {
-      "actioned": 16,
-      "cod": 53,
-      "cod_entry_done": 29,
-      "dont_refund": 276,
-      "partial_refund": 15,
-      "pending": 252,
-      "refunded": 952,
-      "verified": 1180
+      "actioned": 75,
+      "cod": 55,
+      "cod_entry_done": 31,
+      "dont_refund": 1379,
+      "partial_refund": 23,
+      "pending": 318,
+      "refunded": 6647,
+      "verified": 1289
     },
-    "pending": 252,
-    "refunded": 952,
-    "total": 2773,
-    "verified": 1180
+    "pending": 318,
+    "refunded": 6647,
+    "total": 9817,
+    "verified": 1289
   },
   "status_cards": [
     {
-      "amount": 22819262.18,
-      "count": 2773,
+      "amount": 78487088.3,
+      "count": 9817,
       "desc": "All FloBridge refund rows in range",
       "id": "fb_total",
       "label": "Total Refunds",
       "tone": "blue"
     },
     {
-      "amount": 1904577.03,
-      "count": 252,
+      "amount": 2447693.31,
+      "count": 318,
       "desc": "Awaiting verification on FloBridge",
       "id": "fb_pending",
       "label": "Pending Refunds",
       "tone": "amber"
     },
     {
-      "amount": 9608625.29,
-      "count": 1180,
+      "amount": 10431130.14,
+      "count": 1289,
       "desc": "Click for bulk-ready breakdown",
       "id": "fb_verified",
       "label": "Verified Refunds",
       "tone": "green"
     },
     {
-      "amount": 8617456.88,
-      "count": 952,
+      "amount": 54607179.4,
+      "count": 6647,
       "desc": "Already marked Refunded",
       "id": "fb_refunded",
       "label": "Refunded",
       "tone": "purple"
     }
   ],
-  "verified": 1180,
-  "updated_at": "2026-12-11T09:05:50+05:30",
-  "range": {
-    "start": "2026-11-30",
-    "end": "2026-12-11"
-  }
+  "verified": 1289,
+  "updated_at": "2026-12-11T09:57:18+05:30"
 }

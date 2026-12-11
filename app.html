@@ -115,6 +115,19 @@
 
         <!-- REFUNDS -->
         <section id="view-refunds" class="view space-y-4">
+          <div class="shell p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Bulk refund pipeline</p>
+                <h2 class="text-xl font-extrabold">Refund cards</h2>
+                <p id="refundPipeRange" class="text-xs muted mt-1"></p>
+              </div>
+              <a href="/reports/bulk-refunds" class="text-sm font-bold text-blue-600 hover:underline">Open full bulk view →</a>
+            </div>
+            <div id="refundStatusCards" class="grid grid-cols-2 xl:grid-cols-4 gap-2"></div>
+            <div id="refundBreakdownCards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2"></div>
+          </div>
+
           <div class="shell p-5 space-y-4">
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Refund sheet</p>
@@ -252,29 +265,94 @@
         <!-- MORIA -->
         <section id="view-moria" class="view space-y-4">
           <div class="shell p-5">
-            <p class="text-xs font-bold uppercase tracking-wider text-rose-600">Moria · Strike</p>
-            <h2 class="text-xl font-extrabold">Strike desk</h2>
-            <p class="text-sm muted mt-1">Facility plan & sheet raises only — no refund pipeline, no customer contacts.</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-rose-600">Moria · Strike desk</p>
+            <h2 class="text-xl font-extrabold">Sheet pipeline</h2>
+            <p class="text-sm muted mt-1">Live snapshot from Anduril strike composition — no customer contacts.</p>
+            <p id="moriaAsOf" class="text-[11px] muted mt-1"></p>
           </div>
-          <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-3" id="moriaKpis"></div>
-          <div class="grid lg:grid-cols-2 gap-4">
-            <div class="shell p-5">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="font-bold">Raises by reason</h3>
-                <span id="moriaMeta" class="text-[11px] muted"></span>
+
+          <div id="moriaTabs" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2"></div>
+
+          <div class="shell p-5 space-y-4">
+            <div>
+              <h3 class="font-bold">1 · Talegaon + Medchal · shared for next-day dispatch</h3>
+              <p id="moriaTmRule" class="text-xs muted mt-1"></p>
+            </div>
+            <div id="moriaTmKpis" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2"></div>
+            <div class="grid md:grid-cols-3 gap-3">
+              <div>
+                <p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Category</p>
+                <div id="moriaTmCat" class="flex flex-wrap gap-2"></div>
               </div>
-              <div id="moriaReasons" class="space-y-2"></div>
+              <div>
+                <p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Ageing</p>
+                <div id="moriaTmAge" class="flex flex-wrap gap-2"></div>
+              </div>
+              <div>
+                <p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Escalation source</p>
+                <div id="moriaTmEsc" class="flex flex-wrap gap-2"></div>
+              </div>
             </div>
-            <div class="shell p-5">
-              <h3 class="font-bold mb-3">Activity (SOICs only)</h3>
-              <div id="moriaStrike" class="text-sm space-y-2 max-h-80 overflow-y-auto"></div>
+            <div>
+              <p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Stage</p>
+              <div id="moriaTmStage" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Facility</p>
+              <div id="moriaTmFac" class="flex flex-wrap gap-2"></div>
             </div>
           </div>
-          <div class="shell p-5">
-            <h3 class="font-bold mb-3">Recent days</h3>
-            <div id="moriaDays" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2"></div>
+
+          <div class="shell p-5 space-y-3">
+            <h3 class="font-bold">Clearance against what we raised · last 10 days</h3>
+            <div id="moriaClearHead" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2"></div>
+            <p id="moriaClearSummary" class="text-xs muted"></p>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table>
+                <thead id="moriaClearThead"></thead>
+                <tbody id="moriaClearBody"></tbody>
+              </table>
+            </div>
           </div>
-          <a href="/reports/strike" class="inline-block text-sm font-bold text-blue-600 hover:underline px-1">Open full strike report →</a>
+
+          <div class="shell p-5 space-y-3">
+            <h3 class="font-bold">T+M pendency · open past 2 days (Saki Naka excluded)</h3>
+            <p id="moriaPendRule" class="text-xs muted"></p>
+            <div id="moriaPendBands" class="grid grid-cols-2 md:grid-cols-5 gap-2"></div>
+            <div class="grid md:grid-cols-3 gap-3">
+              <div><p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Category</p><div id="moriaPendCat" class="flex flex-wrap gap-2"></div></div>
+              <div><p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Stage</p><div id="moriaPendStage" class="flex flex-wrap gap-2"></div></div>
+              <div><p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Facility</p><div id="moriaPendFac" class="flex flex-wrap gap-2"></div></div>
+            </div>
+          </div>
+
+          <div class="shell p-5 space-y-3">
+            <div>
+              <h3 class="font-bold">2 · Vasai custom clean-up · verification, not a plan</h3>
+              <p id="moriaVasaiRule" class="text-xs muted mt-1"></p>
+            </div>
+            <div id="moriaVasaiKpis" class="grid grid-cols-2 md:grid-cols-4 gap-2"></div>
+            <div>
+              <p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Custom 6+ days dispatched · last 10 days</p>
+              <div id="moriaVasaiDays" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+            </div>
+            <div class="grid md:grid-cols-3 gap-3">
+              <div><p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Category</p><div id="moriaVasaiCat" class="flex flex-wrap gap-2"></div></div>
+              <div><p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Ageing</p><div id="moriaVasaiAge" class="flex flex-wrap gap-2"></div></div>
+              <div><p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Stage</p><div id="moriaVasaiStage" class="flex flex-wrap gap-2"></div></div>
+            </div>
+          </div>
+
+          <div class="shell p-5 space-y-3">
+            <h3 class="font-bold">Saki Naka · planned (T+4)</h3>
+            <p id="moriaSnRule" class="text-xs muted"></p>
+            <div id="moriaSnKpis" class="grid grid-cols-2 md:grid-cols-4 gap-2"></div>
+            <div class="grid md:grid-cols-3 gap-3">
+              <div><p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Category</p><div id="moriaSnCat" class="flex flex-wrap gap-2"></div></div>
+              <div><p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Ageing</p><div id="moriaSnAge" class="flex flex-wrap gap-2"></div></div>
+              <div><p class="text-[11px] font-bold uppercase text-slate-500 mb-2">Stage</p><div id="moriaSnStage" class="flex flex-wrap gap-2"></div></div>
+            </div>
+          </div>
         </section>
 
         <!-- ADMIN<!-- ADMIN (embedded) -->
@@ -399,18 +477,24 @@
       const itemCode = String(code || '').trim().replace(/\s+/g, '');
       if (!itemCode) { setCheckResult(targetEl, 'muted', ''); return { ok: false, reason: 'empty' }; }
       const hit = findDispatchBySoic(itemCode);
-      if (hit) {
+      const sheetTab = worksheetForSoic(itemCode);
+      if (hit || sheetTab) {
+        const codeLabel = esc((hit && hit.itemCode) || itemCode);
+        const status = hit ? statusLabel(hit.strikeStatus) : 'No update';
+        const when = hit && hit.timestamp ? ' · ' + esc(hit.timestamp) : '';
+        const tab = sheetTab
+          ? (' · worksheet <strong>' + esc(sheetTab) + '</strong>')
+          : ' · worksheet <strong>local list only</strong>';
         setCheckResult(
           targetEl,
           'exists',
-          'Already on the list — <strong>' + esc(hit.itemCode) + '</strong> · status <strong>' +
-            esc(statusLabel(hit.strikeStatus)) + '</strong>' +
-            (hit.timestamp ? ' · ' + esc(hit.timestamp) : '') +
+          'Already present — <strong>' + codeLabel + '</strong>' + tab +
+            ' · status <strong>' + esc(status) + '</strong>' + when +
             '. New entry will be blocked.'
         );
-        return { ok: false, reason: 'exists', hit };
+        return { ok: false, reason: 'exists', hit: hit || { itemCode, strikeStatus: '', tab: sheetTab } };
       }
-      setCheckResult(targetEl, 'free', 'Not on the list — <strong>' + esc(itemCode) + '</strong> can be submitted.');
+      setCheckResult(targetEl, 'free', 'Not on any worksheet/list — <strong>' + esc(itemCode) + '</strong> can be submitted.');
       return { ok: true, reason: 'free', itemCode };
     }
     function statusLabel(raw) {
@@ -570,85 +654,222 @@
       renderDispatchChart();
     }
 
-    async function renderMoria() {
-      const kpisEl = document.getElementById('moriaKpis');
-      const reasonsEl = document.getElementById('moriaReasons');
-      const strikeEl = document.getElementById('moriaStrike');
-      const daysEl = document.getElementById('moriaDays');
-      const metaEl = document.getElementById('moriaMeta');
+    
+    let moriaData = null;
+    let refundPipeData = null;
+
+    function chip(label, count, tone) {
+      const tones = {
+        blue: 'bg-sky-50 border-sky-200 text-sky-900',
+        green: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+        amber: 'bg-amber-50 border-amber-200 text-amber-900',
+        red: 'bg-rose-50 border-rose-200 text-rose-900',
+        purple: 'bg-violet-50 border-violet-200 text-violet-900',
+        slate: 'bg-slate-50 border-slate-200 text-slate-800',
+        yellow: 'bg-yellow-50 border-yellow-200 text-yellow-900',
+      };
+      const t = tones[tone] || tones.slate;
+      return `<div class="rounded-xl border px-3 py-2 ${t}">
+        <p class="text-[10px] font-bold uppercase tracking-wide opacity-70">${esc(label)}</p>
+        <p class="text-xl font-extrabold leading-tight mt-0.5">${esc(count ?? '—')}</p>
+      </div>`;
+    }
+    function miniChip(label, count) {
+      return `<span class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold">
+        <span class="text-slate-500">${esc(label)}</span>
+        <span class="font-extrabold text-slate-900">${esc(count ?? 0)}</span>
+      </span>`;
+    }
+    function dictChips(obj, el) {
+      if (!el) return;
+      const entries = Object.entries(obj || {}).sort((a,b) => Number(b[1]) - Number(a[1]));
+      el.innerHTML = entries.length
+        ? entries.map(([k,v]) => miniChip(k, v)).join('')
+        : '<span class="text-xs muted">No update</span>';
+    }
+    function listChips(list, el) {
+      if (!el) return;
+      const rows = list || [];
+      el.innerHTML = rows.length
+        ? rows.map(x => miniChip(x.label || x.name || '—', x.count ?? 0)).join('')
+        : '<span class="text-xs muted">No update</span>';
+    }
+    function worksheetForSoic(code) {
+      if (!moriaData || !moriaData.soic_tabs) return null;
+      const key = soicKey(code);
+      // direct then compact match
+      if (moriaData.soic_tabs[code]) return moriaData.soic_tabs[code];
+      for (const [k, label] of Object.entries(moriaData.soic_tabs)) {
+        if (soicKey(k) === key) return label;
+      }
+      return null;
+    }
+
+    async function loadMoria() {
+      if (moriaData) return moriaData;
+      moriaData = await (await fetch('/data/moria_strike.json?t=' + Date.now())).json();
+      return moriaData;
+    }
+    async function loadRefundPipe() {
+      if (refundPipeData) return refundPipeData;
+      refundPipeData = await (await fetch('/data/refund_pipeline.json?t=' + Date.now())).json();
+      return refundPipeData;
+    }
+
+    async function renderRefundPipeline() {
       try {
-        const strike = await (await fetch('/data/strike_report.json?t=' + Date.now())).json();
-        const k = strike.kpis || {};
-        const fac = (k.working_facilities || []).join(', ') || '—';
-        const updated = strike.updated_at
-          ? new Date(strike.updated_at).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })
-          : '—';
-
-        kpisEl.innerHTML = [
-          ['SOICs on strike sheet', k.soics_on_sheet ?? '—'],
-          ['Feed runs', k.feed_runs ?? '—'],
-          ['SOICs added (runs)', k.soics_added_via_runs ?? '—'],
-          ['Working facilities', fac],
-          ['Marked added (Moria)', k.orders_marked_added ?? '—'],
-          ['Marked planned', k.orders_marked_planned ?? '—'],
-          ['Snapshot updated', updated],
-          ['Source', 'Strike feed · no PII'],
-        ].map(([l,v]) => `<div class="kpi"><p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">${l}</p><p class="text-xl font-extrabold mt-1 break-words leading-snug">${esc(v)}</p></div>`).join('');
-
-        metaEl.textContent = updated !== '—' ? ('Updated ' + updated) : '';
-
-        const reasons = strike.by_reason || [];
-        reasonsEl.innerHTML = reasons.length
-          ? reasons.map(r => {
-              const max = reasons[0].count || 1;
-              const pct = Math.max(6, Math.round((Number(r.count)||0) / max * 100));
-              return `<div>
-                <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-slate-700">${esc(r.reason)}</span><span class="muted">${esc(r.count)}</span></div>
-                <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-rose-400 to-orange-300" style="width:${pct}%"></div></div>
-              </div>`;
-            }).join('')
-          : '<p class="muted text-sm">No update</p>';
-
-        const recent = strike.recent_activity || strike.recent || [];
-        strikeEl.innerHTML = recent.length
-          ? recent.map(r => {
-              if (typeof r !== 'object' || !r) return '';
-              const when = r.at ? new Date(r.at).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
-              const soics = (r.soics || []).slice(0, 4).join(', ') || (r.soic_count ? (r.soic_count + ' SOIC(s)') : '—');
-              return `<div class="border border-slate-200 rounded-xl px-3 py-2 bg-white/80">
-                <p class="font-semibold text-slate-800">${esc(r.reason || 'Activity')}</p>
-                <p class="text-xs muted mt-0.5 font-mono">${esc(soics)}</p>
-                <p class="text-[11px] text-slate-400 mt-1">${esc(when)}${r.skipped ? ' · skipped ' + esc(r.skipped) : ''}</p>
-              </div>`;
-            }).join('')
-          : '<p class="muted">No update</p>';
-
-        const days = strike.by_day || [];
-        daysEl.innerHTML = days.length
-          ? days.slice(-7).map(d => {
-              const label = d.day ? d.day.slice(5) : '—'; // MM-DD
-              return `<div class="kpi !p-3 text-center">
-                <p class="text-[10px] font-bold uppercase text-slate-500">${esc(label)}</p>
-                <p class="text-lg font-extrabold">${esc(d.runs ?? 0)}</p>
-                <p class="text-[10px] muted">runs</p>
-                <p class="text-xs font-semibold text-rose-600 mt-1">${esc(d.raised ?? 0)} raised</p>
-              </div>`;
-            }).join('')
-          : '<p class="muted text-sm col-span-full">No update</p>';
-
-        // latest planned/consolidated if present
-        const lr = strike.latest_runs || {};
-        if (lr.planned || lr.consolidated) {
-          const bits = [];
-          if (lr.planned) bits.push(`Planned batch ${lr.planned.count ?? '—'} · expected ${lr.planned.expected || '—'}`);
-          if (lr.consolidated) bits.push(`Consolidated ${lr.consolidated.count ?? '—'}`);
-          metaEl.textContent = (metaEl.textContent ? metaEl.textContent + ' · ' : '') + bits.join(' · ');
+        const d = await loadRefundPipe();
+        const range = document.getElementById('refundPipeRange');
+        if (range) {
+          const updated = d.updated_at ? new Date(d.updated_at).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+          range.textContent = `Entry ${d.start || '—'} → ${d.end || '—'}` + (updated ? ` · snapshot ${updated}` : '');
         }
+        const toneMap = { blue:'blue', amber:'amber', green:'green', purple:'purple', orange:'amber', red:'red', yellow:'yellow' };
+        const status = d.status_cards || d.cards || [];
+        document.getElementById('refundStatusCards').innerHTML = status.map(c => {
+          const t = toneMap[c.tone] || 'slate';
+          return `<div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">${esc(c.label)}</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">${Number(c.count||0).toLocaleString('en-IN')}</p>
+            <p class="text-sm font-semibold text-blue-600">${inr(c.amount)}</p>
+            <p class="text-[11px] muted mt-1 leading-snug">${esc(c.desc||'')}</p>
+          </div>`;
+        }).join('');
+        const br = d.breakdown || [];
+        document.getElementById('refundBreakdownCards').innerHTML = br.map(c => {
+          return `<div class="rounded-2xl border border-slate-200 bg-white p-3">
+            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">${esc(c.label)}</p>
+            <p class="text-xl font-extrabold mt-1">${Number(c.count||0).toLocaleString('en-IN')}</p>
+            <p class="text-sm font-semibold text-sky-700">${inr(c.amount)}</p>
+            <p class="text-[11px] muted mt-1 leading-snug">${esc(c.desc||'')}</p>
+          </div>`;
+        }).join('');
+      } catch (e) {
+        const el = document.getElementById('refundStatusCards');
+        if (el) el.innerHTML = '<p class="text-sm muted">Refund pipeline snapshot unavailable</p>';
+      }
+    }
+
+    async function renderMoria() {
+      try {
+        const d = await loadMoria();
+        const asof = d.as_of || d.updated_at;
+        document.getElementById('moriaAsOf').textContent = asof
+          ? ('As of ' + new Date(asof).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }))
+          : '';
+
+        // pipeline tabs
+        document.getElementById('moriaTabs').innerHTML = (d.tabs || []).map(t => {
+          const count = t.count != null ? `<p class="text-2xl font-extrabold mt-1">${esc(t.count)}</p>` : `<p class="text-sm font-bold mt-2 text-slate-400">→</p>`;
+          return `<div class="rounded-2xl border border-slate-200 bg-white p-3 min-h-[5.5rem]">
+            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">${esc(t.label)}</p>
+            ${count}
+            <p class="text-[11px] muted mt-1">${esc(t.hint||'')}</p>
+          </div>`;
+        }).join('');
+
+        const tm = (d.segments || {}).consolidated || {};
+        document.getElementById('moriaTmRule').textContent = tm.rule || '';
+        document.getElementById('moriaTmKpis').innerHTML = [
+          chip('On list', tm.total, 'blue'),
+          chip('From sheet', tm.from_sheet, 'slate'),
+          chip('From Moria', tm.from_moria, 'purple'),
+          chip('Held over', tm.overflow ?? 0, 'amber'),
+          chip('Sheet codes read', tm.sheet_codes ?? 0, 'slate'),
+          chip('Oldest', (tm.oldest_days != null ? tm.oldest_days + 'd' : '—') + (tm.avg_days != null ? ` · avg ${tm.avg_days}d` : ''), 'red'),
+        ].join('');
+        dictChips(tm.categories, document.getElementById('moriaTmCat'));
+        listChips(tm.age_buckets, document.getElementById('moriaTmAge'));
+        dictChips(tm.escalations, document.getElementById('moriaTmEsc'));
+        listChips(tm.stages, document.getElementById('moriaTmStage'));
+        dictChips(tm.by_facility, document.getElementById('moriaTmFac'));
+
+        // clearance
+        const cl = d.clearance || {};
+        const h = cl.headline || {};
+        document.getElementById('moriaClearHead').innerHTML = [
+          chip('Total shared', h.mailed ?? cl.summary?.sent, 'blue'),
+          chip('T+M that day', h.sent ?? h.factory_sent, 'green'),
+          chip('Spillover', h.spillover ?? h.carried_in, 'amber'),
+          chip('Cancelled', h.cancelled ?? h.factory_cancelled, 'yellow'),
+          chip('Dispatched', h.cleared ?? h.factory_cleared, 'green'),
+          chip('Still open', h.open ?? h.factory_open, 'red'),
+        ].join('');
+        const sum = cl.summary || {};
+        document.getElementById('moriaClearSummary').textContent =
+          `Overall ${sum.cleared ?? '—'} of ${sum.sent ?? '—'} raised dispatched · ${sum.cancelled ?? '—'} cancelled · ${sum.open ?? '—'} still open · T+M open ${sum.factory_open ?? '—'}.`;
+
+        const days = cl.days || [];
+        // build table rows matching screenshot metrics
+        const metrics = [
+          ['T+M that day', d => d.factory_sent ?? d.sent ?? 0],
+          ['Spillover', d => d.spillover ?? d.carried_in ?? 0],
+          ['Saki naka (of new)', d => d.saki_sent ?? 0],
+          ['Dispatched since', d => d.factory_cleared ?? d.cleared ?? 0],
+          ['Cancelled since', d => d.factory_cancelled ?? d.cancelled ?? 0],
+          ['Still open', d => d.factory_open ?? d.open ?? 0],
+        ];
+        document.getElementById('moriaClearThead').innerHTML =
+          '<tr><th>Raised on</th>' + days.map(x => `<th>${esc(x.label || x.date || '')}</th>`).join('') + '</tr>';
+        document.getElementById('moriaClearBody').innerHTML = metrics.map(([label, fn]) => {
+          return `<tr><td class="font-semibold whitespace-nowrap">${esc(label)}</td>` +
+            days.map(day => {
+              const n = Number(fn(day) || 0);
+              const cls = label.includes('Still open') && n ? 'text-rose-600 font-bold' :
+                          label.includes('Dispatched') && n ? 'text-emerald-600 font-semibold' :
+                          label.includes('Cancelled') && n ? 'text-amber-700 font-semibold' : '';
+              return `<td class="${cls}">${n}</td>`;
+            }).join('') + '</tr>';
+        }).join('');
+
+        // pendency
+        const pe = d.pendency || {};
+        document.getElementById('moriaPendRule').textContent = pe.rule || '';
+        document.getElementById('moriaPendBands').innerHTML = [
+          chip('On time (0–2d)', pe.on_time, 'green'),
+          chip('Overdue', pe.overdue, 'red'),
+          chip('2–4 days', (pe.by_band || {})['2-4 days'], 'amber'),
+          chip('4–6 days', (pe.by_band || {})['4-6 days'], 'amber'),
+          chip('6+ days', (pe.by_band || {})['6+ days'], 'red'),
+        ].join('');
+        dictChips(pe.categories || pe.by_category, document.getElementById('moriaPendCat'));
+        dictChips(pe.stages, document.getElementById('moriaPendStage'));
+        dictChips(pe.facilities || pe.by_facility, document.getElementById('moriaPendFac'));
+
+        // vasai
+        const va = (d.segments || {}).vasai || {};
+        const vs = d.vasai_series || {};
+        document.getElementById('moriaVasaiRule').textContent = va.rule || '';
+        document.getElementById('moriaVasaiKpis').innerHTML = [
+          chip('Dispatched (24h)', va.dispatched ?? va.total, 'green'),
+          chip('Oldest', va.oldest_days != null ? va.oldest_days + 'd' : '—', 'amber'),
+          chip('Average age', va.avg_days != null ? va.avg_days + 'd' : '—', 'slate'),
+          chip('Series total (10d)', vs.total, 'blue'),
+        ].join('');
+        document.getElementById('moriaVasaiDays').innerHTML = (vs.days || []).map(day =>
+          `<div class="rounded-xl border border-slate-200 bg-white p-2 text-center">
+            <p class="text-[10px] font-bold text-slate-500">${esc(day.label || day.date || '')}</p>
+            <p class="text-lg font-extrabold">${esc(day.count ?? 0)}</p>
+          </div>`
+        ).join('') || '<p class="text-xs muted">No update</p>';
+        dictChips(va.categories, document.getElementById('moriaVasaiCat'));
+        listChips(va.age_buckets, document.getElementById('moriaVasaiAge'));
+        listChips(va.stages, document.getElementById('moriaVasaiStage'));
+
+        // saki naka planned
+        const sn = (d.segments || {}).planned || {};
+        document.getElementById('moriaSnRule').textContent = sn.rule || '';
+        document.getElementById('moriaSnKpis').innerHTML = [
+          chip('On list', sn.total, 'yellow'),
+          chip('Oldest', sn.oldest_days != null ? sn.oldest_days + 'd' : '—', 'amber'),
+          chip('Average age', sn.avg_days != null ? sn.avg_days + 'd' : '—', 'slate'),
+          chip('Working note', 'T+4 commitment', 'blue'),
+        ].join('');
+        dictChips(sn.categories, document.getElementById('moriaSnCat'));
+        listChips(sn.age_buckets, document.getElementById('moriaSnAge'));
+        listChips(sn.stages, document.getElementById('moriaSnStage'));
       } catch (err) {
-        kpisEl.innerHTML = '<div class="kpi"><p class="text-sm muted">Strike snapshot unavailable</p></div>';
-        reasonsEl.innerHTML = '<p class="muted text-sm">No update</p>';
-        strikeEl.innerHTML = '<p class="muted">No update</p>';
-        daysEl.innerHTML = '';
+        document.getElementById('moriaTabs').innerHTML = `<p class="text-sm muted">Moria snapshot unavailable: ${esc(err.message || err)}</p>`;
       }
     }
 
@@ -664,8 +885,9 @@
       document.getElementById('view-' + name).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
       if (name === 'moria') renderMoria();
+      if (name === 'refunds') renderRefundPipeline();
       if (name === 'admin') renderAdmin();
-      if (name === 'dispatch') renderDispatchChart();
+      if (name === 'dispatch') { renderDispatchChart(); loadMoria().catch(()=>{}); }
     }
     document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
 
@@ -825,14 +1047,25 @@
       if (!q) { box.innerHTML = '<span class="text-rose-600">Enter a SOIC</span>'; return; }
       const hit = findDispatchBySoic(q);
       if (!hit) {
-        box.innerHTML = `<div class="border border-emerald-200 bg-emerald-50 rounded-xl p-3 text-emerald-800">Not on the list — <strong>${esc(q)}</strong> can be submitted on the form above.</div>`;
+        const tabOnly = worksheetForSoic(q);
+        if (tabOnly) {
+          box.innerHTML = `<div class="border border-rose-200 bg-rose-50 rounded-xl p-3 text-rose-800 space-y-1">
+            <p>Already on worksheet <strong>${esc(tabOnly)}</strong></p>
+            <p class="font-mono">${esc(q)}</p>
+            <p class="text-xs">Present on Moria strike sheet pipeline — do not re-submit.</p>
+          </div>`;
+          return;
+        }
+        box.innerHTML = `<div class="border border-emerald-200 bg-emerald-50 rounded-xl p-3 text-emerald-800">Not on any worksheet/list — <strong>${esc(q)}</strong> can be submitted on the form above.</div>`;
         return;
       }
+      const tab = worksheetForSoic(hit.itemCode) || 'local list';
       box.innerHTML = `<div class="border border-emerald-200 bg-emerald-50 rounded-xl p-3 text-emerald-900 space-y-1">
         <p>Found <strong class="font-mono">${esc(hit.itemCode)}</strong></p>
+        <p>Worksheet: <strong>${esc(tab)}</strong></p>
         <p>Status: <span class="pill ${statusClass(hit.strikeStatus)}">${esc(statusLabel(hit.strikeStatus))}</span></p>
         <p>Expected: ${esc(expectedFor(hit))}</p>
-        <p class="text-xs">Logged ${esc(hit.timestamp||'')} by ${esc(hit.email||'')}</p>
+        <p class="text-xs">Logged ${esc(hit.timestamp||'')}</p>
       </div>`;
     });
 
@@ -917,6 +1150,8 @@
       document.getElementById('lastSyncLabel').textContent = 'Last local update: ' + (last || 'just loaded');
 
       renderAll();
+      loadMoria().catch(()=>{});
+      loadRefundPipe().catch(()=>{});
       const open = sessionStorage.getItem('floto_open_view');
       if (open) { sessionStorage.removeItem('floto_open_view'); showView(open); }
     }
