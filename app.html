@@ -228,6 +228,7 @@
       <div class="flex items-center gap-2">
         <span id="headerEmail" class="hidden sm:inline text-xs font-semibold px-3 py-1.5 rounded-full bg-sky-50 border border-sky-100 text-slate-600"></span>
         <a id="adminTop" href="/admin" class="hidden text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-slate-200">Admin</a>
+        <button type="button" id="changePwBtn" class="btn btn-ghost !py-2 !px-3 text-xs">Change password</button>
         <button id="signOutBtn" class="btn btn-ghost !py-1.5 !text-xs">Sign out</button>
       </div>
     </header>
@@ -244,14 +245,14 @@
         </div>
         <p class="text-[10px] font-bold uppercase tracking-wider text-sky-200/80">Workspace</p>
         <nav class="space-y-1">
-          <button class="nav-btn active" data-view="overview">Overview</button>
-          <button class="nav-btn" data-view="refunds" id="navRefundReq">Refund requests <span id="pillRefund" class="float-right text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
-          <button class="nav-btn" data-view="dispatch" id="navDispatch">Dispatch requests <span id="pillDispatch" class="float-right text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
-          <button class="nav-btn hidden" data-view="refundPipeline" id="navRefundPipeline">Returns / Refunds</button>
-          <button class="nav-btn hidden" data-view="moria" id="navMoria">Moria / Strike</button>
-          <button class="nav-btn hidden" data-view="lounge" id="navLounge">Lounge</button>
-          <button class="nav-btn hidden" data-view="people" id="navPeople">People</button>
-          <button class="nav-btn hidden" data-view="admin" id="navAdmin">Admin</button>
+          <button type="button" class="nav-btn active" data-view="overview">Overview</button>
+          <button type="button" class="nav-btn" data-view="refunds" id="navRefundReq">Refund requests <span id="pillRefund" class="float-right text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
+          <button type="button" class="nav-btn" data-view="dispatch" id="navDispatch">Dispatch requests <span id="pillDispatch" class="float-right text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
+          <button type="button" class="nav-btn hidden" data-view="refundPipeline" id="navRefundPipeline">Returns / Refunds</button>
+          <button type="button" class="nav-btn hidden" data-view="moria" id="navMoria">Moria / Strike</button>
+          <button type="button" class="nav-btn hidden" data-view="lounge" id="navLounge">Lounge</button>
+          <button type="button" class="nav-btn hidden" data-view="people" id="navPeople">People</button>
+          <button type="button" class="nav-btn hidden" data-view="admin" id="navAdmin">Admin</button>
         </nav>
         <div class="pt-3 border-t border-slate-200/80 text-[11px] muted space-y-1">
           <p class="font-bold text-sky-200/90 uppercase tracking-wide">Connected sheets</p>
@@ -2059,7 +2060,8 @@
           }
         });
       }
-    })();
+    })(); // bindLounge
+    })(); // bindAdminAndLounge
 
     // boot
     function initAppSnow() {
@@ -2192,7 +2194,18 @@
           if (v) showView(v);
         });
       });
-      document.getElementById('signOutBtn').onclick = async () => { await FlotoAuth.signOut(); location.href = '/'; };
+      document.getElementById('changePwBtn')?.addEventListener('click', async () => {
+      const pw = prompt('New password (min 8 characters):');
+      if (pw == null) return;
+      const pw2 = prompt('Confirm new password:');
+      if (pw2 == null) return;
+      if (pw !== pw2) { alert('Passwords do not match.'); return; }
+      if (String(pw).length < 8) { alert('Password must be at least 8 characters.'); return; }
+      const res = await FlotoAuth.updateProfile({ password: pw });
+      if (!res.ok) alert(res.error || 'Could not change password');
+      else alert('Password updated. Use it next time you sign in.');
+    });
+    document.getElementById('signOutBtn').onclick = async () => { await FlotoAuth.signOut(); location.href = '/'; };
 
       refunds = loadLS(LS_REFUND, []);
       updates = loadLS(LS_UPDATES, []);
