@@ -351,6 +351,7 @@
                 <div>
                   <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Segment · Refunds</p>
                   <h2 class="text-base font-extrabold text-slate-900">My refund requests</h2>
+          <p id="refundEnrichStamp" class="text-[11px] font-semibold text-teal-700 mt-0.5">Status sync: —</p>
                 </div>
                 <a href="#" data-go="refunds" class="text-xs font-bold text-blue-600 hover:underline">Open form →</a>
               </div>
@@ -1317,9 +1318,31 @@
           source: data.source || 'snapshot',
           count: (data.rows || []).length,
         };
+        try {
+          const st = document.getElementById('refundEnrichStamp');
+          if (st) {
+            const raw = window.__refundEnrichMeta.updated_at;
+            let when = raw;
+            try {
+              const dt = new Date(raw);
+              if (!isNaN(dt)) when = dt.toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+            } catch (e3) {}
+            const src = window.__refundEnrichMeta.source === 'google_sheet' ? 'Google Sheet' : 'snapshot';
+            st.textContent = when
+              ? ('Status from ' + src + ' · ' + when)
+              : ('Status from ' + src + ' · ' + window.__refundEnrichMeta.count + ' orders');
+          }
+        } catch (e4) {}
         renderRefunds();
         try { renderOverview(); } catch (e) {}
       } catch (e) {}
+    }
+
+    // Auto-refresh enrichment from sheet/snapshot every 60s
+    if (!window.__refundEnrichPoll) {
+      window.__refundEnrichPoll = setInterval(function() {
+        try { loadRefundSheetEnrichment(); } catch (e) {}
+      }, 60000);
     }
 
     function renderRefunds() {
