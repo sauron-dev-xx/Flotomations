@@ -905,6 +905,243 @@
       text-transform: uppercase;
     }
 
+  
+    /* ===== Mithril minimal designer (no sidebar, scroll pages) ===== */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    body.ui-mithril {
+      font-family: Inter, system-ui, -apple-system, sans-serif !important;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased;
+      color: #e8eaef !important;
+      background: #07080c !important;
+      overflow: hidden;
+    }
+    body.ui-mithril .max-w-7xl {
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    body.ui-mithril header.shell {
+      flex: 0 0 auto;
+      margin: 0.75rem 1rem 0;
+      border-radius: 999px !important;
+      background: rgba(16,18,26,.72) !important;
+      border: 1px solid rgba(255,255,255,.08) !important;
+      backdrop-filter: blur(16px);
+      padding: 0.55rem 1rem !important;
+      box-shadow: none !important;
+    }
+    body.ui-mithril .theme-switch,
+    body.ui-mithril #adminTop,
+    body.ui-mithril #changePwBtn {
+      display: none !important;
+    }
+    body.ui-mithril .grid.lg\:grid-cols-12 {
+      display: block !important;
+      flex: 1 1 auto;
+      min-height: 0;
+      height: auto;
+    }
+    body.ui-mithril .sidebar-panel {
+      display: none !important;
+    }
+    body.ui-mithril .lg\:col-span-9,
+    body.ui-mithril main,
+    body.ui-mithril [class*="col-span"] {
+      width: 100% !important;
+      max-width: none !important;
+      height: 100%;
+    }
+    body.ui-mithril main {
+      height: calc(100vh - 4.25rem) !important;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      padding: 0 !important;
+    }
+    body.ui-mithril .view {
+      display: flex !important;
+      flex-direction: column;
+      min-height: calc(100vh - 4.25rem);
+      height: calc(100vh - 4.25rem);
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 1.25rem 1.5rem 2rem;
+      overflow-y: auto;
+      box-sizing: border-box;
+      animation: none !important;
+    }
+    body.ui-mithril main.lg\:col-span-9 {
+      display: block !important;
+      width: 100% !important;
+      height: calc(100vh - 4.25rem) !important;
+      overflow-y: auto !important;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+    /* Home: only two floating glass cards */
+    body.ui-mithril #view-overview {
+      justify-content: center;
+      align-items: center;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(80,40,60,.25), transparent 60%),
+        #0a0b10;
+    }
+    body.ui-mithril #view-overview > .shell,
+    body.ui-mithril #view-overview .overview-segments,
+    body.ui-mithril #view-overview #mithrilCubes,
+    body.ui-mithril #view-overview #overviewTasks,
+    body.ui-mithril #view-overview .overview-activity {
+      display: none !important;
+    }
+    body.ui-mithril #homePair {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: stretch;
+      width: min(720px, 92vw);
+    }
+    body.ui-mithril .home-glass {
+      flex: 1 1 280px;
+      min-height: 320px;
+      max-width: 340px;
+      border-radius: 1.75rem;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(20, 16, 22, .35);
+      backdrop-filter: blur(28px) saturate(140%);
+      -webkit-backdrop-filter: blur(28px) saturate(140%);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.12),
+        0 30px 60px -30px rgba(0,0,0,.7);
+      padding: 1.75rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      color: #f4f4f5;
+      font: inherit;
+      transition: transform .35s ease, box-shadow .35s ease, border-color .25s;
+    }
+    body.ui-mithril .home-glass:hover {
+      transform: translateY(-6px) scale(1.01);
+      border-color: rgba(255,255,255,.28);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.18),
+        0 40px 70px -28px rgba(0,0,0,.75);
+    }
+    body.ui-mithril .home-glass.refund {
+      background: linear-gradient(165deg, rgba(180,40,60,.22), rgba(12,10,16,.5));
+    }
+    body.ui-mithril .home-glass.dispatch {
+      background: linear-gradient(165deg, rgba(30,80,160,.28), rgba(12,10,16,.5));
+    }
+    body.ui-mithril .home-glass .hg-kicker {
+      font-size: 11px; font-weight: 600; letter-spacing: .14em;
+      text-transform: uppercase; color: rgba(255,255,255,.45);
+    }
+    body.ui-mithril .home-glass .hg-count {
+      font-size: clamp(3.5rem, 10vw, 5rem);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 1.25rem 0 .5rem;
+    }
+    body.ui-mithril .home-glass .hg-title {
+      font-size: 1.15rem; font-weight: 600; color: #fff;
+    }
+    body.ui-mithril .home-glass .hg-sub {
+      font-size: 12px; color: rgba(255,255,255,.4); margin-top: .35rem;
+      line-height: 1.45;
+    }
+    body.ui-mithril .home-glass .hg-foot {
+      margin-top: 2rem; font-size: 11px; color: rgba(255,255,255,.35);
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+
+    /* Detail pages: soft light designer panels */
+    body.ui-mithril #view-refunds,
+    body.ui-mithril #view-dispatch,
+    body.ui-mithril #view-refundPipeline,
+    body.ui-mithril #view-moria,
+    body.ui-mithril #view-lounge,
+    body.ui-mithril #view-people,
+    body.ui-mithril #view-admin {
+      background: #eceef2;
+      color: #111827 !important;
+      border-radius: 0;
+    }
+    body.ui-mithril #view-dispatch {
+      background: #e8eef8;
+    }
+    body.ui-mithril #view-refunds {
+      background: #f3eef0;
+    }
+    body.ui-mithril #view-refunds .shell,
+    body.ui-mithril #view-dispatch .shell,
+    body.ui-mithril #view-refundPipeline .shell,
+    body.ui-mithril #view-moria .shell,
+    body.ui-mithril #view-lounge .shell,
+    body.ui-mithril #view-people .shell,
+    body.ui-mithril #view-admin .shell,
+    body.ui-mithril #view-refunds .seg-panel,
+    body.ui-mithril #view-dispatch .seg-panel {
+      background: rgba(255,255,255,.78) !important;
+      border: 1px solid rgba(0,0,0,.04) !important;
+      border-radius: 1.5rem !important;
+      box-shadow: 0 8px 30px -18px rgba(0,0,0,.12) !important;
+      color: #111827 !important;
+      backdrop-filter: blur(12px);
+    }
+    body.ui-mithril #view-refunds .muted,
+    body.ui-mithril #view-dispatch .muted,
+    body.ui-mithril #view-refunds .text-slate-600,
+    body.ui-mithril #view-dispatch .text-slate-600 {
+      color: #6b7280 !important;
+    }
+    body.ui-mithril #view-refunds h1,
+    body.ui-mithril #view-refunds h2,
+    body.ui-mithril #view-dispatch h1,
+    body.ui-mithril #view-dispatch h2,
+    body.ui-mithril #view-refunds .font-extrabold,
+    body.ui-mithril #view-dispatch .font-extrabold {
+      color: #111827 !important;
+      font-weight: 600 !important;
+      letter-spacing: -0.02em;
+    }
+    body.ui-mithril .page-back {
+      display: inline-flex; align-items: center; gap: .4rem;
+      border: none; background: rgba(0,0,0,.05);
+      border-radius: 999px; padding: .4rem .85rem;
+      font-size: 12px; font-weight: 600; color: #374151;
+      cursor: pointer; margin-bottom: 1rem;
+    }
+    body.ui-mithril .page-back:hover { background: rgba(0,0,0,.08); }
+    body.ui-mithril .mithril-brand { font-weight: 600; font-size: 14px; }
+    body.ui-mithril .mithril-mark { color: #f5f5f5; filter: none; }
+    body.ui-mithril #headerEmail {
+      background: rgba(255,255,255,.08) !important;
+      border-color: rgba(255,255,255,.1) !important;
+      color: #d4d4d8 !important;
+      font-weight: 500 !important;
+      font-size: 11px !important;
+    }
+    body.ui-mithril #signOutBtn {
+      background: transparent !important;
+      border: 1px solid rgba(255,255,255,.12) !important;
+      color: #e4e4e7 !important;
+      border-radius: 999px !important;
+    }
+    /* kill leftover blue/white clutter on overview */
+    body.ui-mithril .app-snow { opacity: .15; }
+
   </style>
 </head>
 <body class="page-theme-overview min-h-screen ui-mithril">
@@ -987,12 +1224,30 @@
       <main class="lg:col-span-9 space-y-4 min-h-full flex flex-col">
         <!-- OVERVIEW -->
                 <section id="view-overview" class="view active space-y-4">
-          <div class="shell p-5">
-            <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Home</p>
-            <h1 class="text-2xl font-extrabold mt-1">Welcome, <span id="welcomeName">agent</span></h1>
-            <p class="text-sm muted mt-1">Status of requests <strong>you</strong> raised — refunds and dispatch kept separate.</p>
+          <div id="homePair" aria-label="Pending requests">
+            <button type="button" class="home-glass refund" id="homeCardRefund" data-go="refunds">
+              <div>
+                <div class="hg-kicker">Pending</div>
+                <div class="hg-count" id="homeRefundCount">0</div>
+                <div class="hg-title">Refunds</div>
+                <div class="hg-sub">Requests you raised still open</div>
+              </div>
+              <div class="hg-foot">Open →</div>
+            </button>
+            <button type="button" class="home-glass dispatch" id="homeCardDispatch" data-go="dispatch">
+              <div>
+                <div class="hg-kicker">Pending</div>
+                <div class="hg-count" id="homeDispatchCount">0</div>
+                <div class="hg-title">Dispatches</div>
+                <div class="hg-sub">SOIC / dispatch work still open</div>
+              </div>
+              <div class="hg-foot">Open →</div>
+            </button>
           </div>
-          <div id="mithrilCubes" class="mithril-cubes" aria-label="Workspace segments"></div>
+          <div class="shell p-5" style="display:none" aria-hidden="true">
+            <h1>Welcome, <span id="welcomeName">agent</span></h1>
+          </div>
+          <div id="mithrilCubes" class="mithril-cubes" aria-label="Workspace segments" hidden></div>
           <div class="overview-segments space-y-3">
             <section class="seg-panel">
               <div class="seg-panel-h refund">
@@ -1048,6 +1303,8 @@
 
 <!-- REFUNDS -->
         <section id="view-refunds" class="view space-y-4">
+          <button type="button" class="page-back" data-go="overview">← Home</button>
+
 <div class="shell p-5 space-y-4">
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Refund sheet</p>
@@ -1118,6 +1375,8 @@
         <!-- DISPATCH -->
         
         <section id="view-refundPipeline" class="view space-y-4">
+          <button type="button" class="page-back" data-go="overview">← Home</button>
+
           <div class="shell p-5 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
               <div>
@@ -1134,6 +1393,8 @@
         </section>
 
 <section id="view-dispatch" class="view space-y-4">
+          <button type="button" class="page-back" data-go="overview">← Home</button>
+
           <div class="shell p-5 space-y-4">
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-cyan-700">Dispatch escalation sheet · gid 401818954</p>
@@ -1215,6 +1476,8 @@
 
         <!-- MORIA -->
         <section id="view-moria" class="view space-y-4">
+          <button type="button" class="page-back" data-go="overview">← Home</button>
+
           <div class="shell p-5">
             <p class="text-xs font-bold uppercase tracking-wider text-rose-600">Moria · Strike desk</p>
             <h2 class="text-xl font-extrabold">Sheet pipeline</h2>
@@ -1309,6 +1572,8 @@
         <!-- ADMIN<!-- ADMIN (embedded) -->
                 
                 <section id="view-lounge" class="view space-y-4">
+          <button type="button" class="page-back" data-go="overview">← Home</button>
+
           <div class="shell p-5 space-y-2">
             <p class="text-xs font-bold uppercase tracking-wider text-violet-600">Team space</p>
             <h2 class="text-xl font-extrabold">Lounge</h2>
@@ -1393,6 +1658,8 @@
 
 
         <section id="view-people" class="view space-y-4">
+          <button type="button" class="page-back" data-go="overview">← Home</button>
+
           <div class="shell p-5 space-y-2">
             <p class="text-xs font-bold uppercase tracking-wider text-sky-600">Team</p>
             <h2 class="text-xl font-extrabold">People</h2>
@@ -1403,6 +1670,8 @@
         </section>
 
                 <section id="view-admin" class="view space-y-4">
+          <button type="button" class="page-back" data-go="overview">← Home</button>
+
           <div class="shell p-5 space-y-2">
             <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Admin / Manager</p>
             <h2 class="text-xl font-extrabold">People & access</h2>
@@ -2139,7 +2408,7 @@
           }
         } catch (e4) {}
         renderRefunds();
-        try { renderOverview(); try { renderMithrilCubes(); } catch(e) {} } catch (e) {}
+        try { renderOverview(); try { paintHomePair(); } catch(e) {} } catch (e) {}
       } catch (e) { console.warn('enrich load', e); }
     }
 
@@ -2410,7 +2679,7 @@ function renderRefunds() {
     }
 
     function renderAll() {
-      renderOverview(); try { renderMithrilCubes(); } catch(e) {}
+      renderOverview(); try { paintHomePair(); } catch(e) {}
       renderRefunds();
       renderDispatch();
     }
@@ -2422,7 +2691,12 @@ function renderRefunds() {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       el.classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
-      try { if (name === 'overview') renderMithrilCubes(); } catch (e) {}
+      // mithril: keep all pages stacked; scroll only
+      try {
+        paintHomePair();
+        const page = document.getElementById('view-' + name);
+        if (page) page.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {}
       // per-page background theme
       const themes = ['overview','refunds','dispatch','refundPipeline','moria','lounge','people','admin'];
       themes.forEach(t => document.body.classList.remove('page-theme-' + t));
@@ -2434,7 +2708,7 @@ function renderRefunds() {
         if (name === 'people') renderPeople();
         if (name === 'admin') renderAdmin();
         if (name === 'dispatch') { renderDispatchChart(); loadMoria().catch(()=>{}); }
-        if (name === 'overview') renderOverview(); try { renderMithrilCubes(); } catch(e) {}
+        if (name === 'overview') renderOverview(); try { paintHomePair(); } catch(e) {}
       } catch (err) {
         console.error('view render failed', name, err);
       }
@@ -3600,7 +3874,7 @@ function renderRefunds() {
       document.querySelectorAll('#themeSwitch [data-theme]').forEach(btn => {
         btn.classList.toggle('on', btn.getAttribute('data-theme') === m);
       });
-      try { renderMithrilCubes(); } catch (e) {}
+      try { paintHomePair(); } catch (e) {}
     }
     (function initTheme() {
       let m = 'mithril';
@@ -3724,6 +3998,49 @@ function renderRefunds() {
       paint();
       setInterval(paint, 1000);
       arm();
+    })();
+
+
+    function paintHomePair() {
+      const rc = document.getElementById('homeRefundCount');
+      const dc = document.getElementById('homeDispatchCount');
+      const pr = document.getElementById('pillRefund');
+      const pd = document.getElementById('pillDispatch');
+      if (rc && pr) rc.textContent = (pr.textContent || '0').trim() || '0';
+      if (dc && pd) dc.textContent = (pd.textContent || '0').trim() || '0';
+    }
+    document.getElementById('homePair')?.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-go]');
+      if (!b) return;
+      const v = b.getAttribute('data-go');
+      if (typeof mithrilTransit === 'function') mithrilTransit(() => showView(v));
+      else showView(v);
+    });
+    document.body.addEventListener('click', (e) => {
+      const b = e.target.closest('.page-back[data-go]');
+      if (!b) return;
+      const v = b.getAttribute('data-go') || 'overview';
+      if (typeof mithrilTransit === 'function') mithrilTransit(() => showView(v));
+      else showView(v);
+    });
+
+
+    (function mithrilScrollSpy() {
+      if (!('IntersectionObserver' in window)) return;
+      const root = document.querySelector('main');
+      if (!root) return;
+      const io = new IntersectionObserver((entries) => {
+        if (!document.body.classList.contains('ui-mithril')) return;
+        entries.forEach(en => {
+          if (!en.isIntersecting || en.intersectionRatio < 0.55) return;
+          const id = en.target.id || '';
+          if (!id.startsWith('view-')) return;
+          const name = id.slice(5);
+          document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v === en.target));
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+        });
+      }, { root, threshold: 0.55 });
+      document.querySelectorAll('.view').forEach(v => io.observe(v));
     })();
 
     boot();
