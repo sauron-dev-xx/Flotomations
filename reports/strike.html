@@ -10,35 +10,41 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f7fafc; color: #0f172a; }
     .glass {
-      background: rgba(255,255,255,.82);
-      border: 1px solid rgba(148,163,184,.35);
+      background: rgba(255,255,255,.9);
+      border: 1px solid rgba(148,163,184,.3);
       border-radius: 1.25rem;
-      box-shadow: 0 18px 40px -28px rgba(15,23,42,.35);
-      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 40px -28px rgba(15,23,42,.28);
     }
-    .reveal { opacity: 0; transform: translateY(16px); transition: .55s ease; }
+    .reveal { opacity: 0; transform: translateY(14px); transition: .5s ease; }
     .reveal.in { opacity: 1; transform: none; }
   </style>
 </head>
 <body class="min-h-screen">
-  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur px-4 py-3 flex items-center justify-between">
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
-      <a href="/app.html" class="text-sm font-semibold text-blue-600">← Console</a>
+      <a href="/app" class="text-sm font-semibold text-blue-600">← Console</a>
       <h1 class="text-sm sm:text-base font-bold">Strike report</h1>
     </div>
     <button id="signOutBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-white">Sign out</button>
   </header>
 
   <main class="max-w-6xl mx-auto px-4 py-8 space-y-5">
-    <p class="text-sm text-slate-500 reveal">Palantir strike feed snapshot — escalations raised onto the bulk sheet. Card-level only for now.</p>
+    <p class="text-sm text-slate-500 reveal">Moria strike metrics only — SOIC / facility / reason counts. No customer emails or refund cards.</p>
+    <div id="meta" class="text-xs text-slate-400 reveal"></div>
     <section id="kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3"></section>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <section class="glass p-5 reveal">
+        <h2 class="text-sm font-bold mb-3">By reason</h2>
+        <div id="reasons" class="space-y-2"></div>
+      </section>
+      <section class="glass p-5 reveal">
+        <h2 class="text-sm font-bold mb-3">Activity (SOIC codes)</h2>
+        <div id="recent" class="space-y-2 text-sm max-h-96 overflow-y-auto"></div>
+      </section>
+    </div>
     <section class="glass p-5 reveal">
-      <h2 class="text-sm font-bold mb-3">Recent raises</h2>
-      <div id="recent" class="space-y-2 text-sm"></div>
-    </section>
-    <section class="glass p-5 reveal">
-      <h2 class="text-sm font-bold mb-3">State keys</h2>
-      <pre id="state" class="text-xs overflow-auto max-h-80 bg-slate-50 border border-slate-200 rounded-xl p-3"></pre>
+      <h2 class="text-sm font-bold mb-3">Last 14 days</h2>
+      <div id="days" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2"></div>
     </section>
   </main>
 
@@ -49,40 +55,70 @@
       document.querySelectorAll('.reveal').forEach(el => io.observe(el));
     }
     function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));}
+    function fmtWhen(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+      } catch { return String(iso); }
+    }
 
     async function boot() {
-      const u = await FlotoAuth.requireAuth({ next: '/reports/strike.html' });
+      const u = await FlotoAuth.requireAuth({ next: '/reports/strike' });
       if (!u) return;
       document.getElementById('signOutBtn').onclick = async () => { await FlotoAuth.signOut(); location.href='/'; };
 
       const data = await (await fetch('/data/strike_report.json?t=' + Date.now())).json();
-      const raised = data.raised_count || (data.recent || []).length || 0;
-      const state = data.state || {};
+      const k = data.kpis || {};
+      document.getElementById('meta').textContent =
+        'Updated ' + fmtWhen(data.updated_at) + ' · source ' + (data.source || 'strike feed');
+
+      const fac = (k.working_facilities || []).join(', ') || '—';
       const kpis = [
-        { label: 'Raised on sheet', value: raised },
-        { label: 'Snapshot', value: data.updated_at ? new Date(data.updated_at).toLocaleDateString() : '—' },
-        { label: 'Source', value: data.source || 'ledger' },
-        { label: 'State fields', value: Object.keys(state).length },
+        { label: 'SOICs on sheet', value: k.soics_on_sheet ?? '—' },
+        { label: 'Feed runs', value: k.feed_runs ?? '—' },
+        { label: 'SOICs added', value: k.soics_added_via_runs ?? '—' },
+        { label: 'Working facilities', value: fac },
+        { label: 'Moria added marks', value: k.orders_marked_added ?? '—' },
+        { label: 'Moria planned marks', value: k.orders_marked_planned ?? '—' },
       ];
-      document.getElementById('kpi').innerHTML = kpis.map(k => `
+      document.getElementById('kpi').innerHTML = kpis.map(x => `
         <article class="glass p-4 reveal">
-          <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">${esc(k.label)}</p>
-          <p class="text-2xl font-extrabold mt-1 text-slate-900">${esc(k.value)}</p>
+          <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">${esc(x.label)}</p>
+          <p class="text-2xl font-extrabold mt-1 text-slate-900 break-words leading-snug">${esc(x.value)}</p>
         </article>`).join('');
 
-      const recent = data.recent || [];
-      document.getElementById('recent').innerHTML = recent.length ? recent.slice().reverse().map(r => {
-        if (typeof r !== 'object' || !r) return `<div class="border border-slate-200 rounded-xl px-3 py-2">${esc(r)}</div>`;
-        const title = r.customer || r.order_id || r.soic || r.email || r.id || 'Case';
-        const detail = r.reason || r.status || r.source || '';
-        const when = r.at || r.created_at || r.date || '';
-        return `<div class="border border-slate-200 rounded-xl px-3 py-2 flex justify-between gap-3">
-          <div><p class="font-semibold">${esc(title)}</p><p class="text-xs text-slate-500">${esc(detail)}</p></div>
-          <span class="text-[11px] text-slate-400 shrink-0">${esc(when)}</span>
+      const reasons = data.by_reason || [];
+      const max = reasons.length ? (reasons[0].count || 1) : 1;
+      document.getElementById('reasons').innerHTML = reasons.length ? reasons.map(r => {
+        const pct = Math.max(6, Math.round((Number(r.count)||0)/max*100));
+        return `<div class="reveal">
+          <div class="flex justify-between text-xs mb-1"><span class="font-semibold">${esc(r.reason)}</span><span class="text-slate-500">${esc(r.count)}</span></div>
+          <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-rose-400 to-amber-300" style="width:${pct}%"></div></div>
         </div>`;
-      }).join('') : '<p class="text-slate-500">No recent feed rows in snapshot.</p>';
+      }).join('') : '<p class="text-slate-500 text-sm">No update</p>';
 
-      document.getElementById('state').textContent = JSON.stringify(state, null, 2);
+      const recent = data.recent_activity || [];
+      document.getElementById('recent').innerHTML = recent.length ? recent.map(r => {
+        const soics = (r.soics || []).join(', ') || (r.soic_count ? r.soic_count + ' SOIC(s)' : '—');
+        return `<div class="border border-slate-200 rounded-xl px-3 py-2">
+          <p class="font-semibold">${esc(r.reason || 'Activity')}</p>
+          <p class="text-xs font-mono text-slate-600 mt-0.5">${esc(soics)}</p>
+          <p class="text-[11px] text-slate-400 mt-1">${esc(fmtWhen(r.at))}</p>
+        </div>`;
+      }).join('') : '<p class="text-slate-500">No update</p>';
+
+      const days = data.by_day || [];
+      document.getElementById('days').innerHTML = days.length ? days.map(d => `
+        <div class="glass p-3 text-center reveal">
+          <p class="text-[10px] font-bold uppercase text-slate-500">${esc((d.day||'').slice(5) || '—')}</p>
+          <p class="text-lg font-extrabold">${esc(d.runs ?? 0)}</p>
+          <p class="text-[10px] text-slate-400">runs</p>
+          <p class="text-xs font-semibold text-rose-600 mt-1">${esc(d.raised ?? 0)} raised</p>
+        </div>`).join('') : '<p class="text-slate-500 text-sm">No update</p>';
+
       reveal();
     }
     boot();

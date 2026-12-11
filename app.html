@@ -243,26 +243,32 @@
         <!-- MORIA -->
         <section id="view-moria" class="view space-y-4">
           <div class="shell p-5">
-            <p class="text-xs font-bold uppercase tracking-wider text-rose-600">Moria · separate from refunds</p>
-            <h2 class="text-xl font-extrabold">Strike / bulk cards</h2>
-            <p class="text-sm muted mt-1">Snapshot metrics from Palantir-side reports. Raw rows stay in Anduril.</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-rose-600">Moria · Strike</p>
+            <h2 class="text-xl font-extrabold">Strike desk</h2>
+            <p class="text-sm muted mt-1">Facility plan & sheet raises only — no refund pipeline, no customer contacts.</p>
           </div>
           <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-3" id="moriaKpis"></div>
           <div class="grid lg:grid-cols-2 gap-4">
             <div class="shell p-5">
-              <h3 class="font-bold mb-3">Bulk refund pipeline</h3>
-              <div id="moriaBulk" class="grid grid-cols-2 gap-2"></div>
-              <a href="/reports/bulk-refunds" class="inline-block mt-3 text-sm font-bold text-blue-600 hover:underline">Open full bulk cards →</a>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold">Raises by reason</h3>
+                <span id="moriaMeta" class="text-[11px] muted"></span>
+              </div>
+              <div id="moriaReasons" class="space-y-2"></div>
             </div>
             <div class="shell p-5">
-              <h3 class="font-bold mb-3">Strike feed</h3>
-              <div id="moriaStrike" class="text-sm space-y-2"></div>
-              <a href="/reports/strike" class="inline-block mt-3 text-sm font-bold text-blue-600 hover:underline">Open strike report →</a>
+              <h3 class="font-bold mb-3">Activity (SOICs only)</h3>
+              <div id="moriaStrike" class="text-sm space-y-2 max-h-80 overflow-y-auto"></div>
             </div>
           </div>
+          <div class="shell p-5">
+            <h3 class="font-bold mb-3">Recent days</h3>
+            <div id="moriaDays" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2"></div>
+          </div>
+          <a href="/reports/strike" class="inline-block text-sm font-bold text-blue-600 hover:underline px-1">Open full strike report →</a>
         </section>
 
-        <!-- ADMIN (embedded) -->
+        <!-- ADMIN<!-- ADMIN (embedded) -->
         <section id="view-admin" class="view space-y-4">
           <div class="shell p-5 space-y-3">
             <h2 class="text-xl font-extrabold">Admin · accounts</h2>
@@ -480,35 +486,84 @@
     }
 
     async function renderMoria() {
-      try {
-        const bulk = await (await fetch('/data/refund_pipeline.json?t=' + Date.now())).json();
-        const cards = bulk.status_cards || bulk.cards || [];
-        document.getElementById('moriaBulk').innerHTML = cards.map(c => `
-          <div class="kpi !p-3">
-            <p class="text-[10px] font-bold uppercase text-slate-500">${esc(c.label||c.id)}</p>
-            <p class="text-xl font-extrabold">${Number(c.count||0).toLocaleString('en-IN')}</p>
-            <p class="text-xs font-semibold text-blue-600">${inr(c.amount)}</p>
-          </div>`).join('') || '<p class="muted text-sm">No bulk snapshot</p>';
-        document.getElementById('moriaKpis').innerHTML = [
-          ['Bulk verified', (cards.find(c=>String(c.id).includes('verified'))||{}).count || '—'],
-          ['Bulk pending', (cards.find(c=>String(c.id).includes('pending'))||{}).count || '—'],
-          ['Snapshot range', (bulk.start||'') + ' → ' + (bulk.end||'')],
-          ['Updated', bulk.updated_at ? new Date(bulk.updated_at).toLocaleString() : '—'],
-        ].map(([l,v]) => `<div class="kpi"><p class="text-[11px] font-bold uppercase text-slate-500">${l}</p><p class="text-lg font-extrabold mt-1 break-all">${esc(v)}</p></div>`).join('');
-      } catch {
-        document.getElementById('moriaBulk').innerHTML = '<p class="muted text-sm">Snapshot unavailable</p>';
-      }
+      const kpisEl = document.getElementById('moriaKpis');
+      const reasonsEl = document.getElementById('moriaReasons');
+      const strikeEl = document.getElementById('moriaStrike');
+      const daysEl = document.getElementById('moriaDays');
+      const metaEl = document.getElementById('moriaMeta');
       try {
         const strike = await (await fetch('/data/strike_report.json?t=' + Date.now())).json();
-        const recent = strike.recent || [];
-        document.getElementById('moriaStrike').innerHTML = recent.length
-          ? recent.slice(-8).reverse().map(r => {
-              if (typeof r !== 'object') return `<p>${esc(r)}</p>`;
-              return `<div class="border border-slate-200 rounded-xl px-3 py-2"><p class="font-semibold">${esc(r.customer||r.order_id||r.soic||r.email||'Case')}</p><p class="text-xs muted">${esc(r.reason||r.status||'No update')} · ${esc(r.at||r.date||'')}</p></div>`;
+        const k = strike.kpis || {};
+        const fac = (k.working_facilities || []).join(', ') || '—';
+        const updated = strike.updated_at
+          ? new Date(strike.updated_at).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })
+          : '—';
+
+        kpisEl.innerHTML = [
+          ['SOICs on strike sheet', k.soics_on_sheet ?? '—'],
+          ['Feed runs', k.feed_runs ?? '—'],
+          ['SOICs added (runs)', k.soics_added_via_runs ?? '—'],
+          ['Working facilities', fac],
+          ['Marked added (Moria)', k.orders_marked_added ?? '—'],
+          ['Marked planned', k.orders_marked_planned ?? '—'],
+          ['Snapshot updated', updated],
+          ['Source', 'Strike feed · no PII'],
+        ].map(([l,v]) => `<div class="kpi"><p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">${l}</p><p class="text-xl font-extrabold mt-1 break-words leading-snug">${esc(v)}</p></div>`).join('');
+
+        metaEl.textContent = updated !== '—' ? ('Updated ' + updated) : '';
+
+        const reasons = strike.by_reason || [];
+        reasonsEl.innerHTML = reasons.length
+          ? reasons.map(r => {
+              const max = reasons[0].count || 1;
+              const pct = Math.max(6, Math.round((Number(r.count)||0) / max * 100));
+              return `<div>
+                <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-slate-700">${esc(r.reason)}</span><span class="muted">${esc(r.count)}</span></div>
+                <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-rose-400 to-orange-300" style="width:${pct}%"></div></div>
+              </div>`;
             }).join('')
-          : `<p class="muted">Raised count: ${esc(strike.raised_count||0)}. No recent rows — No update.</p>`;
-      } catch {
-        document.getElementById('moriaStrike').innerHTML = '<p class="muted">No update</p>';
+          : '<p class="muted text-sm">No update</p>';
+
+        const recent = strike.recent_activity || strike.recent || [];
+        strikeEl.innerHTML = recent.length
+          ? recent.map(r => {
+              if (typeof r !== 'object' || !r) return '';
+              const when = r.at ? new Date(r.at).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+              const soics = (r.soics || []).slice(0, 4).join(', ') || (r.soic_count ? (r.soic_count + ' SOIC(s)') : '—');
+              return `<div class="border border-slate-200 rounded-xl px-3 py-2 bg-white/80">
+                <p class="font-semibold text-slate-800">${esc(r.reason || 'Activity')}</p>
+                <p class="text-xs muted mt-0.5 font-mono">${esc(soics)}</p>
+                <p class="text-[11px] text-slate-400 mt-1">${esc(when)}${r.skipped ? ' · skipped ' + esc(r.skipped) : ''}</p>
+              </div>`;
+            }).join('')
+          : '<p class="muted">No update</p>';
+
+        const days = strike.by_day || [];
+        daysEl.innerHTML = days.length
+          ? days.slice(-7).map(d => {
+              const label = d.day ? d.day.slice(5) : '—'; // MM-DD
+              return `<div class="kpi !p-3 text-center">
+                <p class="text-[10px] font-bold uppercase text-slate-500">${esc(label)}</p>
+                <p class="text-lg font-extrabold">${esc(d.runs ?? 0)}</p>
+                <p class="text-[10px] muted">runs</p>
+                <p class="text-xs font-semibold text-rose-600 mt-1">${esc(d.raised ?? 0)} raised</p>
+              </div>`;
+            }).join('')
+          : '<p class="muted text-sm col-span-full">No update</p>';
+
+        // latest planned/consolidated if present
+        const lr = strike.latest_runs || {};
+        if (lr.planned || lr.consolidated) {
+          const bits = [];
+          if (lr.planned) bits.push(`Planned batch ${lr.planned.count ?? '—'} · expected ${lr.planned.expected || '—'}`);
+          if (lr.consolidated) bits.push(`Consolidated ${lr.consolidated.count ?? '—'}`);
+          metaEl.textContent = (metaEl.textContent ? metaEl.textContent + ' · ' : '') + bits.join(' · ');
+        }
+      } catch (err) {
+        kpisEl.innerHTML = '<div class="kpi"><p class="text-sm muted">Strike snapshot unavailable</p></div>';
+        reasonsEl.innerHTML = '<p class="muted text-sm">No update</p>';
+        strikeEl.innerHTML = '<p class="muted">No update</p>';
+        daysEl.innerHTML = '';
       }
     }
 
