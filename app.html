@@ -1003,10 +1003,7 @@
       display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
       width: min(780px, 94vw);
     }
-    body.ui-mithril #homeMore {
-      display: flex; gap: .75rem; flex-wrap: wrap; justify-content: center;
-      width: min(780px, 94vw); margin-top: 1rem;
-    }
+    body.ui-mithril #homeMore { display: none !important; }
     body.ui-mithril .home-glass {
       flex: 1 1 260px; min-height: 280px; max-width: 340px;
       border-radius: 1.6rem; border: 1px solid rgba(255,255,255,.12);
@@ -1211,6 +1208,163 @@
     }
     body.ui-mithril .shell { position: relative; overflow: hidden; }
 
+  
+    /* compact single-screen pages */
+    body.ui-mithril {
+      font-size: 12px !important;
+    }
+    body.ui-mithril main.lg\:col-span-9,
+    body.ui-mithril main {
+      height: calc(100vh - 3.5rem) !important;
+    }
+    body.ui-mithril .view {
+      min-height: calc(100vh - 3.5rem) !important;
+      height: calc(100vh - 3.5rem) !important;
+      max-height: calc(100vh - 3.5rem) !important;
+      padding: 0.55rem 0.85rem 0.75rem !important;
+      overflow: hidden !important;
+      gap: 0.45rem;
+    }
+    body.ui-mithril .view > .page-back {
+      margin-bottom: 0.25rem !important;
+      padding: 0.25rem 0.65rem !important;
+      font-size: 10px !important;
+      flex: 0 0 auto;
+    }
+    body.ui-mithril .view .shell,
+    body.ui-mithril .view .seg-panel {
+      padding: 0.65rem 0.85rem !important;
+      border-radius: 0.9rem !important;
+      margin: 0 !important;
+    }
+    body.ui-mithril .view h1,
+    body.ui-mithril .view h2,
+    body.ui-mithril .view .text-2xl,
+    body.ui-mithril .view .text-xl {
+      font-size: 1rem !important;
+      line-height: 1.25 !important;
+      margin: 0 !important;
+    }
+    body.ui-mithril .view .text-sm { font-size: 11px !important; }
+    body.ui-mithril .view .text-xs { font-size: 10px !important; }
+    body.ui-mithril .view .space-y-4 { gap: 0.45rem !important; }
+    body.ui-mithril .view .space-y-3 { gap: 0.35rem !important; }
+    body.ui-mithril .view .space-y-2 { gap: 0.25rem !important; }
+    body.ui-mithril .view .p-5 { padding: 0.65rem 0.85rem !important; }
+    body.ui-mithril .view .p-4 { padding: 0.55rem 0.75rem !important; }
+    body.ui-mithril .view .mt-1, body.ui-mithril .view .mt-2, body.ui-mithril .view .mt-3 {
+      margin-top: 0.25rem !important;
+    }
+    body.ui-mithril .view .mb-2, body.ui-mithril .view .mb-3, body.ui-mithril .view .mb-4 {
+      margin-bottom: 0.3rem !important;
+    }
+    body.ui-mithril .view .field {
+      padding: 0.35rem 0.55rem !important;
+      font-size: 12px !important;
+      min-height: 0 !important;
+    }
+    body.ui-mithril .view .btn, body.ui-mithril .view .btn-primary, body.ui-mithril .view .btn-ghost {
+      padding: 0.35rem 0.75rem !important;
+      font-size: 11px !important;
+    }
+    body.ui-mithril .view table { font-size: 10.5px !important; }
+    body.ui-mithril .view th, body.ui-mithril .view td {
+      padding: 0.28rem 0.45rem !important;
+    }
+    /* refund page: flex column fit */
+    body.ui-mithril #view-refunds {
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    body.ui-mithril #view-refunds .shell {
+      flex: 0 1 auto;
+      max-height: none;
+    }
+    body.ui-mithril #view-refunds .shell:last-of-type,
+    body.ui-mithril #view-refunds #refundTableWrap,
+    body.ui-mithril #view-refunds .overflow-x-auto,
+    body.ui-mithril #view-refunds .overflow-y-auto {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto !important;
+      max-height: none;
+    }
+    /* dispatch: ensure form shell visible first */
+    body.ui-mithril #view-dispatch { order: 0; }
+    body.ui-mithril #view-dispatch #dispatchForm,
+    body.ui-mithril #view-dispatch form#dispatchForm { order: -1; }
+    body.ui-mithril #view-dispatch {
+
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+    }
+    body.ui-mithril #view-dispatch .shell {
+      flex: 0 0 auto;
+    }
+    body.ui-mithril #dispatchFormShell { order: -2; flex: 0 0 auto !important; display: block !important; }
+    body.ui-mithril #view-dispatch { display: flex !important; flex-direction: column !important; }
+    body.ui-mithril #view-dispatch form {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+    body.ui-mithril #view-moria,
+    body.ui-mithril #view-admin,
+    body.ui-mithril #view-refundPipeline {
+      overflow-y: auto !important;
+    }
+    /* hide lounge + people views from scroll stack for agents path - still in DOM for deep link */
+    body.ui-mithril #view-lounge,
+    body.ui-mithril #view-people {
+      display: none !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      max-height: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      scroll-snap-align: none !important;
+    }
+    /* home cards glass glow */
+    body.ui-mithril .home-glass {
+      backdrop-filter: blur(30px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(30px) saturate(160%) !important;
+      border: 1px solid rgba(255,255,255,.14) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.14),
+        0 0 0 1px rgba(255,255,255,.03),
+        0 0 40px -12px rgba(120,160,255,.25),
+        0 24px 50px -28px rgba(0,0,0,.8) !important;
+      transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease, filter .28s ease !important;
+    }
+    body.ui-mithril .home-glass:hover {
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.2),
+        0 0 28px -4px rgba(232,197,71,.28),
+        0 28px 55px -24px rgba(0,0,0,.75) !important;
+      border-color: rgba(255,255,255,.22) !important;
+    }
+    body.ui-mithril .home-glass:active,
+    body.ui-mithril .home-glass.lit {
+      filter: brightness(1.12);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.25),
+        0 0 36px 0 rgba(232,197,71,.35),
+        0 0 60px -10px rgba(120,180,255,.3) !important;
+    }
+    body.ui-mithril .home-glass .hg-title { color: #f8fafc !important; }
+    body.ui-mithril .home-glass .hg-count { color: #ffffff !important; text-shadow: 0 0 24px rgba(255,255,255,.15); }
+    body.ui-mithril .home-glass.refund .hg-kicker { color: #f0a8b4 !important; }
+    body.ui-mithril .home-glass.dispatch .hg-kicker { color: #a8c4ff !important; }
+    /* expected windows box dark */
+    body.ui-mithril #view-dispatch .bg-white,
+    body.ui-mithril #view-dispatch [class*="bg-white"],
+    body.ui-mithril .bg-white {
+      background: rgba(255,255,255,.06) !important;
+      color: #e8eefc !important;
+      border-color: rgba(255,255,255,.1) !important;
+    }
+
   </style>
 </head>
 <body class="page-theme-overview min-h-screen ui-mithril">
@@ -1282,8 +1436,8 @@
           <button type="button" class="nav-btn" data-view="dispatch" id="navDispatch">Dispatch requests <span id="pillDispatch" class="float-right text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
           <button type="button" class="nav-btn hidden" data-view="refundPipeline" id="navRefundPipeline">Returns / Refunds</button>
           <button type="button" class="nav-btn hidden" data-view="moria" id="navMoria">Moria / Strike</button>
-          <button type="button" class="nav-btn hidden" data-view="lounge" id="navLounge">Lounge</button>
-          <button type="button" class="nav-btn hidden" data-view="people" id="navPeople">People</button>
+          <button type="button" class="nav-btn hidden" data-view="lounge" class="nav-btn hidden" hidden id="navLounge">Lounge</button>
+          <button type="button" class="nav-btn hidden" data-view="people" id="navPeople" hidden style="display:none">People</button>
           <button type="button" class="nav-btn hidden" data-view="admin" id="navAdmin">Admin</button>
         </nav>
         <div class="sidebar-foot pt-3 border-t border-white/15 text-[11px] muted space-y-1">
@@ -1478,7 +1632,7 @@
 <section id="view-dispatch" class="view space-y-4">
           <button type="button" class="page-back" data-go="overview">← Home</button>
 
-          <div class="shell p-5 space-y-4">
+          <div id="dispatchFormShell" class="shell p-5 space-y-4">
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-cyan-700">Dispatch escalation sheet · gid 401818954</p>
               <h2 class="text-xl font-extrabold">Dispatch escalation form</h2>
@@ -3984,8 +4138,8 @@ function renderRefunds() {
       el.classList.add('on');
       setTimeout(() => {
         if (typeof then === 'function') then();
-        setTimeout(() => el.classList.remove('on'), 280);
-      }, 320);
+        setTimeout(() => el.classList.remove('on'), 160);
+      }, 180);
     }
 
     /* Sidebar auto-dim after idle */
@@ -4106,21 +4260,7 @@ function renderRefunds() {
       if (rc && pr) rc.textContent = (pr.textContent || '0').trim() || '0';
       if (dc && pd) dc.textContent = (pd.textContent || '0').trim() || '0';
       const more = document.getElementById('homeMore');
-      if (!more) return;
-      const extras = [];
-      document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
-        if (btn.classList.contains('hidden')) return;
-        const v = btn.getAttribute('data-view');
-        if (!v || v === 'overview' || v === 'refunds' || v === 'dispatch') return;
-        const label = (btn.childNodes[0] && btn.childNodes[0].textContent || btn.textContent || v).trim().replace(/\s+/g,' ');
-        extras.push({ v, label });
-      });
-      more.innerHTML = extras.map(x => (
-        '<button type="button" class="home-glass more" data-go="' + x.v + '">' +
-        '<div class="hg-kicker">Workspace</div>' +
-        '<div class="hg-title" style="margin-top:.6rem">' + x.label + '</div>' +
-        '<div class="hg-foot">Open →</div></button>'
-      )).join('');
+      if (more) more.innerHTML = '';
     }
 
     /* refund period filter */
