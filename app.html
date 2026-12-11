@@ -131,7 +131,11 @@
               </div>
               <div>
                 <label class="text-xs font-bold uppercase text-slate-500">6-digit Order ID *</label>
-                <input id="refundOrderId" class="field mt-1" inputmode="numeric" maxlength="6" placeholder="482910" required />
+                <div class="flex gap-2 mt-1">
+                  <input id="refundOrderId" class="field !mt-0" inputmode="numeric" maxlength="6" placeholder="482910" required />
+                  <button type="button" id="refundCheckBtn" class="btn btn-ghost shrink-0">Check</button>
+                </div>
+                <p id="refundCheckResult" class="text-xs font-semibold mt-1.5 min-h-[1.1rem]"></p>
               </div>
               <div>
                 <label class="text-xs font-bold uppercase text-slate-500">Amount (₹) *</label>
@@ -156,10 +160,11 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
               <div>
                 <h3 class="font-bold">Refund entries</h3>
-                <p class="text-xs muted">Status from collected data. Empty → <em>No update</em>.</p>
+                <p class="text-xs muted">Check an Order ID first — if it exists you see status; if not, submit is allowed. Empty status → <em>No update</em>.</p>
               </div>
-              <input id="refundSearch" class="field !w-full sm:!w-64" placeholder="Search order / email" />
+              <input id="refundSearch" class="field !w-full sm:!w-64" placeholder="Filter table order / email" />
             </div>
+            <div id="refundLookupBanner" class="hidden mb-3 rounded-xl border px-3 py-2 text-sm font-semibold"></div>
             <div class="overflow-x-auto rounded-xl border border-slate-200">
               <table>
                 <thead><tr><th>When</th><th>Order</th><th>Agent</th><th>Amount</th><th>Status</th><th></th></tr></thead>
@@ -187,7 +192,11 @@
               </div>
               <div class="sm:col-span-2">
                 <label class="text-xs font-bold uppercase text-slate-500">Sale Order Item Code *</label>
-                <input id="dispatchItemCode" class="field mt-1" placeholder="e.g. 18026804052130 or FSO0111004-1" required />
+                <div class="flex gap-2 mt-1">
+                  <input id="dispatchItemCode" class="field !mt-0" placeholder="e.g. 18026804052130 or FSO0111004-1" required />
+                  <button type="button" id="dispatchCheckBtn" class="btn btn-ghost shrink-0">Check</button>
+                </div>
+                <p id="dispatchCheckResult" class="text-xs font-semibold mt-1.5 min-h-[1.1rem]"></p>
               </div>
               <div class="sm:col-span-2">
                 <button class="btn btn-primary" type="submit">Submit dispatch escalation</button>
@@ -346,6 +355,63 @@
       const key = soicKey(code);
       if (!key) return null;
       return dispatches.find(d => soicKey(d.itemCode) === key) || null;
+    }
+    function normalizeOrderId(id) {
+      return String(id || '').replace(/\D/g, '').slice(0, 6);
+    }
+    function findRefundByOrderId(id) {
+      const oid = normalizeOrderId(id);
+      if (!/^\d{6}$/.test(oid)) return null;
+      return refunds.find(r => normalizeOrderId(r.orderId) === oid) || null;
+    }
+    function setCheckResult(el, kind, html) {
+      if (!el) return;
+      el.innerHTML = html;
+      el.className = 'text-xs font-semibold mt-1.5 min-h-[1.1rem] ' + (
+        kind === 'exists' ? 'text-rose-600' :
+        kind === 'free' ? 'text-emerald-600' :
+        kind === 'warn' ? 'text-amber-700' : 'text-slate-500'
+      );
+    }
+    function checkRefundOrder(orderId, targetEl) {
+      const oid = normalizeOrderId(orderId);
+      if (!oid) { setCheckResult(targetEl, 'muted', ''); return { ok: false, reason: 'empty' }; }
+      if (!/^\d{6}$/.test(oid)) {
+        setCheckResult(targetEl, 'warn', 'Enter a full 6-digit Order ID to check.');
+        return { ok: false, reason: 'invalid' };
+      }
+      const hit = findRefundByOrderId(oid);
+      if (hit) {
+        setCheckResult(
+          targetEl,
+          'exists',
+          'Already on the list — Order <strong>#' + esc(hit.orderId) + '</strong> · status <strong>' +
+            esc(statusLabel(hit.status)) + '</strong>' +
+            (hit.timestamp ? ' · ' + esc(hit.timestamp) : '') +
+            '. New entry will be blocked.'
+        );
+        return { ok: false, reason: 'exists', hit };
+      }
+      setCheckResult(targetEl, 'free', 'Not on the list — Order <strong>#' + esc(oid) + '</strong> can be submitted.');
+      return { ok: true, reason: 'free', orderId: oid };
+    }
+    function checkDispatchSoic(code, targetEl) {
+      const itemCode = String(code || '').trim().replace(/\s+/g, '');
+      if (!itemCode) { setCheckResult(targetEl, 'muted', ''); return { ok: false, reason: 'empty' }; }
+      const hit = findDispatchBySoic(itemCode);
+      if (hit) {
+        setCheckResult(
+          targetEl,
+          'exists',
+          'Already on the list — <strong>' + esc(hit.itemCode) + '</strong> · status <strong>' +
+            esc(statusLabel(hit.strikeStatus)) + '</strong>' +
+            (hit.timestamp ? ' · ' + esc(hit.timestamp) : '') +
+            '. New entry will be blocked.'
+        );
+        return { ok: false, reason: 'exists', hit };
+      }
+      setCheckResult(targetEl, 'free', 'Not on the list — <strong>' + esc(itemCode) + '</strong> can be submitted.');
+      return { ok: true, reason: 'free', itemCode };
     }
     function statusLabel(raw) {
       const s = String(raw || '').trim();
@@ -608,14 +674,30 @@
       e.preventDefault();
       const alert = document.getElementById('refundAlert');
       alert.textContent = '';
-      const orderId = document.getElementById('refundOrderId').value.replace(/\D/g,'').slice(0,6);
+      const orderId = normalizeOrderId(document.getElementById('refundOrderId').value);
       const amount = Number(document.getElementById('refundAmount').value);
       const note = document.getElementById('refundNote').value.trim();
-      if (!/^\d{6}$/.test(orderId)) { alert.textContent = 'Order ID must be 6 digits.'; alert.className='text-sm font-semibold mt-2 text-rose-600'; return; }
-      if (!amount || amount <= 0) { alert.textContent = 'Enter a valid amount.'; alert.className='text-sm font-semibold mt-2 text-rose-600'; return; }
-      if (!document.getElementById('refundVerified').checked) { alert.textContent = 'Confirm Verified stage on FloBridge.'; alert.className='text-sm font-semibold mt-2 text-rose-600'; return; }
-      if (refunds.some(r => String(r.orderId) === orderId)) {
-        alert.textContent = 'Entry already made for Order #' + orderId + '.';
+      const checkEl = document.getElementById('refundCheckResult');
+      const checked = checkRefundOrder(orderId, checkEl);
+      if (!/^\d{6}$/.test(orderId)) {
+        alert.textContent = 'Order ID must be 6 digits.';
+        alert.className = 'text-sm font-semibold mt-2 text-rose-600';
+        return;
+      }
+      if (!amount || amount <= 0) {
+        alert.textContent = 'Enter a valid amount.';
+        alert.className = 'text-sm font-semibold mt-2 text-rose-600';
+        return;
+      }
+      if (!document.getElementById('refundVerified').checked) {
+        alert.textContent = 'Confirm Verified stage on FloBridge.';
+        alert.className = 'text-sm font-semibold mt-2 text-rose-600';
+        return;
+      }
+      if (checked.reason === 'exists') {
+        alert.innerHTML =
+          'Blocked — Order <strong>#' + esc(checked.hit.orderId) + '</strong> is already on the list (status: ' +
+          esc(statusLabel(checked.hit.status)) + '). Nothing was written.';
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
         return;
       }
@@ -639,10 +721,16 @@
       pushUpdate(`Refund #${orderId} submitted by ${user.email}`);
       document.getElementById('refundForm').reset();
       document.getElementById('refundAgentLabel').textContent = user.name + ' · ' + user.email;
-      alert.textContent = sheet.localOnly
-        ? 'Saved locally. Set localStorage floto_gas_url to write Google Sheet.'
-        : 'Written to refund Google Sheet.';
-      alert.className = 'text-sm font-semibold mt-2 text-emerald-600';
+      if (sheet.localOnly) {
+        alert.innerHTML =
+          'Accepted Order <strong>#' + esc(orderId) + '</strong> — stored <strong>only in this browser</strong> (not Google Sheet yet).';
+        alert.className = 'text-sm font-semibold mt-2 text-amber-700';
+      } else {
+        alert.innerHTML =
+          'Accepted Order <strong>#' + esc(orderId) + '</strong> — written to the refund Google Sheet.';
+        alert.className = 'text-sm font-semibold mt-2 text-emerald-600';
+      }
+      setCheckResult(checkEl, 'muted', '');
       renderAll();
     });
 
@@ -650,19 +738,18 @@
       e.preventDefault();
       const alert = document.getElementById('dispatchAlert');
       alert.textContent = '';
-      const rawCode = document.getElementById('dispatchItemCode').value.trim();
-      const itemCode = rawCode.replace(/\s+/g, '');
+      const itemCode = String(document.getElementById('dispatchItemCode').value || '').trim().replace(/\s+/g, '');
+      const checkEl = document.getElementById('dispatchCheckResult');
+      const checked = checkDispatchSoic(itemCode, checkEl);
       if (!itemCode) {
         alert.textContent = 'Sale Order Item Code is required.';
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
         return;
       }
-      const existing = findDispatchBySoic(itemCode);
-      if (existing) {
+      if (checked.reason === 'exists') {
         alert.innerHTML =
-          'Blocked — <strong>' + esc(existing.itemCode) + '</strong> is already on the list' +
-          (existing.timestamp ? ' (logged ' + esc(existing.timestamp) + ')' : '') +
-          '. Status: <strong>' + esc(statusLabel(existing.strikeStatus)) + '</strong>. Nothing was written.';
+          'Blocked — <strong>' + esc(checked.hit.itemCode) + '</strong> is already on the list (status: ' +
+          esc(statusLabel(checked.hit.strikeStatus)) + '). Nothing was written.';
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
         return;
       }
@@ -684,15 +771,14 @@
       document.getElementById('dispatchItemCode').value = '';
       if (sheet.localOnly) {
         alert.innerHTML =
-          'Stored <strong>only in this browser</strong> for SOIC <strong>' + esc(itemCode) + '</strong>. ' +
-          'It was <strong>not</strong> sent to the Google Sheet/Form (no <code>floto_gas_url</code>). ' +
-          'Status: No update until the live sheet is connected.';
+          'Accepted <strong>' + esc(itemCode) + '</strong> — stored <strong>only in this browser</strong> (not Google Sheet yet). Status: No update.';
         alert.className = 'text-sm font-semibold mt-2 text-amber-700';
       } else {
         alert.innerHTML =
-          'Added <strong>' + esc(itemCode) + '</strong> to the dispatch Google Sheet. Status starts as No update until ops updates the sheet.';
+          'Accepted <strong>' + esc(itemCode) + '</strong> — written to the dispatch Google Sheet. Status starts as No update.';
         alert.className = 'text-sm font-semibold mt-2 text-emerald-600';
       }
+      setCheckResult(checkEl, 'muted', '');
       renderAll();
     });
 
@@ -739,7 +825,7 @@
       if (!q) { box.innerHTML = '<span class="text-rose-600">Enter a SOIC</span>'; return; }
       const hit = findDispatchBySoic(q);
       if (!hit) {
-        box.innerHTML = `<div class="border border-rose-200 bg-rose-50 rounded-xl p-3 text-rose-700">Not on the form · <strong>${esc(q)}</strong></div>`;
+        box.innerHTML = `<div class="border border-emerald-200 bg-emerald-50 rounded-xl p-3 text-emerald-800">Not on the list — <strong>${esc(q)}</strong> can be submitted on the form above.</div>`;
         return;
       }
       box.innerHTML = `<div class="border border-emerald-200 bg-emerald-50 rounded-xl p-3 text-emerald-900 space-y-1">
