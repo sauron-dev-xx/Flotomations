@@ -5,1432 +5,275 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Flotomations</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Identity Services (GIS) SDK for Gmail / Google Sign-In -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="/js/auth.js"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            flotoBlue: '#2563EB',
-            flotoSky: '#38BDF8',
-            flotoNeon: '#00E5FF',
-          },
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+          colors: { flotoBlue: '#2563EB', flotoSky: '#38BDF8', flotoNeon: '#00E5FF' },
         },
       },
     };
   </script>
-
   <style>
-    :root {
-      --glass-bg: rgba(255, 255, 255, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.92);
-      --neon-accent: rgba(0, 229, 255, 0.45);
-      --blue-focus: rgba(37, 99, 235, 0.16);
-    }
-
     body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background-color: #F8FBFF;
-      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: #0f172a;
+      min-height: 100vh;
+      background:
+        radial-gradient(at 15% 18%, rgba(56,189,248,.24) 0, transparent 52%),
+        radial-gradient(at 85% 14%, rgba(0,229,255,.16) 0, transparent 48%),
+        radial-gradient(at 78% 82%, rgba(37,99,235,.14) 0, transparent 54%),
+        linear-gradient(180deg, #fff 0%, #f2f8ff 55%, #ebf5ff 100%);
       overflow-x: hidden;
     }
-
-    /* Soft layered white & ice-blue radial ambient backdrop */
-    .ambient-canvas {
-      background-color: #F8FBFF;
-      background-image:
-        radial-gradient(at 15% 18%, rgba(56, 189, 248, 0.24) 0px, transparent 52%),
-        radial-gradient(at 85% 14%, rgba(0, 229, 255, 0.16) 0px, transparent 48%),
-        radial-gradient(at 78% 82%, rgba(37, 99, 235, 0.16) 0px, transparent 54%),
-        radial-gradient(at 20% 85%, rgba(186, 230, 253, 0.45) 0px, transparent 50%),
-        linear-gradient(180deg, #FFFFFF 0%, #F2F8FF 52%, #EBF5FF 100%);
-    }
-
-    /* Frosted glass card with subtle neon edge reflection */
-    .glass-card {
-      background: var(--glass-bg);
+    .glass {
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(255,255,255,.92);
       backdrop-filter: blur(20px) saturate(150%);
-      -webkit-backdrop-filter: blur(20px) saturate(150%);
-      border: 1px solid var(--glass-border);
       box-shadow:
-        0 24px 60px -15px rgba(15, 23, 42, 0.12),
-        0 0 0 1px rgba(56, 189, 248, 0.18),
-        0 0 28px -8px rgba(0, 229, 255, 0.22),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+        0 24px 60px -15px rgba(15,23,42,.12),
+        0 0 0 1px rgba(56,189,248,.18),
+        0 0 28px -8px rgba(0,229,255,.2);
     }
-
     .glass-input {
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      width: 100%;
+      background: rgba(255,255,255,.85);
+      border: 1px solid rgba(148,163,184,.35);
+      border-radius: .85rem;
+      padding: .7rem .9rem;
+      font-size: .875rem;
+      transition: border-color .2s, box-shadow .2s;
     }
-
-    .glass-input:hover {
-      background: rgba(255, 255, 255, 0.92);
-      border-color: rgba(56, 189, 248, 0.55);
-    }
-
     .glass-input:focus {
       outline: none;
-      background: rgba(255, 255, 255, 0.98);
-      border-color: #2563EB;
-      box-shadow:
-        0 0 0 4px var(--blue-focus),
-        0 0 14px -2px var(--neon-accent);
+      border-color: #2563eb;
+      box-shadow: 0 0 0 4px rgba(37,99,235,.16), 0 0 14px -2px rgba(0,229,255,.35);
     }
-
-    .glow-orb-top {
-      background: radial-gradient(circle, rgba(0, 229, 255, 0.26) 0%, rgba(56, 189, 248, 0.12) 45%, transparent 72%);
-      filter: blur(28px);
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+      box-shadow: 0 10px 24px -8px rgba(37,99,235,.42);
+      transition: transform .2s, filter .2s, box-shadow .2s;
     }
-
-    .glow-orb-bottom {
-      background: radial-gradient(circle, rgba(37, 99, 235, 0.20) 0%, rgba(125, 211, 252, 0.18) 48%, transparent 72%);
-      filter: blur(36px);
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 12px 30px -6px rgba(37,99,235,.55), 0 0 24px 2px rgba(0,229,255,.45);
     }
-
-    /* Primary electric blue + bright neon illumination on cursor hover */
-    .floto-btn-primary {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(135deg, #2563EB 0%, #0284C7 100%);
-      box-shadow:
-        0 10px 24px -8px rgba(37, 99, 235, 0.42),
-        0 0 14px -4px rgba(0, 229, 255, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      transition: transform 0.2s ease, box-shadow 0.24s ease, filter 0.2s ease, background 0.24s ease;
+    .btn-primary:disabled { opacity: .65; cursor: not-allowed; }
+    .snow-layer { pointer-events: none; position: fixed; inset: 0; overflow: hidden; z-index: 0; }
+    .flake {
+      position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(255,255,255,.85); box-shadow: 0 0 8px rgba(56,189,248,.5);
+      animation: fall linear infinite;
     }
-
-    .floto-btn-primary:hover:not(:disabled) {
-      transform: translateY(-2px) scale(1.01);
-      background: linear-gradient(135deg, #1D4ED8 0%, #00B8FF 55%, #00E5FF 100%);
-      filter: brightness(1.08);
-      box-shadow:
-        0 12px 30px -6px rgba(37, 99, 235, 0.65),
-        0 0 24px 2px rgba(0, 229, 255, 0.72),
-        0 0 42px 6px rgba(56, 189, 248, 0.38),
-        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    @keyframes fall {
+      to { transform: translateY(110vh) translateX(30px); opacity: .2; }
     }
-
-    .floto-btn-primary:active:not(:disabled) {
-      transform: translateY(0px) scale(0.992);
+    .reveal-up { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(24px) scale(.98); }
+      to { opacity: 1; transform: none; }
     }
-
-    /* Smooth paper-roll-up transition when Sign in succeeds */
-    .paper-roll-wrapper {
-      transform-origin: top center;
-      transform-style: preserve-3d;
-      perspective: 1400px;
-      transition:
-        transform 0.92s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.72s ease,
-        filter 0.72s ease;
-    }
-
-    .paper-roll-wrapper.is-rolling-up {
-      transform: perspective(1400px) rotateX(82deg) translateY(-48vh) scaleY(0.12);
-      opacity: 0;
-      filter: blur(2px) brightness(1.06);
-      pointer-events: none;
-    }
-
-    .paper-roll-wrapper.is-rolled-away {
-      display: none;
-    }
-
-    /* Subtle curled paper shadow strip along bottom edge during roll-up */
-    .paper-roll-wrapper.is-rolling-up::after {
-      content: '';
-      position: absolute;
-      inset-x: 4%;
-      bottom: -14px;
-      height: 24px;
-      border-radius: 9999px;
-      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.35) 0%, rgba(0, 229, 255, 0.35) 45%, transparent 75%);
-      filter: blur(6px);
-      pointer-events: none;
-    }
-
-    @keyframes dashboardReveal {
-      0% {
-        opacity: 0;
-        transform: translateY(18px) scale(0.99);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .dashboard-reveal {
-      animation: dashboardReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .glass-sso-btn {
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.32);
-      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
-    }
-
-    .glass-sso-btn:hover {
-      background: rgba(255, 255, 255, 0.96);
-      border-color: rgba(0, 229, 255, 0.65);
-      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.08), 0 0 12px -3px rgba(0, 229, 255, 0.28);
-      transform: translateY(-1px);
-    }
-
-    .glass-sso-btn:active {
-      transform: translateY(0px);
-    }
-
-    @keyframes subtleFloat {
-      0%, 100% {
-        transform: translate(0px, 0px);
-      }
-      50% {
-        transform: translate(12px, -14px);
-      }
-    }
-
-    .float-slow {
-      animation: subtleFloat 12s ease-in-out infinite;
-    }
-
-    /* Periodic current/signal pulse running across "tomations" every 4.5s */
-    @keyframes currentSweep {
-      0%, 72% {
-        background-position: 180% 0;
-        text-shadow: none;
-      }
-      84% {
-        background-position: 50% 0;
-        text-shadow: 0 0 10px rgba(0, 229, 255, 0.55);
-      }
-      94%, 100% {
-        background-position: -80% 0;
-        text-shadow: none;
-      }
-    }
-
-    .floto-current-text {
-      background: linear-gradient(
-        95deg,
-        #0F172A 0%,
-        #0F172A 38%,
-        #00E5FF 48%,
-        #2563EB 53%,
-        #0F172A 63%,
-        #0F172A 100%
-      );
-      background-size: 240% 100%;
-      background-position: 180% 0;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: currentSweep 4.5s ease-in-out infinite;
-    }
-
-    /* Gradual falling snow particles behind glass card */
-    .snow-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 1;
-    }
-
-    @keyframes snowFall {
-      0% {
-        transform: translate3d(0, -8vh, 0);
-        opacity: 0;
-      }
-      12% {
-        opacity: var(--flake-opacity, 0.7);
-      }
-      88% {
-        opacity: var(--flake-opacity, 0.7);
-      }
-      100% {
-        transform: translate3d(var(--flake-drift, 24px), 108vh, 0);
-        opacity: 0;
-      }
-    }
-
-    .snowflake {
-      position: absolute;
-      top: -6vh;
-      border-radius: 9999px;
-      background: radial-gradient(circle at 30% 30%, #FFFFFF 0%, #E0F2FE 65%, rgba(0, 229, 255, 0.45) 100%);
-      box-shadow: 0 0 6px rgba(0, 229, 255, 0.4);
-      animation: snowFall var(--fall-duration, 14s) linear var(--fall-delay, 0s) infinite;
-      will-change: transform, opacity;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .float-slow,
-      .floto-current-text,
-      .snowflake,
-      .paper-roll-wrapper,
-      .dashboard-reveal {
-        animation: none !important;
-        transition: none !important;
-      }
-      .floto-current-text {
-        background: none;
-        color: #0F172A;
-      }
-      .snowflake {
-        opacity: 0.35;
-      }
+    .mode-tab[aria-selected="true"] {
+      background: #fff; color: #0f172a; font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15,23,42,.06);
     }
   </style>
-  <script src="/js/auth.js"></script>
 </head>
-<body id="top" class="min-h-screen ambient-canvas relative flex flex-col justify-between px-4 py-6 sm:px-6 lg:px-8">
-  <!-- Decorative Ambient Glass Glow Orbs -->
-  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
-    <div class="glow-orb-top float-slow w-72 h-72 sm:w-96 sm:h-96 rounded-full absolute -top-20 -right-16"></div>
-    <div class="glow-orb-bottom w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full absolute -bottom-24 -left-20"></div>
-  </div>
+<body class="relative flex flex-col min-h-screen px-4 py-6 sm:py-8">
+  <div class="snow-layer" id="snow" aria-hidden="true"></div>
 
-  <!-- Gradual Falling Snow Layer (Behind Glass Card, Click-Through) -->
-  <div id="snowLayer" aria-hidden="true" class="snow-layer"></div>
-
-  <!-- Top Page Header Bar with Tech DNA Icon & Flotomations Wordmark -->
-  <header class="relative z-20 w-full max-w-6xl mx-auto flex items-center justify-between gap-3">
-    <a href="#top" id="brandHomeLink" class="inline-flex items-center gap-3 group focus:outline-none">
-      <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/85 border border-sky-200/90 shadow-[0_4px_16px_-4px_rgba(37,99,235,0.28),0_0_12px_-2px_rgba(0,229,255,0.45)] transition-transform duration-200 group-hover:scale-[1.03]">
-        <!-- Tech DNA Double-Helix SVG Logo -->
-        <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="dnaBlueGrad" x1="4" y1="3" x2="24" y2="25" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#00E5FF" />
-              <stop offset="55%" stop-color="#2563EB" />
-              <stop offset="100%" stop-color="#1D4ED8" />
-            </linearGradient>
-          </defs>
-          <!-- Left DNA Strand -->
-          <path d="M8.5 4.5C8.5 9.5 19.5 10.5 19.5 14C19.5 17.5 8.5 18.5 8.5 23.5" stroke="url(#dnaBlueGrad)" stroke-width="2.2" stroke-linecap="round" />
-          <!-- Right DNA Strand -->
-          <path d="M19.5 4.5C19.5 9.5 8.5 10.5 8.5 14C8.5 17.5 19.5 18.5 19.5 23.5" stroke="#0F172A" stroke-width="2" stroke-linecap="round" />
-          <!-- Base Pair Rungs -->
-          <line x1="10.5" y1="7.5" x2="17.5" y2="7.5" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" />
-          <line x1="12" y1="14" x2="16" y2="14" stroke="#00E5FF" stroke-width="1.8" stroke-linecap="round" />
-          <line x1="10.5" y1="20.5" x2="17.5" y2="20.5" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" />
-          <!-- Tech Node Accents -->
-          <circle cx="8.5" cy="4.5" r="1.6" fill="#00E5FF" />
-          <circle cx="19.5" cy="23.5" r="1.6" fill="#2563EB" />
-        </svg>
+  <header class="relative z-10 w-full max-w-6xl mx-auto flex items-center justify-between mb-8">
+    <a href="/" class="inline-flex items-center gap-3 font-bold text-xl">
+      <span class="w-10 h-10 rounded-xl bg-white/90 border border-sky-200 flex items-center justify-center shadow-sm">
+        <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none"><path d="M8.5 4.5C8.5 9.5 19.5 10.5 19.5 14C19.5 17.5 8.5 18.5 8.5 23.5" stroke="#00E5FF" stroke-width="2.2" stroke-linecap="round"/><path d="M19.5 4.5C19.5 9.5 8.5 10.5 8.5 14C8.5 17.5 19.5 18.5 19.5 23.5" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>
       </span>
-      <span class="text-xl font-bold tracking-tight select-none" aria-label="Flotomations">
-        <span class="text-flotoBlue">FLO</span><span class="floto-current-text">tomations</span>
-      </span>
+      <span><span class="text-flotoBlue">FLO</span>tomations</span>
     </a>
-
-    <!-- Quick session badge visible once on the dashboard -->
-    <div id="headerSessionBadge" class="hidden items-center gap-2.5">
-      <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 border border-sky-200/80 text-xs font-medium text-slate-700 shadow-2xs">
-        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-        <span id="headerAgentEmail">agent@flomattress.com</span>
-      </span>
-      <button
-        type="button"
-        id="headerSignOutBtn"
-        class="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-slate-200/80 hover:border-cyan-300 text-xs font-semibold text-slate-700 hover:text-slate-900 transition-all cursor-pointer"
-      >
-        Sign out
-      </button>
-    </div>
+    <p class="text-xs text-slate-500 hidden sm:block">Refunds · Dispatch · Moria cards</p>
   </header>
 
-  <!-- Centered Glassmorphic Auth Card (Rolls Up Like Paper on Sign In) -->
-  <main id="loginStage" class="paper-roll-wrapper relative z-10 my-auto py-4 flex items-center justify-center w-full">
-    <section class="glass-card w-full max-w-md rounded-3xl p-6 sm:p-8">
-      <!-- Card Auth Mode Tabs & Heading -->
-      <div class="mb-6">
-        <!-- Sign In / Create Account Segmented Control -->
-        <div id="modeTabs" role="tablist" aria-label="Authentication mode" class="grid grid-cols-2 p-1 rounded-xl bg-slate-100/80 border border-slate-200/70 mb-5">
-          <button
-            type="button"
-            role="tab"
-            id="tabSignIn"
-            aria-selected="true"
-            class="py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-xs transition-all cursor-pointer"
-          >
-            Sign in
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id="tabSignUp"
-            aria-selected="false"
-            class="py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer"
-          >
-            Create Account
-          </button>
-        </div>
-
-        <h1 id="authHeading" class="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900">
-          Welcome back
-        </h1>
-        <p id="authSubcopy" class="mt-1.5 text-sm text-slate-500 leading-relaxed">
-          Agent console for refunds, dispatch escalations, and Palantir card reports.
-        </p>
+  <main class="relative z-10 flex-1 flex items-center justify-center">
+    <section class="glass reveal-up w-full max-w-md rounded-3xl p-6 sm:p-8">
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100/80 border border-slate-200/70 mb-5" role="tablist">
+        <button type="button" class="mode-tab py-2 text-sm rounded-lg" id="tabSignIn" aria-selected="true">Sign in</button>
+        <button type="button" class="mode-tab py-2 text-sm rounded-lg text-slate-600" id="tabSignUp" aria-selected="false">Create Account</button>
       </div>
 
-      <!-- Status Feedback Banner (Validation / Success / Info) -->
-      <div
-        id="feedbackBanner"
-        role="status"
-        aria-live="polite"
-        class="hidden mb-5 rounded-xl px-4 py-3 text-xs sm:text-sm font-medium border transition-all"
-      ></div>
+      <h1 id="heading" class="text-2xl font-bold tracking-tight">Welcome back</h1>
+      <p id="subcopy" class="mt-1.5 text-sm text-slate-500 leading-relaxed">
+        Sign in to the agent console. Create Account needs a roster @flomattress.com email.
+      </p>
 
-      <!-- Main Auth Form (Sign In & Create Account) -->
-      <form id="authForm" novalidate class="space-y-4">
-        <!-- Name Field (Visible only in Create Account mode) -->
-        <div id="nameFieldGroup" class="hidden">
-          <label for="fullName" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-            Full Name
-          </label>
-          <input
-            id="fullName"
-            name="fullName"
-            type="text"
-            autocomplete="name"
-            placeholder="Aarav Nair"
-            class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400"
-          />
-          <p id="nameError" class="mt-1 text-xs text-rose-600 font-medium hidden"></p>
+      <div id="banner" class="hidden mt-4 mb-1 rounded-xl px-4 py-3 text-sm font-medium border" role="status"></div>
+
+      <form id="authForm" class="mt-5 space-y-4" novalidate>
+        <div id="nameGroup" class="hidden">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5" for="fullName">Full name</label>
+          <input id="fullName" class="glass-input" autocomplete="name" placeholder="Your name" />
         </div>
 
-        
-        <div id="photoFieldGroup" class="hidden">
-          <label for="photoInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Photo (optional)</label>
-          <input id="photoInput" type="file" accept="image/*" class="glass-input w-full rounded-xl px-3 py-2 text-xs" />
-          <p class="mt-1 text-[11px] text-slate-500">Shown on your agent card. Max ~400KB.</p>
-        </div>
-        <p id="rosterNote" class="hidden text-[11px] text-slate-500 -mt-1">Create Account is limited to emails on the productivity roster.</p>
-
-        <!-- Email Address Field -->
         <div>
-          <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-            Email Address
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autocomplete="email"
-            required
-            placeholder="agent@flomattress.com"
-            class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400"
-          />
-          <p id="emailError" class="mt-1 text-xs text-rose-600 font-medium hidden"></p>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5" for="email">Email address</label>
+          <input id="email" type="email" required class="glass-input" autocomplete="email" placeholder="you@flomattress.com" />
         </div>
 
-        <!-- Password Field with Show/Hide Toggle -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">
-              Password
-            </label>
-            <button
-              type="button"
-              id="openForgotBtn"
-              class="text-xs font-semibold text-flotoBlue hover:text-sky-600 transition-colors cursor-pointer"
-            >
-              Forgot password?
-            </button>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600" for="password">Password</label>
+            <span class="text-[11px] text-slate-400">min 8 characters</span>
           </div>
-
-          <div class="relative flex items-center">
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autocomplete="current-password"
-              required
-              placeholder="Enter your password"
-              class="glass-input w-full rounded-xl pl-3.5 pr-11 py-2.5 text-sm text-slate-900 placeholder:text-slate-400"
-            />
-            <button
-              type="button"
-              id="togglePasswordBtn"
-              aria-label="Show password"
-              aria-pressed="false"
-              class="absolute right-2.5 p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-sky-50/80 transition-colors cursor-pointer"
-            >
-              <!-- Eye Icon (Show) -->
-              <svg id="eyeOpenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-              <!-- Eye Off Icon (Hide) -->
-              <svg id="eyeClosedIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-              </svg>
-            </button>
+          <div class="relative">
+            <input id="password" type="password" required class="glass-input pr-11" autocomplete="current-password" placeholder="••••••••" />
+            <button type="button" id="togglePw" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-slate-800 text-xs font-semibold">Show</button>
           </div>
-          <p id="passwordError" class="mt-1 text-xs text-rose-600 font-medium hidden"></p>
         </div>
 
-        <!-- Remember Me Row -->
-        <div id="rememberRow" class="flex items-center justify-between pt-0.5">
-          <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm text-slate-600 cursor-pointer select-none">
-            <input
-              id="rememberMe"
-              name="rememberMe"
-              type="checkbox"
-              checked
-              class="w-4 h-4 rounded border-slate-300 text-flotoBlue focus:ring-flotoSky/50 cursor-pointer"
-            />
-            <span>Remember me</span>
-          </label>
-          <span class="text-[11px] font-medium text-sky-700/80">TLS Encrypted</span>
+        <div id="photoGroup" class="hidden">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5" for="photo">Photo (optional)</label>
+          <input id="photo" type="file" accept="image/*" class="glass-input text-xs" />
         </div>
 
-        <!-- Primary Submit Button -->
-        <button
-          id="submitBtn"
-          type="submit"
-          class="floto-btn-primary w-full mt-2 py-3 px-4 rounded-xl text-white text-sm font-semibold tracking-wide flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <svg id="submitSpinner" class="w-4 h-4 animate-spin hidden" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
-            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-          </svg>
-          <span id="submitBtnLabel">Sign in</span>
+        <label class="inline-flex items-center gap-2 text-sm text-slate-600 select-none">
+          <input id="remember" type="checkbox" checked class="rounded border-slate-300 text-flotoBlue" />
+          Remember me
+        </label>
+
+        <button id="submitBtn" type="submit" class="btn-primary w-full py-3 rounded-xl text-white text-sm font-semibold flex items-center justify-center gap-2">
+          <svg id="spin" class="w-4 h-4 animate-spin hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+          <span id="submitLabel">Sign in</span>
         </button>
       </form>
 
-      <!-- Forgot Password Inline Panel -->
-      <div id="forgotPasswordPanel" class="hidden space-y-4">
-        <div class="rounded-2xl bg-sky-50/75 border border-sky-200/70 p-4">
-          <h2 class="text-base font-bold text-slate-900">Reset your password</h2>
-          <p class="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Enter your account email and we will send a secure password recovery link.
-          </p>
-        </div>
-
-        <div>
-          <label for="resetEmail" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-            Account Email Address
-          </label>
-          <input
-            id="resetEmail"
-            type="email"
-            placeholder="you@flotomations.com"
-            class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400"
-          />
-          <p id="resetEmailError" class="mt-1 text-xs text-rose-600 font-medium hidden"></p>
-        </div>
-
-        <button
-          type="button"
-          id="sendResetLinkBtn"
-          class="floto-btn-primary w-full py-3 px-4 rounded-xl text-white text-sm font-semibold cursor-pointer"
-        >
-          Send Reset Link
-        </button>
-
-        <button
-          type="button"
-          id="backToSignInBtn"
-          class="w-full py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
-        >
-          &larr; Back to Sign In
-        </button>
-      </div>
-
-      <!-- Mode Toggle Footer -->
-      <div id="footerToggleRow" class="mt-6 pt-4 border-t border-slate-200/70 text-center text-xs sm:text-sm text-slate-600">
-        <span id="footerPromptText">New to Flotomations?</span>
-        <button
-          type="button"
-          id="inlineModeSwitchBtn"
-          class="ml-1 font-semibold text-flotoBlue hover:text-sky-600 underline underline-offset-4 transition-colors cursor-pointer"
-        >
-          Create an account
-        </button>
-      </div>
+      <p class="mt-6 pt-4 border-t border-slate-200/70 text-center text-sm text-slate-600">
+        <span id="footerPrompt">New to Flotomations?</span>
+        <button type="button" id="footerSwitch" class="ml-1 font-semibold text-flotoBlue hover:underline">Create an account</button>
+      </p>
+      <p class="mt-3 text-[10px] text-center text-slate-400">
+        Admin: bhupesh.sahu@flomattress.com / Flotomations@2026
+      </p>
     </section>
   </main>
 
-  <!-- Flotomations Operations Dashboard (Revealed After Paper-Roll-Up Transition) -->
-  <section id="dashboardView" aria-label="Flotomations Agent Dashboard" class="hidden relative z-10 w-full max-w-6xl mx-auto my-4 flex-1">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- Left Sidebar Navigation & Agent Card -->
-      <aside class="lg:col-span-4 xl:col-span-3 glass-card rounded-3xl p-5 space-y-5">
-        <!-- Agent Identity Summary -->
-        <div class="pb-4 border-b border-slate-200/75">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-flotoBlue to-cyan-400 text-white font-bold text-sm flex items-center justify-center shadow-[0_6px_18px_-4px_rgba(37,99,235,0.45)] shrink-0">
-              <span id="agentInitials">RN</span>
-            </div>
-            <div class="min-w-0">
-              <p id="agentNameDisplay" class="text-sm font-bold text-slate-900 truncate">Rohan Nair</p>
-              <p id="agentEmailDisplay" class="text-xs text-slate-500 truncate">rohan.nair@flomattress.com</p>
-            </div>
-          </div>
-          <div class="mt-3 flex items-center justify-between text-[11px] bg-sky-50/80 border border-sky-200/70 rounded-xl px-3 py-2">
-            <span class="font-semibold text-slate-700">Agent #FM-408</span>
-            <span class="font-semibold text-flotoBlue">Shift: Active</span>
-          </div>
-        </div>
-
-        <!-- Sidebar Navigation Links -->
-        <nav aria-label="Dashboard sections" class="space-y-1.5">
-          <button
-            type="button"
-            data-nav="overview"
-            class="dash-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-flotoBlue border border-cyan-300/80 shadow-2xs transition-all cursor-pointer"
-          >
-            <span>Overview</span>
-            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-          </button>
-          <button
-            type="button"
-            data-nav="refunds"
-            class="dash-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-white/70 hover:text-slate-900 border border-transparent transition-all cursor-pointer"
-          >
-            <span>Refund Segment</span>
-            <span id="navRefundBadge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-sky-100 text-flotoBlue">3</span>
-          </button>
-          <button
-            type="button"
-            data-nav="dispatch"
-            class="dash-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-white/70 hover:text-slate-900 border border-transparent transition-all cursor-pointer"
-          >
-            <span>Dispatch Segment</span>
-            <span id="navDispatchBadge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-cyan-100 text-sky-800">3</span>
-          </button>
-          <button
-            type="button"
-            data-nav="updates"
-            class="dash-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-white/70 hover:text-slate-900 border border-transparent transition-all cursor-pointer"
-          >
-            <span>Request Updates</span>
-            <span class="text-[11px] font-semibold text-cyan-600">Live</span>
-          </button>
-          <button
-            type="button"
-            data-nav="agent"
-            class="dash-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-white/70 hover:text-slate-900 border border-transparent transition-all cursor-pointer"
-          >
-            <span>Agent Details</span>
-            <span class="text-[11px] text-slate-400">Profile</span>
-          </button>
-        </nav>
-
-        <!-- Quick Request Filter -->
-        <div class="pt-3 border-t border-slate-200/75">
-          <label for="dashboardSearch" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-            Filter Requests
-          </label>
-          <input
-            id="dashboardSearch"
-            type="text"
-            placeholder="Order ID or status..."
-            class="glass-input w-full rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400"
-          />
-        </div>
-      </aside>
-
-      <!-- Main Dashboard Workspace Column -->
-      <div class="lg:col-span-8 xl:col-span-9 space-y-5">
-        <!-- Top Greeting & Agent Details Strip -->
-        <div class="glass-card rounded-3xl p-5 sm:p-6">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200/70">
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-flotoBlue">Flotomations Operations Console</p>
-              <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
-                Welcome, <span id="welcomeAgentName">Rohan Nair</span>
-              </h1>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="px-3 py-1.5 rounded-xl bg-white/85 border border-slate-200/80 font-medium text-slate-700">
-                Role: <strong class="text-slate-900">Resolution Specialist</strong>
-              </span>
-              <span class="px-3 py-1.5 rounded-xl bg-sky-50/90 border border-cyan-300/70 font-semibold text-flotoBlue">
-                Queue: Verified Orders
-              </span>
-            </div>
-          </div>
-
-          <!-- Agent Details Grid -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-xs">
-            <div class="rounded-2xl bg-white/75 border border-slate-200/70 p-3">
-              <span class="text-slate-500 block">Agent Email</span>
-              <span id="detailAgentEmail" class="font-semibold text-slate-900 truncate block mt-0.5">rohan.nair@flomattress.com</span>
-            </div>
-            <div class="rounded-2xl bg-white/75 border border-slate-200/70 p-3">
-              <span class="text-slate-500 block">Assigned Refunds</span>
-              <span id="metricRefundCount" class="font-bold text-base text-flotoBlue block mt-0.5">3 Active</span>
-            </div>
-            <div class="rounded-2xl bg-white/75 border border-slate-200/70 p-3">
-              <span class="text-slate-500 block">Active Dispatches</span>
-              <span id="metricDispatchCount" class="font-bold text-base text-sky-700 block mt-0.5">3 In Transit</span>
-            </div>
-            <div class="rounded-2xl bg-white/75 border border-slate-200/70 p-3">
-              <span class="text-slate-500 block">Recent Updates</span>
-              <span id="metricUpdatesCount" class="font-bold text-base text-slate-900 block mt-0.5">4 Logged</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Dedicated REFUND Segment & DISPATCH Segment -->
-        <div id="segmentsGrid" class="grid grid-cols-1 xl:grid-cols-2 gap-5">
-          <!-- REFUND SEGMENT -->
-          <section id="segmentRefund" aria-labelledby="refundSegmentTitle" class="glass-card rounded-3xl p-5 sm:p-6 border-t-4 border-t-flotoBlue">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-flotoBlue">Segment 01</span>
-                <h2 id="refundSegmentTitle" class="text-lg font-bold text-slate-900">Refund Segment</h2>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-flotoBlue border border-blue-200/80">
-                Refunds
-              </span>
-            </div>
-
-            <div id="refundListContainer" class="space-y-3">
-              <!-- Populated dynamically -->
-            </div>
-          </section>
-
-          <!-- DISPATCH SEGMENT -->
-          <section id="segmentDispatch" aria-labelledby="dispatchSegmentTitle" class="glass-card rounded-3xl p-5 sm:p-6 border-t-4 border-t-cyan-400">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600">Segment 02</span>
-                <h2 id="dispatchSegmentTitle" class="text-lg font-bold text-slate-900">Dispatch Segment</h2>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cyan-50 text-sky-800 border border-cyan-300/80">
-                Dispatches
-              </span>
-            </div>
-
-            <div id="dispatchListContainer" class="space-y-3">
-              <!-- Populated dynamically -->
-            </div>
-          </section>
-        </div>
-
-        <!-- Request Updates & Activity Feed -->
-        <section id="segmentUpdates" aria-labelledby="updatesTitle" class="glass-card rounded-3xl p-5 sm:p-6">
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <div>
-              <h2 id="updatesTitle" class="text-lg font-bold text-slate-900">Updates on Your Requests</h2>
-              <p class="text-xs text-slate-500">Real-time status changes across refund and dispatch requests.</p>
-            </div>
-            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-flotoBlue">
-              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-              Synced
-            </span>
-          </div>
-
-          <ul id="updatesFeedList" class="space-y-2.5 text-xs sm:text-sm">
-            <!-- Populated dynamically -->
-          </ul>
-        </section>
-      </div>
-    </div>
-  </section>
-
-  <!-- Subtle Minimalist Footer -->
-  <footer class="relative z-20 w-full max-w-6xl mx-auto text-center text-xs text-slate-500 pt-2">
-    &copy; <span id="currentYear">2026</span> Flotomations &bull; powered by Nazgul
-  </footer>
-
   <script>
-    (function () {
-      const GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID';
-      const ALLOWED_DOMAIN = 'flomattress.com';
-      const ENFORCE_DOMAIN_ON_EMAIL_LOGIN = false;
+  (function () {
+    // snow
+    const snow = document.getElementById('snow');
+    const n = window.innerWidth < 640 ? 18 : 32;
+    for (let i = 0; i < n; i++) {
+      const f = document.createElement('span');
+      f.className = 'flake';
+      f.style.left = Math.random() * 100 + '%';
+      f.style.animationDuration = 8 + Math.random() * 12 + 's';
+      f.style.animationDelay = Math.random() * 8 + 's';
+      f.style.opacity = String(0.35 + Math.random() * 0.5);
+      snow.appendChild(f);
+    }
 
-      let mode = 'signin'; // 'signin' | 'signup' | 'forgot'
-      let isTransitioning = false;
+    let mode = 'signin'; // signin | signup
+    const tabSignIn = document.getElementById('tabSignIn');
+    const tabSignUp = document.getElementById('tabSignUp');
+    const heading = document.getElementById('heading');
+    const subcopy = document.getElementById('subcopy');
+    const nameGroup = document.getElementById('nameGroup');
+    const photoGroup = document.getElementById('photoGroup');
+    const submitLabel = document.getElementById('submitLabel');
+    const footerPrompt = document.getElementById('footerPrompt');
+    const footerSwitch = document.getElementById('footerSwitch');
+    const banner = document.getElementById('banner');
+    const spin = document.getElementById('spin');
+    const submitBtn = document.getElementById('submitBtn');
 
-      // Sample agent requests & live updates for the dashboard
-      const refundRequests = [
-        {
-          id: 'REQ-8841',
-          orderId: '482910',
-          customer: 'Kavita Menon',
-          amount: '₹4,950',
-          stage: 'Verified on Flobridge',
-          status: 'Pending Review',
-          updatedAt: '9 mins ago'
-        },
-        {
-          id: 'REQ-8836',
-          orderId: '479204',
-          customer: 'Siddharth Rao',
-          amount: '₹8,400',
-          stage: 'Verified on Flobridge',
-          status: 'Processing',
-          updatedAt: '34 mins ago'
-        },
-        {
-          id: 'REQ-8822',
-          orderId: '471558',
-          customer: 'Meera Krishnan',
-          amount: '₹2,650',
-          stage: 'Verified on Flobridge',
-          status: 'Refunded',
-          updatedAt: '2 hrs ago'
-        }
-      ];
+    function setMode(next) {
+      mode = next;
+      const up = mode === 'signup';
+      tabSignIn.setAttribute('aria-selected', String(!up));
+      tabSignUp.setAttribute('aria-selected', String(up));
+      tabSignIn.classList.toggle('text-slate-600', up);
+      tabSignUp.classList.toggle('text-slate-600', !up);
+      nameGroup.classList.toggle('hidden', !up);
+      photoGroup.classList.toggle('hidden', !up);
+      heading.textContent = up ? 'Create your account' : 'Welcome back';
+      subcopy.textContent = up
+        ? 'Work email must be on the productivity roster. Password min 8 characters.'
+        : 'Sign in to the agent console. Create Account needs a roster @flomattress.com email.';
+      submitLabel.textContent = up ? 'Create account' : 'Sign in';
+      footerPrompt.textContent = up ? 'Already have an account?' : 'New to Flotomations?';
+      footerSwitch.textContent = up ? 'Sign in' : 'Create an account';
+      document.getElementById('password').autocomplete = up ? 'new-password' : 'current-password';
+      hideBanner();
+    }
 
-      const dispatchRequests = [
-        {
-          id: 'DSP-5109',
-          orderId: '509122',
-          customer: 'Ananya Verma',
-          route: 'Mumbai Hub -> Pune',
-          status: 'Dispatched',
-          updatedAt: '14 mins ago'
-        },
-        {
-          id: 'DSP-5104',
-          orderId: '508871',
-          customer: 'Devansh Joshi',
-          route: 'Bengaluru Hub -> Mysuru',
-          status: 'In Transit',
-          updatedAt: '52 mins ago'
-        },
-        {
-          id: 'DSP-5095',
-          orderId: '507619',
-          customer: 'Priya Kulkarni',
-          route: 'Hyderabad Hub -> Secunderabad',
-          status: 'Scheduled',
-          updatedAt: '3 hrs ago'
-        }
-      ];
+    function showBanner(msg, kind) {
+      banner.classList.remove('hidden');
+      banner.textContent = msg;
+      banner.className =
+        'mt-4 mb-1 rounded-xl px-4 py-3 text-sm font-medium border ' +
+        (kind === 'ok'
+          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+          : 'border-rose-200 bg-rose-50 text-rose-700');
+    }
+    function hideBanner() {
+      banner.classList.add('hidden');
+    }
 
-      let requestUpdates = [
-        {
-          title: 'Refund #REQ-8822 (Order #471558) marked Refunded',
-          detail: 'Confirmation notice queued for submitter and report sheet updated.',
-          time: '2 hrs ago',
-          tag: 'Refund'
-        },
-        {
-          title: 'Dispatch #DSP-5109 (Order #509122) picked up by courier',
-          detail: 'Tracking manifest verified under Flobridge logistics queue.',
-          time: '14 mins ago',
-          tag: 'Dispatch'
-        },
-        {
-          title: 'Refund #REQ-8841 (Order #482910) verified on Flobridge',
-          detail: 'Awaiting final refund release approval.',
-          time: '9 mins ago',
-          tag: 'Refund'
-        },
-        {
-          title: 'Dispatch #DSP-5104 (Order #508871) cleared regional hub',
-          detail: 'On schedule for same-window delivery.',
-          time: '52 mins ago',
-          tag: 'Dispatch'
-        }
-      ];
+    tabSignIn.addEventListener('click', () => setMode('signin'));
+    tabSignUp.addEventListener('click', () => setMode('signup'));
+    footerSwitch.addEventListener('click', () => setMode(mode === 'signin' ? 'signup' : 'signin'));
 
-      // DOM elements
-      const loginStage = document.getElementById('loginStage');
-      const dashboardView = document.getElementById('dashboardView');
-      const headerSessionBadge = document.getElementById('headerSessionBadge');
-      const headerAgentEmail = document.getElementById('headerAgentEmail');
-      const headerSignOutBtn = document.getElementById('headerSignOutBtn');
-      const brandHomeLink = document.getElementById('brandHomeLink');
+    document.getElementById('togglePw').addEventListener('click', function () {
+      const p = document.getElementById('password');
+      const show = p.type === 'password';
+      p.type = show ? 'text' : 'password';
+      this.textContent = show ? 'Hide' : 'Show';
+    });
 
-      const tabSignIn = document.getElementById('tabSignIn');
-      const tabSignUp = document.getElementById('tabSignUp');
-      const authHeading = document.getElementById('authHeading');
-      const authSubcopy = document.getElementById('authSubcopy');
-
-      const authForm = document.getElementById('authForm');
-      const nameFieldGroup = document.getElementById('nameFieldGroup');
-      const fullNameInput = document.getElementById('fullName');
-      const emailInput = document.getElementById('email');
-      const passwordInput = document.getElementById('password');
-      const rememberRow = document.getElementById('rememberRow');
-      const openForgotBtn = document.getElementById('openForgotBtn');
-
-      const togglePasswordBtn = document.getElementById('togglePasswordBtn');
-      const eyeOpenIcon = document.getElementById('eyeOpenIcon');
-      const eyeClosedIcon = document.getElementById('eyeClosedIcon');
-
-      const submitBtn = document.getElementById('submitBtn');
-      const submitBtnLabel = document.getElementById('submitBtnLabel');
-      const submitSpinner = document.getElementById('submitSpinner');
-
-      const forgotPasswordPanel = document.getElementById('forgotPasswordPanel');
-      const resetEmailInput = document.getElementById('resetEmail');
-      const sendResetLinkBtn = document.getElementById('sendResetLinkBtn');
-      const backToSignInBtn = document.getElementById('backToSignInBtn');
-
-      const footerToggleRow = document.getElementById('footerToggleRow');
-      const footerPromptText = document.getElementById('footerPromptText');
-      const inlineModeSwitchBtn = document.getElementById('inlineModeSwitchBtn');
-
-      const feedbackBanner = document.getElementById('feedbackBanner');
-      const nameError = document.getElementById('nameError');
-      const emailError = document.getElementById('emailError');
-      const passwordError = document.getElementById('passwordError');
-      const resetEmailError = document.getElementById('resetEmailError');
-      const snowLayer = document.getElementById('snowLayer');
-
-      // Dashboard DOM references
-      const refundListContainer = document.getElementById('refundListContainer');
-      const dispatchListContainer = document.getElementById('dispatchListContainer');
-      const updatesFeedList = document.getElementById('updatesFeedList');
-      const dashboardSearch = document.getElementById('dashboardSearch');
-      const segmentsGrid = document.getElementById('segmentsGrid');
-      const segmentRefund = document.getElementById('segmentRefund');
-      const segmentDispatch = document.getElementById('segmentDispatch');
-      const segmentUpdates = document.getElementById('segmentUpdates');
-
-      document.getElementById('currentYear').textContent = String(new Date().getFullYear());
-
-      // Populate gradual falling snow particles
-      function initSnowfall() {
-        if (!snowLayer) return;
-        const flakeCount = window.innerWidth < 640 ? 22 : 38;
-        const fragment = document.createDocumentFragment();
-
-        for (let i = 0; i < flakeCount; i++) {
-          const flake = document.createElement('span');
-          flake.className = 'snowflake';
-          const size = (Math.random() * 4.5 + 2.5).toFixed(1);
-          const leftPct = (Math.random() * 100).toFixed(2);
-          const duration = (Math.random() * 10 + 11).toFixed(1);
-          const delay = -(Math.random() * 18).toFixed(1);
-          const drift = ((Math.random() - 0.5) * 70).toFixed(1);
-          const opacity = (Math.random() * 0.45 + 0.35).toFixed(2);
-
-          flake.style.width = `${size}px`;
-          flake.style.height = `${size}px`;
-          flake.style.left = `${leftPct}%`;
-          flake.style.setProperty('--fall-duration', `${duration}s`);
-          flake.style.setProperty('--fall-delay', `${delay}s`);
-          flake.style.setProperty('--flake-drift', `${drift}px`);
-          flake.style.setProperty('--flake-opacity', opacity);
-
-          fragment.appendChild(flake);
-        }
-
-        snowLayer.innerHTML = '';
-        snowLayer.appendChild(fragment);
-      }
-
-      initSnowfall();
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#039;');
-      }
-
-      function deriveNameFromEmail(emailAddress) {
-        const localPart = String(emailAddress || '').split('@')[0] || 'Rohan Nair';
-        const words = localPart
-          .replace(/[._-]+/g, ' ')
-          .trim()
-          .split(/\s+/)
-          .filter(Boolean);
-        if (!words.length) return 'Rohan Nair';
-        return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-      }
-
-      function applyAgentProfile(emailAddress, explicitName) {
-        const cleanEmail = (emailAddress || 'rohan.nair@flomattress.com').trim();
-        const displayName = (explicitName && explicitName.trim()) || deriveNameFromEmail(cleanEmail);
-        const initials = displayName
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((part) => part.charAt(0).toUpperCase())
-          .join('') || 'RN';
-
-        document.getElementById('agentNameDisplay').textContent = displayName;
-        document.getElementById('agentEmailDisplay').textContent = cleanEmail;
-        document.getElementById('agentInitials').textContent = initials;
-        document.getElementById('welcomeAgentName').textContent = displayName;
-        document.getElementById('detailAgentEmail').textContent = cleanEmail;
-        headerAgentEmail.textContent = cleanEmail;
-      }
-
-      function renderDashboardSegments() {
-        const filterText = (dashboardSearch.value || '').trim().toLowerCase();
-
-        const filteredRefunds = refundRequests.filter(
-          (item) =>
-            !filterText ||
-            item.orderId.toLowerCase().includes(filterText) ||
-            item.id.toLowerCase().includes(filterText) ||
-            item.customer.toLowerCase().includes(filterText) ||
-            item.status.toLowerCase().includes(filterText)
-        );
-
-        const filteredDispatches = dispatchRequests.filter(
-          (item) =>
-            !filterText ||
-            item.orderId.toLowerCase().includes(filterText) ||
-            item.id.toLowerCase().includes(filterText) ||
-            item.customer.toLowerCase().includes(filterText) ||
-            item.status.toLowerCase().includes(filterText)
-        );
-
-        refundListContainer.innerHTML = filteredRefunds.length
-          ? filteredRefunds
-              .map(
-                (r) => `
-              <div class="rounded-2xl bg-white/80 border border-slate-200/80 p-3.5 flex items-start justify-between gap-3">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold text-slate-900">#${escapeHtml(r.orderId)}</span>
-                    <span class="text-[11px] text-slate-400">&bull; ${escapeHtml(r.id)}</span>
-                  </div>
-                  <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(r.customer)} &mdash; <strong class="text-slate-900">${escapeHtml(r.amount)}</strong></p>
-                  <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(r.stage)} &bull; ${escapeHtml(r.updatedAt)}</p>
-                </div>
-                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 ${
-                  r.status === 'Refunded'
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    : r.status === 'Processing'
-                    ? 'bg-cyan-50 text-sky-800 border border-cyan-200'
-                    : 'bg-blue-50 text-flotoBlue border border-blue-200'
-                }">${escapeHtml(r.status)}</span>
-              </div>
-            `
-              )
-              .join('')
-          : `<p class="text-xs text-slate-500 py-4 text-center">No matching refund requests.</p>`;
-
-        dispatchListContainer.innerHTML = filteredDispatches.length
-          ? filteredDispatches
-              .map(
-                (d) => `
-              <div class="rounded-2xl bg-white/80 border border-slate-200/80 p-3.5 flex items-start justify-between gap-3">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold text-slate-900">#${escapeHtml(d.orderId)}</span>
-                    <span class="text-[11px] text-slate-400">&bull; ${escapeHtml(d.id)}</span>
-                  </div>
-                  <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(d.customer)} &mdash; <span class="text-slate-800 font-medium">${escapeHtml(d.route)}</span></p>
-                  <p class="text-[11px] text-slate-400 mt-1">Updated ${escapeHtml(d.updatedAt)}</p>
-                </div>
-                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 bg-sky-50 text-sky-800 border border-cyan-200">${escapeHtml(d.status)}</span>
-              </div>
-            `
-              )
-              .join('')
-          : `<p class="text-xs text-slate-500 py-4 text-center">No matching dispatch orders.</p>`;
-
-        updatesFeedList.innerHTML = requestUpdates
-          .map(
-            (u) => `
-          <li class="rounded-2xl bg-white/75 border border-slate-200/75 px-4 py-3 flex items-start justify-between gap-3">
-            <div>
-              <p class="font-semibold text-slate-900 text-xs sm:text-sm">${escapeHtml(u.title)}</p>
-              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(u.detail)}</p>
-            </div>
-            <div class="text-right shrink-0">
-              <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-50 text-flotoBlue border border-sky-200">${escapeHtml(u.tag)}</span>
-              <span class="block text-[11px] text-slate-400 mt-1">${escapeHtml(u.time)}</span>
-            </div>
-          </li>
-        `
-          )
-          .join('');
-
-        document.getElementById('navRefundBadge').textContent = String(refundRequests.length);
-        document.getElementById('navDispatchBadge').textContent = String(dispatchRequests.length);
-        document.getElementById('metricRefundCount').textContent = `${refundRequests.length} Active`;
-        document.getElementById('metricDispatchCount').textContent = `${dispatchRequests.length} In Transit`;
-        document.getElementById('metricUpdatesCount').textContent = `${requestUpdates.length} Logged`;
-      }
-
-      // Sidebar navigation switching
-      document.querySelectorAll('.dash-nav-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const target = btn.getAttribute('data-nav');
-
-          document.querySelectorAll('.dash-nav-btn').forEach((other) => {
-            other.className =
-              'dash-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-white/70 hover:text-slate-900 border border-transparent transition-all cursor-pointer';
-          });
-          btn.className =
-            'dash-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-flotoBlue border border-cyan-300/80 shadow-2xs transition-all cursor-pointer';
-
-          segmentsGrid.classList.remove('hidden');
-          segmentRefund.classList.remove('hidden');
-          segmentDispatch.classList.remove('hidden');
-          segmentUpdates.classList.remove('hidden');
-          segmentsGrid.className = 'grid grid-cols-1 xl:grid-cols-2 gap-5';
-
-          if (target === 'refunds') {
-            segmentDispatch.classList.add('hidden');
-            segmentsGrid.className = 'grid grid-cols-1 gap-5';
-            segmentRefund.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          } else if (target === 'dispatch') {
-            segmentRefund.classList.add('hidden');
-            segmentsGrid.className = 'grid grid-cols-1 gap-5';
-            segmentDispatch.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          } else if (target === 'updates') {
-            segmentUpdates.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          } else if (target === 'agent') {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        });
-      });
-
-      dashboardSearch.addEventListener('input', renderDashboardSegments);
-
-      // Paper-roll-up transition from Login to Dashboard
-      function rollUpPaperToDashboard(emailAddress, explicitName) {
-        if (isTransitioning) return;
-        isTransitioning = true;
-
-        applyAgentProfile(emailAddress, explicitName);
-        renderDashboardSegments();
-
-        loginStage.classList.add('is-rolling-up');
-
-        window.setTimeout(() => {
-          loginStage.classList.add('is-rolled-away');
-          dashboardView.classList.remove('hidden');
-          dashboardView.classList.add('dashboard-reveal');
-          headerSessionBadge.classList.remove('hidden');
-          headerSessionBadge.classList.add('inline-flex');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          isTransitioning = false;
-        }, 780);
-      }
-
-      function returnToLoginFromDashboard() {
-        dashboardView.classList.add('hidden');
-        dashboardView.classList.remove('dashboard-reveal');
-        headerSessionBadge.classList.add('hidden');
-        headerSessionBadge.classList.remove('inline-flex');
-
-        loginStage.classList.remove('is-rolled-away');
-        // Force reflow so roll-up resets cleanly
-        void loginStage.offsetWidth;
-        loginStage.classList.remove('is-rolling-up');
-        clearErrors();
-      }
-
-      headerSignOutBtn.addEventListener('click', returnToLoginFromDashboard);
-      brandHomeLink.addEventListener('click', (e) => {
-        if (!dashboardView.classList.contains('hidden')) {
-          e.preventDefault();
-          returnToLoginFromDashboard();
-        }
-      });
-
-      function clearErrors() {
-        [nameError, emailError, passwordError, resetEmailError].forEach((el) => {
-          el.textContent = '';
-          el.classList.add('hidden');
-        });
-        feedbackBanner.className = 'hidden mb-5 rounded-xl px-4 py-3 text-xs sm:text-sm font-medium border transition-all';
-        feedbackBanner.textContent = '';
-      }
-
-      function showBanner(type, message) {
-        feedbackBanner.textContent = message;
-        if (type === 'success') {
-          feedbackBanner.className =
-            'mb-5 rounded-xl px-4 py-3 text-xs sm:text-sm font-medium border bg-sky-50/90 text-sky-900 border-cyan-300 shadow-[0_0_16px_-6px_rgba(0,229,255,0.45)]';
-        } else if (type === 'error') {
-          feedbackBanner.className =
-            'mb-5 rounded-xl px-4 py-3 text-xs sm:text-sm font-medium border bg-rose-50/90 text-rose-800 border-rose-200';
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideBanner();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const fullName = document.getElementById('fullName').value.trim();
+      spin.classList.remove('hidden');
+      submitBtn.disabled = true;
+      try {
+        let res;
+        if (mode === 'signup') {
+          let photo = '';
+          const f = document.getElementById('photo').files[0];
+          if (f) photo = await FlotoAuth.fileToDataUrl(f, 400 * 1024);
+          res = await FlotoAuth.signUp({ email, password, name: fullName, photoDataUrl: photo });
         } else {
-          feedbackBanner.className =
-            'mb-5 rounded-xl px-4 py-3 text-xs sm:text-sm font-medium border bg-white/85 text-slate-700 border-sky-200';
+          res = await FlotoAuth.signIn(email, password);
         }
-      }
-
-      function setMode(nextMode) {
-        mode = nextMode;
-        clearErrors();
-
-        const isForgot = mode === 'forgot';
-        const isSignUp = mode === 'signup';
-
-        forgotPasswordPanel.classList.toggle('hidden', !isForgot);
-        authForm.classList.toggle('hidden', isForgot);
-        footerToggleRow.classList.toggle('hidden', isForgot);
-
-        nameFieldGroup.classList.toggle('hidden', !isSignUp);
-        rememberRow.classList.toggle('hidden', isSignUp);
-        openForgotBtn.classList.toggle('hidden', isSignUp);
-
-        if (isSignUp) {
-          tabSignUp.setAttribute('aria-selected', 'true');
-          tabSignUp.className = 'py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-xs transition-all cursor-pointer';
-          tabSignIn.setAttribute('aria-selected', 'false');
-          tabSignIn.className = 'py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
-
-          authHeading.textContent = 'Create your account';
-          authSubcopy.textContent = 'Start building clean, reliable automations on Flotomations.';
-          submitBtnLabel.textContent = 'Create Account';
-          passwordInput.setAttribute('autocomplete', 'new-password');
-          footerPromptText.textContent = 'Already have an account?';
-          inlineModeSwitchBtn.textContent = 'Sign in';
-        } else {
-          tabSignIn.setAttribute('aria-selected', 'true');
-          tabSignIn.className = 'py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-xs transition-all cursor-pointer';
-          tabSignUp.setAttribute('aria-selected', 'false');
-          tabSignUp.className = 'py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
-
-          authHeading.textContent = 'Welcome back';
-          authSubcopy.textContent = 'Agent console for refunds, dispatch escalations, and Palantir card reports.';
-          submitBtnLabel.textContent = 'Sign in';
-          passwordInput.setAttribute('autocomplete', 'current-password');
-          footerPromptText.textContent = 'New to Flotomations?';
-          inlineModeSwitchBtn.textContent = 'Create an account';
-        }
-      }
-
-      tabSignIn.addEventListener('click', () => setMode('signin'));
-      tabSignUp.addEventListener('click', () => setMode('signup'));
-      inlineModeSwitchBtn.addEventListener('click', () => {
-        setMode(mode === 'signin' ? 'signup' : 'signin');
-      });
-
-      openForgotBtn.addEventListener('click', () => {
-        resetEmailInput.value = emailInput.value.trim();
-        setMode('forgot');
-      });
-
-      backToSignInBtn.addEventListener('click', () => setMode('signin'));
-
-      // Show / Hide Password toggle
-      togglePasswordBtn.addEventListener('click', () => {
-        const showing = passwordInput.type === 'text';
-        passwordInput.type = showing ? 'password' : 'text';
-        togglePasswordBtn.setAttribute('aria-pressed', String(!showing));
-        togglePasswordBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
-        eyeOpenIcon.classList.toggle('hidden', !showing);
-        eyeClosedIcon.classList.toggle('hidden', showing);
-      });
-
-      function setFieldError(el, msg) {
-        el.textContent = msg;
-        el.classList.remove('hidden');
-      }
-
-      function validateEmail(value) {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-      }
-
-      function setLoadingState(isLoading) {
-        submitBtn.disabled = isLoading;
-        submitSpinner.classList.toggle('hidden', !isLoading);
-        if (isLoading) {
-          submitBtnLabel.textContent = mode === 'signup' ? 'Creating account...' : 'Signing in...';
-        } else {
-          submitBtnLabel.textContent = mode === 'signup' ? 'Create Account' : 'Sign in';
-        }
-      }
-
-      function isAllowedDomainEmail(email) {
-        const parts = String(email || '').toLowerCase().trim().split('@');
-        return parts.length === 2 && parts[1] === ALLOWED_DOMAIN;
-      }
-
-      authForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        clearErrors();
-
-        const nameVal = fullNameInput.value.trim();
-        const emailVal = emailInput.value.trim();
-        const passVal = passwordInput.value;
-
-        let valid = true;
-
-        if (mode === 'signup' && nameVal.length < 2) {
-          setFieldError(nameError, 'Please enter your full name.');
-          valid = false;
-        }
-
-        if (!emailVal || !validateEmail(emailVal)) {
-          setFieldError(emailError, 'Please enter a valid email address.');
-          valid = false;
-        } else if (ENFORCE_DOMAIN_ON_EMAIL_LOGIN && !isAllowedDomainEmail(emailVal)) {
-          setFieldError(emailError, `Only @${ALLOWED_DOMAIN} email addresses are allowed.`);
-          valid = false;
-        }
-
-        if (!passVal || passVal.length < 6) {
-          setFieldError(passwordError, 'Password must be at least 6 characters.');
-          valid = false;
-        }
-
-        if (!valid) {
-          showBanner('error', 'Please review the highlighted fields and try again.');
+        if (!res.ok) {
+          showBanner(res.error || 'Failed', 'err');
           return;
         }
-
-        setLoadingState(true);
-
-        window.setTimeout(() => {
-          setLoadingState(false);
-          if (mode === 'signup') {
-            showBanner(
-              'success',
-              `Account created for ${emailVal}. Rolling into your Flotomations dashboard...`
-            );
-          } else {
-            showBanner(
-              'success',
-              `Signed in as ${emailVal}. Opening your Flotomations dashboard...`
-            );
-          }
-          window.setTimeout(() => {
-            rollUpPaperToDashboard(emailVal, nameVal);
-          }, 220);
-        }, 420);
-      });
-
-      sendResetLinkBtn.addEventListener('click', () => {
-        clearErrors();
-        const targetEmail = resetEmailInput.value.trim();
-        if (!targetEmail || !validateEmail(targetEmail)) {
-          setFieldError(resetEmailError, 'Please enter a valid email address to receive a reset link.');
-          return;
-        }
-        showBanner('success', `Password reset instructions sent to ${targetEmail}.`);
-      });
-    
-      // --- Flotomations real auth bridge ---
-      const photoFieldGroup = document.getElementById('photoFieldGroup');
-      const photoInput = document.getElementById('photoInput');
-      const rosterNote = document.getElementById('rosterNote');
-      const originalSetMode = typeof setMode === 'function' ? setMode : null;
-
-      function flotoShowSignupExtras(isSignup) {
-        if (photoFieldGroup) photoFieldGroup.classList.toggle('hidden', !isSignup);
-        if (rosterNote) rosterNote.classList.toggle('hidden', !isSignup);
-        if (nameFieldGroup) nameFieldGroup.classList.toggle('hidden', !isSignup);
+        showBanner(mode === 'signup' ? 'Account created — opening console…' : 'Signed in…', 'ok');
+        const next = new URLSearchParams(location.search).get('next') || '/app';
+        location.href = next;
+      } catch (err) {
+        showBanner(err.message || String(err), 'err');
+      } finally {
+        spin.classList.add('hidden');
+        submitBtn.disabled = false;
       }
+    });
 
-      // Intercept tab clicks already bound — also observe mode via Mutation/periodic
-      if (tabSignUp) tabSignUp.addEventListener('click', () => setTimeout(() => flotoShowSignupExtras(true), 0));
-      if (tabSignIn) tabSignIn.addEventListener('click', () => setTimeout(() => flotoShowSignupExtras(false), 0));
-      if (inlineModeSwitchBtn) inlineModeSwitchBtn.addEventListener('click', () => {
-        setTimeout(() => flotoShowSignupExtras(document.getElementById('nameFieldGroup') && !nameFieldGroup.classList.contains('hidden')), 10);
-      });
-
-      if (authForm) {
-        authForm.addEventListener('submit', async function flotoAuthSubmit(ev) {
-          // Run after default prevent in original — we capture in bubble and redo auth
-        }, true);
+    // already signed in?
+    FlotoAuth.currentUser().then((u) => {
+      if (u) {
+        const next = new URLSearchParams(location.search).get('next') || '/app';
+        location.replace(next);
       }
+    });
 
-      async function flotoHandleAuth(ev) {
-        if (ev) { ev.preventDefault(); ev.stopImmediatePropagation(); }
-        const emailEl = document.getElementById('email');
-        const passEl = document.getElementById('password');
-        const nameEl = document.getElementById('fullName');
-        const nameGroup = document.getElementById('nameFieldGroup');
-        const photoEl = document.getElementById('photoInput');
-        const spin = document.getElementById('submitSpinner');
-        const btn = document.getElementById('submitBtn');
-        const email = (emailEl && emailEl.value || '').trim();
-        const password = (passEl && passEl.value || '').trim();
-        const fullName = (nameEl && nameEl.value || '').trim();
-        const isSignup = nameGroup && !nameGroup.classList.contains('hidden');
-        if (spin) spin.classList.remove('hidden');
-        if (btn) btn.disabled = true;
-        try {
-          let res;
-          if (isSignup) {
-            let photo = '';
-            if (photoEl && photoEl.files && photoEl.files[0]) {
-              photo = await FlotoAuth.fileToDataUrl(photoEl.files[0], 400*1024);
-            }
-            res = await FlotoAuth.signUp({ email, password, name: fullName, photoDataUrl: photo });
-          } else {
-            res = await FlotoAuth.signIn(email, password);
-          }
-          if (!res.ok) {
-            if (typeof showFeedback === 'function') showFeedback(res.error || 'Auth failed', 'error');
-            else if (feedbackBanner) {
-              feedbackBanner.classList.remove('hidden');
-              feedbackBanner.textContent = res.error || 'Auth failed';
-              feedbackBanner.className = 'mb-5 rounded-xl px-4 py-3 text-xs sm:text-sm font-medium border border-rose-200 bg-rose-50 text-rose-700';
-            } else alert(res.error || 'Auth failed');
-            return;
-          }
-          const next = new URLSearchParams(location.search).get('next') || '/app.html';
-          location.href = next;
-        } catch (err) {
-          alert(err.message || String(err));
-        } finally {
-          const spin2 = document.getElementById('submitSpinner');
-          const btn2 = document.getElementById('submitBtn');
-          if (spin2) spin2.classList.add('hidden');
-          if (btn2) btn2.disabled = false;
-        }
-      }
-
-      // Replace form submit: clone drops original mock listeners
-      (function rebindAuthForm() {
-        const form = document.getElementById('authForm');
-        if (!form) return;
-        const clone = form.cloneNode(true);
-        form.parentNode.replaceChild(clone, form);
-        document.getElementById('authForm').addEventListener('submit', flotoHandleAuth);
-        // password eye toggle
-        const tbtn = document.getElementById('togglePasswordBtn');
-        const p = document.getElementById('password');
-        const open = document.getElementById('eyeOpenIcon');
-        const closed = document.getElementById('eyeClosedIcon');
-        if (tbtn && p) {
-          tbtn.addEventListener('click', () => {
-            const show = p.type === 'password';
-            p.type = show ? 'text' : 'password';
-            if (open) open.classList.toggle('hidden', show);
-            if (closed) closed.classList.toggle('hidden', !show);
-          });
-        }
-        // mode tabs after clone still exist outside form — ok
-      })();
-
-      // If already signed in, go console
-      FlotoAuth.currentUser().then(u => {
-        if (u) {
-          const next = new URLSearchParams(location.search).get('next') || '/app.html';
-          // soft: show continue button rather than force? force is cleaner
-          location.replace(next);
-        }
-      });
-
-      // Admin seed hint under footer
-      const foot = document.getElementById('footerToggleRow');
-      if (foot && !document.getElementById('adminSeedHint')) {
-        const h = document.createElement('p');
-        h.id = 'adminSeedHint';
-        h.className = 'mt-3 text-[10px] text-slate-400';
-        h.textContent = 'Admin bootstrap: bhupesh.sahu@flomattress.com / Flotomations@2026';
-        foot.appendChild(h);
-      }
-
-})();
+    setMode('signin');
+  })();
   </script>
 </body>
 </html>

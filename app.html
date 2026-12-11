@@ -5,176 +5,731 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Flotomations // Console</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="/js/auth.js"></script>
-  <script>
-    tailwind.config = { theme: { extend: {
-      fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
-      colors: { flotoBlue: '#2563EB', flotoSky: '#38BDF8', flotoNeon: '#00E5FF' }
-    }}};
-  </script>
   <style>
-    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #F8FBFF; color: #0F172A; }
-    .ambient {
-      background-image:
-        radial-gradient(at 12% 10%, rgba(56,189,248,.22) 0, transparent 50%),
-        radial-gradient(at 88% 12%, rgba(0,229,255,.14) 0, transparent 46%),
-        radial-gradient(at 70% 88%, rgba(37,99,235,.12) 0, transparent 50%),
-        linear-gradient(180deg,#fff,#F2F8FF 55%,#EBF5FF);
+    :root {
+      --bg: #eef7ff;
+      --ink: #0f172a;
+      --blue: #2563eb;
+      --cyan: #06b6d4;
     }
-    .glass {
-      background: rgba(255,255,255,.72);
-      border: 1px solid rgba(255,255,255,.92);
-      border-radius: 1.5rem;
-      backdrop-filter: blur(18px) saturate(150%);
-      box-shadow: 0 24px 60px -18px rgba(15,23,42,.12), 0 0 0 1px rgba(56,189,248,.16);
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background:
+        radial-gradient(at 10% 0%, rgba(56,189,248,.25), transparent 40%),
+        radial-gradient(at 90% 10%, rgba(37,99,235,.12), transparent 35%),
+        linear-gradient(180deg, #f8fbff, #e8f3ff 60%, #eef7ff);
+      color: var(--ink);
+      min-height: 100vh;
     }
-    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
-    .reveal.in { opacity: 1; transform: none; }
-    .nav-btn.active { background: #fff; color: #2563EB; border-color: rgba(34,211,238,.7); box-shadow: 0 1px 2px rgba(15,23,42,.06); }
-    .tile { transition: transform .25s ease, box-shadow .25s ease; }
-    .tile:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 20px 40px -24px rgba(37,99,235,.45); }
+    .shell { background: rgba(255,255,255,.75); border: 1px solid rgba(148,163,184,.25); border-radius: 1.5rem; backdrop-filter: blur(16px); box-shadow: 0 20px 50px -30px rgba(15,23,42,.25); }
+    .nav-btn { width: 100%; text-align: left; padding: .7rem .9rem; border-radius: .9rem; font-size: .875rem; font-weight: 600; color: #475569; border: 1px solid transparent; }
+    .nav-btn:hover { background: rgba(255,255,255,.7); color: #0f172a; }
+    .nav-btn.active { background: #fff; color: var(--blue); border-color: rgba(56,189,248,.45); box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+    .field { width: 100%; border: 1px solid #cfe0f5; border-radius: .85rem; padding: .7rem .9rem; background: #fff; font-size: .875rem; }
+    .field:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border-radius: .9rem; padding: .7rem 1.1rem; font-weight: 700; font-size: .875rem; }
+    .btn-primary { background: linear-gradient(135deg,#2563eb,#0ea5e9); color: #fff; box-shadow: 0 10px 22px -10px rgba(37,99,235,.55); }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-ghost { background: #fff; border: 1px solid #dbe7f5; color: #334155; }
+    .pill { display: inline-flex; align-items: center; border-radius: 999px; padding: .2rem .65rem; font-size: .7rem; font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
+    .st-blank { background: #f1f5f9; color: #64748b; border-color: #e2e8f0; }
+    .st-consolidated { background: #cffafe; color: #0e7490; border-color: #a5f3fc; }
+    .st-pending { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+    .st-shipped { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+    .st-hold { background: #ffedd5; color: #c2410c; border-color: #fed7aa; }
+    .st-priority { background: #f3e8ff; color: #7e22ce; border-color: #e9d5ff; }
+    .st-refund-pending { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+    .st-refunded { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+    .view { display: none; }
+    .view.active { display: block; animation: fade .35s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: none; } }
+    table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    th { text-align: left; font-size: .65rem; letter-spacing: .04em; text-transform: uppercase; color: #64748b; padding: .65rem .75rem; background: #f0f7ff; }
+    td { padding: .7rem .75rem; border-top: 1px solid #e8eef7; vertical-align: middle; }
+    .muted { color: #64748b; }
+    .kpi { background: #fff; border: 1px solid #e2eefc; border-radius: 1rem; padding: 1rem; }
   </style>
 </head>
-<body class="ambient min-h-screen">
-  <div class="max-w-6xl mx-auto px-4 py-5 space-y-5">
-    <header class="flex items-center justify-between gap-3">
-      <a href="/" class="inline-flex items-center gap-2.5 font-bold text-lg">
-        <span class="w-9 h-9 rounded-xl bg-white border border-sky-200 flex items-center justify-center shadow-sm">
-          <svg class="w-4 h-4" viewBox="0 0 28 28" fill="none"><path d="M8.5 4.5C8.5 9.5 19.5 10.5 19.5 14C19.5 17.5 8.5 18.5 8.5 23.5" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round"/><path d="M19.5 4.5C19.5 9.5 8.5 10.5 8.5 14C8.5 17.5 19.5 18.5 19.5 23.5" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>
-        </span>
-        <span><span class="text-flotoBlue">FLO</span>tomations</span>
-      </a>
+<body>
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-4">
+    <!-- Top bar -->
+    <header class="shell px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 font-extrabold text-lg">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center text-sm">F</span>
+        <span><span class="text-blue-600">FLO</span>tomations</span>
+      </div>
       <div class="flex items-center gap-2">
-        <span id="headerEmail" class="hidden sm:inline text-xs font-medium px-3 py-1 rounded-full bg-white/80 border border-sky-100 text-slate-600"></span>
-        <a id="adminLink" href="/admin.html" class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl bg-white border border-slate-200">Admin</a>
-        <button id="signOutBtn" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white border border-slate-200">Sign out</button>
+        <span id="headerEmail" class="hidden sm:inline text-xs font-semibold px-3 py-1.5 rounded-full bg-sky-50 border border-sky-100 text-slate-600"></span>
+        <a id="adminTop" href="/admin" class="hidden text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-slate-200">Admin</a>
+        <button id="signOutBtn" class="btn btn-ghost !py-1.5 !text-xs">Sign out</button>
       </div>
     </header>
 
-    <div class="grid lg:grid-cols-12 gap-5 items-start">
-      <aside class="lg:col-span-3 glass p-5 space-y-4 reveal">
-        <div class="flex items-center gap-3 pb-4 border-b border-slate-200/80">
-          <div id="avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-flotoBlue to-cyan-400 text-white font-bold text-sm flex items-center justify-center overflow-hidden shrink-0"></div>
+    <div class="grid lg:grid-cols-12 gap-4 items-start">
+      <!-- Sidebar -->
+      <aside class="lg:col-span-3 shell p-4 space-y-4">
+        <div class="flex items-center gap-3 pb-3 border-b border-slate-200/80">
+          <div id="avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 text-white font-bold flex items-center justify-center overflow-hidden shrink-0"></div>
           <div class="min-w-0">
             <p id="agentName" class="text-sm font-bold truncate">—</p>
-            <p id="agentEmail" class="text-xs text-slate-500 truncate">—</p>
+            <p id="agentEmail" class="text-xs muted truncate">—</p>
           </div>
         </div>
-        <nav class="space-y-1.5 text-sm">
-          <button data-nav="home" class="nav-btn active w-full text-left px-3.5 py-2.5 rounded-xl font-semibold border border-transparent">Overview</button>
-          <a href="/refunds.html" class="block px-3.5 py-2.5 rounded-xl font-medium text-slate-600 hover:bg-white/70">Refund request</a>
-          <a href="/dispatch.html" class="block px-3.5 py-2.5 rounded-xl font-medium text-slate-600 hover:bg-white/70">Dispatch escalations</a>
-          <a href="/reports/bulk-refunds.html" class="block px-3.5 py-2.5 rounded-xl font-medium text-slate-600 hover:bg-white/70">Bulk refund cards</a>
-          <a href="/reports/strike.html" class="block px-3.5 py-2.5 rounded-xl font-medium text-slate-600 hover:bg-white/70">Strike report</a>
-          <a href="/admin.html" id="adminNav" class="hidden block px-3.5 py-2.5 rounded-xl font-medium text-slate-600 hover:bg-white/70">Accounts admin</a>
+        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Workspace</p>
+        <nav class="space-y-1">
+          <button class="nav-btn active" data-view="overview">Overview & Updates</button>
+          <button class="nav-btn" data-view="refunds">Refund Requests <span id="pillRefund" class="float-right text-[10px] bg-sky-100 text-blue-700 px-1.5 py-0.5 rounded-full">0</span></button>
+          <button class="nav-btn" data-view="dispatch">Dispatch Escalations <span id="pillDispatch" class="float-right text-[10px] bg-cyan-100 text-cyan-800 px-1.5 py-0.5 rounded-full">0</span></button>
+          <button class="nav-btn" data-view="moria">Moria / Strike</button>
+          <button class="nav-btn hidden" data-view="admin" id="navAdmin">Admin accounts</button>
         </nav>
-        <div class="pt-3 border-t border-slate-200/80 space-y-2">
-          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Profile photo</label>
-          <input id="photoInput" type="file" accept="image/*" class="block w-full text-xs" />
-          <button id="savePhotoBtn" class="w-full text-xs font-semibold py-2 rounded-xl bg-flotoBlue text-white">Save photo</button>
-          <p id="photoMsg" class="text-[11px] text-slate-500"></p>
+        <div class="pt-3 border-t border-slate-200/80 text-[11px] muted space-y-1">
+          <p class="font-bold text-slate-500 uppercase tracking-wide">Connected sheets</p>
+          <p><a class="text-blue-600 font-semibold hover:underline" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit">Refund sheet</a></p>
+          <p><a class="text-blue-600 font-semibold hover:underline" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954">Dispatch sheet</a></p>
+          <p id="lastSyncLabel" class="pt-1">Last local update: —</p>
         </div>
       </aside>
 
-      <div class="lg:col-span-9 space-y-5">
-        <section class="glass p-6 reveal">
-          <p class="text-xs font-semibold uppercase tracking-wider text-flotoBlue">Operations console</p>
-          <h1 class="text-2xl font-bold mt-1">Welcome, <span id="welcomeName">agent</span></h1>
-          <p class="text-sm text-slate-500 mt-1">Refunds · dispatch · Palantir card views. Accounts are roster-gated.</p>
-        </section>
-
-        <section class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          <a href="/refunds.html" class="glass p-5 tile reveal">
-            <p class="text-[11px] font-bold uppercase text-flotoBlue">Segment 01</p>
-            <h2 class="text-lg font-bold mt-1">Refund request</h2>
-            <p class="text-xs text-slate-500 mt-2">6-digit order form · Google Sheet source of truth · duplicate block</p>
-          </a>
-          <a href="/dispatch.html" class="glass p-5 tile reveal">
-            <p class="text-[11px] font-bold uppercase text-cyan-600">Segment 02</p>
-            <h2 class="text-lg font-bold mt-1">Dispatch escalations</h2>
-            <p class="text-xs text-slate-500 mt-2">Same sheet pattern — form lands when you share the page</p>
-          </a>
-          <a href="/reports/bulk-refunds.html" class="glass p-5 tile reveal">
-            <p class="text-[11px] font-bold uppercase text-indigo-600">Palantir</p>
-            <h2 class="text-lg font-bold mt-1">Bulk refund cards</h2>
-            <p class="text-xs text-slate-500 mt-2">Verified / ready / blocked metrics — cards only</p>
-          </a>
-          <a href="/reports/strike.html" class="glass p-5 tile reveal">
-            <p class="text-[11px] font-bold uppercase text-rose-600">Palantir</p>
-            <h2 class="text-lg font-bold mt-1">Strike report</h2>
-            <p class="text-xs text-slate-500 mt-2">Feed raises + state snapshot</p>
-          </a>
-          <div class="glass p-5 reveal sm:col-span-2 xl:col-span-2">
-            <p class="text-[11px] font-bold uppercase text-slate-500">Live bulk snapshot</p>
-            <div id="miniCards" class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3"></div>
+      <!-- Main -->
+      <main class="lg:col-span-9 space-y-4">
+        <!-- OVERVIEW -->
+        <section id="view-overview" class="view active space-y-4">
+          <div class="shell p-5">
+            <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Operations</p>
+            <h1 class="text-2xl font-extrabold mt-1">Welcome, <span id="welcomeName">agent</span></h1>
+            <p class="text-sm muted mt-1">Submit refunds & dispatch escalations. Status comes from the sheet — agents don’t pick status on submit.</p>
+          </div>
+          <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-3" id="overviewKpis"></div>
+          <div class="shell p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-bold">Recent updates</h2>
+              <span class="text-xs muted" id="updatesStamp"></span>
+            </div>
+            <ul id="updatesFeed" class="space-y-2 text-sm"></ul>
           </div>
         </section>
-      </div>
+
+        <!-- REFUNDS -->
+        <section id="view-refunds" class="view space-y-4">
+          <div class="shell p-5 space-y-4">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Refund sheet</p>
+              <h2 class="text-xl font-extrabold">Refund request form</h2>
+              <p class="text-sm muted mt-1">Order must be <strong>Verified</strong> on FloBridge. Duplicate 6-digit Order IDs blocked. Email is your signed-in account.</p>
+            </div>
+            <form id="refundForm" class="grid sm:grid-cols-2 gap-3" novalidate>
+              <div class="sm:col-span-2 shell !shadow-none !rounded-xl p-3 bg-sky-50/60 border border-sky-100 flex justify-between items-center">
+                <div>
+                  <p class="text-[11px] font-bold uppercase text-slate-500">Signed-in agent</p>
+                  <p id="refundAgentLabel" class="text-sm font-bold">—</p>
+                </div>
+                <span class="pill st-pending">Session</span>
+              </div>
+              <div>
+                <label class="text-xs font-bold uppercase text-slate-500">6-digit Order ID *</label>
+                <input id="refundOrderId" class="field mt-1" inputmode="numeric" maxlength="6" placeholder="482910" required />
+              </div>
+              <div>
+                <label class="text-xs font-bold uppercase text-slate-500">Amount (₹) *</label>
+                <input id="refundAmount" type="number" min="1" step="0.01" class="field mt-1" placeholder="4950" required />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-xs font-bold uppercase text-slate-500">Note (optional)</label>
+                <input id="refundNote" class="field mt-1" placeholder="Context for the desk" />
+              </div>
+              <label class="sm:col-span-2 flex items-start gap-2 text-sm font-semibold">
+                <input id="refundVerified" type="checkbox" class="mt-1" />
+                I confirm this order is Verified on FloBridge
+              </label>
+              <div class="sm:col-span-2">
+                <button class="btn btn-primary" type="submit">Submit refund request</button>
+                <p id="refundAlert" class="text-sm font-semibold mt-2"></p>
+              </div>
+            </form>
+          </div>
+
+          <div class="shell p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-bold">Refund entries</h3>
+                <p class="text-xs muted">Status from collected data. Empty → <em>No update</em>.</p>
+              </div>
+              <input id="refundSearch" class="field !w-full sm:!w-64" placeholder="Search order / email" />
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table>
+                <thead><tr><th>When</th><th>Order</th><th>Agent</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+                <tbody id="refundTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- DISPATCH -->
+        <section id="view-dispatch" class="view space-y-4">
+          <div class="shell p-5 space-y-4">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-cyan-700">Dispatch escalation sheet · gid 401818954</p>
+              <h2 class="text-xl font-extrabold">Dispatch escalation form</h2>
+              <p class="text-sm muted mt-1">Agents only submit <strong>Sale Order Item Code</strong>. Status is maintained on the sheet — not chosen on the form.</p>
+            </div>
+            <form id="dispatchForm" class="grid sm:grid-cols-2 gap-3" novalidate>
+              <div class="sm:col-span-2 shell !shadow-none !rounded-xl p-3 bg-cyan-50/50 border border-cyan-100 flex justify-between items-center">
+                <div>
+                  <p class="text-[11px] font-bold uppercase text-slate-500">Signed-in agent</p>
+                  <p id="dispatchAgentLabel" class="text-sm font-bold">—</p>
+                </div>
+                <span class="pill st-consolidated">Session email used</span>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-xs font-bold uppercase text-slate-500">Sale Order Item Code *</label>
+                <input id="dispatchItemCode" class="field mt-1" placeholder="e.g. 18026804052130 or FSO0111004-1" required />
+              </div>
+              <div class="sm:col-span-2">
+                <button class="btn btn-primary" type="submit">Submit dispatch escalation</button>
+                <p id="dispatchAlert" class="text-sm font-semibold mt-2"></p>
+              </div>
+            </form>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div class="shell p-5">
+              <h3 class="font-bold mb-1">Pipeline mix</h3>
+              <p class="text-xs muted mb-3">Shipped vs on plan / pending from collected statuses</p>
+              <canvas id="dispatchChart" height="180"></canvas>
+            </div>
+            <div class="shell p-5 space-y-3">
+              <h3 class="font-bold">Look up SOIC</h3>
+              <p class="text-xs muted">Search whether a code is on the form, its status, and expected window.</p>
+              <div class="flex gap-2">
+                <input id="soicSearch" class="field" placeholder="Sale order item code" />
+                <button type="button" id="soicSearchBtn" class="btn btn-ghost shrink-0">Search</button>
+              </div>
+              <div class="text-xs muted space-y-1 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <p><strong>Expected windows</strong></p>
+                <p>Talegaon + Medchal → <strong>T+1</strong></p>
+                <p>Saki Naka → <strong>T+4</strong></p>
+                <p>Vasai → <strong>already shipped</strong></p>
+              </div>
+              <div id="soicResult" class="text-sm font-semibold"></div>
+            </div>
+          </div>
+
+          <div class="shell p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-bold">Dispatch escalation entries</h3>
+                <p class="text-xs muted">Cycle status only updates local/sheet mirror. Blank → No update.</p>
+              </div>
+              <input id="dispatchSearch" class="field !w-full sm:!w-64" placeholder="Filter SOIC / email / status" />
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Timestamp</th><th>Email</th><th>Sale Order Item Code</th><th>Strike Status</th><th>Expected</th><th>Update</th>
+                  </tr>
+                </thead>
+                <tbody id="dispatchTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MORIA -->
+        <section id="view-moria" class="view space-y-4">
+          <div class="shell p-5">
+            <p class="text-xs font-bold uppercase tracking-wider text-rose-600">Moria · separate from refunds</p>
+            <h2 class="text-xl font-extrabold">Strike / bulk cards</h2>
+            <p class="text-sm muted mt-1">Snapshot metrics from Palantir-side reports. Raw rows stay in Anduril.</p>
+          </div>
+          <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-3" id="moriaKpis"></div>
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div class="shell p-5">
+              <h3 class="font-bold mb-3">Bulk refund pipeline</h3>
+              <div id="moriaBulk" class="grid grid-cols-2 gap-2"></div>
+              <a href="/reports/bulk-refunds" class="inline-block mt-3 text-sm font-bold text-blue-600 hover:underline">Open full bulk cards →</a>
+            </div>
+            <div class="shell p-5">
+              <h3 class="font-bold mb-3">Strike feed</h3>
+              <div id="moriaStrike" class="text-sm space-y-2"></div>
+              <a href="/reports/strike" class="inline-block mt-3 text-sm font-bold text-blue-600 hover:underline">Open strike report →</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ADMIN (embedded) -->
+        <section id="view-admin" class="view space-y-4">
+          <div class="shell p-5 space-y-3">
+            <h2 class="text-xl font-extrabold">Admin · accounts</h2>
+            <p class="text-sm muted">Create or delete agent logins. Roster match is preferred; admin can force-create any email.</p>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <input id="admName" class="field" placeholder="Full name" />
+              <input id="admEmail" class="field" placeholder="email@flomattress.com" />
+              <input id="admPass" class="field" type="password" placeholder="Password (min 8)" />
+              <select id="admRole" class="field"><option value="agent">Agent</option><option value="admin">Admin</option></select>
+            </div>
+            <button id="admCreate" class="btn btn-primary" type="button">Create account</button>
+            <p id="admMsg" class="text-sm font-semibold"></p>
+            <div id="admList" class="space-y-2 mt-2"></div>
+          </div>
+        </section>
+      </main>
     </div>
   </div>
 
   <script>
   (function () {
-    function reveal() {
-      const io = new IntersectionObserver((ents) => {
-        ents.forEach((e, i) => {
-          if (e.isIntersecting) setTimeout(() => e.target.classList.add('in'), 40 * i);
-        });
-      }, { threshold: 0.08 });
-      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-    }
-    function initials(name) {
-      return String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || '?';
+    const REFUND_SHEET = '1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ';
+    const DISPATCH_SHEET = '1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI';
+    const GAS_URL = () => localStorage.getItem('floto_gas_url') || '';
+    const LS_REFUND = 'floto_refund_records_v2';
+    const LS_DISPATCH = 'floto_dispatch_records_v2';
+    const LS_UPDATES = 'floto_updates_v2';
+
+    const STATUS_CYCLE = ['', 'On consolidated', 'Pending Dispatch', 'Shipped', 'Courier Hold', 'Priority Re-Dispatch'];
+    // Vasai treated as shipped in expected helper
+
+    let user = null;
+    let refunds = [];
+    let dispatches = [];
+    let updates = [];
+    let chart;
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
     function inr(n) {
-      try { return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(n)||0); }
+      try { return new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:0 }).format(Number(n)||0); }
       catch { return '₹' + Math.round(Number(n)||0).toLocaleString('en-IN'); }
     }
+    function nowStamp() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2,'0');
+      return `${p(d.getMonth()+1)}/${p(d.getDate())}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+    function touchSync() {
+      const t = new Date().toLocaleString();
+      localStorage.setItem('floto_last_sync', t);
+      document.getElementById('lastSyncLabel').textContent = 'Last local update: ' + t;
+    }
+    function loadLS(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; } catch { return fallback; }
+    }
+    function saveLS(key, val) { localStorage.setItem(key, JSON.stringify(val)); touchSync(); }
 
-    async function boot() {
-      const u = await FlotoAuth.requireAuth({ next: '/app.html' });
-      if (!u) return;
-      document.getElementById('agentName').textContent = u.name || 'Agent';
-      document.getElementById('agentEmail').textContent = u.email || '';
-      document.getElementById('welcomeName').textContent = (u.name || 'agent').split(' ')[0];
-      document.getElementById('headerEmail').textContent = u.email || '';
-      const av = document.getElementById('avatar');
-      if (u.photoDataUrl) {
-        av.innerHTML = '<img src="' + u.photoDataUrl + '" class="w-full h-full object-cover" alt="" />';
-      } else {
-        av.textContent = initials(u.name);
+    function statusLabel(raw) {
+      const s = String(raw || '').trim();
+      if (!s || s === '(blank)') return 'No update';
+      return s;
+    }
+    function statusClass(raw) {
+      const s = statusLabel(raw).toLowerCase();
+      if (s === 'no update') return 'st-blank';
+      if (s.includes('consolidated')) return 'st-consolidated';
+      if (s.includes('pending')) return 'st-pending';
+      if (s.includes('ship')) return 'st-shipped';
+      if (s.includes('hold')) return 'st-hold';
+      if (s.includes('priority') || s.includes('re-dispatch')) return 'st-priority';
+      if (s === 'refunded') return 'st-refunded';
+      return 'st-blank';
+    }
+    function expectedFor(entry) {
+      // Facility not always on form — show rule guidance + heuristic
+      const st = statusLabel(entry.strikeStatus).toLowerCase();
+      if (st.includes('ship') || (entry.facility || '').toLowerCase().includes('vasai')) {
+        return 'Already shipped (Vasai rule)';
       }
-      if (u.role === 'admin') {
-        document.getElementById('adminLink').classList.remove('hidden');
-        document.getElementById('adminNav').classList.remove('hidden');
+      const fac = String(entry.facility || entry.facilityGuess || '').toLowerCase();
+      if (fac.includes('saki')) return 'Expected T+4 (Saki Naka)';
+      if (fac.includes('talegaon') || fac.includes('medchal')) return 'Expected T+1 (Talegaon/Medchal)';
+      if (st === 'no update') return 'No update';
+      if (st.includes('consolidated') || st.includes('pending')) return 'T+1 if Talegaon/Medchal · T+4 if Saki Naka';
+      return 'No update';
+    }
+
+    function pushUpdate(text) {
+      updates.unshift({ text, time: 'Just now', at: Date.now() });
+      updates = updates.slice(0, 40);
+      saveLS(LS_UPDATES, updates);
+    }
+
+    async function postGas(payload) {
+      const url = GAS_URL();
+      if (!url) return { ok: true, localOnly: true };
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (data && data.ok === false) return { ok: false, message: data.message || 'Sheet error' };
+        return { ok: true, ...data };
+      } catch (e) {
+        return { ok: false, message: e.message || String(e) };
+      }
+    }
+
+    // ----- render -----
+    function renderUpdates() {
+      const el = document.getElementById('updatesFeed');
+      el.innerHTML = updates.length
+        ? updates.slice(0, 12).map(u => `<li class="flex justify-between gap-3 border border-slate-200 rounded-xl px-3 py-2 bg-white/70"><span>${esc(u.text)}</span><span class="text-xs muted shrink-0">${esc(u.time||'')}</span></li>`).join('')
+        : '<li class="muted text-sm">No updates yet.</li>';
+      document.getElementById('updatesStamp').textContent = updates[0] ? 'Latest activity' : '';
+    }
+
+    function renderOverview() {
+      const pendingRefunds = refunds.filter(r => statusLabel(r.status) !== 'Refunded').length;
+      const refunded = refunds.filter(r => statusLabel(r.status) === 'Refunded').length;
+      const dStats = dispatchStats();
+      document.getElementById('overviewKpis').innerHTML = [
+        ['Refunds logged', refunds.length, ''],
+        ['Refunds open', pendingRefunds, ''],
+        ['Dispatch on plan', dStats.plan, ''],
+        ['Dispatch shipped', dStats.shipped, ''],
+      ].map(([l,v]) => `<div class="kpi"><p class="text-[11px] font-bold uppercase text-slate-500">${l}</p><p class="text-2xl font-extrabold mt-1">${v}</p></div>`).join('');
+      document.getElementById('pillRefund').textContent = String(refunds.length);
+      document.getElementById('pillDispatch').textContent = String(dispatches.length);
+      renderUpdates();
+    }
+
+    function renderRefunds() {
+      const q = (document.getElementById('refundSearch').value || '').trim().toLowerCase();
+      const rows = refunds.filter(r => {
+        if (!q) return true;
+        return String(r.orderId).includes(q) || String(r.email).toLowerCase().includes(q);
+      });
+      document.getElementById('refundTableBody').innerHTML = rows.length ? rows.map(r => {
+        const st = statusLabel(r.status);
+        return `<tr>
+          <td class="text-xs muted">${esc(r.timestamp||'')}</td>
+          <td class="font-mono font-bold">#${esc(r.orderId)}</td>
+          <td>${esc(r.email)}</td>
+          <td>${inr(r.amount)}</td>
+          <td><span class="pill ${st==='Refunded'?'st-refunded':'st-refund-pending'}">${esc(st)}</span></td>
+          <td>${st!=='Refunded' ? `<button type="button" class="btn btn-ghost !py-1 !text-[11px]" data-refund-mark="${esc(r.orderId)}">Mark Refunded</button>` : '—'}</td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="6" class="text-center muted py-8">No refund rows yet</td></tr>`;
+    }
+
+    function dispatchStats() {
+      let shipped = 0, plan = 0, blank = 0, other = 0;
+      dispatches.forEach(d => {
+        const s = statusLabel(d.strikeStatus).toLowerCase();
+        if (s === 'no update') blank++;
+        else if (s.includes('ship') || s.includes('vasai')) shipped++;
+        else if (s.includes('consolidated') || s.includes('pending') || s.includes('hold') || s.includes('priority')) plan++;
+        else other++;
+      });
+      return { shipped, plan, blank, other, total: dispatches.length };
+    }
+
+    function renderDispatchChart() {
+      const s = dispatchStats();
+      const ctx = document.getElementById('dispatchChart');
+      const data = {
+        labels: ['On plan / pending', 'Shipped', 'No update', 'Other'],
+        datasets: [{
+          data: [s.plan, s.shipped, s.blank, s.other],
+          backgroundColor: ['#38bdf8', '#4ade80', '#cbd5e1', '#c4b5fd'],
+          borderWidth: 0,
+          borderRadius: 8,
+        }],
+      };
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: 'bar',
+        data,
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(148,163,184,.2)' } },
+            x: { grid: { display: false } },
+          },
+        },
+      });
+    }
+
+    function renderDispatch() {
+      const q = (document.getElementById('dispatchSearch').value || '').trim().toLowerCase();
+      const rows = dispatches.filter(d => {
+        if (!q) return true;
+        return [d.itemCode, d.email, d.strikeStatus, statusLabel(d.strikeStatus)].join(' ').toLowerCase().includes(q);
+      });
+      document.getElementById('dispatchTableBody').innerHTML = rows.length ? rows.map((d, idx) => {
+        const st = statusLabel(d.strikeStatus);
+        // find real index in dispatches array
+        const realIdx = dispatches.indexOf(d);
+        return `<tr>
+          <td class="text-xs muted whitespace-nowrap">${esc(d.timestamp||'')}</td>
+          <td class="text-xs">${esc(d.email||'')}</td>
+          <td class="font-mono font-bold">${esc(d.itemCode||'')}</td>
+          <td><span class="pill ${statusClass(d.strikeStatus)}">${esc(st)}</span></td>
+          <td class="text-xs muted">${esc(expectedFor(d))}</td>
+          <td><button type="button" class="btn btn-ghost !py-1 !text-[11px]" data-cycle="${realIdx}">Cycle status</button></td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="6" class="text-center muted py-8">No dispatch rows</td></tr>`;
+      renderDispatchChart();
+    }
+
+    async function renderMoria() {
+      try {
+        const bulk = await (await fetch('/data/refund_pipeline.json?t=' + Date.now())).json();
+        const cards = bulk.status_cards || bulk.cards || [];
+        document.getElementById('moriaBulk').innerHTML = cards.map(c => `
+          <div class="kpi !p-3">
+            <p class="text-[10px] font-bold uppercase text-slate-500">${esc(c.label||c.id)}</p>
+            <p class="text-xl font-extrabold">${Number(c.count||0).toLocaleString('en-IN')}</p>
+            <p class="text-xs font-semibold text-blue-600">${inr(c.amount)}</p>
+          </div>`).join('') || '<p class="muted text-sm">No bulk snapshot</p>';
+        document.getElementById('moriaKpis').innerHTML = [
+          ['Bulk verified', (cards.find(c=>String(c.id).includes('verified'))||{}).count || '—'],
+          ['Bulk pending', (cards.find(c=>String(c.id).includes('pending'))||{}).count || '—'],
+          ['Snapshot range', (bulk.start||'') + ' → ' + (bulk.end||'')],
+          ['Updated', bulk.updated_at ? new Date(bulk.updated_at).toLocaleString() : '—'],
+        ].map(([l,v]) => `<div class="kpi"><p class="text-[11px] font-bold uppercase text-slate-500">${l}</p><p class="text-lg font-extrabold mt-1 break-all">${esc(v)}</p></div>`).join('');
+      } catch {
+        document.getElementById('moriaBulk').innerHTML = '<p class="muted text-sm">Snapshot unavailable</p>';
+      }
+      try {
+        const strike = await (await fetch('/data/strike_report.json?t=' + Date.now())).json();
+        const recent = strike.recent || [];
+        document.getElementById('moriaStrike').innerHTML = recent.length
+          ? recent.slice(-8).reverse().map(r => {
+              if (typeof r !== 'object') return `<p>${esc(r)}</p>`;
+              return `<div class="border border-slate-200 rounded-xl px-3 py-2"><p class="font-semibold">${esc(r.customer||r.order_id||r.soic||r.email||'Case')}</p><p class="text-xs muted">${esc(r.reason||r.status||'No update')} · ${esc(r.at||r.date||'')}</p></div>`;
+            }).join('')
+          : `<p class="muted">Raised count: ${esc(strike.raised_count||0)}. No recent rows — No update.</p>`;
+      } catch {
+        document.getElementById('moriaStrike').innerHTML = '<p class="muted">No update</p>';
+      }
+    }
+
+    function renderAll() {
+      renderOverview();
+      renderRefunds();
+      renderDispatch();
+    }
+
+    // ----- nav -----
+    function showView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+      if (name === 'moria') renderMoria();
+      if (name === 'admin') renderAdmin();
+      if (name === 'dispatch') renderDispatchChart();
+    }
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+
+    // ----- forms -----
+    document.getElementById('refundForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alert = document.getElementById('refundAlert');
+      alert.textContent = '';
+      const orderId = document.getElementById('refundOrderId').value.replace(/\D/g,'').slice(0,6);
+      const amount = Number(document.getElementById('refundAmount').value);
+      const note = document.getElementById('refundNote').value.trim();
+      if (!/^\d{6}$/.test(orderId)) { alert.textContent = 'Order ID must be 6 digits.'; alert.className='text-sm font-semibold mt-2 text-rose-600'; return; }
+      if (!amount || amount <= 0) { alert.textContent = 'Enter a valid amount.'; alert.className='text-sm font-semibold mt-2 text-rose-600'; return; }
+      if (!document.getElementById('refundVerified').checked) { alert.textContent = 'Confirm Verified stage on FloBridge.'; alert.className='text-sm font-semibold mt-2 text-rose-600'; return; }
+      if (refunds.some(r => String(r.orderId) === orderId)) {
+        alert.textContent = 'Entry already made for Order #' + orderId + '.';
+        alert.className = 'text-sm font-semibold mt-2 text-rose-600';
+        return;
+      }
+      const rec = {
+        timestamp: nowStamp(),
+        orderId,
+        email: user.email,
+        amount,
+        stage: 'Verified',
+        status: 'Pending',
+        note,
+      };
+      const sheet = await postGas({ action: 'submitRefund', ...rec, spreadsheetId: REFUND_SHEET });
+      if (!sheet.ok) {
+        alert.textContent = sheet.message || 'Sheet write failed';
+        alert.className = 'text-sm font-semibold mt-2 text-rose-600';
+        return;
+      }
+      refunds.unshift(rec);
+      saveLS(LS_REFUND, refunds);
+      pushUpdate(`Refund #${orderId} submitted by ${user.email}`);
+      document.getElementById('refundForm').reset();
+      document.getElementById('refundAgentLabel').textContent = user.name + ' · ' + user.email;
+      alert.textContent = sheet.localOnly
+        ? 'Saved locally. Set localStorage floto_gas_url to write Google Sheet.'
+        : 'Written to refund Google Sheet.';
+      alert.className = 'text-sm font-semibold mt-2 text-emerald-600';
+      renderAll();
+    });
+
+    document.getElementById('dispatchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alert = document.getElementById('dispatchAlert');
+      alert.textContent = '';
+      const itemCode = document.getElementById('dispatchItemCode').value.trim();
+      if (!itemCode) { alert.textContent = 'Sale Order Item Code is required.'; alert.className='text-sm font-semibold mt-2 text-rose-600'; return; }
+      if (dispatches.some(d => String(d.itemCode).toLowerCase() === itemCode.toLowerCase())) {
+        alert.textContent = 'This SOIC is already on the form.';
+        alert.className = 'text-sm font-semibold mt-2 text-rose-600';
+        return;
+      }
+      const rec = {
+        timestamp: nowStamp(),
+        email: user.email,
+        itemCode,
+        strikeStatus: '', // sheet/ops own status — agent does not set
+      };
+      const sheet = await postGas({ action: 'submitDispatch', ...rec, spreadsheetId: DISPATCH_SHEET });
+      if (!sheet.ok) {
+        alert.textContent = sheet.message || 'Sheet write failed';
+        alert.className = 'text-sm font-semibold mt-2 text-rose-600';
+        return;
+      }
+      dispatches.unshift(rec);
+      saveLS(LS_DISPATCH, dispatches);
+      pushUpdate(`Dispatch ${itemCode} submitted by ${user.email}`);
+      document.getElementById('dispatchItemCode').value = '';
+      alert.textContent = sheet.localOnly
+        ? 'Saved locally (status: No update until sheet updates). Configure floto_gas_url for live sheet.'
+        : 'Added to dispatch sheet. Status starts as No update until ops updates the sheet.';
+      alert.className = 'text-sm font-semibold mt-2 text-emerald-600';
+      renderAll();
+    });
+
+    document.getElementById('refundTableBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-refund-mark]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-refund-mark');
+      const rec = refunds.find(r => String(r.orderId) === id);
+      if (!rec) return;
+      rec.status = 'Refunded';
+      saveLS(LS_REFUND, refunds);
+      await postGas({ action: 'markRefunded', orderId: id, email: rec.email, spreadsheetId: REFUND_SHEET });
+      pushUpdate(`Order #${id} marked Refunded`);
+      renderAll();
+    });
+
+    document.getElementById('dispatchTableBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-cycle]');
+      if (!btn) return;
+      const idx = Number(btn.getAttribute('data-cycle'));
+      const rec = dispatches[idx];
+      if (!rec) return;
+      const cur = String(rec.strikeStatus || '').trim();
+      const i = Math.max(0, STATUS_CYCLE.findIndex(s => s === cur));
+      const next = STATUS_CYCLE[(i + 1) % STATUS_CYCLE.length];
+      rec.strikeStatus = next;
+      saveLS(LS_DISPATCH, dispatches);
+      await postGas({
+        action: 'cycleDispatchStatus',
+        itemCode: rec.itemCode,
+        strikeStatus: next,
+        spreadsheetId: DISPATCH_SHEET,
+      });
+      pushUpdate(`SOIC ${rec.itemCode} → ${statusLabel(next)}`);
+      renderAll();
+    });
+
+    document.getElementById('refundSearch').addEventListener('input', renderRefunds);
+    document.getElementById('dispatchSearch').addEventListener('input', renderDispatch);
+
+    document.getElementById('soicSearchBtn').addEventListener('click', () => {
+      const q = document.getElementById('soicSearch').value.trim();
+      const box = document.getElementById('soicResult');
+      if (!q) { box.innerHTML = '<span class="text-rose-600">Enter a SOIC</span>'; return; }
+      const hit = dispatches.find(d => String(d.itemCode).toLowerCase() === q.toLowerCase());
+      if (!hit) {
+        box.innerHTML = `<div class="border border-rose-200 bg-rose-50 rounded-xl p-3 text-rose-700">Not on the form · <strong>${esc(q)}</strong></div>`;
+        return;
+      }
+      box.innerHTML = `<div class="border border-emerald-200 bg-emerald-50 rounded-xl p-3 text-emerald-900 space-y-1">
+        <p>Found <strong class="font-mono">${esc(hit.itemCode)}</strong></p>
+        <p>Status: <span class="pill ${statusClass(hit.strikeStatus)}">${esc(statusLabel(hit.strikeStatus))}</span></p>
+        <p>Expected: ${esc(expectedFor(hit))}</p>
+        <p class="text-xs">Logged ${esc(hit.timestamp||'')} by ${esc(hit.email||'')}</p>
+      </div>`;
+    });
+
+    // admin embed
+    async function renderAdmin() {
+      const users = await FlotoAuth.listUsers();
+      document.getElementById('admList').innerHTML = users.map(u => `
+        <div class="flex items-center justify-between gap-2 border border-slate-200 rounded-xl px-3 py-2 bg-white">
+          <div class="min-w-0"><p class="text-sm font-bold truncate">${esc(u.name)} <span class="text-[10px] uppercase text-slate-400">${esc(u.role)}</span></p>
+          <p class="text-xs muted truncate">${esc(u.email)}</p></div>
+          <button class="btn btn-ghost !py-1 !text-[11px] text-rose-600" data-del="${esc(u.email)}">Delete</button>
+        </div>`).join('');
+    }
+    document.getElementById('admCreate').addEventListener('click', async () => {
+      const msg = document.getElementById('admMsg');
+      const res = await FlotoAuth.adminCreateUser({
+        name: document.getElementById('admName').value,
+        email: document.getElementById('admEmail').value,
+        password: document.getElementById('admPass').value,
+        role: document.getElementById('admRole').value,
+      });
+      msg.textContent = res.ok ? 'Created ' + res.user.email : (res.error || 'Failed');
+      msg.className = 'text-sm font-semibold ' + (res.ok ? 'text-emerald-600' : 'text-rose-600');
+      if (res.ok) { document.getElementById('admPass').value=''; renderAdmin(); }
+    });
+    document.getElementById('admList').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-del]');
+      if (!b) return;
+      if (!confirm('Delete ' + b.dataset.del + '?')) return;
+      await FlotoAuth.adminDeleteUser(b.dataset.del);
+      renderAdmin();
+    });
+
+    // boot
+    async function boot() {
+      user = await FlotoAuth.requireAuth({ next: '/app' });
+      if (!user) return;
+
+      document.getElementById('agentName').textContent = user.name || 'Agent';
+      document.getElementById('agentEmail').textContent = user.email || '';
+      document.getElementById('welcomeName').textContent = (user.name || 'agent').split(' ')[0];
+      document.getElementById('headerEmail').textContent = user.email || '';
+      document.getElementById('refundAgentLabel').textContent = (user.name || '') + ' · ' + user.email;
+      document.getElementById('dispatchAgentLabel').textContent = (user.name || '') + ' · ' + user.email;
+      const av = document.getElementById('avatar');
+      if (user.photoDataUrl) av.innerHTML = `<img src="${user.photoDataUrl}" class="w-full h-full object-cover" alt="" />`;
+      else av.textContent = String(user.name || '?').split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase();
+      if (user.role === 'admin') {
+        document.getElementById('adminTop').classList.remove('hidden');
+        document.getElementById('navAdmin').classList.remove('hidden');
       }
       document.getElementById('signOutBtn').onclick = async () => { await FlotoAuth.signOut(); location.href = '/'; };
-      document.getElementById('savePhotoBtn').onclick = async () => {
-        const f = document.getElementById('photoInput').files[0];
-        const msg = document.getElementById('photoMsg');
-        try {
-          const data = f ? await FlotoAuth.fileToDataUrl(f, 400 * 1024) : '';
-          const res = await FlotoAuth.updateProfile({ photoDataUrl: data });
-          msg.textContent = res.ok ? 'Photo saved' : (res.error || 'Failed');
-          if (res.ok && data) av.innerHTML = '<img src="' + data + '" class="w-full h-full object-cover" alt="" />';
-        } catch (e) { msg.textContent = e.message; }
-      };
 
-      try {
-        const d = await (await fetch('/data/refund_pipeline.json?t=' + Date.now())).json();
-        const cards = d.status_cards || d.cards || [];
-        document.getElementById('miniCards').innerHTML = cards.slice(0, 4).map(c => `
-          <div class="rounded-xl bg-white/80 border border-slate-200/80 p-3">
-            <p class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">${c.label || c.id}</p>
-            <p class="text-lg font-extrabold text-slate-900">${Number(c.count||0).toLocaleString('en-IN')}</p>
-            <p class="text-[11px] font-semibold text-flotoBlue">${inr(c.amount)}</p>
-          </div>`).join('') || '<p class="text-xs text-slate-500 col-span-4">No snapshot</p>';
-      } catch (e) {
-        document.getElementById('miniCards').innerHTML = '<p class="text-xs text-slate-500">Snapshot unavailable</p>';
+      refunds = loadLS(LS_REFUND, []);
+      updates = loadLS(LS_UPDATES, []);
+      dispatches = loadLS(LS_DISPATCH, null);
+      if (!dispatches) {
+        try {
+          const seed = await (await fetch('/data/dispatch_entries.json?t=' + Date.now())).json();
+          dispatches = (seed.entries || []).map(e => ({
+            ...e,
+            strikeStatus: e.strikeStatus === '(blank)' ? '' : (e.strikeStatus || ''),
+          }));
+          saveLS(LS_DISPATCH, dispatches);
+        } catch { dispatches = []; }
       }
-      reveal();
+
+      const last = localStorage.getItem('floto_last_sync');
+      document.getElementById('lastSyncLabel').textContent = 'Last local update: ' + (last || 'just loaded');
+
+      renderAll();
+      const open = sessionStorage.getItem('floto_open_view');
+      if (open) { sessionStorage.removeItem('floto_open_view'); showView(open); }
     }
     boot();
   })();

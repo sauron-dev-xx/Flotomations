@@ -9,47 +9,31 @@
   <script src="/js/auth.js"></script>
   <style>
     body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f8fbff; color: #0f172a; }
-    .glass { background: rgba(255,255,255,.85); border: 1px solid rgba(148,163,184,.3); border-radius: 1.25rem; box-shadow: 0 18px 40px -28px rgba(15,23,42,.3); }
-    input, select { width: 100%; border: 1px solid #cbd5e1; border-radius: .75rem; padding: .6rem .8rem; font-size: .875rem; }
-    input:focus, select:focus { outline: 2px solid rgba(37,99,235,.35); border-color: #2563eb; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1.25rem; box-shadow: 0 18px 40px -28px rgba(15,23,42,.3); }
+    input, select { width: 100%; border: 1px solid #cbd5e1; border-radius: .75rem; padding: .65rem .8rem; font-size: .875rem; }
+    input:focus, select:focus { outline: 2px solid rgba(37,99,235,.3); border-color: #2563eb; }
   </style>
 </head>
 <body class="min-h-screen">
-  <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur px-4 py-3 flex justify-between">
-    <a href="/app.html" class="text-sm font-semibold text-blue-600">← Console</a>
+  <header class="border-b border-slate-200 bg-white/90 px-4 py-3 flex justify-between items-center">
+    <a href="/app" class="text-sm font-semibold text-blue-600">← Console</a>
     <button id="signOutBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg border">Sign out</button>
   </header>
   <main class="max-w-5xl mx-auto px-4 py-8 grid lg:grid-cols-5 gap-5">
-    <section class="glass p-5 lg:col-span-2 space-y-3">
+    <section class="card p-5 lg:col-span-2 space-y-3">
       <h1 class="text-lg font-bold">Create account</h1>
-      <p class="text-xs text-slate-500">Email should match the productivity roster when possible. Admins can still force-create.</p>
-      <div>
-        <label class="text-[11px] font-semibold uppercase text-slate-500">Full name</label>
-        <input id="name" placeholder="Agent name" />
-      </div>
-      <div>
-        <label class="text-[11px] font-semibold uppercase text-slate-500">Email</label>
-        <input id="email" type="email" placeholder="name@flomattress.com" />
-        <p id="rosterHint" class="text-[11px] text-slate-500 mt-1"></p>
-      </div>
-      <div>
-        <label class="text-[11px] font-semibold uppercase text-slate-500">Password</label>
-        <input id="password" type="password" placeholder="min 8 characters" />
-      </div>
-      <div>
-        <label class="text-[11px] font-semibold uppercase text-slate-500">Role</label>
-        <select id="role"><option value="agent">Agent</option><option value="admin">Admin</option></select>
-      </div>
-      <div>
-        <label class="text-[11px] font-semibold uppercase text-slate-500">Photo (optional)</label>
-        <input id="photo" type="file" accept="image/*" />
-      </div>
-      <button id="createBtn" class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">Create</button>
+      <p class="text-xs text-slate-500">Admin can create any email. Roster match auto-fills name when present.</p>
+      <input id="name" placeholder="Full name" />
+      <input id="email" type="email" placeholder="name@flomattress.com" />
+      <p id="rosterHint" class="text-[11px] text-slate-500"></p>
+      <input id="password" type="password" placeholder="Password (min 8 chars)" />
+      <select id="role"><option value="agent">Agent</option><option value="admin">Admin</option></select>
+      <input id="photo" type="file" accept="image/*" />
+      <button id="createBtn" class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">Create account</button>
       <p id="msg" class="text-xs font-medium"></p>
     </section>
-
-    <section class="glass p-5 lg:col-span-3">
-      <div class="flex items-center justify-between mb-3">
+    <section class="card p-5 lg:col-span-3">
+      <div class="flex justify-between mb-3">
         <h2 class="text-lg font-bold">Accounts</h2>
         <button id="refreshBtn" class="text-xs font-semibold text-blue-600">Refresh</button>
       </div>
@@ -68,41 +52,35 @@
           </div>
           <div class="min-w-0 flex-1">
             <p class="text-sm font-semibold truncate">${esc(u.name)} <span class="text-[10px] uppercase text-slate-400">${esc(u.role)}</span></p>
-            <p class="text-xs text-slate-500 truncate">${esc(u.email)} ${u.dept ? '· ' + esc(u.dept) : ''}</p>
+            <p class="text-xs text-slate-500 truncate">${esc(u.email)}</p>
           </div>
-          <button data-del="${esc(u.email)}" class="text-[11px] font-semibold text-rose-600 border border-rose-200 rounded-lg px-2 py-1 hover:bg-rose-50">Delete</button>
+          <button data-del="${esc(u.email)}" class="text-[11px] font-semibold text-rose-600 border border-rose-200 rounded-lg px-2 py-1">Delete</button>
         </div>`).join('') || '<p class="text-sm text-slate-500">No users</p>';
     }
-
     async function boot() {
-      const me = await FlotoAuth.requireAuth({ admin: true, next: '/admin.html' });
+      const me = await FlotoAuth.requireAuth({ admin: true, next: '/admin' });
       if (!me) return;
       document.getElementById('signOutBtn').onclick = async () => { await FlotoAuth.signOut(); location.href='/'; };
       document.getElementById('refreshBtn').onclick = render;
-
       document.getElementById('email').addEventListener('blur', async () => {
         const agent = await FlotoAuth.findAgent(document.getElementById('email').value);
         const hint = document.getElementById('rosterHint');
         if (agent) {
-          hint.textContent = 'Roster match: ' + agent.name + (agent.dept ? ' · ' + agent.dept : '');
-          hint.className = 'text-[11px] text-emerald-600 mt-1 font-medium';
+          hint.textContent = 'Roster: ' + agent.name + (agent.dept ? ' · ' + agent.dept : '');
+          hint.className = 'text-[11px] text-emerald-600 font-medium';
           if (!document.getElementById('name').value) document.getElementById('name').value = agent.name || '';
         } else {
-          hint.textContent = 'Not on productivity roster — admin can still create.';
-          hint.className = 'text-[11px] text-amber-600 mt-1';
+          hint.textContent = 'Not on roster — admin can still create.';
+          hint.className = 'text-[11px] text-amber-600';
         }
       });
-
       document.getElementById('createBtn').onclick = async () => {
         const msg = document.getElementById('msg');
-        msg.textContent = '';
         let photo = '';
         try {
           const f = document.getElementById('photo').files[0];
-          if (f) photo = await FlotoAuth.fileToDataUrl(f, 400 * 1024);
-        } catch (e) {
-          msg.textContent = e.message; msg.className = 'text-xs font-medium text-rose-600'; return;
-        }
+          if (f) photo = await FlotoAuth.fileToDataUrl(f, 400*1024);
+        } catch (e) { msg.textContent = e.message; msg.className='text-xs font-medium text-rose-600'; return; }
         const res = await FlotoAuth.adminCreateUser({
           email: document.getElementById('email').value,
           password: document.getElementById('password').value,
@@ -110,23 +88,20 @@
           role: document.getElementById('role').value,
           photoDataUrl: photo,
         });
-        if (!res.ok) { msg.textContent = res.error; msg.className = 'text-xs font-medium text-rose-600'; return; }
+        if (!res.ok) { msg.textContent = res.error; msg.className='text-xs font-medium text-rose-600'; return; }
         msg.textContent = 'Created ' + res.user.email;
         msg.className = 'text-xs font-medium text-emerald-600';
         document.getElementById('password').value = '';
-        document.getElementById('photo').value = '';
         render();
       };
-
       document.getElementById('list').addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-del]');
         if (!btn) return;
-        if (!confirm('Delete ' + btn.getAttribute('data-del') + '?')) return;
-        const res = await FlotoAuth.adminDeleteUser(btn.getAttribute('data-del'));
+        if (!confirm('Delete ' + btn.dataset.del + '?')) return;
+        const res = await FlotoAuth.adminDeleteUser(btn.dataset.del);
         if (!res.ok) alert(res.error);
         render();
       });
-
       render();
     }
     boot();

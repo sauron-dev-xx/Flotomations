@@ -1,0 +1,20 @@
+{
+  "updated_at": "2026-12-11T09:20:00+05:30",
+  "sheet_id": "1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI",
+  "gid": "401818954",
+  "entries": [
+    { "timestamp": "12/10/2026 19:14:55", "email": "zareen.shaikh@flomattress.com", "itemCode": "18026804052130", "strikeStatus": "" },
+    { "timestamp": "12/10/2026 14:03:42", "email": "returns.refunds@flomattress.com", "itemCode": "FSO0111004-1", "strikeStatus": "" },
+    { "timestamp": "12/10/2026 12:52:46", "email": "noorain.sajid@flomattress.com", "itemCode": "18108180365474", "strikeStatus": "" },
+    { "timestamp": "12/10/2026 9:19:06", "email": "bhargav.vyas@flomattress.com", "itemCode": "FSO0110887-1", "strikeStatus": "On consolidated" },
+    { "timestamp": "12/10/2026 9:03:33", "email": "bhargav.vyas@flomattress.com", "itemCode": "18149471355042", "strikeStatus": "Pending Dispatch" },
+    { "timestamp": "12/9/2026 19:04:35", "email": "tejal.keni@flomattress.com", "itemCode": "18145841348770", "strikeStatus": "" },
+    { "timestamp": "12/9/2026 18:28:01", "email": "tanmay.mane@flomattress.com", "itemCode": "17973231681698", "strikeStatus": "On consolidated" },
+    { "timestamp": "12/9/2026 18:11:36", "email": "bismillah.shaikh@flomattress.com", "itemCode": "18123963728034", "strikeStatus": "On consolidated" },
+    { "timestamp": "12/9/2026 16:00:19", "email": "sandhya.sonar@flomattress.com", "itemCode": "17977522094242", "strikeStatus": "On consolidated" },
+    { "timestamp": "12/9/2026 16:00:02", "email": "sandhya.sonar@flomattress.com", "itemCode": "17977522127010", "strikeStatus": "On consolidated" },
+    { "timestamp": "12/9/2026 15:45:56", "email": "pramod.kumar@flomattress.com", "itemCode": "18170257834146", "strikeStatus": "On consolidated" },
+    { "timestamp": "12/9/2026 15:31:23", "email": "amjad.qureshi1@flomattress.com", "itemCode": "FSO0113311", "strikeStatus": "On consolidated" },
+    { "timestamp": "12/9/2026 14:10:46", "email": "bismillah.shaikh@flomattress.com", "itemCode": "18058322182306", "strikeStatus": "On consolidated" }
+  ]
+}

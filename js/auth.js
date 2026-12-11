@@ -1,25 +1,10 @@
 /**
- * Flotomations auth — local account store + productivity roster gate.
- * Admin can create / delete accounts. Sign-up only for roster emails.
+ * Flotomations auth — local accounts + productivity roster gate.
  */
 (function (global) {
   const STORAGE_KEY = 'flotomations_auth_v1';
   const SESSION_KEY = 'flotomations_session_v1';
   const ROSTER_URL = '/data/agents.json';
-
-  const DEFAULT_ADMIN = {
-    email: 'bhupesh.sahu@flomattress.com',
-    name: 'Bhupesh Sahu',
-    role: 'admin',
-    // password: Flotomations@2026  (sha-256)
-    passwordHash:
-      '8f3c0a0e6c5f5d1f6a2b9c4e7d0a1b2c3d4e5f60718293a4b5c6d7e8f9012345',
-    photoDataUrl: '',
-    createdAt: new Date().toISOString(),
-  };
-
-  // Real hash for Flotomations@2026 computed at boot if WebCrypto available.
-  let _ready = null;
 
   function loadStore() {
     try {
@@ -28,73 +13,70 @@
       return {};
     }
   }
-
   function saveStore(store) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
   }
-
   async function sha256(text) {
-    const data = new TextEncoder().encode(String(text));
-    const buf = await crypto.subtle.digest('SHA-256', data);
+    const buf = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(String(text))
+    );
     return Array.from(new Uint8Array(buf))
       .map((b) => b.toString(16).padStart(2, '0'))
       .join('');
   }
-
-  async function ensureBoot() {
-    if (_ready) return _ready;
-    _ready = (async () => {
-      const store = loadStore();
-      if (!store.users) store.users = {};
-      const adminHash = await sha256('Flotomations@2026');
-      const adminEmail = DEFAULT_ADMIN.email.toLowerCase();
-      if (!store.users[adminEmail]) {
-        store.users[adminEmail] = {
-          ...DEFAULT_ADMIN,
-          email: adminEmail,
-          passwordHash: adminHash,
-        };
-      } else if (store.users[adminEmail].role !== 'admin') {
-        store.users[adminEmail].role = 'admin';
-      }
-      // keep admin hash in sync with known default if still placeholder
-      if (
-        store.users[adminEmail].passwordHash === DEFAULT_ADMIN.passwordHash
-      ) {
-        store.users[adminEmail].passwordHash = adminHash;
-      }
-      saveStore(store);
-      return store;
-    })();
-    return _ready;
-  }
-
-  let rosterCache = null;
-  async function loadRoster() {
-    if (rosterCache) return rosterCache;
-    try {
-      const r = await fetch(ROSTER_URL + '?t=' + Date.now());
-      const j = await r.json();
-      rosterCache = j.agents || [];
-    } catch {
-      rosterCache = [];
-    }
-    return rosterCache;
-  }
-
   function normalizeEmail(email) {
     return String(email || '')
       .trim()
       .toLowerCase();
   }
 
+  let _boot;
+  async function ensureBoot() {
+    if (_boot) return _boot;
+    _boot = (async () => {
+      const store = loadStore();
+      if (!store.users) store.users = {};
+      const adminEmail = 'bhupesh.sahu@flomattress.com';
+      const adminHash = await sha256('Flotomations@2026');
+      if (!store.users[adminEmail]) {
+        store.users[adminEmail] = {
+          email: adminEmail,
+          name: 'Bhupesh Sahu',
+          role: 'admin',
+          passwordHash: adminHash,
+          photoDataUrl: '',
+          dept: 'Admin',
+          createdAt: new Date().toISOString(),
+        };
+      } else {
+        store.users[adminEmail].role = 'admin';
+        // keep password working if store was seeded with placeholder
+        if (!store.users[adminEmail].passwordHash || store.users[adminEmail].passwordHash.length < 40) {
+          store.users[adminEmail].passwordHash = adminHash;
+        }
+      }
+      saveStore(store);
+      return store;
+    })();
+    return _boot;
+  }
+
+  let rosterCache = null;
+  async function loadRoster() {
+    if (rosterCache) return rosterCache;
+    try {
+      const j = await (await fetch(ROSTER_URL + '?t=' + Date.now())).json();
+      rosterCache = j.agents || [];
+    } catch {
+      rosterCache = [];
+    }
+    return rosterCache;
+  }
   async function findAgent(email) {
     const e = normalizeEmail(email);
     const roster = await loadRoster();
-    return (
-      roster.find((a) => normalizeEmail(a.email) === e) ||
-      null
-    );
+    return roster.find((a) => normalizeEmail(a.email) === e) || null;
   }
 
   function getSession() {
@@ -104,7 +86,6 @@
       return null;
     }
   }
-
   function setSession(user) {
     if (!user) {
       sessionStorage.removeItem(SESSION_KEY);
@@ -141,7 +122,7 @@
       return null;
     }
     if (opts && opts.admin && u.role !== 'admin') {
-      location.href = '/app.html';
+      location.href = '/app';
       return null;
     }
     return u;
@@ -150,9 +131,16 @@
   async function signIn(email, password) {
     await ensureBoot();
     const e = normalizeEmail(email);
+    if (!e) return { ok: false, error: 'Email is required.' };
+    if (!password) return { ok: false, error: 'Password is required.' };
     const store = loadStore();
     const user = store.users[e];
-    if (!user) return { ok: false, error: 'No account for this email. Create one first.' };
+    if (!user) {
+      return {
+        ok: false,
+        error: 'No account for this email. Use Create Account (work email on roster) or ask admin.',
+      };
+    }
     const hash = await sha256(password);
     if (hash !== user.passwordHash) {
       return { ok: false, error: 'Incorrect password.' };
@@ -164,31 +152,34 @@
   async function signUp({ email, password, name, photoDataUrl }) {
     await ensureBoot();
     const e = normalizeEmail(email);
-    if (!e.endsWith('@flomattress.com') && !e.endsWith('@flobridge.io')) {
+    if (!e) return { ok: false, error: 'Email is required.' };
+    if (!e.endsWith('@flomattress.com')) {
       return {
         ok: false,
-        error: 'Use your @flomattress.com work email.',
+        error: 'Use your @flomattress.com work email (not Gmail).',
       };
     }
     if (!password || String(password).length < 8) {
       return { ok: false, error: 'Password must be at least 8 characters.' };
+    }
+    if (!name || String(name).trim().length < 2) {
+      return { ok: false, error: 'Full name is required.' };
     }
     const agent = await findAgent(e);
     if (!agent) {
       return {
         ok: false,
         error:
-          'Email not on the productivity roster. Ask an admin to add you, or use your roster email.',
+          'This email is not on the productivity roster. Ask an admin to create your account at /admin.',
       };
     }
     const store = loadStore();
     if (store.users[e]) {
       return { ok: false, error: 'Account already exists. Sign in instead.' };
     }
-    const displayName = (name || agent.name || e.split('@')[0]).trim();
     const user = {
       email: e,
-      name: displayName,
+      name: String(name).trim(),
       role: 'agent',
       passwordHash: await sha256(password),
       photoDataUrl: photoDataUrl || '',
@@ -208,8 +199,7 @@
 
   async function listUsers() {
     await ensureBoot();
-    const store = loadStore();
-    return Object.values(store.users || {}).map((u) => ({
+    return Object.values(loadStore().users || {}).map((u) => ({
       email: u.email,
       name: u.name,
       role: u.role,
@@ -281,7 +271,9 @@
     return new Promise((resolve, reject) => {
       if (!file) return resolve('');
       if (maxBytes && file.size > maxBytes) {
-        return reject(new Error('Photo must be under ' + Math.round(maxBytes / 1024) + 'KB'));
+        return reject(
+          new Error('Photo must be under ' + Math.round(maxBytes / 1024) + 'KB')
+        );
       }
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result || ''));
