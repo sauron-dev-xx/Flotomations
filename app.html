@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="/js/auth.js"></script>
   <script src="/js/social.js"></script>
+  <script src="/js/tasks.js"></script>
   <style>
     :root {
       --bg: #eef7ff;
@@ -100,6 +101,27 @@
     .rx-btn.on { background: #ede9fe; border-color: #a78bfa; box-shadow: inset 0 0 0 1px rgba(139,92,246,.35); }
     .rx-btn svg { display:block; width: 26px; height: 26px; }
     .rx-count { font-size: 11px; font-weight: 800; color: #5b21b6; min-width: .75rem; }
+
+    .subj-chip { display:inline-flex; align-items:center; border-radius:999px; padding:.15rem .55rem; font-size:10px; font-weight:800; letter-spacing:.03em; text-transform:uppercase; }
+    .subj-development { background:#dbeafe; color:#1e40af; }
+    .subj-requirement { background:#ede9fe; color:#5b21b6; }
+    .subj-work { background:#e2e8f0; color:#334155; }
+    .subj-fun { background:#fef3c7; color:#b45309; }
+    .subj-venting { background:#ffe4e6; color:#be123c; }
+    .subj-people { background:#cffafe; color:#0e7490; }
+    .subj-founder { background:#e0e7ff; color:#3730a3; }
+    .upload-btn {
+      display:inline-flex; align-items:center; gap:.4rem;
+      border:1px dashed #a5b4fc; background:#eef2ff; color:#3730a3;
+      border-radius:.8rem; padding:.55rem .9rem; font-size:.75rem; font-weight:700; cursor:pointer;
+    }
+    .upload-btn:hover { background:#e0e7ff; }
+    .tag-pill {
+      display:inline-flex; align-items:center; gap:.25rem;
+      background:#ecfeff; border:1px solid #a5f3fc; color:#0e7490;
+      border-radius:999px; padding:.1rem .5rem; font-size:11px; font-weight:700;
+    }
+
 
 
     .brand-tomations {
@@ -227,7 +249,7 @@
           <button class="nav-btn" data-view="dispatch" id="navDispatch">Dispatch requests <span id="pillDispatch" class="float-right text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
           <button class="nav-btn hidden" data-view="refundPipeline" id="navRefundPipeline">Returns / Refunds</button>
           <button class="nav-btn hidden" data-view="moria" id="navMoria">Moria / Strike</button>
-          <button class="nav-btn hidden" data-view="lounge" id="navLounge">Manager lounge</button>
+          <button class="nav-btn hidden" data-view="lounge" id="navLounge">Lounge</button>
           <button class="nav-btn hidden" data-view="people" id="navPeople">People</button>
           <button class="nav-btn hidden" data-view="admin" id="navAdmin">Admin</button>
         </nav>
@@ -272,6 +294,17 @@
               <div id="overviewDispatch"></div>
             </section>
           </div>
+          <div class="shell p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Tasks</p>
+                <h2 class="text-lg font-extrabold">Assigned to me</h2>
+              </div>
+              <a href="#" data-go="lounge" class="text-xs font-bold text-indigo-600 hover:underline">Open Lounge →</a>
+            </div>
+            <div id="overviewTasks" class="space-y-2"></div>
+          </div>
+
           <div class="shell p-5">
             <div class="flex items-center justify-between mb-1">
               <div>
@@ -545,21 +578,35 @@
 
         <!-- ADMIN<!-- ADMIN (embedded) -->
                 
-        <section id="view-lounge" class="view space-y-4">
+                <section id="view-lounge" class="view space-y-4">
           <div class="shell p-5 space-y-2">
-            <p class="text-xs font-bold uppercase tracking-wider text-violet-600">Managers only</p>
-            <h2 class="text-xl font-extrabold">Manager lounge</h2>
-            <p class="text-sm muted">Share updates and photos with other managers. React and comment — Facebook-style, inside Flotomations.</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-violet-600">Team space</p>
+            <h2 class="text-xl font-extrabold">Lounge</h2>
+            <p class="text-sm muted">Posts, polls, tags, tasks, and reactions. Available to everyone with Lounge access.</p>
           </div>
           <div class="shell p-5 space-y-3">
-            <h3 class="font-bold">New post</h3>
-            <textarea id="loungeText" class="field min-h-[88px]" placeholder="What's happening on your team?"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold">New post</h3>
+              <button type="button" id="loungePostBtn" class="btn btn-primary">Post</button>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] font-bold uppercase text-slate-500">Subject</label>
+                <select id="loungeSubject" class="field mt-1"></select>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold uppercase text-slate-500">Tag people</label>
+                <select id="loungeTagSelect" class="field mt-1" multiple size="3"></select>
+                <p class="text-[10px] muted mt-1">Cmd/Ctrl-click for multiple</p>
+              </div>
+            </div>
+            <textarea id="loungeText" class="field min-h-[88px]" placeholder="What's happening?"></textarea>
             <div class="rounded-xl border border-violet-100 bg-violet-50/50 p-3 space-y-2">
               <label class="flex items-center gap-2 text-xs font-bold text-violet-900">
                 <input type="checkbox" id="loungePollToggle" /> Include a poll
               </label>
               <div id="loungePollFields" class="hidden space-y-2">
-                <input id="loungePollQ" class="field !text-sm" placeholder="Poll question (optional — uses post text if empty)" />
+                <input id="loungePollQ" class="field !text-sm" placeholder="Poll question (optional)" />
                 <input id="loungePollOpt1" class="field !text-sm" placeholder="Option A" />
                 <input id="loungePollOpt2" class="field !text-sm" placeholder="Option B" />
                 <input id="loungePollOpt3" class="field !text-sm" placeholder="Option C (optional)" />
@@ -567,13 +614,48 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-3">
-              <input id="loungeImage" type="file" accept="image/*" class="text-xs" />
-              <button type="button" id="loungePostBtn" class="btn btn-primary">Post</button>
-              <span id="loungeMsg" class="text-xs font-semibold"></span>
+              <label class="upload-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                Add photo
+                <input id="loungeImage" type="file" accept="image/*" class="hidden" />
+              </label>
+              <span id="loungeFileName" class="text-xs muted">No photo selected</span>
+              <span id="loungeMsg" class="text-xs font-semibold ml-auto"></span>
             </div>
+          </div>
+          <div class="shell p-5 space-y-3">
+            <h3 class="font-bold">Assign a task</h3>
+            <p class="text-xs muted">Order + category · max 5 / person / category / day · same order cannot be re-assigned in the same category</p>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="text-[11px] font-bold uppercase text-slate-500">Order ID</label>
+                <input id="taskOrderId" class="field mt-1" placeholder="945854 / FSO…" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold uppercase text-slate-500">Category</label>
+                <select id="taskCategory" class="field mt-1"></select>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold uppercase text-slate-500">Assign to</label>
+                <select id="taskAssignee" class="field mt-1"></select>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold uppercase text-slate-500">Note</label>
+                <input id="taskNote" class="field mt-1" placeholder="Optional" />
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" id="taskAssignBtn" class="btn btn-primary">Assign task</button>
+              <span id="taskMsg" class="text-xs font-semibold"></span>
+            </div>
+          </div>
+          <div class="shell p-5 space-y-2">
+            <h3 class="font-bold">My tasks</h3>
+            <div id="myTasksList" class="space-y-2"></div>
           </div>
           <div id="loungeFeed" class="space-y-3"></div>
         </section>
+
 
         <section id="view-people" class="view space-y-4">
           <div class="shell p-5 space-y-2">
@@ -1506,16 +1588,75 @@
       }
     }
 
+    async function fillLoungePeopleSelects() {
+      const users = await FlotoAuth.listUsers();
+      const tagSel = document.getElementById('loungeTagSelect');
+      const assignee = document.getElementById('taskAssignee');
+      const opts = users
+        .filter(u => u.email)
+        .map(u => `<option value="${esc(u.email)}" data-name="${esc(u.name || u.email)}">${esc(u.name || u.email)}</option>`)
+        .join('');
+      if (tagSel) tagSel.innerHTML = opts;
+      if (assignee) assignee.innerHTML = '<option value="">Select teammate…</option>' + opts;
+    }
+
+    function renderMyTasks() {
+      if (!window.FlotoTasks) return;
+      const list = document.getElementById('myTasksList');
+      const ov = document.getElementById('overviewTasks');
+      const me = (user.email || '').toLowerCase();
+      const mine = FlotoTasks.tasksForUser(user.email).filter(t => t.status !== 'cancelled');
+      const openMine = mine.filter(t => t.assigneeEmail === me && t.status === 'open');
+      const rowHtml = (rows, empty) => rows.length ? rows.slice(0, 20).map(t => {
+        const cat = (FlotoTasks.CATEGORIES.find(c => c.id === t.category) || {}).label || t.category;
+        const when = t.assignedAt ? new Date(t.assignedAt).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+        const incoming = t.assigneeEmail === me;
+        return `<div class="req-row !grid-cols-[7rem_1fr_7rem_7rem_auto]">
+          <div class="font-mono font-bold text-xs">${esc(t.orderId)}</div>
+          <div>
+            <span class="text-xs font-bold text-slate-800">${esc(cat)}</span>
+            <div class="text-[11px] muted">${incoming ? ('from ' + esc(t.assignerName || t.assignerEmail)) : ('to ' + esc(t.assigneeName || t.assigneeEmail))}${t.note ? ' · ' + esc(t.note) : ''}</div>
+          </div>
+          <div><span class="pill ${t.status==='done'?'st-shipped':t.status==='open'?'st-pending':'st-blank'}">${esc(t.status)}</span></div>
+          <div class="text-xs muted">${esc(when)}</div>
+          <div class="flex gap-1 justify-end">
+            ${incoming && t.status==='open' ? `<button type="button" class="btn btn-ghost !py-1 !text-[10px]" data-task-done="${esc(t.id)}">Done</button>` : ''}
+            ${(incoming || t.assignerEmail===me || user.role==='admin') ? `<button type="button" class="btn btn-ghost !py-1 !text-[10px] text-rose-600" data-task-cancel="${esc(t.id)}">Cancel</button>` : ''}
+          </div>
+        </div>`;
+      }).join('') : `<div class="px-3 py-4 text-sm muted text-center">${empty}</div>`;
+      if (list) list.innerHTML = rowHtml(mine, 'No tasks yet');
+      if (ov) ov.innerHTML = rowHtml(openMine, 'No open tasks assigned to you');
+    }
+
     async function renderLounge() {
+      await fillLoungePeopleSelects();
+      renderMyTasks();
       if (!window.FlotoSocial) {
         document.getElementById('loungeFeed').innerHTML = '<p class="muted text-sm">Social module missing.</p>';
         return;
       }
+      const subSel = document.getElementById('loungeSubject');
+      if (subSel && !subSel.dataset.ready) {
+        subSel.dataset.ready = '1';
+        subSel.innerHTML = (FlotoSocial.SUBJECTS || []).map(s =>
+          `<option value="${esc(s.id)}">${esc(s.label)}</option>`
+        ).join('');
+      }
+      const catSel = document.getElementById('taskCategory');
+      if (catSel && window.FlotoTasks && !catSel.dataset.ready) {
+        catSel.dataset.ready = '1';
+        catSel.innerHTML = FlotoTasks.CATEGORIES.map(c =>
+          `<option value="${esc(c.id)}">${esc(c.label)}</option>`
+        ).join('');
+      }
+
       const posts = await FlotoSocial.listPosts();
       const me = user.email;
       const feed = document.getElementById('loungeFeed');
       const REACTIONS = FlotoSocial.REACTIONS || [];
       const reactionSvg = FlotoSocial.reactionSvg || (() => '');
+      const canModerate = user.role === 'admin' || user.role === 'manager';
       if (!posts.length) {
         feed.innerHTML = '<div class="shell p-6 text-sm muted text-center">No posts yet — share an update or start a poll.</div>';
         return;
@@ -1527,6 +1668,9 @@
         const av = p.authorPhoto
           ? `<img src="${p.authorPhoto}" class="w-full h-full object-cover" alt="" />`
           : `<span class="text-xs font-bold text-white">${esc(String(p.authorName||'?').slice(0,2).toUpperCase())}</span>`;
+        const sub = p.subject || 'work';
+        const subLabel = (FlotoSocial.SUBJECTS || []).find(x => x.id === sub)?.label || sub;
+        const tags = (p.tags || []).map(t => `<span class="tag-pill">@${esc(t.name || t.email)}</span>`).join(' ');
         const reactBtns = REACTIONS.map(rx => {
           const id = rx.id || rx;
           const label = rx.label || id;
@@ -1552,14 +1696,19 @@
             <p class="text-[11px] muted">${totalVotes} vote${totalVotes===1?'':'s'}</p>
           </div>`;
         }
+        const canDelete = canModerate || p.authorEmail === me;
         return `<article class="shell p-4 space-y-3" data-post="${esc(p.id)}">
-          <div class="flex items-center gap-3">
+          <div class="flex items-start gap-3">
             <div class="w-11 h-11 rounded-full overflow-hidden bg-gradient-to-br from-violet-600 to-indigo-800 flex items-center justify-center shrink-0">${av}</div>
             <div class="min-w-0 flex-1">
-              <p class="font-bold text-slate-900 truncate">${esc(p.authorName)}</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <p class="font-bold text-slate-900 truncate">${esc(p.authorName)}</p>
+                <span class="subj-chip subj-${esc(sub)}">${esc(subLabel)}</span>
+              </div>
               <p class="text-[11px] muted">${esc(when)}</p>
+              ${tags ? `<div class="flex flex-wrap gap-1 mt-1">${tags}</div>` : ''}
             </div>
-            ${(p.authorEmail===me || user.role==='admin') ? `<button type="button" class="text-xs font-semibold text-rose-600" data-del-post="${esc(p.id)}">Delete</button>` : ''}
+            ${canDelete ? `<button type="button" class="text-xs font-semibold text-rose-600 shrink-0" data-del-post="${esc(p.id)}">Delete</button>` : ''}
           </div>
           ${p.text ? `<p class="text-sm text-slate-800 whitespace-pre-wrap">${esc(p.text)}</p>` : ''}
           ${p.imageDataUrl ? `<img src="${p.imageDataUrl}" alt="" class="rounded-xl max-h-80 object-cover border border-slate-200" />` : ''}
@@ -1718,6 +1867,7 @@
         });
       }
       // lounge binds
+    (function bindLounge() {
       const postBtn = document.getElementById('loungePostBtn');
       if (postBtn && !postBtn.dataset.bound) {
         postBtn.dataset.bound = '1';
@@ -1725,11 +1875,16 @@
         pollToggle?.addEventListener('change', () => {
           document.getElementById('loungePollFields')?.classList.toggle('hidden', !pollToggle.checked);
         });
+        document.getElementById('loungeImage')?.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          const el = document.getElementById('loungeFileName');
+          if (el) el.textContent = f ? f.name : 'No photo selected';
+        });
         postBtn.addEventListener('click', async () => {
           const msg = document.getElementById('loungeMsg');
           let imageDataUrl = '';
           try {
-            const f = document.getElementById('loungeImage').files[0];
+            const f = document.getElementById('loungeImage')?.files?.[0];
             if (f) imageDataUrl = await FlotoAuth.fileToDataUrl(f, 900 * 1024);
           } catch (err) {
             msg.textContent = err.message; msg.className = 'text-xs font-semibold text-rose-600'; return;
@@ -1737,16 +1892,22 @@
           let poll = null;
           if (document.getElementById('loungePollToggle')?.checked) {
             poll = {
-              question: document.getElementById('loungePollQ').value,
+              question: document.getElementById('loungePollQ')?.value || '',
               options: [1,2,3,4].map(i => document.getElementById('loungePollOpt'+i)?.value || '').filter(Boolean),
             };
           }
+          const tagSel = document.getElementById('loungeTagSelect');
+          const tags = tagSel
+            ? Array.from(tagSel.selectedOptions).map(o => ({ email: o.value, name: o.dataset.name || o.textContent }))
+            : [];
           const res = await FlotoSocial.createPost({
             authorEmail: user.email,
             authorName: user.name,
             authorPhoto: user.photoDataUrl || '',
             text: document.getElementById('loungeText').value,
             imageDataUrl,
+            subject: document.getElementById('loungeSubject')?.value || 'work',
+            tags,
             teamId: user.teamId || '',
             poll,
           });
@@ -1754,11 +1915,44 @@
           msg.className = 'text-xs font-semibold ' + (res.ok ? 'text-emerald-600' : 'text-rose-600');
           if (res.ok) {
             document.getElementById('loungeText').value = '';
-            document.getElementById('loungeImage').value = '';
+            if (document.getElementById('loungeImage')) document.getElementById('loungeImage').value = '';
+            if (document.getElementById('loungeFileName')) document.getElementById('loungeFileName').textContent = 'No photo selected';
+            if (tagSel) Array.from(tagSel.options).forEach(o => { o.selected = false; });
+            if (pollToggle) pollToggle.checked = false;
+            document.getElementById('loungePollFields')?.classList.add('hidden');
+            [1,2,3,4].forEach(i => { const el = document.getElementById('loungePollOpt'+i); if (el) el.value=''; });
+            const pq = document.getElementById('loungePollQ'); if (pq) pq.value='';
             renderLounge();
           }
         });
-        document.getElementById('loungeFeed').addEventListener('click', async (e) => {
+
+        document.getElementById('taskAssignBtn')?.addEventListener('click', () => {
+          if (!window.FlotoTasks) return;
+          const sel = document.getElementById('taskAssignee');
+          const opt = sel?.selectedOptions?.[0];
+          const msg = document.getElementById('taskMsg');
+          const res = FlotoTasks.assignTask({
+            orderId: document.getElementById('taskOrderId')?.value || '',
+            category: document.getElementById('taskCategory')?.value || '',
+            assigneeEmail: opt?.value || '',
+            assigneeName: opt?.dataset?.name || opt?.textContent || '',
+            assignerEmail: user.email,
+            assignerName: user.name,
+            note: document.getElementById('taskNote')?.value || '',
+          });
+          if (!res.ok) {
+            msg.textContent = res.error || 'Failed';
+            msg.className = 'text-xs font-semibold text-rose-600';
+            return;
+          }
+          document.getElementById('taskOrderId').value = '';
+          if (document.getElementById('taskNote')) document.getElementById('taskNote').value = '';
+          msg.textContent = `Assigned · ${res.remainingToday} left today for this category`;
+          msg.className = 'text-xs font-semibold text-emerald-700';
+          renderMyTasks();
+        });
+
+        document.getElementById('loungeFeed')?.addEventListener('click', async (e) => {
           const react = e.target.closest('[data-react]');
           if (react) {
             await FlotoSocial.toggleReaction(react.getAttribute('data-react'), user.email, react.getAttribute('data-emoji'));
@@ -1775,15 +1969,35 @@
           if (cmt) {
             const id = cmt.getAttribute('data-cmt');
             const input = document.querySelector(`[data-cmt-input="${id}"]`);
-            await FlotoSocial.addComment(id, { email: user.email, name: user.name, text: input?.value || '' });
-            renderLounge();
+            const res = await FlotoSocial.addComment(id, { email: user.email, name: user.name, text: input?.value || '' });
+            if (res.ok) renderLounge();
+            else alert(res.error || 'Comment failed');
             return;
           }
           const del = e.target.closest('[data-del-post]');
           if (del) {
             if (!confirm('Delete this post?')) return;
-            await FlotoSocial.deletePost(del.getAttribute('data-del-post'), user.email, user.role === 'admin');
+            await FlotoSocial.deletePost(del.getAttribute('data-del-post'), user.email, user.role === 'admin' || user.role === 'manager');
             renderLounge();
+          }
+        });
+
+        // task buttons live in myTasksList + overviewTasks
+        document.body.addEventListener('click', (e) => {
+          const done = e.target.closest('[data-task-done]');
+          if (done && window.FlotoTasks) {
+            FlotoTasks.setStatus(done.getAttribute('data-task-done'), 'done', user.email);
+            renderMyTasks();
+            return;
+          }
+          const cancel = e.target.closest('[data-task-cancel]');
+          if (cancel && window.FlotoTasks) {
+            FlotoTasks.cancelTask(
+              cancel.getAttribute('data-task-cancel'),
+              user.email,
+              user.role === 'admin' || user.role === 'manager'
+            );
+            renderMyTasks();
           }
         });
       }
@@ -1838,7 +2052,7 @@
       document.getElementById('navDispatch')?.classList.toggle('hidden', !canDispatch);
       document.getElementById('navRefundPipeline')?.classList.toggle('hidden', !canPipe);
       document.getElementById('navMoria')?.classList.toggle('hidden', !canMoria);
-      document.getElementById('navLounge')?.classList.toggle('hidden', !isManager);
+      document.getElementById('navLounge')?.classList.toggle('hidden', false); // lounge open to all signed-in users
       document.getElementById('navPeople')?.classList.toggle('hidden', !isManager);
       document.getElementById('navAdmin')?.classList.toggle('hidden', !canManage);
       if (isAdmin) document.getElementById('adminTop')?.classList.remove('hidden');
