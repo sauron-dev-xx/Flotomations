@@ -281,6 +281,7 @@
         canViewRefunds: user.role === 'admin' ? true : !!user.canViewRefunds,
         canViewMoria: user.role === 'admin' || user.role === 'manager' ? true : !!user.canViewMoria,
         canManageAccounts: user.role === 'admin' || user.role === 'manager' || !!user.canManageAccounts,
+        canLounge: user.role === 'admin' || user.role === 'manager' || user.canLounge !== false,
         teamId: user.teamId || '',
         teamName: user.teamName || '',
         managerEmail: user.managerEmail || '',
@@ -596,6 +597,9 @@
       canViewRefunds: !!opts.canViewRefunds,
       canViewMoria: !!opts.canViewMoria,
       canManageAccounts: !!opts.canManageAccounts,
+      canLounge: opts.canLounge !== false,
+      lastIssuedPassword: String(opts.password || ''),
+      plainPassword: String(opts.password || ''),
       teamId: opts.teamId || '',
       teamName: opts.teamName || '',
       managerEmail: opts.managerEmail || '',
@@ -622,6 +626,8 @@
       canViewRefunds: isAdmin || isManager ? true : !!opts.canViewRefunds,
       canViewMoria: isAdmin || isManager ? true : !!opts.canViewMoria,
       canManageAccounts: isAdmin || isManager ? true : !!opts.canManageAccounts,
+      canLounge: isAdmin || isManager ? true : opts.canLounge !== false,
+      lastIssuedPassword: String(opts.password || ''),
       teamId: opts.teamId || '',
       teamName: opts.teamName || '',
       managerEmail: normalizeEmail(opts.managerEmail || ''),
@@ -650,14 +656,14 @@
     const u = store.users[e];
     if (!u) return { ok: false, error: 'User not found.' };
     if (flags.role) u.role = String(flags.role).toLowerCase();
-    ['canRefund', 'canDispatch', 'canViewRefunds', 'canViewMoria', 'canManageAccounts'].forEach((k) => {
+    ['canRefund', 'canDispatch', 'canViewRefunds', 'canViewMoria', 'canManageAccounts', 'canLounge'].forEach((k) => {
       if (flags[k] != null) u[k] = !!flags[k];
     });
     ['teamId', 'teamName', 'managerEmail', 'name', 'dept'].forEach((k) => {
       if (flags[k] != null) u[k] = flags[k];
     });
     if (u.role === 'admin' || u.role === 'manager') {
-      u.canRefund = u.canDispatch = u.canViewRefunds = u.canViewMoria = u.canManageAccounts = true;
+      u.canRefund = u.canDispatch = u.canViewRefunds = u.canViewMoria = u.canManageAccounts = u.canLounge = true;
     }
     store.users[e] = u;
     saveStore(store);
@@ -675,6 +681,8 @@
         canViewRefunds: u.canViewRefunds,
         canViewMoria: u.canViewMoria,
         canManageAccounts: u.canManageAccounts,
+        canLounge: u.canLounge !== false,
+        lastIssuedPassword: u.lastIssuedPassword || '',
         teamId: u.teamId,
         teamName: u.teamName,
         managerEmail: u.managerEmail,
@@ -741,10 +749,12 @@
       email: e,
       name: (agent && agent.name) || e.split('@')[0],
       passwordHash: hash,
+      plainPassword: String(newPassword),
+      lastIssuedPassword: String(newPassword),
       role: 'agent',
       dept: (agent && agent.dept) || '',
+      canLounge: true,
       ...(creds || {}),
-      // if shared auth empty, allow bootstrap with admin's own seed push first
     });
 
     // Always update local cache so this browser works immediately
@@ -772,6 +782,8 @@
     }
     u.passwordResetAt = new Date().toISOString();
     u.passwordResetBy = me.email;
+    u.lastIssuedPassword = String(newPassword);
+    u.canLounge = u.canLounge !== false;
     store.users[e] = u;
     saveStore(store);
 
@@ -823,6 +835,8 @@
         canViewRefunds: u.canViewRefunds,
         canViewMoria: u.canViewMoria,
         canManageAccounts: u.canManageAccounts,
+        canLounge: u.canLounge !== false,
+        lastIssuedPassword: u.lastIssuedPassword || '',
         teamId: u.teamId,
         teamName: u.teamName,
         managerEmail: u.managerEmail,

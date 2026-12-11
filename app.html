@@ -870,6 +870,7 @@
               <label class="flex items-center gap-2"><input id="admCanDispatch" type="checkbox" checked /> Dispatch requests form</label>
               <label class="flex items-center gap-2"><input id="admCanPipe" type="checkbox" /> Returns / Refunds cards</label>
               <label class="flex items-center gap-2"><input id="admCanMoria" type="checkbox" /> Moria / Strike desk</label>
+              <label class="flex items-center gap-2"><input id="admCanLounge" type="checkbox" checked /> Lounge</label>
             </div>
             <button id="admCreate" class="btn btn-primary" type="button">Create account</button>
             <p id="admMsg" class="text-sm font-semibold"></p>
@@ -892,6 +893,8 @@
                     <th>Dispatch</th>
                     <th>Returns</th>
                     <th>Moria</th>
+                    <th>Lounge</th>
+                    <th>Last password</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -2302,7 +2305,16 @@ function renderRefunds() {
       ).join('');
       const box = (email, key, on) =>
         `<label class="inline-flex items-center justify-center"><input type="checkbox" data-acc="${esc(email)}" data-flag="${key}" ${on?'checked':''} /></label>`;
-      document.getElementById('admList').innerHTML = users.map(u => `
+      document.getElementById('admList').innerHTML = users.map(u => {
+        const pw = u.lastIssuedPassword || '';
+        const pwCell = pw
+          ? `<div class="flex items-center gap-1 min-w-[9rem]">
+               <code class="text-[11px] font-mono bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5 truncate max-w-[8rem]" data-pw-val="${esc(pw)}">••••••••</code>
+               <button type="button" class="btn btn-ghost !py-0.5 !px-1.5 !text-[10px]" data-show-pw>Show</button>
+               <button type="button" class="btn btn-ghost !py-0.5 !px-1.5 !text-[10px]" data-copy-pw="${esc(pw)}">Copy</button>
+             </div>`
+          : `<span class="text-[11px] muted">Reset to reveal</span>`;
+        return `
         <tr data-email="${esc(u.email)}">
           <td><div class="font-bold text-sm">${esc(u.name)}</div><div class="text-xs muted">${esc(u.email)}</div></td>
           <td>
@@ -2326,11 +2338,14 @@ function renderRefunds() {
           <td class="text-center">${box(u.email,'canDispatch', u.canDispatch !== false)}</td>
           <td class="text-center">${box(u.email,'canViewRefunds', !!u.canViewRefunds || u.role==='manager' || u.role==='admin')}</td>
           <td class="text-center">${box(u.email,'canViewMoria', !!u.canViewMoria || u.role==='manager' || u.role==='admin')}</td>
+          <td class="text-center">${box(u.email,'canLounge', u.canLounge !== false || u.role==='manager' || u.role==='admin')}</td>
+          <td>${pwCell}</td>
           <td class="space-y-1">
             <button type="button" class="btn btn-ghost !py-1 !text-[11px] w-full" data-reset-pw="${esc(u.email)}">Reset password</button>
             <button type="button" class="btn btn-ghost !py-1 !text-[11px] text-rose-600 w-full" data-del="${esc(u.email)}">Delete</button>
           </td>
-        </tr>`).join('') || '<tr><td colspan="8" class="text-center muted py-6">No accounts</td></tr>';
+        </tr>`;
+      }).join('') || '<tr><td colspan="10" class="text-center muted py-6">No accounts</td></tr>';
     }
     (function bindAdminAndLounge() {
       const admCreate = document.getElementById('admCreate');
@@ -2353,6 +2368,7 @@ function renderRefunds() {
             canDispatch: document.getElementById('admCanDispatch')?.checked,
             canViewRefunds: document.getElementById('admCanPipe')?.checked,
             canViewMoria: document.getElementById('admCanMoria')?.checked,
+            canLounge: document.getElementById('admCanLounge')?.checked !== false,
           });
           msg.textContent = res.ok ? 'Created ' + res.user.email : (res.error || 'Failed');
           msg.className = 'text-sm font-semibold ' + (res.ok ? 'text-emerald-600' : 'text-rose-600');
@@ -2389,6 +2405,24 @@ function renderRefunds() {
       if (admList && !admList.dataset.bound) {
         admList.dataset.bound = '1';
         admList.addEventListener('click', async (e) => {
+          const showPw = e.target.closest('[data-show-pw]');
+          if (showPw) {
+            const code = showPw.parentElement?.querySelector('[data-pw-val]');
+            if (code) {
+              const real = code.getAttribute('data-pw-val') || '';
+              const hidden = code.textContent.includes('•');
+              code.textContent = hidden ? real : '••••••••';
+              showPw.textContent = hidden ? 'Hide' : 'Show';
+            }
+            return;
+          }
+          const copyPw = e.target.closest('[data-copy-pw]');
+          if (copyPw) {
+            const val = copyPw.getAttribute('data-copy-pw') || '';
+            try { await navigator.clipboard.writeText(val); flotoToast('Password copied', 'ok'); }
+            catch { prompt('Copy password:', val); }
+            return;
+          }
           const resetBtn = e.target.closest('[data-reset-pw]');
           if (resetBtn) {
             if (user.role !== 'admin') {
@@ -2403,7 +2437,10 @@ function renderRefunds() {
             if (pw == null) return;
             const res = await FlotoAuth.adminResetPassword(email, pw);
             if (!res.ok) alert(res.error || 'Reset failed');
-            else alert((res.message || ('Password reset for ' + email)) + '\n\nNew password: ' + pw + '\n\nImportant: they must sign in on THIS same browser/device. Passwords do not sync to their phone automatically.');
+            else {
+              alert('Password set for ' + email + '\n\nPassword: ' + pw + '\n\nWorks on every device (shared AuthUsers).');
+              try { renderAdmin(); } catch (err) {}
+            }
             return;
           }
           const b = e.target.closest('[data-del]');
@@ -2606,7 +2643,7 @@ function renderRefunds() {
       document.getElementById('navDispatch')?.classList.toggle('hidden', !canDispatch);
       document.getElementById('navRefundPipeline')?.classList.toggle('hidden', !canPipe);
       document.getElementById('navMoria')?.classList.toggle('hidden', !canMoria);
-      document.getElementById('navLounge')?.classList.toggle('hidden', false); // lounge open to all signed-in users
+      document.getElementById('navLounge')?.classList.toggle('hidden', !(isAdmin || isManager || user.canLounge !== false));
       document.getElementById('navPeople')?.classList.toggle('hidden', !isManager);
       document.getElementById('navAdmin')?.classList.toggle('hidden', !canManage);
       if (isAdmin) document.getElementById('adminTop')?.classList.remove('hidden');

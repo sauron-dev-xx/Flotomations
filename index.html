@@ -138,8 +138,8 @@
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600" for="password">Password</label>
-            <span class="text-[11px] text-slate-400">min 8 characters</span>
-            <span class="text-[11px] text-slate-400 ml-2">Managers first login: <code class="text-[10px]">Flotomations@2026</code> if never changed</span>
+            
+            
           </div>
           <div class="relative">
             <input id="password" type="password" required class="glass-input pr-11" autocomplete="current-password" placeholder="••••••••" />
@@ -162,11 +162,7 @@
           <span id="submitLabel">Sign in</span>
         </button>
       
-            <p class="text-[11px] text-slate-500 mt-3 leading-snug">
-              Shared login: one password on every device (Google Sheet <b>AuthUsers</b>).
-              First time on the roster? Use <code class="text-sky-700">Flotomations@2026</code>, then change it under profile.
-              Wrong password shows <b>Incorrect password</b>.
-            </p>
+            <p class="text-[11px] text-slate-500 mt-3 leading-snug">Use your @flomattress.com email. Ask admin if you need a password reset.</p>
           </form>
 
       <p class="mt-6 pt-4 border-t border-slate-200/70 text-center text-sm text-slate-600">
@@ -240,7 +236,7 @@
       photoGroup.classList.toggle('hidden', !up);
       heading.textContent = up ? 'Create your account' : 'Welcome back';
       subcopy.textContent = up
-        ? 'Work email must be on the productivity roster. Password min 8 characters.'
+        ? 'Work email must be on the productivity roster. Password .'
         : 'Sign in to the agent console. Create Account needs a roster @flomattress.com email.';
       submitLabel.textContent = up ? 'Create account' : 'Sign in';
       footerPrompt.textContent = up ? 'Already have an account?' : 'New to Flotomations?';

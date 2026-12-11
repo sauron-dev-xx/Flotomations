@@ -649,8 +649,9 @@ function listRefundEnrichment_(body) {
 var AUTH_SHEET_NAME = 'AuthUsers';
 var AUTH_HEADERS = [
   'Email', 'Name', 'Role', 'PasswordHash',
-  'CanRefund', 'CanDispatch', 'CanViewRefunds', 'CanViewMoria', 'CanManageAccounts',
+  'CanRefund', 'CanDispatch', 'CanViewRefunds', 'CanViewMoria', 'CanManageAccounts', 'CanLounge',
   'TeamId', 'TeamName', 'ManagerEmail', 'Dept',
+  'LastIssuedPassword',
   'UpdatedAt', 'UpdatedBy'
 ];
 
@@ -724,6 +725,8 @@ function _authRowToUser(row, header) {
     canViewRefunds: isAdmin || isManager ? true : _authBool(cell('CanViewRefunds'), false),
     canViewMoria: isAdmin || isManager ? true : _authBool(cell('CanViewMoria'), false),
     canManageAccounts: isAdmin || isManager ? true : _authBool(cell('CanManageAccounts'), false),
+    canLounge: isAdmin || isManager ? true : _authBool(cell('CanLounge'), true),
+    lastIssuedPassword: String(cell('LastIssuedPassword') || ''),
     teamId: String(cell('TeamId') || ''),
     teamName: String(cell('TeamName') || ''),
     managerEmail: _authNormEmail(cell('ManagerEmail')),
@@ -775,6 +778,8 @@ function _authUserToLine(u, header, width) {
   set('CanViewRefunds', u.canViewRefunds ? 'true' : 'false');
   set('CanViewMoria', u.canViewMoria ? 'true' : 'false');
   set('CanManageAccounts', u.canManageAccounts ? 'true' : 'false');
+  set('CanLounge', u.canLounge === false ? 'false' : 'true');
+  set('LastIssuedPassword', u.lastIssuedPassword || '');
   set('TeamId', u.teamId || '');
   set('TeamName', u.teamName || '');
   set('ManagerEmail', u.managerEmail || '');
@@ -795,6 +800,8 @@ function _authPublicUser(u) {
     canViewRefunds: !!u.canViewRefunds,
     canViewMoria: !!u.canViewMoria,
     canManageAccounts: !!u.canManageAccounts,
+    canLounge: u.canLounge !== false,
+    lastIssuedPassword: u.lastIssuedPassword || '',
     teamId: u.teamId || '',
     teamName: u.teamName || '',
     managerEmail: u.managerEmail || '',
@@ -841,7 +848,9 @@ function authVerify_(body) {
   if (!u.passwordHash || u.passwordHash !== hash) {
     return _json({ ok: false, code: 'BAD_PASSWORD', message: 'Incorrect password.' });
   }
-  return _json({ ok: true, user: _authPublicUser(u), shared: true });
+  var pub = _authPublicUser(u);
+  delete pub.lastIssuedPassword;
+  return _json({ ok: true, user: pub, shared: true });
 }
 
 function authUpsert_(body) {
@@ -890,6 +899,8 @@ function authUpsert_(body) {
     canViewRefunds: body.canViewRefunds != null ? !!body.canViewRefunds : (existing ? existing.canViewRefunds : false),
     canViewMoria: body.canViewMoria != null ? !!body.canViewMoria : (existing ? existing.canViewMoria : false),
     canManageAccounts: body.canManageAccounts != null ? !!body.canManageAccounts : (existing ? existing.canManageAccounts : false),
+    canLounge: body.canLounge != null ? !!body.canLounge : (existing ? existing.canLounge !== false : true),
+    lastIssuedPassword: body.lastIssuedPassword != null ? String(body.lastIssuedPassword) : (existing ? (existing.lastIssuedPassword || '') : ''),
     teamId: body.teamId != null ? String(body.teamId) : (existing ? existing.teamId : ''),
     teamName: body.teamName != null ? String(body.teamName) : (existing ? existing.teamName : ''),
     managerEmail: body.managerEmail != null ? _authNormEmail(body.managerEmail) : (existing ? existing.managerEmail : ''),
@@ -898,7 +909,7 @@ function authUpsert_(body) {
     updatedBy: isAdminCall ? _authNormEmail(body.adminEmail) : email
   };
   if (u.role === 'admin' || u.role === 'manager') {
-    u.canRefund = u.canDispatch = u.canViewRefunds = u.canViewMoria = u.canManageAccounts = true;
+    u.canRefund = u.canDispatch = u.canViewRefunds = u.canViewMoria = u.canManageAccounts = u.canLounge = true;
   }
 
   var sh = all.sheet || _authSheet();
@@ -911,7 +922,8 @@ function authUpsert_(body) {
   } else {
     sh.appendRow(line);
   }
-  return _json({ ok: true, user: _authPublicUser(u), shared: true, created: !existing });
+  var pub = _authPublicUser(u);
+  return _json({ ok: true, user: pub, shared: true, created: !existing });
 }
 
 function authReset_(body) {
@@ -950,6 +962,8 @@ function authReset_(body) {
     teamId: '', teamName: '', managerEmail: '', dept: String(body.dept || '')
   };
   u.passwordHash = hash;
+  if (body.plainPassword) u.lastIssuedPassword = String(body.plainPassword);
+  else if (body.lastIssuedPassword) u.lastIssuedPassword = String(body.lastIssuedPassword);
   u.updatedAt = new Date().toISOString();
   u.updatedBy = gate.admin.email;
   if (body.name) u.name = String(body.name).trim();
