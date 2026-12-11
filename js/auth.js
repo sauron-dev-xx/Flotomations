@@ -349,141 +349,105 @@
     if (!e) return { ok: false, error: 'Email is required.' };
     if (!password) return { ok: false, error: 'Password is required.' };
     const hash = await sha256(password);
-    const seedHash = await sha256(DEFAULT_SEED_PASSWORD);
 
-    // 1) Shared auth (Google Sheet AuthUsers via Apps Script)
-    const remote = await postGas({ action: 'authVerify', email: e, passwordHash: hash });
+    function finish(user, extra) {
+      const store = loadStore();
+      const u = Object.assign({}, user, {
+        email: normalizeEmail(user.email || e),
+        lastLoginAt: new Date().toISOString(),
+      });
+      // keep hash locally for offline
+      const prev = store.users[u.email] || {};
+      store.users[u.email] = Object.assign({}, prev, u, { passwordHash: hash });
+      saveStore(store);
+      setSession(store.users[u.email]);
+      return Object.assign({ ok: true, user: store.users[u.email] }, extra || {});
+    }
+
+    // 1) Anduril SQLite first (fast, source of truth on office network)
+    try {
+      const andu = await Promise.race([
+        postAndurilAuth({ action: 'authVerify', email: e, passwordHash: hash }),
+        new Promise((resolve) => setTimeout(() => resolve({ ok: false, timeout: true }), 2500)),
+      ]);
+      if (andu && andu.ok && andu.user) {
+        return finish(andu.user, { shared: true, source: andu.source || 'anduril' });
+      }
+      // wrong password from Anduril is authoritative when it answered
+      if (andu && andu.ok === false && /incorrect|bad_password|password/i.test(String(andu.message || andu.error || '')) && !andu.timeout) {
+        // still try GAS in case Anduril stale — but prefer clear error if both fail
+        var anduBad = true;
+      }
+    } catch (err) {
+      var anduErr = err;
+    }
+
+    // 2) GAS AuthUsers (phones / public) with short timeout so login never hangs
+    let remote = null;
+    try {
+      remote = await Promise.race([
+        postGas({ action: 'authVerify', email: e, passwordHash: hash }),
+        new Promise((resolve) => setTimeout(() => resolve({ ok: false, timeout: true, networkError: true, message: 'Auth bridge slow' }), 4000)),
+      ]);
+    } catch (err) {
+      remote = { ok: false, networkError: true, message: String(err && err.message || err) };
+    }
     if (remote && remote.ok && remote.user) {
       cacheUser(remote.user, hash);
-      const store = loadStore();
-      const user = store.users[e];
-      user.lastLoginAt = new Date().toISOString();
-      store.users[e] = user;
-      saveStore(store);
-      setSession(user);
-      return { ok: true, user, shared: true };
-    }
-    if (remote && remote.code === 'BAD_PASSWORD') {
-      return { ok: false, error: 'Incorrect password.' };
+      return finish(remote.user, { shared: true, source: 'gas' });
     }
 
-    // 2) No shared account yet — allow first-time provision with seed password if on roster
-    if (remote && (remote.code === 'NO_ACCOUNT' || remote.ok === false)) {
-      const agent = await findAgent(e);
-      const gasOld = remote.code === 'GAS_OLD' || remote.networkError;
-
-      // Try local cache only if shared auth unreachable/old (offline fallback)
-      if (gasOld || remote.networkError) {
-        const store = loadStore();
-        const local = store.users[e];
-        if (local && local.passwordHash === hash) {
-          local.lastLoginAt = new Date().toISOString();
-          store.users[e] = local;
-          saveStore(store);
-          setSession(local);
-          return {
-            ok: true,
-            user: local,
-            shared: false,
-            warning: remote.message || 'Signed in from device cache — shared auth unreachable.',
-          };
-        }
-        if (local && local.passwordHash && local.passwordHash !== hash) {
-          return { ok: false, error: 'Incorrect password.' };
-        }
-      }
-
-      if (!agent && remote.code === 'NO_ACCOUNT') {
-        return {
-          ok: false,
-          error:
-            'No shared account for this email and it is not on the productivity roster. Ask admin to create access.',
-        };
-      }
-
-      if (hash === seedHash && agent) {
-        // Create shared account with default password
-        const up = await postGas({
-          action: 'authUpsert',
-          mode: 'signup',
-          email: e,
-          name: agent.name || e.split('@')[0],
-          passwordHash: hash,
-          role: 'agent',
-          dept: agent.dept || '',
-          canRefund: true,
-          canDispatch: true,
-        });
-        if (up && up.ok && up.user) {
-          cacheUser(up.user, hash);
-          const store = loadStore();
-          const user = store.users[e];
-          setSession(user);
-          return { ok: true, user, shared: true, provisioned: true };
-        }
-        // Shared create failed — local provision so they are not blocked
-        const store = loadStore();
-        const user = {
-          email: e,
-          name: agent.name || e.split('@')[0],
-          role: 'agent',
-          canRefund: true,
-          canDispatch: true,
-          canViewRefunds: false,
-          canViewMoria: false,
-          canManageAccounts: false,
-          passwordHash: hash,
-          photoDataUrl: '',
-          dept: agent.dept || '',
-          createdAt: new Date().toISOString(),
-          localOnly: true,
-        };
-        store.users[e] = user;
-        saveStore(store);
-        setSession(user);
-        return {
-          ok: true,
-          user,
-          shared: false,
-          warning:
-            (up && up.message) ||
-            'Signed in on this device only. Admin must redeploy Apps Script for one password everywhere.',
-        };
-      }
-
-      if (remote.code === 'NO_ACCOUNT') {
-        return {
-          ok: false,
-          error:
-            'No shared account yet. First login uses default password Flotomations@2026 (if you are on the roster), or ask admin to Reset password in Admin.',
-        };
-      }
-      if (remote.code === 'GAS_OLD') {
-        return { ok: false, error: remote.message };
-      }
-      // fall through to local
-    }
-
-    // 3) Local-only fallback
+    // 3) Local device cache
     const store = loadStore();
-    const user = store.users[e];
-    if (!user) {
-      return {
-        ok: false,
-        error:
-          (remote && remote.message) ||
-          'No account found. Use default password Flotomations@2026 on first login, or ask admin.',
-      };
+    const local = store.users[e];
+    if (local && local.passwordHash === hash) {
+      return finish(local, {
+        shared: false,
+        source: 'local',
+        warning: 'Signed in from this device cache.',
+      });
     }
-    if (hash !== user.passwordHash) {
+
+    if ((remote && remote.code === 'BAD_PASSWORD') || (typeof anduBad !== 'undefined' && anduBad)) {
       return { ok: false, error: 'Incorrect password.' };
     }
-    user.lastLoginAt = new Date().toISOString();
-    store.users[e] = user;
-    saveStore(store);
-    setSession(user);
-    return { ok: true, user, shared: false };
+    if (local && local.passwordHash && local.passwordHash !== hash) {
+      return { ok: false, error: 'Incorrect password.' };
+    }
+
+    // 4) First-time seed provision if on roster
+    const agent = await findAgent(e);
+    const seedHash = await sha256(DEFAULT_SEED_PASSWORD);
+    if (agent && hash === seedHash) {
+      const created = await postAndurilAuth({
+        action: 'authUpsert',
+        email: e,
+        passwordHash: hash,
+        name: agent.name || e.split('@')[0],
+        role: 'agent',
+        plainPassword: DEFAULT_SEED_PASSWORD,
+        lastIssuedPassword: DEFAULT_SEED_PASSWORD,
+      }).catch(() => null);
+      if (created && created.ok && created.user) {
+        return finish(created.user, { shared: true, source: 'anduril', provisioned: true });
+      }
+      // local provision
+      const user = {
+        email: e,
+        name: agent.name || e.split('@')[0],
+        role: 'agent',
+        passwordHash: hash,
+        lastIssuedPassword: DEFAULT_SEED_PASSWORD,
+      };
+      return finish(user, { shared: false, provisioned: true });
+    }
+
+    return {
+      ok: false,
+      error: (remote && remote.message) || (typeof anduErr !== 'undefined' && anduErr && anduErr.message) || 'Sign-in failed. Check email/password or ask admin to reset.',
+    };
   }
+
 
   async function signUp({ email, password, name, photoDataUrl }) {
     await ensureBoot();
