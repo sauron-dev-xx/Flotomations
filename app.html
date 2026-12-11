@@ -1275,6 +1275,7 @@
         const enr = refundSheetIndex[String(r.orderId).replace(/\D/g, '').slice(-6)] || {};
         let st = statusLabel(r.status);
         if (enr.status) st = enr.status;
+        if (String(st).toLowerCase().includes('not marked')) st = 'Refunded but not marked';
         const rail = enr.rail || '';
         const pay = enr.paymentId || '';
         const app = enr.appId || '';
@@ -1288,8 +1289,10 @@
           <td>${inr(r.amount)}</td>
           <td>
             <span class="pill ${pillClass}">${esc(st)}</span>
-            ${rail ? `<div class="text-[10px] muted mt-0.5">${esc(rail)}</div>` : ''}
-            ${pay || app ? `<div class="text-[10px] font-mono muted">${pay ? esc(pay) : ''}${pay && app ? ' · ' : ''}${app ? ('app ' + esc(app)) : ''}</div>` : ''}
+            ${enr.flobridgeStatus ? `<div class="text-[10px] muted mt-0.5">FloBridge · ${esc(enr.flobridgeStatus)}</div>` : ''}
+            ${rail ? `<div class="text-[10px] muted">Gateway · ${esc(rail)}</div>` : ''}
+            ${pay ? `<div class="text-[10px] font-mono muted">pay · ${esc(pay)}</div>` : ''}
+            ${app ? `<div class="text-[10px] font-mono muted">app · ${esc(app)}</div>` : ''}
           </td>
           <td>${canMark ? `<button type="button" class="btn btn-ghost !py-1 !text-[11px]" data-refund-mark="${esc(r.orderId)}">${canMark && String(st).toLowerCase().includes('not marked') ? 'Refunded but not marked' : 'Mark refunded'}</button>` : '—'}</td>
         </tr>`;

@@ -1,14 +1,42 @@
 {
   "ok": true,
-  "generated_at": null,
+  "generated_at": "2026-12-11T12:40:27",
+  "rows": [
+    {
+      "orderId": "123456",
+      "status": "Order ID missing",
+      "flobridgeStatus": "",
+      "palantirStage": "",
+      "rail": "",
+      "paymentId": "",
+      "appId": "",
+      "amount": 0,
+      "note": "Order ID missing on FloBridge/Palantir"
+    },
+    {
+      "orderId": "952228",
+      "status": "Refunded but not marked",
+      "flobridgeStatus": "Pending",
+      "palantirStage": "Snapmint \u00b7 initiated",
+      "rail": "Snapmint",
+      "paymentId": "",
+      "appId": "104960160",
+      "amount": 29294.38,
+      "note": "Snapmint shows initiated (App ID 104960160). FloBridge is still Pending."
+    },
+    {
+      "orderId": "958075",
+      "status": "Not refunded",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Razorpay \u00b7 on FloBridge",
+      "rail": "Razorpay",
+      "paymentId": "",
+      "appId": "",
+      "amount": 10375.51,
+      "note": "FloBridge Verified"
+    }
+  ],
   "counts": {
-    "total": 0,
-    "refunded": 0,
-    "gateway_unmarked": 0,
-    "verified": 0,
-    "razorpay": 0,
-    "snapmint": 0
-  },
-  "rows": [],
-  "note": "Run Palantir Bulk → Update Google Sheet (or Flotomations Update sheet with Anduril running) to fill this snapshot."
+    "total": 3
+  }
 }
