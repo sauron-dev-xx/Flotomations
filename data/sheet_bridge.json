@@ -1,0 +1,8 @@
+{
+  "refund_sheet_id": "1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ",
+  "refund_sheet_url": "https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0",
+  "dispatch_sheet_id": "1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI",
+  "dispatch_sheet_url": "https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954",
+  "gas_web_app_url": "",
+  "note": "Paste the deployed Apps Script Web App /exec URL into gas_web_app_url (or set it in Admin → Sheet bridge). Until set, submits stay local-only."
+}

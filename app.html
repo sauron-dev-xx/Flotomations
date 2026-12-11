@@ -222,7 +222,7 @@
         </nav>
         <div class="pt-3 border-t border-slate-200/80 text-[11px] muted space-y-1">
           <p class="font-bold text-sky-200/90 uppercase tracking-wide">Connected sheets</p>
-          <p><a class="text-blue-600 font-semibold hover:underline" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit">Refund sheet</a></p>
+          <p><a class="text-blue-600 font-semibold hover:underline" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0">Refund sheet</a></p>
           <p><a class="text-blue-600 font-semibold hover:underline" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954">Dispatch sheet</a></p>
           <p id="lastSyncLabel" class="pt-1">Last local update: —</p>
         </div>
@@ -281,6 +281,11 @@
               <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Refund sheet</p>
               <h2 class="text-xl font-extrabold">Refund request form</h2>
               <p class="text-sm muted mt-1">Order must be <strong>Verified</strong> on FloBridge. Duplicate 6-digit Order IDs blocked. Email is your signed-in account.</p>
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <span id="sheetLinkPill" class="pill st-hold">Sheet: …</span>
+                <a class="text-xs font-bold text-blue-600 underline" target="_blank" rel="noopener"
+                   href="https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0">Open refund Google Sheet</a>
+              </div>
             </div>
             <form id="refundForm" class="grid sm:grid-cols-2 gap-3" novalidate>
               <div class="sm:col-span-2 shell !shadow-none !rounded-xl p-3 bg-sky-50/60 border border-sky-100 flex justify-between items-center">
@@ -531,6 +536,18 @@
           <div class="shell p-5 space-y-3">
             <h3 class="font-bold">New post</h3>
             <textarea id="loungeText" class="field min-h-[88px]" placeholder="What's happening on your team?"></textarea>
+            <div class="rounded-xl border border-violet-100 bg-violet-50/50 p-3 space-y-2">
+              <label class="flex items-center gap-2 text-xs font-bold text-violet-900">
+                <input type="checkbox" id="loungePollToggle" /> Include a poll
+              </label>
+              <div id="loungePollFields" class="hidden space-y-2">
+                <input id="loungePollQ" class="field !text-sm" placeholder="Poll question (optional — uses post text if empty)" />
+                <input id="loungePollOpt1" class="field !text-sm" placeholder="Option A" />
+                <input id="loungePollOpt2" class="field !text-sm" placeholder="Option B" />
+                <input id="loungePollOpt3" class="field !text-sm" placeholder="Option C (optional)" />
+                <input id="loungePollOpt4" class="field !text-sm" placeholder="Option D (optional)" />
+              </div>
+            </div>
             <div class="flex flex-wrap items-center gap-3">
               <input id="loungeImage" type="file" accept="image/*" class="text-xs" />
               <button type="button" id="loungePostBtn" class="btn btn-primary">Post</button>
@@ -624,8 +641,37 @@
   <script>
   (function () {
     const REFUND_SHEET = '1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ';
+    const REFUND_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0';
     const DISPATCH_SHEET = '1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI';
-    const GAS_URL = () => localStorage.getItem('floto_gas_url') || '';
+    let sheetBridge = { gas_web_app_url: '' };
+    const GAS_URL = () =>
+      localStorage.getItem('floto_gas_url') ||
+      sheetBridge.gas_web_app_url ||
+      '';
+    async function loadSheetBridge() {
+      try {
+        sheetBridge = await (await fetch('/data/sheet_bridge.json?t=' + Date.now())).json();
+      } catch (e) {
+        sheetBridge = sheetBridge || {};
+      }
+      updateSheetBridgeUI();
+      return sheetBridge;
+    }
+    function updateSheetBridgeUI() {
+      const url = GAS_URL();
+      const linked = !!url;
+      document.querySelectorAll('[data-sheet-status]').forEach((el) => {
+        el.textContent = linked ? 'Google Sheet linked' : 'Not linked to Google Sheet yet';
+        el.className = (el.dataset.baseClass || '') + ' ' + (linked ? 'text-emerald-600' : 'text-amber-700');
+      });
+      const input = document.getElementById('gasUrlInput');
+      if (input && !input.dataset.dirty) input.value = url || '';
+      const pill = document.getElementById('sheetLinkPill');
+      if (pill) {
+        pill.textContent = linked ? 'Sheet: live' : 'Sheet: local only';
+        pill.className = 'pill ' + (linked ? 'st-shipped' : 'st-hold');
+      }
+    }
     const LS_REFUND = 'floto_refund_records_v2';
     const LS_DISPATCH = 'floto_dispatch_records_v2';
     const LS_UPDATES = 'floto_updates_v2';
@@ -785,14 +831,20 @@
       try {
         const res = await fetch(url, {
           method: 'POST',
+          // text/plain avoids CORS preflight against Apps Script
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload),
+          redirect: 'follow',
         });
-        const data = await res.json().catch(() => ({}));
+        const text = await res.text();
+        let data = {};
+        try { data = JSON.parse(text); } catch (e) {
+          return { ok: false, message: 'Sheet bridge returned non-JSON. Is the Web App deployed as Anyone?' };
+        }
         if (data && data.ok === false) return { ok: false, message: data.message || 'Sheet error' };
         return { ok: true, ...data };
       } catch (e) {
-        return { ok: false, message: e.message || String(e) };
+        return { ok: false, message: (e.message || String(e)) + ' — check Apps Script deployment URL' };
       }
     }
 
@@ -1241,6 +1293,7 @@
         timestamp: nowStamp(),
         orderId,
         email: user.email,
+        agentName: user.name || '',
         amount,
         stage: 'Verified',
         status: 'Pending',
@@ -1259,11 +1312,15 @@
       document.getElementById('refundAgentLabel').textContent = user.name + ' · ' + user.email;
       if (sheet.localOnly) {
         alert.innerHTML =
-          'Accepted Order <strong>#' + esc(orderId) + '</strong> — stored <strong>only in this browser</strong> (not Google Sheet yet).';
+          'Accepted Order <strong>#' + esc(orderId) + '</strong> locally. ' +
+          '<strong>Google Sheet is not linked yet</strong> — Admin must deploy Apps Script and save the bridge URL. ' +
+          '<a class="underline" target="_blank" rel="noopener" href="' + REFUND_SHEET_URL + '">Open sheet</a>';
         alert.className = 'text-sm font-semibold mt-2 text-amber-700';
       } else {
         alert.innerHTML =
-          'Accepted Order <strong>#' + esc(orderId) + '</strong> — written to the refund Google Sheet.';
+          'Accepted Order <strong>#' + esc(orderId) + '</strong> — written to ' +
+          '<a class="underline" target="_blank" rel="noopener" href="' + REFUND_SHEET_URL + '">Refund Automation sheet</a>' +
+          (sheet.row ? (' (row ' + esc(sheet.row) + ')') : '') + '.';
         alert.className = 'text-sm font-semibold mt-2 text-emerald-600';
       }
       setCheckResult(checkEl, 'muted', '');
@@ -1417,36 +1474,54 @@
       const posts = await FlotoSocial.listPosts();
       const me = user.email;
       const feed = document.getElementById('loungeFeed');
+      const REACTIONS = FlotoSocial.REACTIONS || ['👍','❤️','😂','😮','😢','😡','🤮','🤯','👎','🔥'];
       if (!posts.length) {
-        feed.innerHTML = '<div class="shell p-6 text-sm muted text-center">No posts yet — be the first manager to share an update.</div>';
+        feed.innerHTML = '<div class="shell p-6 text-sm muted text-center">No posts yet — share an update or start a poll.</div>';
         return;
       }
       feed.innerHTML = posts.map(p => {
         const reactions = p.reactions || {};
-        const reacted = (reactions['👍'] || []).includes(me);
-        const count = (reactions['👍'] || []).length;
-        const loveCount = (reactions['❤️'] || []).length;
-        const loved = (reactions['❤️'] || []).includes(me);
         const comments = p.comments || [];
         const when = p.createdAt ? new Date(p.createdAt).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
         const av = p.authorPhoto
           ? `<img src="${p.authorPhoto}" class="w-full h-full object-cover" alt="" />`
           : `<span class="text-xs font-bold text-white">${esc(String(p.authorName||'?').slice(0,2).toUpperCase())}</span>`;
+        const reactBtns = REACTIONS.map(em => {
+          const arr = reactions[em] || [];
+          const on = arr.includes(me);
+          return `<button type="button" class="btn btn-ghost !py-1 !px-2 !text-sm ${on?'!bg-violet-100':''}" data-react="${esc(p.id)}" data-emoji="${em}" title="${em}">${em}${arr.length?(' '+arr.length):''}</button>`;
+        }).join('');
+        let pollHtml = '';
+        if (p.poll && p.poll.options) {
+          const totalVotes = p.poll.options.reduce((n, o) => n + (o.votes||[]).length, 0) || 0;
+          pollHtml = `<div class="rounded-xl border border-violet-100 bg-violet-50/40 p-3 space-y-2">
+            <p class="text-sm font-bold text-violet-950">${esc(p.poll.question || 'Poll')}</p>
+            ${p.poll.options.map((opt, idx) => {
+              const votes = opt.votes || [];
+              const pct = totalVotes ? Math.round(votes.length / totalVotes * 100) : 0;
+              const mine = votes.includes(me);
+              return `<button type="button" data-vote="${esc(p.id)}" data-opt="${idx}"
+                class="w-full text-left rounded-lg border ${mine?'border-violet-400 bg-white':'border-slate-200 bg-white/80'} px-3 py-2 text-sm">
+                <div class="flex justify-between gap-2 font-semibold"><span>${esc(opt.label)}</span><span class="text-xs muted">${votes.length} · ${pct}%</span></div>
+                <div class="mt-1 h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-violet-500" style="width:${pct}%"></div></div>
+              </button>`;
+            }).join('')}
+            <p class="text-[11px] muted">${totalVotes} vote${totalVotes===1?'':'s'}</p>
+          </div>`;
+        }
         return `<article class="shell p-4 space-y-3" data-post="${esc(p.id)}">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-full overflow-hidden bg-gradient-to-br from-violet-600 to-indigo-800 flex items-center justify-center shrink-0">${av}</div>
             <div class="min-w-0 flex-1">
               <p class="font-bold text-slate-900 truncate">${esc(p.authorName)}</p>
-              <p class="text-[11px] muted">${esc(when)}${p.teamId ? ' · ' + esc(p.teamId) : ''}</p>
+              <p class="text-[11px] muted">${esc(when)}</p>
             </div>
             ${(p.authorEmail===me || user.role==='admin') ? `<button type="button" class="text-xs font-semibold text-rose-600" data-del-post="${esc(p.id)}">Delete</button>` : ''}
           </div>
           ${p.text ? `<p class="text-sm text-slate-800 whitespace-pre-wrap">${esc(p.text)}</p>` : ''}
           ${p.imageDataUrl ? `<img src="${p.imageDataUrl}" alt="" class="rounded-xl max-h-80 object-cover border border-slate-200" />` : ''}
-          <div class="flex flex-wrap gap-2">
-            <button type="button" class="btn btn-ghost !py-1 !text-xs" data-react="${esc(p.id)}" data-emoji="👍">${reacted?'Unlike':'Like'} · ${count}</button>
-            <button type="button" class="btn btn-ghost !py-1 !text-xs" data-react="${esc(p.id)}" data-emoji="❤️">${loved?'💔':'❤️'} · ${loveCount}</button>
-          </div>
+          ${pollHtml}
+          <div class="flex flex-wrap gap-1">${reactBtns}</div>
           <div class="space-y-2 border-t border-slate-100 pt-2">
             ${comments.map(c => `<div class="text-xs"><span class="font-bold">${esc(c.name||c.email)}</span> <span class="text-slate-700">${esc(c.text)}</span></div>`).join('') || '<p class="text-[11px] muted">No comments yet</p>'}
             <div class="flex gap-2">
@@ -1603,6 +1678,10 @@
       const postBtn = document.getElementById('loungePostBtn');
       if (postBtn && !postBtn.dataset.bound) {
         postBtn.dataset.bound = '1';
+        const pollToggle = document.getElementById('loungePollToggle');
+        pollToggle?.addEventListener('change', () => {
+          document.getElementById('loungePollFields')?.classList.toggle('hidden', !pollToggle.checked);
+        });
         postBtn.addEventListener('click', async () => {
           const msg = document.getElementById('loungeMsg');
           let imageDataUrl = '';
@@ -1612,6 +1691,13 @@
           } catch (err) {
             msg.textContent = err.message; msg.className = 'text-xs font-semibold text-rose-600'; return;
           }
+          let poll = null;
+          if (document.getElementById('loungePollToggle')?.checked) {
+            poll = {
+              question: document.getElementById('loungePollQ').value,
+              options: [1,2,3,4].map(i => document.getElementById('loungePollOpt'+i)?.value || '').filter(Boolean),
+            };
+          }
           const res = await FlotoSocial.createPost({
             authorEmail: user.email,
             authorName: user.name,
@@ -1619,6 +1705,7 @@
             text: document.getElementById('loungeText').value,
             imageDataUrl,
             teamId: user.teamId || '',
+            poll,
           });
           msg.textContent = res.ok ? 'Posted' : (res.error || 'Failed');
           msg.className = 'text-xs font-semibold ' + (res.ok ? 'text-emerald-600' : 'text-rose-600');
@@ -1632,6 +1719,12 @@
           const react = e.target.closest('[data-react]');
           if (react) {
             await FlotoSocial.toggleReaction(react.getAttribute('data-react'), user.email, react.getAttribute('data-emoji'));
+            renderLounge();
+            return;
+          }
+          const vote = e.target.closest('[data-vote]');
+          if (vote) {
+            await FlotoSocial.votePoll(vote.getAttribute('data-vote'), user.email, vote.getAttribute('data-opt'));
             renderLounge();
             return;
           }
@@ -1708,6 +1801,42 @@
       if (isAdmin) document.getElementById('adminTop')?.classList.remove('hidden');
       // load teams for admin mapping
       loadTeams().catch(()=>{});
+      loadSheetBridge().catch(()=>{});
+      const gasSave = document.getElementById('gasSaveBtn');
+      if (gasSave && !gasSave.dataset.bound) {
+        gasSave.dataset.bound = '1';
+        const gasInput = document.getElementById('gasUrlInput');
+        gasInput?.addEventListener('input', () => { gasInput.dataset.dirty = '1'; });
+        gasSave.addEventListener('click', () => {
+          const v = (document.getElementById('gasUrlInput').value || '').trim();
+          if (v && !/^https:\/\/script\.google\.com\//i.test(v)) {
+            document.getElementById('gasBridgeMsg').textContent = 'URL should be a script.google.com /exec link';
+            document.getElementById('gasBridgeMsg').className = 'text-xs font-semibold text-rose-600';
+            return;
+          }
+          if (v) localStorage.setItem('floto_gas_url', v);
+          else localStorage.removeItem('floto_gas_url');
+          document.getElementById('gasUrlInput').dataset.dirty = '';
+          updateSheetBridgeUI();
+          document.getElementById('gasBridgeMsg').textContent = v ? 'Saved on this browser' : 'Cleared';
+          document.getElementById('gasBridgeMsg').className = 'text-xs font-semibold text-emerald-600';
+        });
+        document.getElementById('gasTestBtn')?.addEventListener('click', async () => {
+          const msg = document.getElementById('gasBridgeMsg');
+          const url = GAS_URL();
+          if (!url) { msg.textContent = 'No URL saved'; msg.className = 'text-xs font-semibold text-rose-600'; return; }
+          msg.textContent = 'Testing…';
+          try {
+            const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+            const data = await res.json();
+            msg.textContent = data.ok ? 'Connected ✓ ' + (data.service || '') : ('Failed: ' + (data.message || res.status));
+            msg.className = 'text-xs font-semibold ' + (data.ok ? 'text-emerald-600' : 'text-rose-600');
+          } catch (e) {
+            msg.textContent = 'Test failed: ' + (e.message || e);
+            msg.className = 'text-xs font-semibold text-rose-600';
+          }
+        });
+      }
       document.querySelectorAll('[data-go]').forEach(a => {
         a.addEventListener('click', (ev) => {
           ev.preventDefault();
