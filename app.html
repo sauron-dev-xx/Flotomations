@@ -1150,6 +1150,28 @@
       if (st) st.textContent = 'Latest activity';
     }
 
+    
+    function enrichForOrder(orderId) {
+      const id = String(orderId || '').replace(/\D/g, '').slice(-6);
+      return (typeof refundSheetIndex !== 'undefined' && refundSheetIndex[id]) ? refundSheetIndex[id] : {};
+    }
+    function moneyStatusLabel(raw, enr) {
+      let st = (enr && enr.status) || statusLabel(raw) || 'Pending';
+      const low = String(st).toLowerCase();
+      if (low.includes('not marked')) return 'Refunded but not marked';
+      if (low === 'refunded' || low.startsWith('refunded')) return 'Refunded';
+      if (low.includes('missing')) return 'Order ID missing';
+      if (low.includes('not refunded')) return 'Not refunded';
+      return st;
+    }
+    function moneyStatusPill(st) {
+      const low = String(st || '').toLowerCase();
+      if (low.includes('not marked')) return 'st-hold';
+      if (low === 'refunded' || (low.includes('refunded') && !low.includes('not'))) return 'st-refunded';
+      if (low.includes('missing')) return 'st-blank';
+      return 'st-refund-pending';
+    }
+
     function renderOverview() {
       const myEmail = (user && user.email || '').toLowerCase();
       const myRefunds = refunds.filter(r => String(r.email || '').toLowerCase() === myEmail);
@@ -1157,11 +1179,21 @@
       const rf = document.getElementById('overviewRefunds');
       if (rf) {
         rf.innerHTML = myRefunds.length ? myRefunds.slice(0, 10).map(r => {
-          const st = statusLabel(r.status);
+          const enr = enrichForOrder(r.orderId);
+          const st = moneyStatusLabel(r.status, enr);
+          const rail = enr.rail || '';
+          const pay = enr.paymentId || '';
+          const app = enr.appId || '';
           return `<div class="req-row">
             <div class="font-mono font-bold">#${esc(r.orderId)}</div>
-            <div><span class="pill ${st==='Refunded'?'st-refunded':'st-refund-pending'}">${esc(st)}</span></div>
-            <div class="font-semibold">${inr(r.amount)}</div>
+            <div>
+              <span class="pill ${moneyStatusPill(st)}">${esc(st)}</span>
+              ${enr.flobridgeStatus ? `<div class="text-[10px] muted mt-0.5">FB · ${esc(enr.flobridgeStatus)}</div>` : ''}
+              ${rail ? `<div class="text-[10px] muted">${esc(rail)}</div>` : ''}
+              ${pay ? `<div class="text-[10px] font-mono muted">${esc(pay)}</div>` : ''}
+              ${app ? `<div class="text-[10px] font-mono muted">app ${esc(app)}</div>` : ''}
+            </div>
+            <div class="font-semibold">${inr(enr.amount || r.amount)}</div>
             <div class="text-xs muted">${esc((r.timestamp||'').slice(0,16))}</div>
           </div>`;
         }).join('') : `<div class="px-4 py-8 text-sm muted text-center">No refund requests from you yet.</div>`;
@@ -1262,6 +1294,7 @@
         });
         refundSheetIndex = idx;
         renderRefunds();
+        try { renderOverview(); } catch (e) {}
       } catch (e) {}
     }
 

@@ -1,17 +1,17 @@
 {
   "ok": true,
-  "generated_at": "2026-12-11T12:40:27",
+  "generated_at": "2026-12-11T13:21:36",
   "rows": [
     {
-      "orderId": "123456",
-      "status": "Order ID missing",
-      "flobridgeStatus": "",
-      "palantirStage": "",
-      "rail": "",
-      "paymentId": "",
+      "orderId": "958075",
+      "status": "Refunded but not marked",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Razorpay \u00b7 processed",
+      "rail": "Razorpay",
+      "paymentId": "pay_U25tq6TdR1Jn4L",
       "appId": "",
-      "amount": 0,
-      "note": "Order ID missing on FloBridge/Palantir"
+      "amount": 10375.51,
+      "note": "Razorpay shows processed \u20b910375.51 on pay_U25tq6TdR1Jn4L. FloBridge is still Verified."
     },
     {
       "orderId": "952228",
@@ -25,15 +25,15 @@
       "note": "Snapmint shows initiated (App ID 104960160). FloBridge is still Pending."
     },
     {
-      "orderId": "958075",
-      "status": "Not refunded",
-      "flobridgeStatus": "Verified",
-      "palantirStage": "Razorpay \u00b7 on FloBridge",
-      "rail": "Razorpay",
+      "orderId": "123456",
+      "status": "Order ID missing",
+      "flobridgeStatus": "",
+      "palantirStage": "",
+      "rail": "",
       "paymentId": "",
       "appId": "",
-      "amount": 10375.51,
-      "note": "FloBridge Verified"
+      "amount": 0,
+      "note": "Order ID missing on FloBridge/Palantir"
     }
   ],
   "counts": {
