@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Flotomations // Console</title>
+  <title>Mithril // Console</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -679,25 +679,218 @@
       background: #111;
     }
 
+  
+    /* ===== Mithril theme ===== */
+    .mithril-mark { color: #e8c547; display: inline-flex; filter: drop-shadow(0 0 10px rgba(232,197,71,.35)); }
+    .mithril-brand { letter-spacing: .02em; }
+    body.ui-mithril {
+      --m-bg: #05070c;
+      --m-gold: #e8c547;
+      --m-gold-soft: rgba(232,197,71,.45);
+      --m-glass: rgba(18, 24, 38, .42);
+      --m-line: rgba(255,255,255,.1);
+      color: #e8eefc;
+      background:
+        radial-gradient(ellipse 70% 50% at 20% 0%, rgba(30,58,120,.35), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 90% 10%, rgba(232,197,71,.08), transparent 50%),
+        linear-gradient(180deg, #070b14 0%, #05070c 40%, #03040a 100%) !important;
+    }
+    body.ui-mithril .shell,
+    body.ui-mithril .seg-panel,
+    body.ui-mithril .card {
+      background: rgba(12,16,28,.55) !important;
+      border: 1px solid var(--m-line) !important;
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      box-shadow: 0 20px 50px -28px rgba(0,0,0,.65);
+      color: #e8eefc;
+    }
+    body.ui-mithril header.shell {
+      background: rgba(8,10,18,.72) !important;
+      border-color: rgba(232,197,71,.15) !important;
+    }
+    body.ui-mithril .muted, body.ui-mithril .text-slate-500, body.ui-mithril .text-slate-600 {
+      color: #94a3b8 !important;
+    }
+    body.ui-mithril .field, body.ui-mithril input, body.ui-mithril select, body.ui-mithril textarea {
+      background: rgba(255,255,255,.04) !important;
+      border: 1px solid rgba(255,255,255,.12) !important;
+      color: #f1f5f9 !important;
+    }
+    body.ui-mithril .btn-primary {
+      background: linear-gradient(135deg, #c9a227, #e8c547) !important;
+      color: #1a1405 !important;
+      border: none !important;
+    }
+    body.ui-mithril .btn-ghost {
+      background: rgba(255,255,255,.04) !important;
+      border: 1px solid rgba(255,255,255,.12) !important;
+      color: #e2e8f0 !important;
+    }
+
+    /* Sidebar frosted + auto-hide */
+    body.ui-mithril .sidebar-panel {
+      background: rgba(10, 14, 24, .38) !important;
+      border: 1px solid rgba(255,255,255,.1) !important;
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 24px 60px -30px rgba(0,0,0,.7);
+      transition: opacity .55s ease, transform .55s ease, filter .55s ease;
+    }
+    body.ui-mithril.sidebar-dim .sidebar-panel {
+      opacity: .22;
+      filter: saturate(.4) brightness(.75);
+      transform: translateX(-6px);
+    }
+    body.ui-mithril.sidebar-dim .sidebar-panel:hover,
+    body.ui-mithril.sidebar-dim .sidebar-panel:focus-within {
+      opacity: 1;
+      filter: none;
+      transform: none;
+    }
+    body.ui-mithril .sidebar-panel .nav-btn {
+      background: rgba(255,255,255,.04) !important;
+      border: 1px solid rgba(255,255,255,.08) !important;
+      color: rgba(226,232,240,.72) !important;
+      backdrop-filter: blur(10px);
+      transition: color .25s, border-color .25s, box-shadow .35s, background .25s;
+    }
+    body.ui-mithril .sidebar-panel .nav-btn:hover {
+      color: #fff !important;
+      border-color: rgba(232,197,71,.25) !important;
+      background: rgba(255,255,255,.07) !important;
+    }
+    body.ui-mithril .sidebar-panel .nav-btn.active {
+      color: #fff8dc !important;
+      background: rgba(232,197,71,.1) !important;
+      border-color: rgba(232,197,71,.45) !important;
+      box-shadow:
+        0 0 18px -2px rgba(232,197,71,.45),
+        0 0 40px -8px rgba(232,197,71,.28),
+        inset 0 0 12px rgba(232,197,71,.08);
+      animation: goldBurn 2.8s ease-in-out infinite;
+    }
+    @keyframes goldBurn {
+      0%, 100% { box-shadow: 0 0 14px -2px rgba(232,197,71,.35), 0 0 28px -10px rgba(232,197,71,.2), inset 0 0 10px rgba(232,197,71,.05); }
+      40% { box-shadow: 0 0 22px 0 rgba(232,197,71,.55), 0 0 48px -6px rgba(232,197,71,.38), inset 0 0 16px rgba(232,197,71,.12); }
+      70% { box-shadow: 0 0 12px -4px rgba(232,197,71,.28), 0 0 24px -12px rgba(232,197,71,.18), inset 0 0 8px rgba(232,197,71,.06); }
+    }
+    body.ui-mithril .sidebar-panel p,
+    body.ui-mithril #agentEmail,
+    body.ui-mithril .sidebar-panel .muted {
+      color: rgba(203,213,225,.75) !important;
+    }
+
+    /* Segment cubes */
+    .mithril-cubes {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+      gap: .85rem;
+      perspective: 900px;
+      margin: .5rem 0 1.25rem;
+    }
+    .mithril-cube {
+      aspect-ratio: 1;
+      border-radius: 1.15rem;
+      border: 1px solid rgba(120,160,255,.22);
+      background:
+        linear-gradient(145deg, rgba(40,80,180,.35), rgba(8,16,40,.55));
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.18),
+        0 0 24px -6px rgba(56,120,255,.45),
+        0 18px 40px -24px rgba(0,0,0,.8);
+      backdrop-filter: blur(12px);
+      color: #dbe7ff;
+      padding: .9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      animation: cubeFloat 5.5s ease-in-out infinite;
+      transition: transform .35s ease, box-shadow .35s ease, border-color .25s;
+      text-align: left;
+      font: inherit;
+    }
+    .mithril-cube:nth-child(2n) { animation-delay: -.9s; }
+    .mithril-cube:nth-child(3n) { animation-delay: -1.8s; }
+    .mithril-cube:nth-child(4n) { animation-delay: -2.7s; }
+    .mithril-cube:hover {
+      transform: translateY(-6px) rotateX(4deg) scale(1.03);
+      border-color: rgba(232,197,71,.5);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.25),
+        0 0 32px -4px rgba(232,197,71,.4),
+        0 24px 48px -20px rgba(0,0,0,.75);
+    }
+    .mithril-cube .cube-label {
+      font-size: .72rem; font-weight: 800; letter-spacing: .06em;
+      text-transform: uppercase; color: #e8c547;
+    }
+    .mithril-cube .cube-title {
+      font-size: .95rem; font-weight: 700; line-height: 1.25; color: #f8fafc;
+    }
+    .mithril-cube .cube-meta {
+      font-size: .65rem; color: rgba(186,200,230,.7);
+    }
+    @keyframes cubeFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Page transition grid */
+    #mithrilTransit {
+      position: fixed; inset: 0; z-index: 90;
+      pointer-events: none; opacity: 0;
+      background:
+        radial-gradient(ellipse at center, transparent 20%, #000 85%),
+        linear-gradient(180deg, #000 0%, #050a18 100%);
+      transition: opacity .35s ease;
+    }
+    #mithrilTransit.on { opacity: 1; pointer-events: auto; }
+    #mithrilTransit .grid-floor {
+      position: absolute; left: -20%; right: -20%; bottom: -10%; height: 75%;
+      background-image:
+        linear-gradient(rgba(100,140,255,.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(100,140,255,.22) 1px, transparent 1px);
+      background-size: 48px 48px;
+      transform: perspective(500px) rotateX(62deg);
+      transform-origin: center top;
+      animation: gridRush .85s ease-out;
+      mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 85%);
+    }
+    @keyframes gridRush {
+      from { transform: perspective(500px) rotateX(62deg) translateY(40px) scale(1.15); opacity: 0; }
+      to { transform: perspective(500px) rotateX(62deg) translateY(0) scale(1); opacity: 1; }
+    }
+
+    body.ui-brutal .mithril-cubes { display: none; }
+
   </style>
 </head>
-<body class="page-theme-overview min-h-screen">
+<body class="page-theme-overview min-h-screen ui-mithril">
+  <div id="mithrilTransit" aria-hidden="true"><div class="grid-floor"></div></div>
   <div id="appSnow" class="app-snow" aria-hidden="true"></div>
 
   <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-4 min-h-screen flex flex-col">
     <!-- Top bar -->
     <header class="shell px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 font-extrabold text-lg">
-        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center text-sm">F</span>
-        <span><span class="text-blue-600">FLO</span><span class="brand-tomations">tomations</span></span>
+      <div class="flex items-center gap-2.5 font-extrabold text-lg mithril-brand">
+        <span class="mithril-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
+            <circle cx="32" cy="32" r="3.5" fill="currentColor"/>
+            <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M32 10v10M32 44v10M10 32h10M44 32h10"/>
+              <path d="M16 16l7 7M41 41l7 7M48 16l-7 7M16 48l7-7"/>
+            </g>
+          </svg>
+        </span>
+        <span class="tracking-tight">Mithril</span>
       </div>
       <div class="flex items-center gap-2">
         <span id="headerEmail" class="hidden sm:inline text-xs font-semibold px-3 py-1.5 rounded-full bg-sky-50 border border-sky-100 text-slate-600"></span>
         <a id="adminTop" href="/admin" class="hidden text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-slate-200">Admin</a>
         <div class="theme-switch" id="themeSwitch" title="UI mode">
-          <button type="button" data-theme="default" class="on">Default</button>
+          <button type="button" data-theme="mithril" class="on">Mithril</button>
           <button type="button" data-theme="brutal">Brutal</button>
-          <button type="button" data-theme="minimal">Minimal</button>
         </div>
         <button type="button" id="changePwBtn" class="btn btn-ghost !py-2 !px-3 text-xs">Change password</button>
         <button id="signOutBtn" class="btn btn-ghost !py-1.5 !text-xs">Sign out</button>
@@ -1888,7 +2081,7 @@
           }
         } catch (e4) {}
         renderRefunds();
-        try { renderOverview(); } catch (e) {}
+        try { renderOverview(); try { renderMithrilCubes(); } catch(e) {} } catch (e) {}
       } catch (e) { console.warn('enrich load', e); }
     }
 
@@ -2159,7 +2352,7 @@ function renderRefunds() {
     }
 
     function renderAll() {
-      renderOverview();
+      renderOverview(); try { renderMithrilCubes(); } catch(e) {}
       renderRefunds();
       renderDispatch();
     }
@@ -2171,6 +2364,7 @@ function renderRefunds() {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       el.classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+      try { if (name === 'overview') renderMithrilCubes(); } catch (e) {}
       // per-page background theme
       const themes = ['overview','refunds','dispatch','refundPipeline','moria','lounge','people','admin'];
       themes.forEach(t => document.body.classList.remove('page-theme-' + t));
@@ -2182,7 +2376,7 @@ function renderRefunds() {
         if (name === 'people') renderPeople();
         if (name === 'admin') renderAdmin();
         if (name === 'dispatch') { renderDispatchChart(); loadMoria().catch(()=>{}); }
-        if (name === 'overview') renderOverview();
+        if (name === 'overview') renderOverview(); try { renderMithrilCubes(); } catch(e) {}
       } catch (err) {
         console.error('view render failed', name, err);
       }
@@ -2899,7 +3093,7 @@ function renderRefunds() {
             const email = resetBtn.getAttribute('data-reset-pw');
             const pw = prompt(
               'New temporary password for ' + email + '\n(min 8 chars). Share it with them securely.',
-              'Flotomations@2026'
+              'Mithril@2026'
             );
             if (pw == null) return;
             const res = await FlotoAuth.adminResetPassword(email, pw);
@@ -3338,18 +3532,21 @@ function renderRefunds() {
     }
 
     function applyUiTheme(mode) {
-      const m = (mode === 'brutal' || mode === 'minimal') ? mode : 'default';
-      document.body.classList.remove('ui-brutal', 'ui-minimal');
+      let m = String(mode || 'mithril').toLowerCase();
+      if (m === 'default' || m === 'minimal') m = 'mithril';
+      if (m !== 'brutal' && m !== 'mithril') m = 'mithril';
+      document.body.classList.remove('ui-brutal', 'ui-minimal', 'ui-mithril');
       if (m === 'brutal') document.body.classList.add('ui-brutal');
-      if (m === 'minimal') document.body.classList.add('ui-minimal');
+      else document.body.classList.add('ui-mithril');
       try { localStorage.setItem('floto_ui_theme', m); } catch (e) {}
       document.querySelectorAll('#themeSwitch [data-theme]').forEach(btn => {
         btn.classList.toggle('on', btn.getAttribute('data-theme') === m);
       });
+      try { renderMithrilCubes(); } catch (e) {}
     }
     (function initTheme() {
-      let m = 'default';
-      try { m = localStorage.getItem('floto_ui_theme') || 'default'; } catch (e) {}
+      let m = 'mithril';
+      try { m = localStorage.getItem('floto_ui_theme') || 'mithril'; } catch (e) {}
       applyUiTheme(m);
       document.getElementById('themeSwitch')?.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-theme]');
@@ -3357,6 +3554,81 @@ function renderRefunds() {
         applyUiTheme(btn.getAttribute('data-theme'));
       });
     })();
+
+    /* Mithril: page transition grid */
+    function mithrilTransit(then) {
+      const el = document.getElementById('mithrilTransit');
+      if (!el || !document.body.classList.contains('ui-mithril')) {
+        if (typeof then === 'function') then();
+        return;
+      }
+      el.classList.add('on');
+      setTimeout(() => {
+        if (typeof then === 'function') then();
+        setTimeout(() => el.classList.remove('on'), 280);
+      }, 320);
+    }
+
+    /* Sidebar auto-dim after idle */
+    (function mithrilSidebarIdle() {
+      let t = null;
+      const arm = () => {
+        document.body.classList.remove('sidebar-dim');
+        clearTimeout(t);
+        t = setTimeout(() => {
+          if (document.body.classList.contains('ui-mithril')) {
+            document.body.classList.add('sidebar-dim');
+          }
+        }, 4500);
+      };
+      ['mousemove','keydown','pointerdown','touchstart'].forEach(ev => {
+        document.addEventListener(ev, arm, { passive: true });
+      });
+      document.querySelector('.sidebar-panel')?.addEventListener('mouseenter', () => {
+        document.body.classList.remove('sidebar-dim');
+        clearTimeout(t);
+      });
+      arm();
+    })();
+
+    function renderMithrilCubes() {
+      const host = document.getElementById('mithrilCubes');
+      if (!host) return;
+      if (!document.body.classList.contains('ui-mithril')) {
+        host.innerHTML = '';
+        host.style.display = 'none';
+        return;
+      }
+      host.style.display = '';
+      const pills = {
+        refunds: document.getElementById('pillRefund')?.textContent || '',
+        dispatch: document.getElementById('pillDispatch')?.textContent || '',
+      };
+      const items = [];
+      document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
+        if (btn.classList.contains('hidden')) return;
+        const view = btn.getAttribute('data-view');
+        if (!view || view === 'overview') return;
+        const label = (btn.childNodes[0]?.textContent || btn.textContent || view).trim().replace(/\s+/g,' ');
+        items.push({ view, label, meta: pills[view] || '' });
+      });
+      if (!items.length) {
+        host.innerHTML = '';
+        return;
+      }
+      host.innerHTML = items.map((it, idx) => `
+        <button type="button" class="mithril-cube" data-cube-view="${it.view}" style="animation-delay:-${(idx%5)*0.7}s">
+          <span class="cube-label">Segment</span>
+          <span class="cube-title">${it.label}</span>
+          <span class="cube-meta">${it.meta ? (it.meta + ' open') : 'Enter workspace'}</span>
+        </button>`).join('');
+      host.querySelectorAll('[data-cube-view]').forEach(b => {
+        b.addEventListener('click', () => {
+          const v = b.getAttribute('data-cube-view');
+          mithrilTransit(() => showView(v));
+        });
+      });
+    }
 
     boot();
   })();
