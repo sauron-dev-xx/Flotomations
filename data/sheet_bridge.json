@@ -4,5 +4,5 @@
   "dispatch_sheet_id": "1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI",
   "dispatch_sheet_url": "https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954",
   "gas_web_app_url": "",
-  "note": "Paste the deployed Apps Script Web App /exec URL into gas_web_app_url (or set it in Admin → Sheet bridge). Until set, submits stay local-only."
+  "note": "One Apps Script Web App URL links BOTH refund and dispatch sheets. Local forms keep working if URL is empty."
 }

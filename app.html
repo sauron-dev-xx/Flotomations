@@ -90,6 +90,17 @@
         linear-gradient(165deg, #111827, #1e1b4b 48%, #0b1020);
     }
     .app-frame { position: relative; z-index: 1; }
+    .rx-btn {
+      display: inline-flex; align-items: center; gap: .25rem;
+      border: 1px solid #e9d5ff; background: #faf5ff;
+      border-radius: 999px; padding: .2rem .45rem .2rem .25rem;
+      cursor: pointer; transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .rx-btn:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 6px 14px -8px rgba(91,33,182,.45); }
+    .rx-btn.on { background: #ede9fe; border-color: #a78bfa; box-shadow: inset 0 0 0 1px rgba(139,92,246,.35); }
+    .rx-btn svg { display:block; width: 26px; height: 26px; }
+    .rx-count { font-size: 11px; font-weight: 800; color: #5b21b6; min-width: .75rem; }
+
 
     .brand-tomations {
       display: inline-block;
@@ -282,9 +293,11 @@
               <h2 class="text-xl font-extrabold">Refund request form</h2>
               <p class="text-sm muted mt-1">Order must be <strong>Verified</strong> on FloBridge. Duplicate 6-digit Order IDs blocked. Email is your signed-in account.</p>
               <div class="mt-2 flex flex-wrap items-center gap-2">
-                <span id="sheetLinkPill" class="pill st-hold">Sheet: …</span>
+                <span id="sheetLinkPill" class="pill st-hold">Sheets: …</span>
                 <a class="text-xs font-bold text-blue-600 underline" target="_blank" rel="noopener"
-                   href="https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0">Open refund Google Sheet</a>
+                   href="https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0">Refund sheet</a>
+                <a class="text-xs font-bold text-cyan-700 underline" target="_blank" rel="noopener"
+                   href="https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954">Dispatch sheet</a>
               </div>
             </div>
             <form id="refundForm" class="grid sm:grid-cols-2 gap-3" novalidate>
@@ -363,7 +376,12 @@
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-cyan-700">Dispatch escalation sheet · gid 401818954</p>
               <h2 class="text-xl font-extrabold">Dispatch escalation form</h2>
-              <p class="text-sm muted mt-1">Agents only submit <strong>Sale Order Item Code</strong>. Status is maintained on the sheet — not chosen on the form. Submits go to Google only after <code class="text-[11px]">floto_gas_url</code> is set; otherwise they stay in this browser and never hit the Form.</p>
+              <p class="text-sm muted mt-1">Agents only submit <strong>Sale Order Item Code</strong>. Status stays on the sheet — not chosen here. Same Google bridge as refunds (Admin → Sheet bridge).</p>
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <span id="sheetLinkPillDispatch" class="pill st-hold">Sheets: …</span>
+                <a class="text-xs font-bold text-cyan-700 underline" target="_blank" rel="noopener"
+                   href="https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954">Open dispatch Google Sheet</a>
+              </div>
             </div>
             <form id="dispatchForm" class="grid sm:grid-cols-2 gap-3" novalidate>
               <div class="sm:col-span-2 shell !shadow-none !rounded-xl p-3 bg-cyan-50/50 border border-cyan-100 flex justify-between items-center">
@@ -661,16 +679,17 @@
       const url = GAS_URL();
       const linked = !!url;
       document.querySelectorAll('[data-sheet-status]').forEach((el) => {
-        el.textContent = linked ? 'Google Sheet linked' : 'Not linked to Google Sheet yet';
+        el.textContent = linked ? 'Refund + Dispatch sheets linked' : 'Not linked to Google Sheets yet';
         el.className = (el.dataset.baseClass || '') + ' ' + (linked ? 'text-emerald-600' : 'text-amber-700');
       });
       const input = document.getElementById('gasUrlInput');
       if (input && !input.dataset.dirty) input.value = url || '';
-      const pill = document.getElementById('sheetLinkPill');
-      if (pill) {
-        pill.textContent = linked ? 'Sheet: live' : 'Sheet: local only';
+      ['sheetLinkPill', 'sheetLinkPillDispatch'].forEach((id) => {
+        const pill = document.getElementById(id);
+        if (!pill) return;
+        pill.textContent = linked ? 'Sheets: live (refund + dispatch)' : 'Sheets: local only';
         pill.className = 'pill ' + (linked ? 'st-shipped' : 'st-hold');
-      }
+      });
     }
     const LS_REFUND = 'floto_refund_records_v2';
     const LS_DISPATCH = 'floto_dispatch_records_v2';
@@ -1364,11 +1383,13 @@
       document.getElementById('dispatchItemCode').value = '';
       if (sheet.localOnly) {
         alert.innerHTML =
-          'Accepted <strong>' + esc(itemCode) + '</strong> — stored <strong>only in this browser</strong> (not Google Sheet yet). Status: No update.';
+          'Accepted <strong>' + esc(itemCode) + '</strong> locally. ' +
+          'Dispatch Google Sheet not linked yet — set the shared bridge URL under Admin (same URL as refunds).';
         alert.className = 'text-sm font-semibold mt-2 text-amber-700';
       } else {
         alert.innerHTML =
-          'Accepted <strong>' + esc(itemCode) + '</strong> — written to the dispatch Google Sheet. Status starts as No update.';
+          'Accepted <strong>' + esc(itemCode) + '</strong> — written to the ' +
+          '<a class="underline" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954">dispatch Google Sheet</a>. Status starts as No update.';
         alert.className = 'text-sm font-semibold mt-2 text-emerald-600';
       }
       setCheckResult(checkEl, 'muted', '');
@@ -1474,7 +1495,8 @@
       const posts = await FlotoSocial.listPosts();
       const me = user.email;
       const feed = document.getElementById('loungeFeed');
-      const REACTIONS = FlotoSocial.REACTIONS || ['👍','❤️','😂','😮','😢','😡','🤮','🤯','👎','🔥'];
+      const REACTIONS = FlotoSocial.REACTIONS || [];
+      const reactionSvg = FlotoSocial.reactionSvg || (() => '');
       if (!posts.length) {
         feed.innerHTML = '<div class="shell p-6 text-sm muted text-center">No posts yet — share an update or start a poll.</div>';
         return;
@@ -1486,10 +1508,12 @@
         const av = p.authorPhoto
           ? `<img src="${p.authorPhoto}" class="w-full h-full object-cover" alt="" />`
           : `<span class="text-xs font-bold text-white">${esc(String(p.authorName||'?').slice(0,2).toUpperCase())}</span>`;
-        const reactBtns = REACTIONS.map(em => {
-          const arr = reactions[em] || [];
+        const reactBtns = REACTIONS.map(rx => {
+          const id = rx.id || rx;
+          const label = rx.label || id;
+          const arr = reactions[id] || [];
           const on = arr.includes(me);
-          return `<button type="button" class="btn btn-ghost !py-1 !px-2 !text-sm ${on?'!bg-violet-100':''}" data-react="${esc(p.id)}" data-emoji="${em}" title="${em}">${em}${arr.length?(' '+arr.length):''}</button>`;
+          return `<button type="button" class="rx-btn ${on?'on':''}" data-react="${esc(p.id)}" data-emoji="${esc(id)}" title="${esc(label)}">${reactionSvg(id)}<span class="rx-count">${arr.length || ''}</span></button>`;
         }).join('');
         let pollHtml = '';
         if (p.poll && p.poll.options) {
