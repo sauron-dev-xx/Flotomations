@@ -25,6 +25,11 @@
     .tone-purple { box-shadow: inset 0 0 0 1px rgba(192,132,252,.28); }
     .tone-orange { box-shadow: inset 0 0 0 1px rgba(251,146,60,.28); }
     .tone-blue { box-shadow: inset 0 0 0 1px rgba(56,189,248,.28); }
+    .sheet-progress { display:none; flex:1 1 100%; }
+    .sheet-progress.on { display:block; }
+    .sheet-progress-track { height:7px; border-radius:999px; overflow:hidden; background:rgba(255,255,255,.08); }
+    .sheet-progress-fill { height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg,#34d399,#60a5fa); transition:width .35s ease; }
+    .sheet-progress-meta { display:flex; justify-content:space-between; margin-top:4px; font-size:11px; color:#94a3b8; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -54,7 +59,14 @@
         <p class="text-xs text-slate-400 mt-1">Push Payment ID · App ID · Rail · Status (incl. gateway-refunded but not marked on FloBridge).</p>
         <p id="sheetSyncMsg" class="text-xs text-sky-300 mt-2"></p>
       </div>
-      <button type="button" id="updateSheetBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm">Update sheet</button>
+      <div class="flex items-center gap-3">
+        <span id="sheetUpdatedAt" class="text-[11px] text-slate-400">Last updated: —</span>
+        <button type="button" id="updateSheetBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm">Update sheet</button>
+      </div>
+      <div id="sheetProgress" class="sheet-progress">
+        <div class="sheet-progress-track"><div id="sheetProgressFill" class="sheet-progress-fill"></div></div>
+        <div class="sheet-progress-meta"><span id="sheetProgressMsg">Preparing update…</span><span id="sheetProgressPct">0%</span></div>
+      </div>
     </section>
 
     <section class="card p-5 reveal overflow-x-auto">
@@ -110,11 +122,28 @@
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
+    function setSheetProgress(percent, text, visible) {
+      const wrap = document.getElementById('sheetProgress');
+      const fill = document.getElementById('sheetProgressFill');
+      const label = document.getElementById('sheetProgressMsg');
+      const pct = document.getElementById('sheetProgressPct');
+      if (wrap) wrap.classList.toggle('on', visible !== false);
+      if (fill) fill.style.width = Math.max(0, Math.min(100, Number(percent) || 0)) + '%';
+      if (label) label.textContent = text || '';
+      if (pct) pct.textContent = Math.round(Number(percent) || 0) + '%';
+    }
+
 
     function renderSheetRows(payload) {
       const box = document.getElementById('sheetRowsTable');
       const rows = (payload && payload.rows) || [];
       const c = (payload && payload.counts) || {};
+      const updatedAt = payload && (payload.updated_at || payload.generated_at);
+      const stamp = document.getElementById('sheetUpdatedAt');
+      if (stamp && updatedAt) {
+        const dt = new Date(updatedAt);
+        stamp.textContent = 'Last updated: ' + (Number.isNaN(dt.getTime()) ? updatedAt : dt.toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' }));
+      }
       const msg = document.getElementById('sheetSyncMsg');
       if (msg) {
         msg.textContent = [
@@ -158,11 +187,13 @@
       const msg = document.getElementById('sheetSyncMsg');
       const btn = document.getElementById('updateSheetBtn');
       if (btn) btn.disabled = true;
+      setSheetProgress(8, 'Preparing update…', true);
       if (msg) msg.textContent = 'Contacting local Palantir…';
       try {
         // Prefer Anduril local API (has live Snapmint/Razorpay masters)
         let d = null;
         try {
+          setSheetProgress(22, 'Writing Payment ID, App ID, rail and status…', true);
           const r = await fetch(ANDURIL + '/api/refunds/bulk/update_sheet', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -186,6 +217,7 @@
           d = { ok: !!gasJson.ok, gas: gasJson, counts: snap.counts, rows_sent: (snap.rows || []).length, local_only: false };
           renderSheetRows(snap);
         }
+        setSheetProgress(82, 'Finalizing sheet and snapshot…', true);
         if (d && d.ok === false && !d.local_only) throw new Error(d.error || d.message || 'Failed');
         const c = (d && d.counts) || {};
         if (msg) msg.textContent = [
@@ -195,7 +227,16 @@
           (d.gas && d.gas.message) ? d.gas.message : '',
         ].filter(Boolean).join(' · ');
         await loadSheetSnapshot();
+        const stamp = document.getElementById('sheetUpdatedAt');
+        const when = d && d.updated_at ? d.updated_at : new Date().toISOString();
+        if (stamp) {
+          const dt = new Date(when);
+          stamp.textContent = 'Last updated: ' + (Number.isNaN(dt.getTime()) ? when : dt.toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' }));
+        }
+        setSheetProgress(100, 'Update complete', true);
+        setTimeout(() => setSheetProgress(100, '', false), 1800);
       } catch (e) {
+        setSheetProgress(100, 'Update failed', true);
         if (msg) msg.textContent = 'Failed: ' + e.message;
       } finally {
         if (btn) btn.disabled = false;
