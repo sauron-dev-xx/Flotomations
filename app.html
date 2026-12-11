@@ -1315,6 +1315,7 @@
       overflow-y: auto !important;
     }
     /* hide lounge + people views from scroll stack for agents path - still in DOM for deep link */
+    body.ui-mithril #view-refundPipeline,
     body.ui-mithril #view-lounge,
     body.ui-mithril #view-people {
       display: none !important;
@@ -1365,6 +1366,60 @@
       border-color: rgba(255,255,255,.1) !important;
     }
 
+  
+    body.ui-mithril #dispatchSideGrid { display: none !important; }
+    body.ui-mithril #view-dispatch #dispatchFormShell { display: block !important; }
+    body.ui-mithril #view-admin {
+      overflow-y: auto !important;
+    }
+    body.ui-mithril #view-admin .shell {
+      flex: 0 0 auto;
+    }
+    body.ui-mithril #admDirectoryShell,
+    body.ui-mithril #view-admin #admList {
+      display: block !important;
+    }
+    body.ui-mithril #view-moria #moriaTabs .shell p.text-2xl,
+    body.ui-mithril #view-moria #moriaTabs .text-2xl {
+      font-size: 1.35rem !important;
+      color: #f1f5f9 !important;
+    }
+    body.ui-mithril.light #view-moria #moriaTabs .text-2xl { color: #111 !important; }
+
+  
+    body.ui-mithril [class*="card-tone-"] {
+      background: rgba(18,22,34,.7) !important;
+      border: 1px solid rgba(255,255,255,.1) !important;
+      color: #eef1f7 !important;
+    }
+    body.ui-mithril [class*="card-tone-"] p { color: inherit !important; }
+    body.ui-mithril [class*="card-tone-"] .text-slate-900,
+    body.ui-mithril [class*="card-tone-"] .text-slate-800,
+    body.ui-mithril [class*="card-tone-"] .text-slate-600 {
+      color: #eef1f7 !important;
+    }
+    body.ui-mithril [class*="card-tone-"] .text-2xl { color: #fff !important; }
+    body.ui-mithril.light [class*="card-tone-"] {
+      background: rgba(255,255,255,.9) !important;
+      color: #111 !important;
+    }
+    body.ui-mithril.light [class*="card-tone-"] .text-2xl,
+    body.ui-mithril.light [class*="card-tone-"] p { color: #111 !important; }
+    /* admin directory visible */
+    body.ui-mithril #view-admin {
+      height: auto !important;
+      max-height: calc(100vh - 3.5rem) !important;
+      min-height: calc(100vh - 3.5rem) !important;
+    }
+    body.ui-mithril #admDirectoryShell {
+      display: block !important;
+      min-height: 200px;
+    }
+    body.ui-mithril #admDirectoryShell .overflow-x-auto {
+      max-height: min(46vh, 380px) !important;
+      overflow: auto !important;
+    }
+
   </style>
 </head>
 <body class="page-theme-overview min-h-screen ui-mithril">
@@ -1395,7 +1450,7 @@
   <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-4 min-h-screen flex flex-col">
     <!-- Top bar -->
     <header class="shell px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 font-extrabold text-lg mithril-brand">
+      <button type="button" id="mithrilThemeToggle" class="flex items-center gap-2.5 font-extrabold text-lg mithril-brand" title="Toggle light / dark">
         <span class="mithril-mark" aria-hidden="true">
           <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
             <circle cx="32" cy="32" r="3.5" fill="currentColor"/>
@@ -1406,8 +1461,10 @@
           </svg>
         </span>
         <span class="tracking-tight">Mithril</span>
-      </div>
+      </button>
       <div class="flex items-center gap-2">
+        <button type="button" id="homeOrb" title="Home" aria-label="Home"
+          class="home-orb">⌂</button>
         <span id="headerEmail" class="hidden sm:inline text-xs font-semibold px-3 py-1.5 rounded-full bg-sky-50 border border-sky-100 text-slate-600"></span>
         <a id="adminTop" href="/admin" class="hidden text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-slate-200">Admin</a>
         <div class="theme-switch" id="themeSwitch" title="UI mode">
@@ -1532,8 +1589,6 @@
 
 <!-- REFUNDS -->
         <section id="view-refunds" class="view space-y-4">
-          <button type="button" class="page-back" data-go="overview">← Home</button>
-
 <div class="shell p-5 space-y-4">
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Refund sheet</p>
@@ -1612,9 +1667,7 @@
         <!-- DISPATCH -->
         
         <section id="view-refundPipeline" class="view space-y-4">
-          <button type="button" class="page-back" data-go="overview">← Home</button>
-
-          <div class="shell p-5 space-y-3">
+<div class="shell p-5 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
               <div>
                 <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Returns desk</p>
@@ -1630,9 +1683,7 @@
         </section>
 
 <section id="view-dispatch" class="view space-y-4">
-          <button type="button" class="page-back" data-go="overview">← Home</button>
-
-          <div id="dispatchFormShell" class="shell p-5 space-y-4">
+<div id="dispatchFormShell" class="shell p-5 space-y-4">
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-cyan-700">Dispatch escalation sheet · gid 401818954</p>
               <h2 class="text-xl font-extrabold">Dispatch escalation form</h2>
@@ -1667,9 +1718,9 @@
             </form>
           </div>
 
-          <div class="grid lg:grid-cols-2 gap-4">
+          <div id="dispatchSideGrid" class="grid lg:grid-cols-2 gap-4">
             <div class="shell p-5">
-              <h3 class="font-bold mb-1">Pipeline mix</h3>
+              <h3 class="font-bold mb-1" id="dispatchPipelineMixTitle">Pipeline mix</h3>
               <p class="text-xs muted mb-3">Shipped vs on plan / pending from collected statuses</p>
               <canvas id="dispatchChart" height="180"></canvas>
             </div>
@@ -1713,9 +1764,7 @@
 
         <!-- MORIA -->
         <section id="view-moria" class="view space-y-4">
-          <button type="button" class="page-back" data-go="overview">← Home</button>
-
-          <div class="shell p-5">
+<div class="shell p-5">
             <p class="text-xs font-bold uppercase tracking-wider text-rose-600">Moria · Strike desk</p>
             <h2 class="text-xl font-extrabold">Sheet pipeline</h2>
             <p class="text-sm muted mt-1">Live snapshot from Anduril strike composition — no customer contacts.</p>
@@ -1809,9 +1858,7 @@
         <!-- ADMIN<!-- ADMIN (embedded) -->
                 
                 <section id="view-lounge" class="view space-y-4">
-          <button type="button" class="page-back" data-go="overview">← Home</button>
-
-          <div class="shell p-5 space-y-2">
+<div class="shell p-5 space-y-2">
             <p class="text-xs font-bold uppercase tracking-wider text-violet-600">Team space</p>
             <h2 class="text-xl font-extrabold">Lounge</h2>
             <p class="text-sm muted">Posts, polls, tags, tasks, and reactions. Available to everyone with Lounge access.</p>
@@ -1895,9 +1942,7 @@
 
 
         <section id="view-people" class="view space-y-4">
-          <button type="button" class="page-back" data-go="overview">← Home</button>
-
-          <div class="shell p-5 space-y-2">
+<div class="shell p-5 space-y-2">
             <p class="text-xs font-bold uppercase tracking-wider text-sky-600">Team</p>
             <h2 class="text-xl font-extrabold">People</h2>
             <p class="text-sm muted">Accounts on this workspace · photo · last login. “Online” = active in the last 15 minutes (this store).</p>
@@ -1907,9 +1952,7 @@
         </section>
 
                 <section id="view-admin" class="view space-y-4">
-          <button type="button" class="page-back" data-go="overview">← Home</button>
-
-          <div class="shell p-5 space-y-2">
+<div class="shell p-5 space-y-2">
             <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Admin / Manager</p>
             <h2 class="text-xl font-extrabold">People & access</h2>
             <p class="text-sm muted">Agents get landing + request forms by default. Managers and admins can create accounts, reset passwords, and set access. Account deletion is disabled.</p>
@@ -1972,7 +2015,7 @@
             <p id="admMsg" class="text-sm font-semibold"></p>
           </div>
 
-          <div class="shell p-5 space-y-3">
+          <div id="admDirectoryShell" class="shell p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold">Directory</h3>
               <button type="button" id="admSaveBtn" class="btn btn-primary">Save changes</button>
@@ -2715,7 +2758,7 @@ function renderRefunds() {
       </div>`;
     }
     function miniChip(label, count) {
-      return `<span class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold">
+      return `<span class="inline-flex items-center gap-2 rounded-lg shell rounded-2xl px-2.5 py-1.5 text-xs font-semibold">
         <span class="text-slate-500">${esc(label)}</span>
         <span class="font-extrabold text-slate-900">${esc(count ?? 0)}</span>
       </span>`;
@@ -2745,12 +2788,12 @@ function renderRefunds() {
       return null;
     }
 
-    async function loadMoria() {
+    async async function loadMoria() {
       if (moriaData) return moriaData;
       moriaData = await (await fetch('/data/moria_strike.json?t=' + Date.now())).json();
       return moriaData;
     }
-    async function loadRefundPipe() {
+    async async function loadRefundPipe() {
       if (refundPipeData) return refundPipeData;
       refundPipeData = await (await fetch('/data/refund_pipeline.json?t=' + Date.now())).json();
       return refundPipeData;
@@ -2758,7 +2801,16 @@ function renderRefunds() {
 
     async function renderRefundPipeline() {
       try {
+        const cardsEl = document.getElementById('refundStatusCards');
+        const brEl = document.getElementById('refundBreakdownCards');
+        if (cardsEl) cardsEl.innerHTML = '<p class="text-xs muted p-2">Loading pipeline…</p>';
         const d = await loadRefundPipe();
+        if (!d || (!d.cards && !d.breakdown && !d.status_cards)) {
+          if (cardsEl) cardsEl.innerHTML = '<p class="text-xs muted p-3">No pipeline snapshot on this host. Open <a class="underline" href="/reports/bulk-refunds">full bulk view</a>.</p>';
+          if (brEl) brEl.innerHTML = '';
+          return;
+        }
+
         const range = document.getElementById('refundPipeRange');
         if (range) {
           const updated = d.updated_at ? new Date(d.updated_at).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
@@ -2807,8 +2859,8 @@ function renderRefunds() {
         // pipeline tabs
         document.getElementById('moriaTabs').innerHTML = (d.tabs || []).map(t => {
           const count = t.count != null ? `<p class="text-2xl font-extrabold mt-1">${esc(t.count)}</p>` : `<p class="text-sm font-bold mt-2 text-slate-400">→</p>`;
-          return `<div class="rounded-2xl border border-slate-200 bg-white p-3 min-h-[5.5rem]">
-            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">${esc(t.label)}</p>
+          return `<div class="shell p-3 min-h-[4.5rem] rounded-2xl">
+            <p class="text-[10px] font-bold uppercase tracking-wide muted">${esc(t.label)}</p>
             ${count}
             <p class="text-[11px] muted mt-1">${esc(t.hint||'')}</p>
           </div>`;
@@ -2893,7 +2945,7 @@ function renderRefunds() {
           chip('Series total (10d)', vs.total, 'blue'),
         ].join('');
         document.getElementById('moriaVasaiDays').innerHTML = (vs.days || []).map(day =>
-          `<div class="rounded-xl border border-slate-200 bg-white p-2 text-center">
+          `<div class="rounded-xl shell rounded-2xl p-2 text-center">
             <p class="text-[10px] font-bold text-slate-500">${esc(day.label || day.date || '')}</p>
             <p class="text-lg font-extrabold">${esc(day.count ?? 0)}</p>
           </div>`
@@ -2934,10 +2986,17 @@ function renderRefunds() {
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
       // mithril: keep all pages stacked; scroll only
       try {
-        paintHomePair(); try{setMithrilFirstName();}catch(e){}
+        paintHomePair();
+        try { setMithrilFirstName(); } catch (e) {}
         const page = document.getElementById('view-' + name);
         if (page) page.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } catch (e) {}
+        if (name === 'refunds') { try { renderRefundTable && renderRefundTable(); } catch(e){} try { renderOverview && renderOverview(); } catch(e){} }
+        if (name === 'refundPipeline') { try { renderRefundPipeline(); } catch(e){ console.warn(e); } }
+        if (name === 'moria') { try { renderMoria(); } catch(e){ console.warn(e); } }
+        if (name === 'dispatch') { try { renderDispatchChart && renderDispatchChart(); } catch(e){} try { renderDispatchTable && renderDispatchTable(); } catch(e){} }
+        if (name === 'admin') { try { renderAdmin(); } catch(e){ console.warn(e); } }
+        if (name === 'people') { try { renderPeople && renderPeople(); } catch(e){} }
+      } catch (e) { console.warn('showView', e); }
       // per-page background theme
       const themes = ['overview','refunds','dispatch','refundPipeline','moria','lounge','people','admin'];
       themes.forEach(t => document.body.classList.remove('page-theme-' + t));
@@ -4360,6 +4419,26 @@ function renderRefunds() {
     }, true);
 
     setMithrilFirstName();
+
+    document.getElementById('homeOrb')?.addEventListener('click', () => {
+      if (typeof mithrilTransit === 'function') mithrilTransit(() => showView('overview'));
+      else showView('overview');
+    });
+    (function mithrilLogoTheme() {
+      const btn = document.getElementById('mithrilThemeToggle');
+      if (!btn) return;
+      const apply = (light) => {
+        document.body.classList.toggle('light', !!light);
+        btn.classList.toggle('moon', !!light);
+        try { localStorage.setItem('mithril_light', light ? '1' : '0'); } catch (e) {}
+      };
+      try { if (localStorage.getItem('mithril_light') === '1') apply(true); } catch (e) {}
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        apply(!document.body.classList.contains('light'));
+      });
+    })();
+
     boot();
   })();
   </script>
