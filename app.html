@@ -870,6 +870,7 @@
       return normalizeGasUrl(u).replace(/\/(exec|dev)$/i, '');
     }
     /** Prefer the team URL from sheet_bridge.json when localStorage holds a truncated paste. */
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbw4pGXiN9BCBte8ZE7kMMYFj3JC4gcHRSSSHpO6tEd-kE4HIAwXxuYQovzcX-TtbNUj/exec';
     const GAS_URL = () => {
       const local = normalizeGasUrl(localStorage.getItem('floto_gas_url') || '');
       const shared = normalizeGasUrl(sheetBridge.gas_web_app_url || '');
@@ -882,8 +883,8 @@
           return shared;
         }
       }
-      // Prefer shared team URL by default so every browser matches production
-      return shared || local || '';
+      // Prefer shared team URL, then local, then hard-locked production deploy
+      return shared || local || DEFAULT_GAS_URL;
     };
     window.__flotoGasUrl = GAS_URL;
     async function loadSheetBridge() {
@@ -1286,27 +1287,130 @@
     async function loadRefundSheetEnrichment() {
       try {
         let data = null;
-        // 1) Live Google Sheet via Apps Script (auto-sync)
-        const gas = (typeof GAS_URL === 'function' ? GAS_URL() : '') || '';
-        if (gas) {
-          try {
-            const res = await fetch(gas, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'listRefundEnrichment' }),
-              redirect: 'follow',
-            });
-            const text = await res.text();
-            const parsed = JSON.parse(text);
-            if (parsed && parsed.ok && Array.isArray(parsed.rows)) data = parsed;
-          } catch (e1) { /* fall through */ }
+        let source = 'snapshot';
+        const gas = (typeof GAS_URL === 'function' ? GAS_URL() : '') || DEFAULT_GAS_URL || '';
+
+        async function postGasAction(action) {
+          const res = await fetch(gas, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action }),
+            redirect: 'follow',
+          });
+          const text = await res.text();
+          try { return JSON.parse(text); } catch (e) { return null; }
         }
-        // 2) Static snapshot fallback
+
+        // Map live sheet rows (listRefunds = current deploy; listRefundEnrichment = newer)
+        // Sheet cols today: FloBridge, Palantir Stage, Status, Gateway, Payment ID, App ID, Note
+        // Old listRefunds reads first 8 as: ts, orderId, email, agent, amount, stage, status, note
+        //   stage  = FloBridge Status
+        //   status = Palantir Stage
+        //   note   = Status  (e.g. "Refunded but not marked")
+        function normalizeEnrichRows(rawRows, from) {
+          return (rawRows || []).map(r => {
+            const orderId = String(r.orderId || r.order || '').replace(/\D/g, '').slice(-6);
+            let status = r.status || '';
+            let flobridgeStatus = r.flobridgeStatus || r.stage || '';
+            let palantirStage = r.palantirStage || '';
+            let rail = r.rail || r.paymentGateway || '';
+            let paymentId = r.paymentId || '';
+            let appId = r.appId || '';
+            let note = r.note || '';
+            let amount = r.amount || 0;
+
+            if (from === 'listRefunds') {
+              // remap old 8-col export
+              flobridgeStatus = r.stage || flobridgeStatus;
+              palantirStage = r.status || palantirStage;
+              status = r.note || status;
+              note = r.note || note;
+              // if note is the status label, keep a cleaner note empty unless it's longer detail
+              const low = String(status).toLowerCase();
+              if (low.includes('refunded') || low.includes('missing') || low.includes('pending') || low.includes('verified')) {
+                // status already good from note
+              } else if (String(r.note || '').toLowerCase().includes('not marked')) {
+                status = r.note;
+              }
+              // parse pay_/app from legacy note if present in status field wrongly
+              const blob = [r.note, r.status, palantirStage, note].join(' ');
+              const payM = blob.match(/pay_[A-Za-z0-9]+/);
+              if (payM) paymentId = paymentId || payM[0];
+              const appM = blob.match(/App ID\s*(\d+)/i) || blob.match(/\b(10\d{7,})\b/);
+              if (appM) appId = appId || (appM[1] || appM[0]);
+              if (!rail) {
+                if (/razorpay/i.test(blob) || paymentId) rail = 'Razorpay';
+                else if (/snapmint/i.test(blob) || appId) rail = 'Snapmint';
+              }
+            }
+
+            // Prefer explicit status fields from newer endpoint
+            if (r.status && from === 'listRefundEnrichment') status = r.status;
+            if (!status) status = note || 'Pending';
+
+            return {
+              orderId,
+              status,
+              flobridgeStatus,
+              palantirStage,
+              rail,
+              paymentId,
+              appId,
+              amount,
+              note,
+              email: r.email || '',
+              agentName: r.agentName || '',
+              timestamp: r.timestamp || '',
+            };
+          }).filter(r => r.orderId);
+        }
+
+        if (gas) {
+          // Prefer richer endpoint when deployed; fall back to listRefunds (live today)
+          try {
+            const rich = await postGasAction('listRefundEnrichment');
+            if (rich && rich.ok && Array.isArray(rich.rows) && !String(rich.message || '').includes('Unknown action')) {
+              data = {
+                ok: true,
+                rows: normalizeEnrichRows(rich.rows, 'listRefundEnrichment'),
+                updated_at: rich.updated_at || new Date().toISOString(),
+                source: 'google_sheet',
+              };
+              source = 'google_sheet';
+            }
+          } catch (e1) {}
+          if (!data) {
+            try {
+              const basic = await postGasAction('listRefunds');
+              if (basic && basic.ok && Array.isArray(basic.rows)) {
+                data = {
+                  ok: true,
+                  rows: normalizeEnrichRows(basic.rows, 'listRefunds'),
+                  updated_at: new Date().toISOString(),
+                  source: 'google_sheet',
+                };
+                source = 'google_sheet';
+              }
+            } catch (e2) {}
+          }
+        }
+
+        // Static snapshot fallback (Vercel)
         if (!data) {
           const r = await fetch('/data/refund_sheet_rows.json?t=' + Date.now());
-          if (r.ok) data = await r.json();
+          if (r.ok) {
+            const snap = await r.json();
+            data = {
+              ok: true,
+              rows: normalizeEnrichRows(snap.rows || [], 'snapshot'),
+              updated_at: snap.updated_at || snap.generated_at || '',
+              source: 'snapshot',
+            };
+            source = 'snapshot';
+          }
         }
         if (!data) return;
+
         const idx = {};
         (data.rows || []).forEach(row => {
           const id = String(row.orderId || '').replace(/\D/g, '').slice(-6);
@@ -1314,8 +1418,8 @@
         });
         refundSheetIndex = idx;
         window.__refundEnrichMeta = {
-          updated_at: data.updated_at || data.generated_at || '',
-          source: data.source || 'snapshot',
+          updated_at: data.updated_at || '',
+          source: data.source || source,
           count: (data.rows || []).length,
         };
         try {
@@ -1327,7 +1431,7 @@
               const dt = new Date(raw);
               if (!isNaN(dt)) when = dt.toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
             } catch (e3) {}
-            const src = window.__refundEnrichMeta.source === 'google_sheet' ? 'Google Sheet' : 'snapshot';
+            const src = (window.__refundEnrichMeta.source === 'google_sheet') ? 'Google Sheet (live)' : 'snapshot';
             st.textContent = when
               ? ('Status from ' + src + ' · ' + when)
               : ('Status from ' + src + ' · ' + window.__refundEnrichMeta.count + ' orders');
@@ -1335,17 +1439,17 @@
         } catch (e4) {}
         renderRefunds();
         try { renderOverview(); } catch (e) {}
-      } catch (e) {}
+      } catch (e) { console.warn('enrich load', e); }
     }
 
-    // Auto-refresh enrichment from sheet/snapshot every 60s
+    // Auto-refresh enrichment from sheet every 45s
     if (!window.__refundEnrichPoll) {
       window.__refundEnrichPoll = setInterval(function() {
         try { loadRefundSheetEnrichment(); } catch (e) {}
-      }, 60000);
+      }, 45000);
     }
 
-    function renderRefunds() {
+function renderRefunds() {
       const q = (document.getElementById('refundSearch').value || '').trim().toLowerCase();
       const rows = refunds.filter(r => {
         if (!q) return true;
