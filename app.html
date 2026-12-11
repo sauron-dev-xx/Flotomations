@@ -17,14 +17,43 @@
     }
     body {
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      background:
-        radial-gradient(at 10% 0%, rgba(56,189,248,.25), transparent 40%),
-        radial-gradient(at 90% 10%, rgba(37,99,235,.12), transparent 35%),
-        linear-gradient(180deg, #f8fbff, #e8f3ff 60%, #eef7ff);
+      background-color: #071428;
+      background-image:
+        radial-gradient(ellipse 80% 55% at 12% -12%, rgba(56,189,248,.38), transparent 55%),
+        radial-gradient(ellipse 55% 45% at 92% 0%, rgba(99,102,241,.3), transparent 52%),
+        radial-gradient(ellipse 50% 40% at 50% 110%, rgba(14,165,233,.2), transparent 55%),
+        linear-gradient(165deg, #0a1a33 0%, #0c2347 42%, #071428 100%);
       color: var(--ink);
       min-height: 100vh;
     }
-    .shell { background: rgba(255,255,255,.75); border: 1px solid rgba(148,163,184,.25); border-radius: 1.5rem; backdrop-filter: blur(16px); box-shadow: 0 20px 50px -30px rgba(15,23,42,.25); }
+    .brand-tomations {
+      display: inline-block;
+      background: linear-gradient(90deg, #38bdf8, #60a5fa, #a78bfa, #38bdf8);
+      background-size: 300% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: tomationsShift 4.5s ease-in-out infinite;
+    }
+    @keyframes tomationsShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .card-tone-blue { background: linear-gradient(160deg,#eff6ff,#dbeafe); border-color:#93c5fd; }
+    .card-tone-amber { background: linear-gradient(160deg,#fffbeb,#fde68a); border-color:#fbbf24; }
+    .card-tone-green { background: linear-gradient(160deg,#ecfdf5,#a7f3d0); border-color:#34d399; }
+    .card-tone-purple { background: linear-gradient(160deg,#f5f3ff,#ddd6fe); border-color:#a78bfa; }
+    .card-tone-cyan { background: linear-gradient(160deg,#ecfeff,#a5f3fc); border-color:#22d3ee; }
+    .card-tone-rose { background: linear-gradient(160deg,#fff1f2,#fecdd3); border-color:#fb7185; }
+    .card-tone-orange { background: linear-gradient(160deg,#fff7ed,#fed7aa); border-color:#fb923c; }
+    .card-tone-slate { background: linear-gradient(160deg,#f8fafc,#e2e8f0); border-color:#94a3b8; }
+    .seg-panel { background:#fff; border:1px solid #e2e8f0; border-radius:1.25rem; overflow:hidden; }
+    .seg-panel-h { padding:.85rem 1.1rem; border-bottom:1px solid #e8eef7; display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
+    .seg-panel-h.refund { background: linear-gradient(90deg,#eff6ff,#f8fbff); }
+    .seg-panel-h.dispatch { background: linear-gradient(90deg,#ecfeff,#f0fdfa); }
+    .req-row { display:grid; grid-template-columns:6.5rem 1fr 7rem 5.5rem; gap:.75rem; align-items:center; padding:.7rem 1.1rem; border-top:1px solid #f1f5f9; font-size:.8rem; }
+    .req-row.head { border-top:0; background:#f8fafc; font-size:.65rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#64748b; }
+    @media (max-width:700px) { .req-row { grid-template-columns:1fr 1fr; } .req-row.head { display:none; } }
+
+    .shell { background: rgba(255,255,255,.95); border: 1px solid rgba(255,255,255,.7); border-radius: 1.5rem; backdrop-filter: blur(18px); box-shadow: 0 24px 60px -28px rgba(2,12,30,.55); }
     .nav-btn { width: 100%; text-align: left; padding: .7rem .9rem; border-radius: .9rem; font-size: .875rem; font-weight: 600; color: #475569; border: 1px solid transparent; }
     .nav-btn:hover { background: rgba(255,255,255,.7); color: #0f172a; }
     .nav-btn.active { background: #fff; color: var(--blue); border-color: rgba(56,189,248,.45); box-shadow: 0 1px 2px rgba(15,23,42,.05); }
@@ -94,7 +123,7 @@
     <header class="shell px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 font-extrabold text-lg">
         <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center text-sm">F</span>
-        <span><span class="text-blue-600">FLO</span>tomations</span>
+        <span><span class="text-blue-600">FLO</span><span class="brand-tomations">tomations</span></span>
       </div>
       <div class="flex items-center gap-2">
         <span id="headerEmail" class="hidden sm:inline text-xs font-semibold px-3 py-1.5 rounded-full bg-sky-50 border border-sky-100 text-slate-600"></span>
@@ -115,12 +144,12 @@
         </div>
         <p class="text-[10px] font-bold uppercase tracking-wider text-sky-200/80">Workspace</p>
         <nav class="space-y-1">
-          <button class="nav-btn active" data-view="overview">Overview & Updates</button>
-          <button class="nav-btn" data-view="refunds">Refund Requests <span id="pillRefund" class="float-right text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
-          <button class="nav-btn hidden" data-view="refundPipeline" id="navRefundPipeline">Refund pipeline</button>
-          <button class="nav-btn" data-view="dispatch">Dispatch Escalations <span id="pillDispatch" class="float-right text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
-          <button class="nav-btn" data-view="moria">Moria / Strike</button>
-          <button class="nav-btn hidden" data-view="admin" id="navAdmin">Admin accounts</button>
+          <button class="nav-btn active" data-view="overview">Overview</button>
+          <button class="nav-btn" data-view="refunds" id="navRefundReq">Refund requests <span id="pillRefund" class="float-right text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
+          <button class="nav-btn" data-view="dispatch" id="navDispatch">Dispatch requests <span id="pillDispatch" class="float-right text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
+          <button class="nav-btn hidden" data-view="refundPipeline" id="navRefundPipeline">Returns / Refunds</button>
+          <button class="nav-btn hidden" data-view="moria" id="navMoria">Moria / Strike</button>
+          <button class="nav-btn hidden" data-view="admin" id="navAdmin">Admin</button>
         </nav>
         <div class="pt-3 border-t border-slate-200/80 text-[11px] muted space-y-1">
           <p class="font-bold text-sky-200/90 uppercase tracking-wide">Connected sheets</p>
@@ -133,13 +162,36 @@
       <!-- Main -->
       <main class="lg:col-span-9 space-y-4">
         <!-- OVERVIEW -->
-        <section id="view-overview" class="view active space-y-4">
+                <section id="view-overview" class="view active space-y-4">
           <div class="shell p-5">
-            <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Operations</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Home</p>
             <h1 class="text-2xl font-extrabold mt-1">Welcome, <span id="welcomeName">agent</span></h1>
-            <p class="text-sm muted mt-1">Submit refunds & dispatch escalations. Status comes from the sheet — agents don’t pick status on submit.</p>
+            <p class="text-sm muted mt-1">Status of requests <strong>you</strong> raised — refunds and dispatch kept separate.</p>
           </div>
-          <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-3" id="overviewKpis"></div>
+          <div class="grid lg:grid-cols-2 gap-4">
+            <section class="seg-panel">
+              <div class="seg-panel-h refund">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Segment · Refunds</p>
+                  <h2 class="text-base font-extrabold text-slate-900">My refund requests</h2>
+                </div>
+                <a href="#" data-go="refunds" class="text-xs font-bold text-blue-600 hover:underline">Open form →</a>
+              </div>
+              <div class="req-row head"><div>Order</div><div>Status</div><div>Amount</div><div>When</div></div>
+              <div id="overviewRefunds"></div>
+            </section>
+            <section class="seg-panel">
+              <div class="seg-panel-h dispatch">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-700">Segment · Dispatch</p>
+                  <h2 class="text-base font-extrabold text-slate-900">My dispatch requests</h2>
+                </div>
+                <a href="#" data-go="dispatch" class="text-xs font-bold text-cyan-700 hover:underline">Open form →</a>
+              </div>
+              <div class="req-row head"><div>SOIC</div><div>Status</div><div>Worksheet</div><div>When</div></div>
+              <div id="overviewDispatch"></div>
+            </section>
+          </div>
           <div class="shell p-5">
             <div class="flex items-center justify-between mb-1">
               <div>
@@ -148,12 +200,12 @@
               </div>
               <span class="text-xs font-semibold text-slate-500" id="updatesStamp"></span>
             </div>
-            <p class="text-xs muted mb-3">Refund requests, dispatch escalations, and desk actions from this browser session.</p>
+            <p class="text-xs muted mb-3">Even columns: type · detail · reference · when.</p>
             <div id="updatesFeed" class="space-y-2"></div>
           </div>
         </section>
 
-        <!-- REFUNDS -->
+<!-- REFUNDS -->
         <section id="view-refunds" class="view space-y-4">
 <div class="shell p-5 space-y-4">
             <div>
@@ -220,9 +272,9 @@
           <div class="shell p-5 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
               <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Restricted desk view</p>
-                <h2 class="text-xl font-extrabold">Refund pipeline</h2>
-                <p class="text-sm muted mt-1">Bulk card metrics for ops leads. Request agents use <strong>Refund Requests</strong> only.</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Returns desk</p>
+                <h2 class="text-xl font-extrabold">Returns / Refunds</h2>
+                <p class="text-sm muted mt-1">Pipeline cards for ops leads. Agents raising cases use <strong>Refund requests</strong> only.</p>
                 <p id="refundPipeRange" class="text-xs muted mt-1"></p>
               </div>
               <a href="/reports/bulk-refunds" class="text-sm font-bold text-blue-600 hover:underline">Open full bulk view →</a>
@@ -400,24 +452,41 @@
         </section>
 
         <!-- ADMIN<!-- ADMIN (embedded) -->
-        <section id="view-admin" class="view space-y-4">
+                <section id="view-admin" class="view space-y-4">
+          <div class="shell p-5 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Admin</p>
+            <h2 class="text-xl font-extrabold">People & access</h2>
+            <p class="text-sm muted">Default agents: landing + request forms. Opt-in desk cards (Returns / Moria).</p>
+            <p id="adminCount" class="text-sm font-bold text-slate-700"></p>
+          </div>
           <div class="shell p-5 space-y-3">
-            <h2 class="text-xl font-extrabold">Admin · accounts</h2>
-            <p class="text-sm muted">Create or delete agent logins. Roster match is preferred; admin can force-create any email.</p>
+            <h3 class="font-bold">Create account</h3>
             <div class="grid sm:grid-cols-2 gap-3">
               <input id="admName" class="field" placeholder="Full name" />
               <input id="admEmail" class="field" placeholder="email@flomattress.com" />
               <input id="admPass" class="field" type="password" placeholder="Password (min 8)" />
               <select id="admRole" class="field"><option value="agent">Agent</option><option value="admin">Admin</option></select>
-              <label class="sm:col-span-2 flex items-center gap-2 text-xs font-semibold text-slate-600">
-                <input id="admCanPipe" type="checkbox" /> Can view Refund pipeline cards
-              </label>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-2 text-xs font-semibold text-slate-700">
+              <label class="flex items-center gap-2"><input id="admCanRefund" type="checkbox" checked /> Refund requests form</label>
+              <label class="flex items-center gap-2"><input id="admCanDispatch" type="checkbox" checked /> Dispatch requests form</label>
+              <label class="flex items-center gap-2"><input id="admCanPipe" type="checkbox" /> Returns / Refunds cards</label>
+              <label class="flex items-center gap-2"><input id="admCanMoria" type="checkbox" /> Moria / Strike desk</label>
             </div>
             <button id="admCreate" class="btn btn-primary" type="button">Create account</button>
             <p id="admMsg" class="text-sm font-semibold"></p>
-            <div id="admList" class="space-y-2 mt-2"></div>
+          </div>
+          <div class="shell p-5">
+            <h3 class="font-bold mb-3">Directory</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table>
+                <thead><tr><th>Person</th><th>Role</th><th>Refund req</th><th>Dispatch req</th><th>Returns</th><th>Moria</th><th></th></tr></thead>
+                <tbody id="admList"></tbody>
+              </table>
+            </div>
           </div>
         </section>
+
       </main>
     </div>
   </div>
@@ -600,40 +669,72 @@
     // ----- render -----
     function renderUpdates() {
       const el = document.getElementById('updatesFeed');
-      el.innerHTML = updates.length
-        ? (`<div class="update-row !bg-slate-50 !border-slate-200 mb-2">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Type</div>
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Detail</div>
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 text-right">When</div>
-            </div>` +
-           updates.slice(0, 12).map(u => {
-             const text = String(u.text || '');
-             let type = 'Update';
-             if (/^refund/i.test(text) || /order #/i.test(text)) type = 'Refund';
-             else if (/^dispatch/i.test(text) || /soic/i.test(text)) type = 'Dispatch';
-             else if (/moria|strike/i.test(text)) type = 'Moria';
-             return `<div class="update-row">
-               <div><span class="pill ${type==='Refund'?'st-pending':type==='Dispatch'?'st-consolidated':'st-blank'}">${esc(type)}</span></div>
-               <div class="text-sm font-semibold text-slate-800 leading-snug">${esc(text)}</div>
-               <div class="text-xs muted whitespace-nowrap text-right">${esc(u.time || '')}</div>
-             </div>`;
-           }).join(''))
-        : '<p class="muted text-sm">No updates yet.</p>';
-      document.getElementById('updatesStamp').textContent = updates[0] ? 'Latest activity' : '';
+      if (!el) return;
+      if (!updates.length) {
+        el.innerHTML = '<p class="muted text-sm">No updates yet.</p>';
+        const st = document.getElementById('updatesStamp');
+        if (st) st.textContent = '';
+        return;
+      }
+      const head = `<div class="req-row head"><div>Type</div><div>Detail</div><div>Ref</div><div>When</div></div>`;
+      const rows = updates.slice(0, 12).map(u => {
+        const text = String(u.text || '');
+        let type = 'Update';
+        let ref = '—';
+        const orderM = text.match(/#(\d{6})/);
+        const soicM = text.match(/\b(FSO\d[\w-]*|\d{10,})\b/i);
+        if (/refund/i.test(text) || orderM) { type = 'Refund'; if (orderM) ref = '#' + orderM[1]; }
+        if (/dispatch/i.test(text) || /soic/i.test(text)) { type = 'Dispatch'; if (soicM) ref = soicM[1]; }
+        let detail = text
+          .replace(/^Refund\s+/i, '')
+          .replace(/^Dispatch\s+/i, '')
+          .replace(/submitted by [^ ]+/i, 'submitted')
+          .replace(/\(local only[^)]*\)/ig, '· local only');
+        return `<div class="req-row">
+          <div><span class="pill ${type==='Refund'?'st-pending':type==='Dispatch'?'st-consolidated':'st-blank'}">${esc(type)}</span></div>
+          <div class="font-semibold text-slate-800">${esc(detail)}</div>
+          <div class="font-mono text-xs font-bold text-slate-600">${esc(ref)}</div>
+          <div class="text-xs muted">${esc(u.time || '')}</div>
+        </div>`;
+      }).join('');
+      el.innerHTML = `<div class="seg-panel">${head}${rows}</div>`;
+      const st = document.getElementById('updatesStamp');
+      if (st) st.textContent = 'Latest activity';
     }
 
     function renderOverview() {
-      const pendingRefunds = refunds.filter(r => statusLabel(r.status) !== 'Refunded').length;
-      const refunded = refunds.filter(r => statusLabel(r.status) === 'Refunded').length;
-      const dStats = dispatchStats();
-      document.getElementById('overviewKpis').innerHTML = [
-        ['Refunds logged', refunds.length, ''],
-        ['Refunds open', pendingRefunds, ''],
-        ['Dispatch on plan', dStats.plan, ''],
-        ['Dispatch shipped', dStats.shipped, ''],
-      ].map(([l,v]) => `<div class="kpi"><p class="text-[11px] font-bold uppercase text-slate-500">${l}</p><p class="text-2xl font-extrabold mt-1">${v}</p></div>`).join('');
-      document.getElementById('pillRefund').textContent = String(refunds.length);
-      document.getElementById('pillDispatch').textContent = String(dispatches.length);
+      const myEmail = (user && user.email || '').toLowerCase();
+      const myRefunds = refunds.filter(r => String(r.email || '').toLowerCase() === myEmail);
+      const myDispatch = dispatches.filter(d => String(d.email || '').toLowerCase() === myEmail);
+      const rf = document.getElementById('overviewRefunds');
+      if (rf) {
+        rf.innerHTML = myRefunds.length ? myRefunds.slice(0, 10).map(r => {
+          const st = statusLabel(r.status);
+          return `<div class="req-row">
+            <div class="font-mono font-bold">#${esc(r.orderId)}</div>
+            <div><span class="pill ${st==='Refunded'?'st-refunded':'st-refund-pending'}">${esc(st)}</span></div>
+            <div class="font-semibold">${inr(r.amount)}</div>
+            <div class="text-xs muted">${esc((r.timestamp||'').slice(0,16))}</div>
+          </div>`;
+        }).join('') : `<div class="px-4 py-8 text-sm muted text-center">No refund requests from you yet.</div>`;
+      }
+      const dp = document.getElementById('overviewDispatch');
+      if (dp) {
+        dp.innerHTML = myDispatch.length ? myDispatch.slice(0, 10).map(d => {
+          const st = statusLabel(d.strikeStatus);
+          const tab = (typeof worksheetForSoic === 'function' && worksheetForSoic(d.itemCode)) || '—';
+          return `<div class="req-row">
+            <div class="font-mono font-bold text-xs">${esc(d.itemCode)}</div>
+            <div><span class="pill ${statusClass(d.strikeStatus)}">${esc(st)}</span></div>
+            <div class="text-xs font-semibold text-slate-600">${esc(tab)}</div>
+            <div class="text-xs muted">${esc((d.timestamp||'').slice(0,16))}</div>
+          </div>`;
+        }).join('') : `<div class="px-4 py-8 text-sm muted text-center">No dispatch requests from you yet.</div>`;
+      }
+      const pr = document.getElementById('pillRefund');
+      const pd = document.getElementById('pillDispatch');
+      if (pr) pr.textContent = String(myRefunds.length);
+      if (pd) pd.textContent = String(myDispatch.length);
       renderUpdates();
     }
 
@@ -789,22 +890,28 @@
         }
         const toneMap = { blue:'blue', amber:'amber', green:'green', purple:'purple', orange:'amber', red:'red', yellow:'yellow' };
         const status = d.status_cards || d.cards || [];
+        const idTone = {
+          fb_total:'blue', fb_pending:'amber', fb_verified:'green', fb_refunded:'purple',
+          razorpay_ready:'green', snapmint_ready:'cyan', emi:'purple', gateway_confirmed:'green',
+          already:'rose', split_rail:'orange', reissue_lower:'purple', blocked:'amber'
+        };
         document.getElementById('refundStatusCards').innerHTML = status.map(c => {
-          const t = toneMap[c.tone] || 'slate';
-          return `<div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">${esc(c.label)}</p>
+          const t = idTone[c.id] || toneMap[c.tone] || 'slate';
+          return `<div class="rounded-2xl border p-3 shadow-sm card-tone-${t}">
+            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-600/80">${esc(c.label)}</p>
             <p class="text-2xl font-extrabold text-slate-900 mt-1">${Number(c.count||0).toLocaleString('en-IN')}</p>
-            <p class="text-sm font-semibold text-blue-600">${inr(c.amount)}</p>
-            <p class="text-[11px] muted mt-1 leading-snug">${esc(c.desc||'')}</p>
+            <p class="text-sm font-bold text-slate-800">${inr(c.amount)}</p>
+            <p class="text-[11px] text-slate-600 mt-1 leading-snug">${esc(c.desc||'')}</p>
           </div>`;
         }).join('');
         const br = d.breakdown || [];
         document.getElementById('refundBreakdownCards').innerHTML = br.map(c => {
-          return `<div class="rounded-2xl border border-slate-200 bg-white p-3">
-            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">${esc(c.label)}</p>
-            <p class="text-xl font-extrabold mt-1">${Number(c.count||0).toLocaleString('en-IN')}</p>
-            <p class="text-sm font-semibold text-sky-700">${inr(c.amount)}</p>
-            <p class="text-[11px] muted mt-1 leading-snug">${esc(c.desc||'')}</p>
+          const t = idTone[c.id] || toneMap[c.tone] || 'slate';
+          return `<div class="rounded-2xl border p-3 card-tone-${t}">
+            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-600/80">${esc(c.label)}</p>
+            <p class="text-xl font-extrabold text-slate-900 mt-1">${Number(c.count||0).toLocaleString('en-IN')}</p>
+            <p class="text-sm font-bold text-slate-800">${inr(c.amount)}</p>
+            <p class="text-[11px] text-slate-600 mt-1 leading-snug">${esc(c.desc||'')}</p>
           </div>`;
         }).join('');
       } catch (e) {
@@ -1135,33 +1242,67 @@
     // admin embed
     async function renderAdmin() {
       const users = await FlotoAuth.listUsers();
+      const countEl = document.getElementById('adminCount');
+      if (countEl) countEl.textContent = users.length + ' account' + (users.length === 1 ? '' : 's');
+      const box = (email, key, on) =>
+        `<label class="inline-flex items-center justify-center"><input type="checkbox" data-acc="${esc(email)}" data-flag="${key}" ${on ? 'checked' : ''} /></label>`;
       document.getElementById('admList').innerHTML = users.map(u => `
-        <div class="flex items-center justify-between gap-2 border border-slate-200 rounded-xl px-3 py-2 bg-white">
-          <div class="min-w-0"><p class="text-sm font-bold truncate">${esc(u.name)} <span class="text-[10px] uppercase text-slate-400">${esc(u.role)}</span></p>
-          <p class="text-xs muted truncate">${esc(u.email)}</p></div>
-          <button class="btn btn-ghost !py-1 !text-[11px] text-rose-600" data-del="${esc(u.email)}">Delete</button>
-        </div>`).join('');
+        <tr>
+          <td><div class="font-bold text-sm">${esc(u.name)}</div><div class="text-xs muted">${esc(u.email)}</div></td>
+          <td>
+            <select data-role="${esc(u.email)}" class="field !py-1 !text-xs !w-auto">
+              <option value="agent" ${u.role !== 'admin' ? 'selected' : ''}>Agent</option>
+              <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+            </select>
+          </td>
+          <td class="text-center">${box(u.email, 'canRefund', u.canRefund !== false)}</td>
+          <td class="text-center">${box(u.email, 'canDispatch', u.canDispatch !== false)}</td>
+          <td class="text-center">${box(u.email, 'canViewRefunds', !!u.canViewRefunds)}</td>
+          <td class="text-center">${box(u.email, 'canViewMoria', !!u.canViewMoria)}</td>
+          <td><button class="btn btn-ghost !py-1 !text-[11px] text-rose-600" data-del="${esc(u.email)}">Delete</button></td>
+        </tr>`).join('') || '<tr><td colspan="7" class="text-center muted py-6">No accounts</td></tr>';
     }
-    document.getElementById('admCreate').addEventListener('click', async () => {
-      const msg = document.getElementById('admMsg');
-      const res = await FlotoAuth.adminCreateUser({
-        name: document.getElementById('admName').value,
-        email: document.getElementById('admEmail').value,
-        password: document.getElementById('admPass').value,
-        role: document.getElementById('admRole').value,
-        canViewRefunds: document.getElementById('admCanPipe')?.checked,
+    (function bindAdminOnce() {
+      const admCreate = document.getElementById('admCreate');
+      if (!admCreate || admCreate.dataset.bound) return;
+      admCreate.dataset.bound = '1';
+      admCreate.addEventListener('click', async () => {
+        const msg = document.getElementById('admMsg');
+        const res = await FlotoAuth.adminCreateUser({
+          name: document.getElementById('admName').value,
+          email: document.getElementById('admEmail').value,
+          password: document.getElementById('admPass').value,
+          role: document.getElementById('admRole').value,
+          canRefund: document.getElementById('admCanRefund')?.checked,
+          canDispatch: document.getElementById('admCanDispatch')?.checked,
+          canViewRefunds: document.getElementById('admCanPipe')?.checked,
+          canViewMoria: document.getElementById('admCanMoria')?.checked,
+        });
+        msg.textContent = res.ok ? 'Created ' + res.user.email : (res.error || 'Failed');
+        msg.className = 'text-sm font-semibold ' + (res.ok ? 'text-emerald-600' : 'text-rose-600');
+        if (res.ok) { document.getElementById('admPass').value = ''; renderAdmin(); }
       });
-      msg.textContent = res.ok ? 'Created ' + res.user.email : (res.error || 'Failed');
-      msg.className = 'text-sm font-semibold ' + (res.ok ? 'text-emerald-600' : 'text-rose-600');
-      if (res.ok) { document.getElementById('admPass').value=''; renderAdmin(); }
-    });
-    document.getElementById('admList').addEventListener('click', async (e) => {
-      const b = e.target.closest('[data-del]');
-      if (!b) return;
-      if (!confirm('Delete ' + b.dataset.del + '?')) return;
-      await FlotoAuth.adminDeleteUser(b.dataset.del);
-      renderAdmin();
-    });
+      document.getElementById('admList').addEventListener('change', async (e) => {
+        const roleSel = e.target.closest('[data-role]');
+        if (roleSel) {
+          await FlotoAuth.adminUpdateAccess(roleSel.getAttribute('data-role'), { role: roleSel.value });
+          renderAdmin();
+          return;
+        }
+        const cb = e.target.closest('[data-acc][data-flag]');
+        if (!cb) return;
+        const flags = {};
+        flags[cb.getAttribute('data-flag')] = cb.checked;
+        await FlotoAuth.adminUpdateAccess(cb.getAttribute('data-acc'), flags);
+      });
+      document.getElementById('admList').addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-del]');
+        if (!b) return;
+        if (!confirm('Delete ' + b.dataset.del + '?')) return;
+        await FlotoAuth.adminDeleteUser(b.dataset.del);
+        renderAdmin();
+      });
+    })();
 
     // boot
     async function boot() {
@@ -1177,14 +1318,26 @@
       const av = document.getElementById('avatar');
       if (user.photoDataUrl) av.innerHTML = `<img src="${user.photoDataUrl}" class="w-full h-full object-cover" alt="" />`;
       else av.textContent = String(user.name || '?').split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase();
-      const canPipe = user.role === 'admin' || user.canViewRefunds === true;
-      if (user.role === 'admin') {
-        document.getElementById('adminTop').classList.remove('hidden');
-        document.getElementById('navAdmin').classList.remove('hidden');
+      const isAdmin = user.role === 'admin';
+      const canRefund = isAdmin || user.canRefund !== false;
+      const canDispatch = isAdmin || user.canDispatch !== false;
+      const canPipe = isAdmin || user.canViewRefunds === true;
+      const canMoria = isAdmin || user.canViewMoria === true;
+      document.getElementById('navRefundReq')?.classList.toggle('hidden', !canRefund);
+      document.getElementById('navDispatch')?.classList.toggle('hidden', !canDispatch);
+      document.getElementById('navRefundPipeline')?.classList.toggle('hidden', !canPipe);
+      document.getElementById('navMoria')?.classList.toggle('hidden', !canMoria);
+      if (isAdmin) {
+        document.getElementById('adminTop')?.classList.remove('hidden');
+        document.getElementById('navAdmin')?.classList.remove('hidden');
       }
-      if (canPipe) {
-        document.getElementById('navRefundPipeline').classList.remove('hidden');
-      }
+      document.querySelectorAll('[data-go]').forEach(a => {
+        a.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          const v = a.getAttribute('data-go');
+          if (v) showView(v);
+        });
+      });
       document.getElementById('signOutBtn').onclick = async () => { await FlotoAuth.signOut(); location.href = '/'; };
 
       refunds = loadLS(LS_REFUND, []);

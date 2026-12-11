@@ -22,11 +22,12 @@
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       color: #0f172a;
       min-height: 100vh;
-      background:
-        radial-gradient(at 15% 18%, rgba(56,189,248,.24) 0, transparent 52%),
-        radial-gradient(at 85% 14%, rgba(0,229,255,.16) 0, transparent 48%),
-        radial-gradient(at 78% 82%, rgba(37,99,235,.14) 0, transparent 54%),
-        linear-gradient(180deg, #fff 0%, #f2f8ff 55%, #ebf5ff 100%);
+      background-color: #071428;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(56,189,248,.4), transparent 55%),
+        radial-gradient(ellipse 60% 45% at 90% 10%, rgba(99,102,241,.3), transparent 50%),
+        radial-gradient(ellipse 50% 40% at 40% 110%, rgba(14,165,233,.2), transparent 50%),
+        linear-gradient(165deg, #0a1a33, #0c2347 45%, #071428);
       overflow-x: hidden;
     }
     .glass {
@@ -81,7 +82,19 @@
       background: #fff; color: #0f172a; font-weight: 600;
       box-shadow: 0 1px 2px rgba(15,23,42,.06);
     }
-  </style>
+  
+    .brand-tomations {
+      display: inline-block;
+      background: linear-gradient(90deg, #38bdf8, #2563eb, #818cf8, #38bdf8);
+      background-size: 300% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: tomationsShift 4.5s ease-in-out infinite;
+    }
+    @keyframes tomationsShift {
+      0%,100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+</style>
 </head>
 <body class="relative flex flex-col min-h-screen px-4 py-6 sm:py-8">
   <div class="snow-layer" id="snow" aria-hidden="true"></div>
@@ -91,7 +104,7 @@
       <span class="w-10 h-10 rounded-xl bg-white/90 border border-sky-200 flex items-center justify-center shadow-sm">
         <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none"><path d="M8.5 4.5C8.5 9.5 19.5 10.5 19.5 14C19.5 17.5 8.5 18.5 8.5 23.5" stroke="#00E5FF" stroke-width="2.2" stroke-linecap="round"/><path d="M19.5 4.5C19.5 9.5 8.5 10.5 8.5 14C8.5 17.5 19.5 18.5 19.5 23.5" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>
       </span>
-      <span><span class="text-flotoBlue">FLO</span>tomations</span>
+      <span><span class="text-flotoBlue">FLO</span><span class="brand-tomations">tomations</span></span>
     </a>
     <p class="text-xs text-slate-500 hidden sm:block">Refunds · Dispatch · Moria cards</p>
   </header>

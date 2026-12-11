@@ -44,7 +44,10 @@
           email: adminEmail,
           name: 'Bhupesh Sahu',
           role: 'admin',
+          canRefund: true,
+          canDispatch: true,
           canViewRefunds: true,
+          canViewMoria: true,
           passwordHash: adminHash,
           photoDataUrl: '',
           dept: 'Admin',
@@ -52,7 +55,10 @@
         };
       } else {
         store.users[adminEmail].role = 'admin';
-        // keep password working if store was seeded with placeholder
+        store.users[adminEmail].canRefund = true;
+        store.users[adminEmail].canDispatch = true;
+        store.users[adminEmail].canViewRefunds = true;
+        store.users[adminEmail].canViewMoria = true;
         if (!store.users[adminEmail].passwordHash || store.users[adminEmail].passwordHash.length < 40) {
           store.users[adminEmail].passwordHash = adminHash;
         }
@@ -98,7 +104,10 @@
         email: user.email,
         name: user.name,
         role: user.role,
+        canRefund: user.role === 'admin' ? true : user.canRefund !== false,
+        canDispatch: user.role === 'admin' ? true : user.canDispatch !== false,
         canViewRefunds: user.role === 'admin' ? true : !!user.canViewRefunds,
+        canViewMoria: user.role === 'admin' ? true : !!user.canViewMoria,
         photoDataUrl: user.photoDataUrl || '',
         dept: user.dept || '',
         at: Date.now(),
@@ -205,14 +214,17 @@
       email: u.email,
       name: u.name,
       role: u.role,
+      canRefund: u.role === 'admin' ? true : u.canRefund !== false,
+      canDispatch: u.role === 'admin' ? true : u.canDispatch !== false,
       canViewRefunds: u.role === 'admin' ? true : !!u.canViewRefunds,
+      canViewMoria: u.role === 'admin' ? true : !!u.canViewMoria,
       dept: u.dept || '',
       photoDataUrl: u.photoDataUrl || '',
       createdAt: u.createdAt || '',
     }));
   }
 
-  async function adminCreateUser({ email, password, name, role, photoDataUrl, canViewRefunds }) {
+  async function adminCreateUser({ email, password, name, role, photoDataUrl, canRefund, canDispatch, canViewRefunds, canViewMoria }) {
     const me = await currentUser();
     if (!me || me.role !== 'admin') return { ok: false, error: 'Admin only.' };
     const e = normalizeEmail(email);
@@ -228,7 +240,10 @@
       email: e,
       name: (name || (agent && agent.name) || e.split('@')[0]).trim(),
       role: isAdmin ? 'admin' : 'agent',
+      canRefund: isAdmin ? true : canRefund !== false,
+      canDispatch: isAdmin ? true : canDispatch !== false,
       canViewRefunds: isAdmin ? true : !!canViewRefunds,
+      canViewMoria: isAdmin ? true : !!canViewMoria,
       passwordHash: await sha256(password),
       photoDataUrl: photoDataUrl || '',
       dept: (agent && agent.dept) || '',
@@ -238,6 +253,25 @@
     };
     saveStore(store);
     return { ok: true, user: store.users[e] };
+  }
+
+  async function adminUpdateAccess(email, flags) {
+    const me = await currentUser();
+    if (!me || me.role !== 'admin') return { ok: false, error: 'Admin only.' };
+    const e = normalizeEmail(email);
+    const store = loadStore();
+    const u = store.users[e];
+    if (!u) return { ok: false, error: 'User not found.' };
+    if (flags.role === 'admin' || flags.role === 'agent') u.role = flags.role;
+    ['canRefund','canDispatch','canViewRefunds','canViewMoria'].forEach((k) => {
+      if (k in flags) u[k] = !!flags[k];
+    });
+    if (u.role === 'admin') {
+      u.canRefund = u.canDispatch = u.canViewRefunds = u.canViewMoria = true;
+    }
+    store.users[e] = u;
+    saveStore(store);
+    return { ok: true, user: u };
   }
 
   async function adminDeleteUser(email) {
@@ -298,6 +332,7 @@
     signOut,
     listUsers,
     adminCreateUser,
+    adminUpdateAccess,
     adminDeleteUser,
     updateProfile,
     fileToDataUrl,
