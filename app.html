@@ -26,6 +26,70 @@
       color: var(--ink);
       min-height: 100vh;
     }
+    .app-snow {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .app-snow .flake {
+      position: absolute;
+      top: -12px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.75);
+      box-shadow: 0 0 8px rgba(147,197,253,.45);
+      animation: appSnowFall linear infinite;
+    }
+    @keyframes appSnowFall {
+      to { transform: translateY(110vh) translateX(24px); opacity: .15; }
+    }
+    body.page-theme-overview {
+      background-color: #071428;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(37,99,235,.4), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 90% 10%, rgba(14,165,233,.25), transparent 50%),
+        linear-gradient(165deg, #0a1a33, #0c2347 45%, #071428);
+    }
+    body.page-theme-refunds {
+      background-color: #0c1220;
+      background-image:
+        radial-gradient(ellipse 70% 50% at 20% -10%, rgba(59,130,246,.45), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 85% 20%, rgba(99,102,241,.3), transparent 50%),
+        linear-gradient(165deg, #0b1630, #122045 50%, #0c1220);
+    }
+    body.page-theme-dispatch {
+      background-color: #061a1f;
+      background-image:
+        radial-gradient(ellipse 70% 50% at 15% -10%, rgba(6,182,212,.4), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 90% 15%, rgba(20,184,166,.28), transparent 50%),
+        linear-gradient(165deg, #042f2e, #0b3a42 48%, #061a1f);
+    }
+    body.page-theme-refundPipeline {
+      background-color: #140a1f;
+      background-image:
+        radial-gradient(ellipse 70% 50% at 18% -10%, rgba(139,92,246,.42), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 88% 10%, rgba(236,72,153,.22), transparent 50%),
+        linear-gradient(165deg, #1e1033, #2a1450 48%, #140a1f);
+    }
+    body.page-theme-moria {
+      background-color: #1a0b12;
+      background-image:
+        radial-gradient(ellipse 70% 50% at 15% -10%, rgba(244,63,94,.35), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 90% 10%, rgba(249,115,22,.22), transparent 50%),
+        linear-gradient(165deg, #2a0f18, #3b1520 48%, #1a0b12);
+    }
+    body.page-theme-people, body.page-theme-admin {
+      background-color: #0b1020;
+      background-image:
+        radial-gradient(ellipse 70% 50% at 20% -10%, rgba(99,102,241,.4), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 85% 15%, rgba(56,189,248,.25), transparent 50%),
+        linear-gradient(165deg, #111827, #1e1b4b 48%, #0b1020);
+    }
+    .app-frame { position: relative; z-index: 1; }
+
     .brand-tomations {
       display: inline-block;
       background: linear-gradient(90deg, #1e3a8a, #0f172a, #1e1b4b, #172554, #1e3a8a);
@@ -117,7 +181,9 @@
     }
   </style>
 </head>
-<body>
+<body class="page-theme-overview">
+  <div id="appSnow" class="app-snow" aria-hidden="true"></div>
+
   <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-4">
     <!-- Top bar -->
     <header class="shell px-4 py-3 flex items-center justify-between gap-3">
@@ -703,7 +769,7 @@
         if (/refund/i.test(text) || orderM) { type = 'Refund'; if (orderM) ref = '#' + orderM[1]; }
         if (/dispatch/i.test(text) || /soic/i.test(text)) { type = 'Dispatch'; if (soicM) ref = soicM[1]; }
         let detail = 'submitted';
-        return `<div class="req-row">return `<div class="req-row">
+        return `<div class="req-row">
           <div><span class="pill ${type==='Refund'?'st-pending':type==='Dispatch'?'st-consolidated':'st-blank'}">${esc(type)}</span></div>
           <div class="font-semibold text-slate-800">${esc(detail)}</div>
           <div class="font-mono text-xs font-bold text-slate-600">${esc(ref)}</div>
@@ -1063,17 +1129,33 @@
     }
 
     // ----- nav -----
-    function showView(name) {
+        function showView(name) {
+      const el = document.getElementById('view-' + name);
+      if (!el) return;
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.getElementById('view-' + name).classList.add('active');
+      el.classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
-      if (name === 'moria') renderMoria();
-      if (name === 'refundPipeline') renderRefundPipeline();
-      if (name === 'people') renderPeople();
-      if (name === 'admin') renderAdmin();
-      if (name === 'dispatch') { renderDispatchChart(); loadMoria().catch(()=>{}); }
+      // per-page background theme
+      const themes = ['overview','refunds','dispatch','refundPipeline','moria','people','admin'];
+      themes.forEach(t => document.body.classList.remove('page-theme-' + t));
+      document.body.classList.add('page-theme-' + (themes.includes(name) ? name : 'overview'));
+      try {
+        if (name === 'moria') renderMoria();
+        if (name === 'refundPipeline') renderRefundPipeline();
+        if (name === 'people') renderPeople();
+        if (name === 'admin') renderAdmin();
+        if (name === 'dispatch') { renderDispatchChart(); loadMoria().catch(()=>{}); }
+        if (name === 'overview') renderOverview();
+      } catch (err) {
+        console.error('view render failed', name, err);
+      }
     }
-    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-btn[data-view]');
+      if (!btn || btn.classList.contains('hidden')) return;
+      e.preventDefault();
+      showView(btn.dataset.view);
+    }); // nav-delegate
 
     // ----- forms -----
     document.getElementById('refundForm').addEventListener('submit', async (e) => {
@@ -1353,13 +1435,36 @@
     })();
 
     // boot
+    function initAppSnow() {
+      const layer = document.getElementById('appSnow');
+      if (!layer || layer.dataset.ready) return;
+      layer.dataset.ready = '1';
+      const n = window.innerWidth < 700 ? 22 : 40;
+      for (let i = 0; i < n; i++) {
+        const f = document.createElement('span');
+        f.className = 'flake';
+        f.style.left = Math.random() * 100 + '%';
+        f.style.animationDuration = (9 + Math.random() * 14) + 's';
+        f.style.animationDelay = (Math.random() * 10) + 's';
+        f.style.opacity = String(0.25 + Math.random() * 0.55);
+        f.style.width = f.style.height = (3 + Math.random() * 4) + 'px';
+        layer.appendChild(f);
+      }
+    }
+
     async function boot() {
+      initAppSnow();
       user = await FlotoAuth.requireAuth({ next: '/app' });
       if (!user) return;
-      document.getElementById('agentName').textContent = user.name || 'Agent';
+      const displayName = user.name || user.email || 'Agent';
+      document.getElementById('agentName').textContent = displayName;
       document.getElementById('agentEmail').textContent = user.email || '';
-      document.getElementById('welcomeName').textContent = (user.name || 'agent').split(' ')[0];
-      document.getElementById('headerEmail').textContent = user.email || '';
+      document.getElementById('welcomeName').textContent = String(displayName).split(' ')[0];
+      const headerEmail = document.getElementById('headerEmail');
+      if (headerEmail) {
+        headerEmail.textContent = user.email || '';
+        headerEmail.classList.remove('hidden');
+      }
       document.getElementById('refundAgentLabel').textContent = (user.name || '') + ' · ' + user.email;
       document.getElementById('dispatchAgentLabel').textContent = (user.name || '') + ' · ' + user.email;
       const av = document.getElementById('avatar');
