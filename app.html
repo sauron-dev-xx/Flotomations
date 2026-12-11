@@ -865,8 +865,25 @@
       }
       return u;
     }
-    const GAS_URL = () =>
-      normalizeGasUrl(localStorage.getItem('floto_gas_url') || sheetBridge.gas_web_app_url || '');
+    function gasUrlCore(u) {
+      return normalizeGasUrl(u).replace(/\/(exec|dev)$/i, '');
+    }
+    /** Prefer the team URL from sheet_bridge.json when localStorage holds a truncated paste. */
+    const GAS_URL = () => {
+      const local = normalizeGasUrl(localStorage.getItem('floto_gas_url') || '');
+      const shared = normalizeGasUrl(sheetBridge.gas_web_app_url || '');
+      if (shared && local) {
+        const lc = gasUrlCore(local);
+        const sc = gasUrlCore(shared);
+        // local is a strict prefix of shared → truncated save; use shared
+        if (sc.length > lc.length && sc.indexOf(lc) === 0) {
+          try { localStorage.setItem('floto_gas_url', shared); } catch (e) {}
+          return shared;
+        }
+      }
+      // Prefer shared team URL by default so every browser matches production
+      return shared || local || '';
+    };
     window.__flotoGasUrl = GAS_URL;
     async function loadSheetBridge() {
       try {
@@ -874,7 +891,17 @@
       } catch (e) {
         sheetBridge = sheetBridge || {};
       }
+      // Heal truncated localStorage pastes once team URL is known
+      const resolved = GAS_URL();
+      if (resolved) {
+        try { localStorage.setItem('floto_gas_url', resolved); } catch (e) {}
+      }
       updateSheetBridgeUI();
+      const input = document.getElementById('gasUrlInput');
+      if (input && resolved) {
+        input.value = resolved;
+        input.dataset.dirty = '';
+      }
       return sheetBridge;
     }
     function updateSheetBridgeUI() {
