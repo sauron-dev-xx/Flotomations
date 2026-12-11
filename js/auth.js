@@ -9,7 +9,7 @@
   const BRIDGE_URL = '/data/sheet_bridge.json';
   const DEFAULT_SEED_PASSWORD = 'Flotomations@2026';
   const DEFAULT_GAS_URL =
-    'https://script.google.com/macros/s/AKfycbw4pGXiN9BCBte8ZE7kMMYFj3JC4gcHRSSSHpO6tEd-kE4HIAwXxuYQovzcX-TtbNUj/exec';
+    'https://script.google.com/macros/s/AKfycbw06bWrvDqg0YdNaV4IuJMPr7fqQZRqP13MRKEGxxeDZnGaW-oixB3QWkO3JznvH7Jh/exec';
 
   function loadStore() {
     try {
