@@ -728,28 +728,10 @@
     return { ok: true, saved: n };
   }
 
-  async function adminDeleteUser(email) {
-    const me = await currentUser();
-    if (!me) return { ok: false, error: 'Not signed in.' };
-    if (!isManagerOrAdmin(me)) return { ok: false, error: 'Managers/admins only.' };
-    const e = normalizeEmail(email);
-    if (e === me.email) return { ok: false, error: 'Cannot delete your own account.' };
-    const store = loadStore();
-    const u = store.users[e];
-    // Managers and admins can delete any account except their own (blocked above).
-    const creds = await adminCreds();
-    if (creds) {
-      const remote = await postGas({ action: 'authDelete', email: e, ...creds });
-      if (remote && remote.ok === false && remote.code !== 'GAS_OLD') {
-        // continue to local delete anyway
-      }
-    }
-    if (store.users[e]) {
-      delete store.users[e];
-      saveStore(store);
-    }
-    return { ok: true };
+    async function adminDeleteUser(email) {
+    return { ok: false, error: 'Account deletion is disabled. Change role or revoke access instead.' };
   }
+
 
   async function adminResetPassword(email, newPassword) {
     const me = await currentUser();

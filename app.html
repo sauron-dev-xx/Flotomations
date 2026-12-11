@@ -1155,7 +1155,7 @@
           <div class="shell p-5 space-y-2">
             <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Admin / Manager</p>
             <h2 class="text-xl font-extrabold">People & access</h2>
-            <p class="text-sm muted">Agents get landing + request forms by default. Managers can create/delete agents and run the lounge. Admins control everything.</p>
+            <p class="text-sm muted">Agents get landing + request forms by default. Managers and admins can create accounts, reset passwords, and set access. Account deletion is disabled.</p>
             <div class="rounded-xl border border-indigo-100 bg-indigo-50/80 px-3 py-2 text-xs text-indigo-900 leading-relaxed">
               <strong>How to give access:</strong> Create a user, set role (Agent / Manager / Admin), pick team for managers, tick form/desk permissions, then press <strong>Save changes</strong>.
               Primary admin: <code>customer.experience@flomattress.com</code>
@@ -1187,7 +1187,7 @@
 
           <div class="shell p-5 space-y-3">
             <h3 class="font-bold">Create account</h3>
-            <p class="text-xs muted">Managers and admins can create, reset, and delete accounts.</p>
+            <p class="text-xs muted">Managers and admins can create accounts and reset passwords.</p>
             <div class="grid sm:grid-cols-2 gap-3">
               <input id="admName" class="field" placeholder="Full name" />
               <input id="admEmail" class="field" placeholder="email@flomattress.com" />
@@ -1221,7 +1221,29 @@
               <button type="button" id="admSaveBtn" class="btn btn-primary">Save changes</button>
             </div>
             <p id="admSaveMsg" class="text-xs font-semibold"></p>
-            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <div class="flex flex-wrap gap-2 items-end mb-3" id="admFilterBar">
+              <div class="flex-1 min-w-[12rem]">
+                <label class="text-[10px] font-bold uppercase tracking-wide muted">Search name or email</label>
+                <input id="admSearch" class="field !py-1.5 !text-sm w-full" type="search" placeholder="e.g. Tejal, karan@" autocomplete="off" />
+              </div>
+              <div class="min-w-[11rem]">
+                <label class="text-[10px] font-bold uppercase tracking-wide muted">Team</label>
+                <select id="admTeamFilter" class="field !py-1.5 !text-sm w-full">
+                  <option value="">All teams</option>
+                </select>
+              </div>
+              <div class="min-w-[8rem]">
+                <label class="text-[10px] font-bold uppercase tracking-wide muted">Role</label>
+                <select id="admRoleFilter" class="field !py-1.5 !text-sm w-full">
+                  <option value="">All roles</option>
+                  <option value="agent">Agent</option>
+                  <option value="manager">Manager</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <p id="admFilterCount" class="text-xs muted pb-2"></p>
+            </div>
+<div class="overflow-x-auto rounded-xl border border-slate-200">
               <table>
                 <thead>
                   <tr>
@@ -2670,13 +2692,41 @@ function renderRefunds() {
         box.innerHTML = '<p class="text-xs text-rose-600 p-3">Auth log needs Anduril running on this network.</p>';
       }
     }
-    async function renderAdmin() {
-      await loadTeams();
-      fillTeamSelects();
-      const users = await FlotoAuth.listUsers();
-      loadAuthEvents();
+    let _adminUsersCache = [];
+    function adminTeamLabel(u) {
+      const managers = (teamsData && teamsData.managers) || [];
+      const byId = managers.find(m => m.id === (u.teamId || ''));
+      if (byId) return byId.team_name || byId.name || '';
+      return u.teamName || '';
+    }
+    function filteredAdminUsers() {
+      const q = (document.getElementById('admSearch')?.value || '').trim().toLowerCase();
+      const teamF = (document.getElementById('admTeamFilter')?.value || '').trim();
+      const roleF = (document.getElementById('admRoleFilter')?.value || '').trim().toLowerCase();
+      return (_adminUsersCache || []).filter(u => {
+        if (roleF && String(u.role || '').toLowerCase() !== roleF) return false;
+        if (teamF) {
+          const tid = String(u.teamId || '');
+          const tname = adminTeamLabel(u).toLowerCase();
+          if (tid !== teamF && tname !== teamF.toLowerCase()) return false;
+        }
+        if (!q) return true;
+        const hay = [u.name, u.email, adminTeamLabel(u), u.teamName, u.managerEmail, u.role]
+          .map(x => String(x || '').toLowerCase()).join(' ');
+        return hay.includes(q) || q.split(/\s+/).every(part => hay.includes(part));
+      });
+    }
+    function paintAdminList() {
+      const users = filteredAdminUsers();
+      const all = _adminUsersCache || [];
       const countEl = document.getElementById('adminCount');
-      if (countEl) countEl.textContent = users.length + ' account' + (users.length === 1 ? '' : 's');
+      if (countEl) countEl.textContent = all.length + ' account' + (all.length === 1 ? '' : 's');
+      const fc = document.getElementById('admFilterCount');
+      if (fc) {
+        fc.textContent = users.length === all.length
+          ? ''
+          : ('Showing ' + users.length + ' of ' + all.length);
+      }
       const managers = (teamsData && teamsData.managers) || [];
       const teamOpts = (selected) => managers.map(m =>
         `<option value="${esc(m.id)}" ${selected===m.id?'selected':''}>${esc(m.team_name)}</option>`
@@ -2723,10 +2773,44 @@ function renderRefunds() {
           <td>${pwCell}</td>
           <td class="space-y-1">
             <button type="button" class="btn btn-ghost !py-1 !text-[11px] w-full" data-reset-pw="${esc(u.email)}">Reset password</button>
-            <button type="button" class="btn btn-ghost !py-1 !text-[11px] text-rose-600 w-full" data-del="${esc(u.email)}">Delete</button>
           </td>
         </tr>`;
-      }).join('') || '<tr><td colspan="10" class="text-center muted py-6">No accounts</td></tr>';
+      }).join('') || '<tr><td colspan="10" class="text-center muted py-6">No matching accounts</td></tr>';
+    }
+    async function renderAdmin() {
+      await loadTeams();
+      fillTeamSelects();
+      _adminUsersCache = await FlotoAuth.listUsers();
+      loadAuthEvents();
+      const teamFilter = document.getElementById('admTeamFilter');
+      if (teamFilter) {
+        const cur = teamFilter.value;
+        const managers = (teamsData && teamsData.managers) || [];
+        const opts = ['<option value="">All teams</option>']
+          .concat(managers.map(m => `<option value="${esc(m.id)}">${esc(m.team_name || m.name || m.id)}</option>`));
+        // also include free-text team names from users not in managers list
+        const known = new Set(managers.map(m => m.id));
+        (_adminUsersCache || []).forEach(u => {
+          if (u.teamId && !known.has(u.teamId) && u.teamName) {
+            known.add(u.teamId);
+            opts.push(`<option value="${esc(u.teamId)}">${esc(u.teamName)}</option>`);
+          } else if (!u.teamId && u.teamName && !known.has(u.teamName)) {
+            known.add(u.teamName);
+            opts.push(`<option value="${esc(u.teamName)}">${esc(u.teamName)}</option>`);
+          }
+        });
+        teamFilter.innerHTML = opts.join('');
+        if (cur) teamFilter.value = cur;
+      }
+      paintAdminList();
+      const bar = document.getElementById('admFilterBar');
+      if (bar && !bar.dataset.bound) {
+        bar.dataset.bound = '1';
+        const repaint = () => paintAdminList();
+        document.getElementById('admSearch')?.addEventListener('input', repaint);
+        document.getElementById('admTeamFilter')?.addEventListener('change', repaint);
+        document.getElementById('admRoleFilter')?.addEventListener('change', repaint);
+      }
     }
     (function bindAdminAndLounge() {
       document.getElementById('authLogRefresh')?.addEventListener('click', () => loadAuthEvents());
@@ -2826,12 +2910,7 @@ function renderRefunds() {
             }
             return;
           }
-          const b = e.target.closest('[data-del]');
-          if (!b) return;
-          if (!confirm('Delete ' + b.dataset.del + '?')) return;
-          const res = await FlotoAuth.adminDeleteUser(b.dataset.del);
-          if (!res.ok) alert(res.error || 'Delete failed');
-          renderAdmin();
+          // Account delete removed — use access flags / role only.
         });
       }
       // lounge binds
