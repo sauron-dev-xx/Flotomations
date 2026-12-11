@@ -3,6 +3,6 @@
   "refund_sheet_url": "https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0",
   "dispatch_sheet_id": "1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI",
   "dispatch_sheet_url": "https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954",
-  "gas_web_app_url": "https://script.google.com/macros/s/AKfycbw4pGXiN9BCBte8ZE7kMMYFj3JC4gcHRSSSHpO6tEd-kE4HIAwXxuYQovzcX/exec",
-  "note": "Web app must be Deployed with access Anyone + URL ending /exec. If agents see Failed to fetch, redeploy New version and replace gas_web_app_url."
+  "gas_web_app_url": "https://script.google.com/macros/s/AKfycbw4pGXiN9BCBte8ZE7kMMYFj3JC4gcHRSSSHpO6tEd-kE4HIAwXxuYQovzcX-TtbNUj/exec",
+  "note": "Full /exec URL. Redeploy tools/flotomations_sheets_backend.gs as New version for lounge + bulkUpsert + testBothSheets."
 }

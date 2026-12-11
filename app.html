@@ -2335,8 +2335,9 @@
           msg.textContent = 'Testing both sheets…';
           msg.className = 'text-xs font-semibold text-slate-600';
           try {
-            // Prefer POST testBothSheets (after script redeploy); fall back to GET
+            // Prefer POST testBothSheets (new script); fall back to ping + GET for older deployments
             let data = null;
+            let mode = '';
             try {
               const resPost = await fetch(url, {
                 method: 'POST',
@@ -2345,15 +2346,41 @@
                 redirect: 'follow',
               });
               data = await resPost.json();
-            } catch (e1) {
-              const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-              data = await res.json();
+              mode = 'testBothSheets';
+            } catch (e1) { data = null; }
+            if (!data || data.ok === false || !data.refund) {
+              // older script: ping + GET identity
+              let ping = null, ident = null;
+              try {
+                const rp = await fetch(url, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify({ action: 'ping' }),
+                  redirect: 'follow',
+                });
+                ping = await rp.json();
+              } catch (e2) {}
+              try {
+                const rg = await fetch(url, { method: 'GET', redirect: 'follow' });
+                ident = await rg.json();
+              } catch (e3) {}
+              const live = !!(ping && ping.ok) || !!(ident && ident.ok);
+              data = {
+                ok: live,
+                refund: { ok: live, name: (ident && (ident.refundSheet || ident.service)) || 'bridge' },
+                dispatch: { ok: live, name: (ident && ident.dispatchSheet) || 'bridge' },
+                legacy: true,
+                message: (data && data.message) || '',
+              };
+              mode = 'ping+get';
             }
             const refundOk = data.refund ? !!data.refund.ok : !!data.ok;
             const dispatchOk = data.dispatch ? !!data.dispatch.ok : !!data.ok;
             const both = !!(data.ok && refundOk && dispatchOk);
             msg.textContent = both
-              ? 'Connected ✓ both sheets reachable'
+              ? (data.legacy
+                  ? 'Connected ✓ bridge live (redeploy latest .gs for full sheet-name check + lounge)'
+                  : 'Connected ✓ both sheets reachable')
               : ('Partial/Failed — refund: ' + (refundOk ? 'OK' : 'NO') + ', dispatch: ' + (dispatchOk ? 'OK' : 'NO'));
             msg.className = 'text-xs font-semibold ' + (both ? 'text-emerald-600' : 'text-rose-600');
             if (detail) {
