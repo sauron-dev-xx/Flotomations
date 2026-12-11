@@ -1675,7 +1675,31 @@
         itemCode,
         strikeStatus: '', // sheet/ops own status — agent does not set
       };
-      const sheet = await postGas({ action: 'submitDispatch', ...rec, spreadsheetId: DISPATCH_SHEET });
+      let sheet = await postGas({ action: 'submitDispatch', ...rec, spreadsheetId: DISPATCH_SHEET });
+      // Fallback: Anduril direct Sheets write when GAS fails / localOnly
+      if (!sheet.ok || sheet.localOnly) {
+        try {
+          const ar = await fetch('http://127.0.0.1:8000/api/flotomations/dispatch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(rec),
+          });
+          const aj = await ar.json();
+          if (aj && aj.ok) {
+            sheet = { ok: true, ...aj, via: 'anduril' };
+          } else if (!sheet.ok) {
+            alert.textContent = (aj && aj.error) || sheet.message || 'Sheet write failed';
+            alert.className = 'text-sm font-semibold mt-2 text-rose-600';
+            return;
+          }
+        } catch (e) {
+          if (!sheet.ok) {
+            alert.textContent = sheet.message || ('Sheet write failed: ' + (e.message || e));
+            alert.className = 'text-sm font-semibold mt-2 text-rose-600';
+            return;
+          }
+        }
+      }
       if (!sheet.ok) {
         alert.textContent = sheet.message || 'Sheet write failed';
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
