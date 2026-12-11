@@ -393,6 +393,25 @@
     return { ok: true };
   }
 
+  async function adminResetPassword(email, newPassword) {
+    const me = await currentUser();
+    if (!me || me.role !== 'admin') return { ok: false, error: 'Admin only.' };
+    const e = normalizeEmail(email);
+    if (!e) return { ok: false, error: 'Email required.' };
+    if (!newPassword || String(newPassword).length < 8) {
+      return { ok: false, error: 'Password must be at least 8 characters.' };
+    }
+    const store = loadStore();
+    const u = store.users[e];
+    if (!u) return { ok: false, error: 'User not found on this browser. They must sign in once here, or create the account first.' };
+    u.passwordHash = await sha256(String(newPassword));
+    u.passwordResetAt = new Date().toISOString();
+    u.passwordResetBy = me.email;
+    store.users[e] = u;
+    saveStore(store);
+    return { ok: true, email: e };
+  }
+
   async function updateProfile({ name, photoDataUrl, password }) {
     const me = await currentUser();
     if (!me) return { ok: false, error: 'Not signed in.' };
@@ -412,6 +431,7 @@
     setSession(u);
     return { ok: true, user: u };
   }
+
 
   function fileToDataUrl(file, maxBytes) {
     return new Promise((resolve, reject) => {
@@ -442,8 +462,10 @@
     adminUpdateAccess,
     adminSaveDirectory,
     adminDeleteUser,
+    adminResetPassword,
     updateProfile,
     fileToDataUrl,
     getSession,
+    DEFAULT_SEED_PASSWORD: 'Flotomations@2026',
   };
 })(window);
