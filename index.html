@@ -174,8 +174,15 @@
       letter-spacing: -0.03em; color: #fafafa;
     }
     .fields {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.25rem;
+      display: grid; grid-template-columns: 1fr; gap: 0.95rem;
     }
+    .fields .field {
+      text-overflow: clip;
+      overflow: visible;
+      min-width: 0;
+      width: 100%;
+    }
+    #email { grid-column: auto; }
     @media (max-width: 520px) { .fields { grid-template-columns: 1fr; } }
     label {
       display: block; font-size: 10px; font-weight: 500;
