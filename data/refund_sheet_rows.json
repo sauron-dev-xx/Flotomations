@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "generated_at": null,
+  "counts": {
+    "total": 0,
+    "refunded": 0,
+    "gateway_unmarked": 0,
+    "verified": 0,
+    "razorpay": 0,
+    "snapmint": 0
+  },
+  "rows": [],
+  "note": "Run Palantir Bulk → Update Google Sheet (or Flotomations Update sheet with Anduril running) to fill this snapshot."
+}

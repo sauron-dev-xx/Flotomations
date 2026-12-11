@@ -31,7 +31,11 @@ var REFUND_HEADERS = [
   'Amount',
   'Flobridge Stage',
   'Status',
-  'Note'
+  'Note',
+  'Payment ID',
+  'App ID',
+  'Rail',
+  'Gateway Status'
 ];
 
 function _json(obj) {
@@ -107,6 +111,7 @@ function doPost(e) {
     if (action === 'cycleDispatchStatus') return cycleDispatch_(body);
     if (action === 'ping') return _json({ ok: true, pong: true });
     if (action === 'testBothSheets') return testBothSheets_();
+    if (action === 'bulkUpsertRefunds') return bulkUpsertRefunds_(body);
     return _json({ ok: false, message: 'Unknown action: ' + action });
   } catch (err) {
     return _json({ ok: false, message: String(err) });
@@ -269,3 +274,146 @@ function cycleDispatch_(body) {
   }
   return _json({ ok: false, message: 'SOIC not found on sheet' });
 }
+
+function _ensureRefundHeaderColumns(sheet) {
+  _ensureRefundHeaders(sheet);
+  // Expand columns if older sheet only has 8 headers
+  var need = REFUND_HEADERS.length;
+  var lastCol = Math.max(sheet.getLastColumn(), 1);
+  var headers = sheet.getRange(1, 1, 1, Math.max(lastCol, need)).getValues()[0];
+  var changed = false;
+  for (var i = 0; i < need; i++) {
+    if (String(headers[i] || '').trim() !== REFUND_HEADERS[i]) {
+      // only fill empty trailing headers; don't overwrite unknown custom headers in place
+      if (!String(headers[i] || '').trim()) {
+        headers[i] = REFUND_HEADERS[i];
+        changed = true;
+      }
+    }
+  }
+  // If classic 8-col sheet, append new headers at end
+  if (lastCol < need) {
+    for (var j = lastCol; j < need; j++) headers[j] = REFUND_HEADERS[j];
+    changed = true;
+  }
+  if (changed) {
+    sheet.getRange(1, 1, 1, need).setValues([headers.slice(0, need)]);
+    sheet.getRange(1, 1, 1, need).setFontWeight('bold');
+  }
+}
+
+function _refundColIndex(headers, name) {
+  var want = String(name || '').toLowerCase();
+  for (var i = 0; i < headers.length; i++) {
+    if (String(headers[i] || '').toLowerCase() === want) return i;
+  }
+  // fuzzy
+  for (var k = 0; k < headers.length; k++) {
+    var h = String(headers[k] || '').toLowerCase();
+    if (h.indexOf(want) >= 0) return k;
+  }
+  return -1;
+}
+
+function bulkUpsertRefunds_(body) {
+  var rows = body.rows || [];
+  if (!rows.length) return _json({ ok: false, message: 'No rows' });
+  var sheet = _refundSheet();
+  _ensureRefundHeaderColumns(sheet);
+
+  var last = sheet.getLastRow();
+  var lastCol = Math.max(sheet.getLastColumn(), REFUND_HEADERS.length);
+  var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  var colOrder = _refundColIndex(headers, 'order id (6-digit)');
+  if (colOrder < 0) colOrder = 1; // B
+  var colStatus = _refundColIndex(headers, 'status');
+  if (colStatus < 0) colStatus = 6;
+  var colAmount = _refundColIndex(headers, 'amount');
+  if (colAmount < 0) colAmount = 4;
+  var colStage = _refundColIndex(headers, 'flobridge stage');
+  if (colStage < 0) colStage = 5;
+  var colNote = _refundColIndex(headers, 'note');
+  if (colNote < 0) colNote = 7;
+  var colPay = _refundColIndex(headers, 'payment id');
+  var colApp = _refundColIndex(headers, 'app id');
+  var colRail = _refundColIndex(headers, 'rail');
+  var colGw = _refundColIndex(headers, 'gateway status');
+  var colTs = _refundColIndex(headers, 'timestamp');
+  if (colTs < 0) colTs = 0;
+  var colEmail = _refundColIndex(headers, 'agent email');
+  if (colEmail < 0) colEmail = 2;
+  var colName = _refundColIndex(headers, 'agent name');
+  if (colName < 0) colName = 3;
+
+  // index existing order ids -> row number
+  var index = {};
+  if (last >= 2) {
+    var existing = sheet.getRange(2, 1, last - 1, lastCol).getValues();
+    for (var i = 0; i < existing.length; i++) {
+      var oid = String(existing[i][colOrder] || '').replace(/^'/, '').trim();
+      if (oid) index[oid] = i + 2;
+    }
+  }
+
+  var updated = 0, appended = 0, skipped = 0;
+  for (var r = 0; r < rows.length; r++) {
+    var row = rows[r] || {};
+    var orderId = String(row.orderId || row.order || '').replace(/\D/g, '');
+    if (orderId.length > 6) orderId = orderId.slice(-6);
+    if (!orderId) { skipped++; continue; }
+
+    var paymentId = String(row.paymentId || row.payment_id || '');
+    var appId = String(row.appId || row.app_id || '');
+    var rail = String(row.rail || '');
+    var status = String(row.status || row.displayStatus || 'Pending');
+    var stage = String(row.flobridgeStatus || row.stage || '');
+    var gwStatus = String(row.gatewayStatus || '');
+    var amount = Number(row.amount) || 0;
+    var note = String(row.note || row.issue || '');
+    var email = String(row.agentEmail || row.email || '');
+    var name = String(row.agentName || row.name || '');
+
+    if (index[orderId]) {
+      var rr = index[orderId];
+      // update cells
+      sheet.getRange(rr, colStatus + 1).setValue(status);
+      if (amount) sheet.getRange(rr, colAmount + 1).setValue(amount);
+      if (stage) sheet.getRange(rr, colStage + 1).setValue(stage);
+      if (note) sheet.getRange(rr, colNote + 1).setValue(note);
+      if (colPay >= 0) sheet.getRange(rr, colPay + 1).setValue(paymentId);
+      if (colApp >= 0) sheet.getRange(rr, colApp + 1).setValue(appId);
+      if (colRail >= 0) sheet.getRange(rr, colRail + 1).setValue(rail);
+      if (colGw >= 0) sheet.getRange(rr, colGw + 1).setValue(gwStatus);
+      updated++;
+    } else {
+      // build full row aligned to headers length
+      var line = [];
+      for (var c = 0; c < lastCol; c++) line.push('');
+      line[colTs] = row.timestamp || new Date().toISOString();
+      line[colOrder] = "'" + orderId;
+      line[colEmail] = email;
+      line[colName] = name;
+      line[colAmount] = amount;
+      line[colStage] = stage || 'Verified';
+      line[colStatus] = status;
+      line[colNote] = note;
+      if (colPay >= 0) line[colPay] = paymentId;
+      if (colApp >= 0) line[colApp] = appId;
+      if (colRail >= 0) line[colRail] = rail;
+      if (colGw >= 0) line[colGw] = gwStatus;
+      sheet.appendRow(line);
+      index[orderId] = sheet.getLastRow();
+      appended++;
+    }
+  }
+
+  return _json({
+    ok: true,
+    updated: updated,
+    appended: appended,
+    skipped: skipped,
+    total: rows.length,
+    message: 'Sheet updated · ' + updated + ' refreshed · ' + appended + ' new'
+  });
+}
+

@@ -1053,25 +1053,8 @@
       renderUpdates();
     }
 
-    function renderRefunds() {
-      const q = (document.getElementById('refundSearch').value || '').trim().toLowerCase();
-      const rows = refunds.filter(r => {
-        if (!q) return true;
-        return String(r.orderId).includes(q) || String(r.email).toLowerCase().includes(q);
-      });
-      document.getElementById('refundTableBody').innerHTML = rows.length ? rows.map(r => {
-        const st = statusLabel(r.status);
-        return `<tr>
-          <td class="text-xs muted">${esc(r.timestamp||'')}</td>
-          <td class="font-mono font-bold">#${esc(r.orderId)}</td>
-          <td>${esc(r.email)}</td>
-          <td>${inr(r.amount)}</td>
-          <td><span class="pill ${st==='Refunded'?'st-refunded':'st-refund-pending'}">${esc(st)}</span></td>
-          <td>${st!=='Refunded' ? `<button type="button" class="btn btn-ghost !py-1 !text-[11px]" data-refund-mark="${esc(r.orderId)}">Mark Refunded</button>` : '—'}</td>
-        </tr>`;
-      }).join('') : `<tr><td colspan="6" class="text-center muted py-8">No refund rows yet</td></tr>`;
-    }
-
+    
+    
     function dispatchStats() {
       let shipped = 0, plan = 0, blank = 0, other = 0;
       dispatches.forEach(d => {
@@ -1131,6 +1114,53 @@
         </tr>`;
       }).join('') : `<tr><td colspan="6" class="text-center muted py-8">No dispatch rows</td></tr>`;
       renderDispatchChart();
+    }
+
+    let refundSheetIndex = {};
+    async function loadRefundSheetEnrichment() {
+      try {
+        const r = await fetch('/data/refund_sheet_rows.json?t=' + Date.now());
+        if (!r.ok) return;
+        const data = await r.json();
+        const idx = {};
+        (data.rows || []).forEach(row => {
+          const id = String(row.orderId || '').replace(/\D/g, '').slice(-6);
+          if (id) idx[id] = row;
+        });
+        refundSheetIndex = idx;
+        renderRefunds();
+      } catch (e) {}
+    }
+
+    function renderRefunds() {
+      const q = (document.getElementById('refundSearch').value || '').trim().toLowerCase();
+      const rows = refunds.filter(r => {
+        if (!q) return true;
+        return String(r.orderId).includes(q) || String(r.email).toLowerCase().includes(q);
+      });
+      document.getElementById('refundTableBody').innerHTML = rows.length ? rows.map(r => {
+        const enr = refundSheetIndex[String(r.orderId).replace(/\D/g, '').slice(-6)] || {};
+        let st = statusLabel(r.status);
+        if (enr.status) st = enr.status;
+        const rail = enr.rail || '';
+        const pay = enr.paymentId || '';
+        const app = enr.appId || '';
+        const pillClass = (String(st).toLowerCase().includes('refund') && !String(st).toLowerCase().includes('pending'))
+          ? 'st-refunded' : 'st-refund-pending';
+        const canMark = !String(st).toLowerCase().includes('refunded') || String(st).toLowerCase().includes('not marked');
+        return `<tr>
+          <td class="text-xs muted">${esc(r.timestamp||'')}</td>
+          <td class="font-mono font-bold">#${esc(r.orderId)}</td>
+          <td>${esc(r.email)}</td>
+          <td>${inr(r.amount)}</td>
+          <td>
+            <span class="pill ${pillClass}">${esc(st)}</span>
+            ${rail ? `<div class="text-[10px] muted mt-0.5">${esc(rail)}</div>` : ''}
+            ${pay || app ? `<div class="text-[10px] font-mono muted">${pay ? esc(pay) : ''}${pay && app ? ' · ' : ''}${app ? ('app ' + esc(app)) : ''}</div>` : ''}
+          </td>
+          <td>${canMark ? `<button type="button" class="btn btn-ghost !py-1 !text-[11px]" data-refund-mark="${esc(r.orderId)}">Mark Refunded</button>` : '—'}</td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="6" class="text-center muted py-8">No refund rows yet</td></tr>`;
     }
 
     
@@ -1484,6 +1514,7 @@
       }
       setCheckResult(checkEl, 'muted', '');
       renderAll();
+      loadRefundSheetEnrichment();
     });
 
     document.getElementById('dispatchForm').addEventListener('submit', async (e) => {

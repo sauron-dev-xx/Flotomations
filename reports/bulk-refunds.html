@@ -48,6 +48,20 @@
     <section id="statusGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></section>
     <section id="breakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></section>
 
+    <section class="card p-5 reveal flex flex-wrap items-center gap-3 justify-between">
+      <div>
+        <h2 class="text-lg font-extrabold text-white">Google Sheet sync</h2>
+        <p class="text-xs text-slate-400 mt-1">Push Payment ID · App ID · Rail · Status (incl. gateway-refunded but not marked on FloBridge).</p>
+        <p id="sheetSyncMsg" class="text-xs text-sky-300 mt-2"></p>
+      </div>
+      <button type="button" id="updateSheetBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm">Update sheet</button>
+    </section>
+
+    <section class="card p-5 reveal overflow-x-auto">
+      <h2 class="text-lg font-extrabold text-white mb-3">Enriched refund rows</h2>
+      <div id="sheetRowsTable" class="text-xs text-slate-300">Load snapshot or run Update sheet from Palantir first.</div>
+    </section>
+
     <section class="card p-5 reveal">
       <h2 class="text-sm font-bold text-slate-200 mb-3">Amount by bucket</h2>
       <div id="bucketBars" class="space-y-2"></div>
@@ -89,10 +103,111 @@
       </article>`;
     }
 
+    
+    const ANDURIL = localStorage.getItem('floto_anduril_url') || 'http://127.0.0.1:8000';
+    const GAS_URL = () => localStorage.getItem('floto_gas_url') || '';
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderSheetRows(payload) {
+      const box = document.getElementById('sheetRowsTable');
+      const rows = (payload && payload.rows) || [];
+      const c = (payload && payload.counts) || {};
+      const msg = document.getElementById('sheetSyncMsg');
+      if (msg) {
+        msg.textContent = [
+          payload.generated_at ? ('Snapshot ' + payload.generated_at) : '',
+          (c.total || rows.length) + ' rows',
+          'gateway unmarked ' + (c.gateway_unmarked || 0),
+          'Razorpay ' + (c.razorpay || 0),
+          'Snapmint ' + (c.snapmint || 0),
+        ].filter(Boolean).join(' · ');
+      }
+      if (!box) return;
+      if (!rows.length) {
+        box.innerHTML = '<p class="text-slate-500">No enriched rows yet. Run <b>Update Google Sheet</b> on Palantir Bulk → Pipeline, or click Update sheet while Anduril is running.</p>';
+        return;
+      }
+      const head = ['Order','Amount','Status','Rail','Payment ID','App ID','Gateway','FloBridge','Issue'];
+      const body = rows.slice(0, 400).map(r => `<tr class="border-t border-white/10">
+        <td class="py-1.5 pr-3 font-mono font-bold text-sky-300">${esc(r.orderId || r.order)}</td>
+        <td class="py-1.5 pr-3">₹${Number(r.amount || 0).toLocaleString('en-IN')}</td>
+        <td class="py-1.5 pr-3">${esc(r.status)}</td>
+        <td class="py-1.5 pr-3">${esc(r.rail)}</td>
+        <td class="py-1.5 pr-3 font-mono">${esc(r.paymentId)}</td>
+        <td class="py-1.5 pr-3 font-mono">${esc(r.appId)}</td>
+        <td class="py-1.5 pr-3">${esc(r.gatewayStatus)}</td>
+        <td class="py-1.5 pr-3">${esc(r.flobridgeStatus)}</td>
+        <td class="py-1.5 pr-3 text-slate-400 max-w-xs truncate" title="${esc(r.issue || r.note)}">${esc(r.issue || r.note)}</td>
+      </tr>`).join('');
+      box.innerHTML = `<table class="w-full text-left"><thead><tr>${head.map(h=>`<th class="pb-2 text-[10px] uppercase tracking-wide text-slate-500">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
+        <p class="text-[11px] text-slate-500 mt-2">Showing ${Math.min(rows.length,400)} of ${rows.length}</p>`;
+    }
+
+    async function loadSheetSnapshot() {
+      try {
+        const r = await fetch('/data/refund_sheet_rows.json?t=' + Date.now());
+        if (!r.ok) return;
+        renderSheetRows(await r.json());
+      } catch (e) {}
+    }
+
+    async function updateSheetFromHere() {
+      const msg = document.getElementById('sheetSyncMsg');
+      const btn = document.getElementById('updateSheetBtn');
+      if (btn) btn.disabled = true;
+      if (msg) msg.textContent = 'Contacting local Palantir…';
+      try {
+        // Prefer Anduril local API (has live Snapmint/Razorpay masters)
+        let d = null;
+        try {
+          const r = await fetch(ANDURIL + '/api/refunds/bulk/update_sheet', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ gas_url: GAS_URL() || undefined }),
+          });
+          d = await r.json();
+        } catch (e) {
+          // fallback: push existing snapshot via GAS from browser
+          const snap = await (await fetch('/data/refund_sheet_rows.json?t=' + Date.now())).json();
+          const gas = GAS_URL();
+          if (!gas) throw new Error('Anduril not reachable and no sheet bridge URL on this browser');
+          const res = await fetch(gas, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'bulkUpsertRefunds', rows: snap.rows || [] }),
+            redirect: 'follow',
+          });
+          const text = await res.text();
+          let gasJson = {};
+          try { gasJson = JSON.parse(text); } catch { throw new Error('Sheet bridge returned non-JSON'); }
+          d = { ok: !!gasJson.ok, gas: gasJson, counts: snap.counts, rows_sent: (snap.rows || []).length, local_only: false };
+          renderSheetRows(snap);
+        }
+        if (d && d.ok === false && !d.local_only) throw new Error(d.error || d.message || 'Failed');
+        const c = (d && d.counts) || {};
+        if (msg) msg.textContent = [
+          d.local_only ? 'Snapshot only — set gas_web_app_url' : 'Sheet update requested',
+          (d.rows_sent || 0) + ' rows',
+          'unmarked ' + (c.gateway_unmarked || 0),
+          (d.gas && d.gas.message) ? d.gas.message : '',
+        ].filter(Boolean).join(' · ');
+        await loadSheetSnapshot();
+      } catch (e) {
+        if (msg) msg.textContent = 'Failed: ' + e.message;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     async function boot() {
       const u = await FlotoAuth.requireAuth({ next: '/reports/bulk-refunds.html' });
       if (!u) return;
       document.getElementById('signOutBtn').onclick = async () => { await FlotoAuth.signOut(); location.href = '/'; };
+      document.getElementById('updateSheetBtn')?.addEventListener('click', updateSheetFromHere);
+      loadSheetSnapshot();
 
       const res = await fetch('/data/refund_pipeline.json?t=' + Date.now());
       const data = await res.json();
