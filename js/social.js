@@ -124,29 +124,80 @@
 
   let _shared = null; // null unknown, true/false after first list
 
+
+  function postFreshness(p) {
+    const rx = p.reactions || {};
+    let n = 0;
+    Object.values(rx).forEach((arr) => { n += (arr || []).length; });
+    n += (p.comments || []).length;
+    if (p.poll && p.poll.options) {
+      p.poll.options.forEach((o) => { n += (o.votes || []).length; });
+    }
+    return n;
+  }
+
+  function mergePosts(primary, secondary) {
+    const map = new Map();
+    [...(secondary || []), ...(primary || [])].forEach((raw) => {
+      const p = normalizePost(raw);
+      if (!p.id) return;
+      const prev = map.get(p.id);
+      if (!prev) {
+        map.set(p.id, p);
+        return;
+      }
+      // keep richer engagement; prefer newer createdAt on tie
+      const a = postFreshness(p);
+      const b = postFreshness(prev);
+      if (a > b) map.set(p.id, p);
+      else if (a === b && String(p.createdAt || '') > String(prev.createdAt || '')) map.set(p.id, p);
+      else {
+        // merge reactions/comments sets
+        const merged = { ...prev, ...p };
+        const rx = { ...(prev.reactions || {}) };
+        Object.entries(p.reactions || {}).forEach(([k, arr]) => {
+          rx[k] = Array.from(new Set([...(rx[k] || []), ...(arr || [])]));
+        });
+        const comments = [...(prev.comments || [])];
+        const seen = new Set(comments.map((c) => c.id || (c.email + '|' + c.text + '|' + c.createdAt)));
+        (p.comments || []).forEach((c) => {
+          const key = c.id || (c.email + '|' + c.text + '|' + c.createdAt);
+          if (!seen.has(key)) {
+            seen.add(key);
+            comments.push(c);
+          }
+        });
+        merged.reactions = rx;
+        merged.comments = comments;
+        map.set(p.id, normalizePost(merged));
+      }
+    });
+    return Array.from(map.values()).sort((a, b) =>
+      String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
+    );
+  }
+
   async function listPosts() {
+    const localPosts = (loadLocal().posts || []).map(normalizePost);
     // Prefer Anduril SQLite (shared, no Sheets quota), then GAS, then local
     const andu = await andurilLounge('/api/flotomations/lounge/list');
     if (andu && andu.ok && Array.isArray(andu.posts)) {
       _shared = true;
-      const posts = andu.posts.map(normalizePost)
-        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      const posts = mergePosts(andu.posts, localPosts);
       saveLocal({ posts });
       return { posts, shared: true, source: 'anduril' };
     }
     const remote = await gasPost({ action: 'loungeList' });
     if (remote && remote.ok && Array.isArray(remote.posts)) {
       _shared = true;
-      const posts = remote.posts.map(normalizePost)
-        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      // merge so a buggy sheet range cannot wipe reactions/comments saved locally
+      const posts = mergePosts(remote.posts, localPosts);
       saveLocal({ posts });
       return { posts, shared: true, source: 'gas' };
     }
     _shared = false;
-    const data = loadLocal();
     return {
-      posts: (data.posts || []).map(normalizePost)
-        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))),
+      posts: localPosts.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))),
       shared: false,
       source: 'local',
     };
