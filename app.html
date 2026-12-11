@@ -1458,6 +1458,119 @@
       overflow-y: auto !important;
     }
 
+  
+    /* ===== annotation: light mode (logo toggle) ===== */
+    body.ui-mithril.light {
+      --bg0: #eef0f4;
+      --bg1: #ffffff;
+      --glass: rgba(255,255,255,0.72);
+      --glass2: rgba(255,255,255,0.9);
+      --line: rgba(0,0,0,0.09);
+      --text: #111827;
+      --muted: #5b6472;
+      color: #111827 !important;
+      background: #eef0f4 !important;
+    }
+    body.ui-mithril.light #mithrilWeather {
+      background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(205,215,232,.75), #e9ebf0 65%) !important;
+    }
+    body.ui-mithril.light #mithrilWeather::after { display: none !important; }
+    body.ui-mithril.light header.shell {
+      background: rgba(255,255,255,.86) !important;
+      border-color: rgba(0,0,0,.08) !important;
+    }
+    body.ui-mithril.light .shell,
+    body.ui-mithril.light .seg-panel,
+    body.ui-mithril.light .card,
+    body.ui-mithril.light .kpi,
+    body.ui-mithril.light [class*="card-tone-"] {
+      background: rgba(255,255,255,.8) !important;
+      border-color: rgba(0,0,0,.08) !important;
+      color: #111827 !important;
+    }
+    body.ui-mithril.light h1, body.ui-mithril.light h2, body.ui-mithril.light h3,
+    body.ui-mithril.light .font-extrabold, body.ui-mithril.light .font-bold,
+    body.ui-mithril.light .text-2xl, body.ui-mithril.light td, body.ui-mithril.light th,
+    body.ui-mithril.light [class*="card-tone-"] p,
+    body.ui-mithril.light [class*="card-tone-"] .text-2xl {
+      color: #111827 !important;
+    }
+    body.ui-mithril.light .muted,
+    body.ui-mithril.light .text-slate-500,
+    body.ui-mithril.light .text-slate-600,
+    body.ui-mithril.light .text-slate-800 {
+      color: #5b6472 !important;
+    }
+    body.ui-mithril.light .field,
+    body.ui-mithril.light input:not([type=checkbox]):not([type=radio]),
+    body.ui-mithril.light select, body.ui-mithril.light textarea {
+      background: rgba(0,0,0,.04) !important;
+      border-color: rgba(0,0,0,.12) !important;
+      color: #111827 !important;
+      -webkit-text-fill-color: #111827 !important;
+    }
+    body.ui-mithril.light .btn-ghost {
+      background: rgba(0,0,0,.04) !important;
+      border-color: rgba(0,0,0,.12) !important;
+      color: #111827 !important;
+    }
+    body.ui-mithril.light #headerEmail {
+      background: rgba(0,0,0,.05) !important; color: #374151 !important;
+    }
+    body.ui-mithril.light #signOutBtn,
+    body.ui-mithril.light .home-orb {
+      border-color: rgba(0,0,0,.14) !important;
+      color: #111827 !important;
+      background: rgba(0,0,0,.04) !important;
+    }
+    body.ui-mithril.light #mithrilFirstName { color: rgba(0,0,0,.6) !important; }
+    body.ui-mithril.light .mithril-mark,
+    body.ui-mithril.light .mithril-brand { color: #111827 !important; }
+    body.ui-mithril.light .home-glass {
+      background: rgba(255,255,255,.7) !important;
+      border-color: rgba(0,0,0,.1) !important;
+      color: #111827 !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 24px 50px -30px rgba(0,0,0,.22) !important;
+    }
+    body.ui-mithril.light .home-glass .hg-title,
+    body.ui-mithril.light .home-glass .hg-count { color: #111827 !important; text-shadow: none !important; }
+    body.ui-mithril.light .home-glass .hg-sub,
+    body.ui-mithril.light .home-glass .hg-foot,
+    body.ui-mithril.light .home-glass .hg-kicker { color: #5b6472 !important; }
+    body.ui-mithril.light .home-glass.refund { background: linear-gradient(165deg, rgba(196,92,106,.14), rgba(255,255,255,.7)) !important; }
+    body.ui-mithril.light .home-glass.dispatch { background: linear-gradient(165deg, rgba(91,141,239,.16), rgba(255,255,255,.7)) !important; }
+    body.ui-mithril.light .pill,
+    body.ui-mithril.light .st-refund-pending { background: rgba(232,197,71,.22) !important; color: #713f12 !important; }
+    body.ui-mithril.light .st-not-marked { background: rgba(251,146,60,.18) !important; color: #7c2d12 !important; }
+    body.ui-mithril.light .st-refunded,
+    body.ui-mithril.light .st-shipped { background: rgba(52,211,153,.18) !important; color: #065f46 !important; }
+    body.ui-mithril.light .st-pending,
+    body.ui-mithril.light .st-verified { background: rgba(96,165,250,.18) !important; color: #1e3a8a !important; }
+    body.ui-mithril.light .st-consolidated { background: rgba(34,211,238,.16) !important; color: #155e75 !important; }
+    body.ui-mithril.light .st-hold { background: rgba(251,146,60,.16) !important; color: #9a3412 !important; }
+    body.ui-mithril.light .st-missing,
+    body.ui-mithril.light .st-blank { background: rgba(0,0,0,.06) !important; color: #374151 !important; }
+    body.ui-mithril.light .floto-toast {
+      background: rgba(255,255,255,.94) !important;
+      border-color: rgba(0,0,0,.1) !important;
+      color: #111827 !important;
+    }
+    body.ui-mithril.light .check-result {
+      background: rgba(0,0,0,.04) !important;
+      border-color: rgba(0,0,0,.1) !important;
+      color: #374151 !important;
+    }
+    body.ui-mithril.light table th { background: rgba(0,0,0,.03) !important; color: #5b6472 !important; }
+    body.ui-mithril.light table td { border-color: rgba(0,0,0,.06) !important; }
+    body.ui-mithril.light .inline-flex.border-white\/10 {
+      border-color: rgba(0,0,0,.1) !important;
+      background: rgba(0,0,0,.04) !important;
+      color: #111827 !important;
+    }
+    body.ui-mithril.light .inline-flex .text-white { color: #111827 !important; }
+    body.ui-mithril.light #mithrilScreensaver { background: #e8eaf0; }
+    body.ui-mithril.light #maiNgorBabylon { display: none; }
+
   </style>
 </head>
 <body class="page-theme-overview min-h-screen ui-mithril">
