@@ -906,245 +906,319 @@
     }
 
   
-    /* ===== Mithril minimal designer (no sidebar, scroll pages) ===== */
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
+    
+    /* ===== Mithril dark glass system ===== */
     body.ui-mithril {
+      --bg0: #06070b;
+      --bg1: #0c0e14;
+      --glass: rgba(18, 22, 34, 0.55);
+      --glass2: rgba(255,255,255,0.06);
+      --line: rgba(255,255,255,0.10);
+      --text: #eef1f7;
+      --muted: #8b93a7;
+      --gold: #e8c547;
+      --accent-refund: #c45c6a;
+      --accent-dispatch: #5b8def;
       font-family: Inter, system-ui, -apple-system, sans-serif !important;
-      font-size: 14px;
-      letter-spacing: -0.01em;
+      font-size: 13.5px;
+      letter-spacing: -0.011em;
       -webkit-font-smoothing: antialiased;
-      color: #e8eaef !important;
-      background: #07080c !important;
+      color: var(--text) !important;
+      background: var(--bg0) !important;
       overflow: hidden;
     }
     body.ui-mithril .max-w-7xl {
-      max-width: none !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
+      max-width: none !important; margin: 0 !important; padding: 0 0 0 3.25rem !important;
+      height: 100vh; display: flex; flex-direction: column; position: relative; z-index: 1;
+    }
+    /* vertical first name */
+    #mithrilNameRail {
+      position: fixed; left: 0; top: 0; bottom: 0; width: 3.25rem; z-index: 40;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    #mithrilNameRail span {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 12px; font-weight: 500; letter-spacing: 0.28em;
+      text-transform: uppercase; color: rgba(255,255,255,0.78);
+      font-family: Inter, system-ui, sans-serif;
     }
     body.ui-mithril header.shell {
-      flex: 0 0 auto;
-      margin: 0.75rem 1rem 0;
+      flex: 0 0 auto; margin: 0.65rem 1rem 0 0;
       border-radius: 999px !important;
-      background: rgba(16,18,26,.72) !important;
-      border: 1px solid rgba(255,255,255,.08) !important;
-      backdrop-filter: blur(16px);
-      padding: 0.55rem 1rem !important;
-      box-shadow: none !important;
+      background: rgba(12,14,22,0.65) !important;
+      border: 1px solid var(--line) !important;
+      backdrop-filter: blur(18px) saturate(140%);
+      padding: 0.5rem 1rem !important; box-shadow: none !important;
     }
     body.ui-mithril .theme-switch,
     body.ui-mithril #adminTop,
-    body.ui-mithril #changePwBtn {
-      display: none !important;
-    }
-    body.ui-mithril .grid.lg\:grid-cols-12 {
-      display: block !important;
-      flex: 1 1 auto;
-      min-height: 0;
-      height: auto;
-    }
-    body.ui-mithril .sidebar-panel {
-      display: none !important;
-    }
-    body.ui-mithril .lg\:col-span-9,
-    body.ui-mithril main,
-    body.ui-mithril [class*="col-span"] {
-      width: 100% !important;
-      max-width: none !important;
-      height: 100%;
-    }
+    body.ui-mithril #changePwBtn { display: none !important; }
+    body.ui-mithril .grid.lg\:grid-cols-12 { display: block !important; flex: 1; min-height: 0; }
+    body.ui-mithril .sidebar-panel { display: none !important; }
+    body.ui-mithril main.lg\:col-span-9,
     body.ui-mithril main {
-      height: calc(100vh - 4.25rem) !important;
-      overflow-y: auto;
-      overflow-x: hidden;
-      scroll-snap-type: y mandatory;
-      scroll-behavior: smooth;
+      width: 100% !important; display: block !important;
+      height: calc(100vh - 4rem) !important;
+      overflow-y: auto !important; overflow-x: hidden;
+      scroll-snap-type: y mandatory; scroll-behavior: smooth;
       padding: 0 !important;
     }
     body.ui-mithril .view {
-      display: flex !important;
-      flex-direction: column;
-      min-height: calc(100vh - 4.25rem);
-      height: calc(100vh - 4.25rem);
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-      padding: 1.25rem 1.5rem 2rem;
-      overflow-y: auto;
-      box-sizing: border-box;
-      animation: none !important;
+      display: flex !important; flex-direction: column;
+      min-height: calc(100vh - 4rem); height: calc(100vh - 4rem);
+      scroll-snap-align: start; scroll-snap-stop: always;
+      padding: 1.1rem 1.25rem 1.75rem; overflow-y: auto;
+      box-sizing: border-box; animation: none !important;
+      background: transparent !important;
+      color: var(--text) !important;
     }
-    body.ui-mithril main.lg\:col-span-9 {
-      display: block !important;
-      width: 100% !important;
-      height: calc(100vh - 4.25rem) !important;
-      overflow-y: auto !important;
-      scroll-snap-type: y mandatory;
-      scroll-behavior: smooth;
-    }
-    /* Home: only two floating glass cards */
-    body.ui-mithril #view-overview {
-      justify-content: center;
-      align-items: center;
+    /* Atmosphere layers */
+    #mithrilWeather {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
-        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(80,40,60,.25), transparent 60%),
-        #0a0b10;
+        radial-gradient(ellipse 90% 60% at 50% -10%, rgba(40,60,110,.35), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 90% 80%, rgba(30,50,40,.2), transparent 50%),
+        linear-gradient(180deg, #07080d 0%, #0a0c12 50%, #05060a 100%);
+    }
+    #mithrilWeather.rain {
+      background-image:
+        radial-gradient(ellipse 90% 60% at 50% -10%, rgba(30,50,90,.4), transparent 55%),
+        linear-gradient(180deg, #060810 0%, #0a1018 100%);
+    }
+    #mithrilRainCanvas, #mithrilSnowCanvas {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    }
+    /* Home pair */
+    body.ui-mithril #view-overview {
+      justify-content: center; align-items: center;
     }
     body.ui-mithril #view-overview > .shell,
     body.ui-mithril #view-overview .overview-segments,
     body.ui-mithril #view-overview #mithrilCubes,
     body.ui-mithril #view-overview #overviewTasks,
-    body.ui-mithril #view-overview .overview-activity {
-      display: none !important;
-    }
+    body.ui-mithril #view-overview .overview-activity { display: none !important; }
     body.ui-mithril #homePair {
-      display: flex;
-      gap: 1.25rem;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: stretch;
-      width: min(720px, 92vw);
+      display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+      width: min(780px, 94vw);
+    }
+    body.ui-mithril #homeMore {
+      display: flex; gap: .75rem; flex-wrap: wrap; justify-content: center;
+      width: min(780px, 94vw); margin-top: 1rem;
     }
     body.ui-mithril .home-glass {
-      flex: 1 1 280px;
-      min-height: 320px;
-      max-width: 340px;
-      border-radius: 1.75rem;
-      border: 1px solid rgba(255,255,255,.14);
-      background: rgba(20, 16, 22, .35);
-      backdrop-filter: blur(28px) saturate(140%);
-      -webkit-backdrop-filter: blur(28px) saturate(140%);
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.12),
-        0 30px 60px -30px rgba(0,0,0,.7);
-      padding: 1.75rem 1.5rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      text-align: left;
-      color: #f4f4f5;
-      font: inherit;
-      transition: transform .35s ease, box-shadow .35s ease, border-color .25s;
+      flex: 1 1 260px; min-height: 280px; max-width: 340px;
+      border-radius: 1.6rem; border: 1px solid rgba(255,255,255,.12);
+      background: rgba(16,18,28,.45);
+      backdrop-filter: blur(28px) saturate(150%);
+      -webkit-backdrop-filter: blur(28px) saturate(150%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 28px 50px -28px rgba(0,0,0,.75);
+      padding: 1.6rem 1.4rem; display: flex; flex-direction: column;
+      justify-content: space-between; cursor: pointer; text-align: left;
+      color: #f4f4f5; font: inherit; transition: transform .3s, border-color .25s;
     }
     body.ui-mithril .home-glass:hover {
-      transform: translateY(-6px) scale(1.01);
-      border-color: rgba(255,255,255,.28);
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.18),
-        0 40px 70px -28px rgba(0,0,0,.75);
+      transform: translateY(-5px); border-color: rgba(255,255,255,.22);
     }
     body.ui-mithril .home-glass.refund {
-      background: linear-gradient(165deg, rgba(180,40,60,.22), rgba(12,10,16,.5));
+      background: linear-gradient(165deg, rgba(160,50,70,.28), rgba(12,14,22,.55));
     }
     body.ui-mithril .home-glass.dispatch {
-      background: linear-gradient(165deg, rgba(30,80,160,.28), rgba(12,10,16,.5));
+      background: linear-gradient(165deg, rgba(50,90,180,.3), rgba(12,14,22,.55));
+    }
+    body.ui-mithril .home-glass.more {
+      min-height: 120px; flex: 1 1 140px; max-width: 180px;
+      background: rgba(255,255,255,.04);
     }
     body.ui-mithril .home-glass .hg-kicker {
-      font-size: 11px; font-weight: 600; letter-spacing: .14em;
-      text-transform: uppercase; color: rgba(255,255,255,.45);
+      font-size: 10px; font-weight: 600; letter-spacing: .16em;
+      text-transform: uppercase; color: rgba(255,255,255,.4);
     }
     body.ui-mithril .home-glass .hg-count {
-      font-size: clamp(3.5rem, 10vw, 5rem);
-      font-weight: 500;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      margin: 1.25rem 0 .5rem;
+      font-size: clamp(3rem, 9vw, 4.5rem); font-weight: 500;
+      letter-spacing: -0.04em; line-height: 1; margin: 1rem 0 .4rem;
     }
-    body.ui-mithril .home-glass .hg-title {
-      font-size: 1.15rem; font-weight: 600; color: #fff;
-    }
-    body.ui-mithril .home-glass .hg-sub {
-      font-size: 12px; color: rgba(255,255,255,.4); margin-top: .35rem;
-      line-height: 1.45;
-    }
+    body.ui-mithril .home-glass .hg-title { font-size: 1.05rem; font-weight: 600; }
+    body.ui-mithril .home-glass .hg-sub { font-size: 11.5px; color: rgba(255,255,255,.38); margin-top: .3rem; }
     body.ui-mithril .home-glass .hg-foot {
-      margin-top: 2rem; font-size: 11px; color: rgba(255,255,255,.35);
-      letter-spacing: .08em; text-transform: uppercase;
+      margin-top: 1.5rem; font-size: 10px; letter-spacing: .12em;
+      text-transform: uppercase; color: rgba(255,255,255,.32);
     }
-
-    /* Detail pages: soft light designer panels */
-    body.ui-mithril #view-refunds,
-    body.ui-mithril #view-dispatch,
-    body.ui-mithril #view-refundPipeline,
-    body.ui-mithril #view-moria,
-    body.ui-mithril #view-lounge,
-    body.ui-mithril #view-people,
-    body.ui-mithril #view-admin {
-      background: #eceef2;
-      color: #111827 !important;
-      border-radius: 0;
+    /* Dark glass shells everywhere */
+    body.ui-mithril .shell,
+    body.ui-mithril .seg-panel,
+    body.ui-mithril .card,
+    body.ui-mithril .kpi {
+      background: var(--glass) !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 1.25rem !important;
+      color: var(--text) !important;
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 20px 40px -28px rgba(0,0,0,.65) !important;
     }
-    body.ui-mithril #view-dispatch {
-      background: #e8eef8;
+    body.ui-mithril .muted,
+    body.ui-mithril .text-slate-500,
+    body.ui-mithril .text-slate-600,
+    body.ui-mithril .text-slate-700,
+    body.ui-mithril .text-slate-900,
+    body.ui-mithril h1, body.ui-mithril h2, body.ui-mithril h3,
+    body.ui-mithril .font-extrabold, body.ui-mithril .font-bold {
+      color: var(--text) !important;
     }
-    body.ui-mithril #view-refunds {
-      background: #f3eef0;
+    body.ui-mithril .muted, body.ui-mithril .text-slate-500, body.ui-mithril .text-slate-600 {
+      color: var(--muted) !important;
     }
-    body.ui-mithril #view-refunds .shell,
-    body.ui-mithril #view-dispatch .shell,
-    body.ui-mithril #view-refundPipeline .shell,
-    body.ui-mithril #view-moria .shell,
-    body.ui-mithril #view-lounge .shell,
-    body.ui-mithril #view-people .shell,
-    body.ui-mithril #view-admin .shell,
-    body.ui-mithril #view-refunds .seg-panel,
-    body.ui-mithril #view-dispatch .seg-panel {
-      background: rgba(255,255,255,.78) !important;
-      border: 1px solid rgba(0,0,0,.04) !important;
-      border-radius: 1.5rem !important;
-      box-shadow: 0 8px 30px -18px rgba(0,0,0,.12) !important;
-      color: #111827 !important;
-      backdrop-filter: blur(12px);
+    body.ui-mithril .text-blue-600, body.ui-mithril .text-teal-700, body.ui-mithril .text-indigo-600 {
+      color: #9db7ff !important;
     }
-    body.ui-mithril #view-refunds .muted,
-    body.ui-mithril #view-dispatch .muted,
-    body.ui-mithril #view-refunds .text-slate-600,
-    body.ui-mithril #view-dispatch .text-slate-600 {
-      color: #6b7280 !important;
+    body.ui-mithril label, body.ui-mithril .text-xs.font-bold.uppercase {
+      color: var(--muted) !important; font-weight: 600 !important; letter-spacing: .06em;
     }
-    body.ui-mithril #view-refunds h1,
-    body.ui-mithril #view-refunds h2,
-    body.ui-mithril #view-dispatch h1,
-    body.ui-mithril #view-dispatch h2,
-    body.ui-mithril #view-refunds .font-extrabold,
-    body.ui-mithril #view-dispatch .font-extrabold {
-      color: #111827 !important;
-      font-weight: 600 !important;
-      letter-spacing: -0.02em;
+    body.ui-mithril .field,
+    body.ui-mithril input.field,
+    body.ui-mithril select.field,
+    body.ui-mithril textarea.field,
+    body.ui-mithril input:not([type=checkbox]):not([type=radio]),
+    body.ui-mithril select, body.ui-mithril textarea {
+      background: rgba(255,255,255,.04) !important;
+      border: 1px solid rgba(255,255,255,.12) !important;
+      color: #f4f4f5 !important;
+      -webkit-text-fill-color: #f4f4f5 !important;
+      border-radius: 0.75rem !important;
+      caret-color: var(--gold);
+    }
+    body.ui-mithril input:-webkit-autofill {
+      -webkit-text-fill-color: #f4f4f5 !important;
+      transition: background-color 99999s ease-out 0s;
+      box-shadow: 0 0 0 1000px #12151f inset !important;
+    }
+    body.ui-mithril .btn-primary {
+      background: linear-gradient(135deg, #b8952e, #e8c547) !important;
+      color: #1a1408 !important; border: none !important; border-radius: 999px !important;
+    }
+    body.ui-mithril .btn-ghost {
+      background: rgba(255,255,255,.05) !important;
+      border: 1px solid rgba(255,255,255,.12) !important;
+      color: #e8eefc !important; border-radius: 999px !important;
     }
     body.ui-mithril .page-back {
-      display: inline-flex; align-items: center; gap: .4rem;
-      border: none; background: rgba(0,0,0,.05);
-      border-radius: 999px; padding: .4rem .85rem;
-      font-size: 12px; font-weight: 600; color: #374151;
-      cursor: pointer; margin-bottom: 1rem;
+      display: inline-flex; align-items: center; gap: .35rem;
+      border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05);
+      border-radius: 999px; padding: .4rem .9rem; font-size: 11px; font-weight: 600;
+      color: #d4d4d8 !important; cursor: pointer; margin-bottom: .85rem;
+      backdrop-filter: blur(10px);
     }
-    body.ui-mithril .page-back:hover { background: rgba(0,0,0,.08); }
-    body.ui-mithril .mithril-brand { font-weight: 600; font-size: 14px; }
+    body.ui-mithril table { color: var(--text); }
+    body.ui-mithril th {
+      color: var(--muted) !important; background: rgba(255,255,255,.03) !important;
+      border-color: rgba(255,255,255,.06) !important;
+    }
+    body.ui-mithril td { border-color: rgba(255,255,255,.06) !important; color: var(--text) !important; }
+    body.ui-mithril tr:hover td { background: rgba(255,255,255,.03) !important; }
+    /* frosted status pills */
+    body.ui-mithril .pill,
+    body.ui-mithril .st-refund-pending,
+    body.ui-mithril .st-refunded,
+    body.ui-mithril .st-not-marked,
+    body.ui-mithril .st-pending,
+    body.ui-mithril .st-consolidated,
+    body.ui-mithril .st-verified,
+    body.ui-mithril .st-shipped,
+    body.ui-mithril .st-hold,
+    body.ui-mithril .st-missing,
+    body.ui-mithril .st-blank {
+      border-radius: 999px !important;
+      border: 1px solid rgba(255,255,255,.14) !important;
+      backdrop-filter: blur(10px) saturate(140%);
+      font-weight: 650 !important; font-size: 11px !important;
+      padding: .2rem .55rem !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    body.ui-mithril .st-refund-pending { background: rgba(232,197,71,.18) !important; color: #fde68a !important; }
+    body.ui-mithril .st-not-marked { background: rgba(251,146,60,.2) !important; color: #fdba74 !important; }
+    body.ui-mithril .st-refunded, body.ui-mithril .st-shipped {
+      background: rgba(52,211,153,.16) !important; color: #6ee7b7 !important;
+    }
+    body.ui-mithril .st-pending, body.ui-mithril .st-verified {
+      background: rgba(96,165,250,.16) !important; color: #93c5fd !important;
+    }
+    body.ui-mithril .st-consolidated { background: rgba(34,211,238,.14) !important; color: #67e8f9 !important; }
+    body.ui-mithril .st-hold { background: rgba(251,146,60,.16) !important; color: #fdba74 !important; }
+    body.ui-mithril .st-missing, body.ui-mithril .st-blank {
+      background: rgba(255,255,255,.06) !important; color: #cbd5e1 !important;
+    }
+    /* period chips */
+    .mithril-period {
+      display: inline-flex; gap: .35rem; flex-wrap: wrap; margin: .5rem 0 1rem;
+    }
+    .mithril-period button {
+      border-radius: 999px; border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04); color: #c4c9d4;
+      font-size: 11px; font-weight: 600; padding: .35rem .7rem; cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    .mithril-period button.on {
+      background: rgba(232,197,71,.15); border-color: rgba(232,197,71,.4); color: #fde68a;
+    }
+    /* typewriter caret on focused field */
+    body.ui-mithril .field:focus {
+      border-color: rgba(232,197,71,.35) !important;
+      box-shadow: 0 0 0 3px rgba(232,197,71,.08) !important;
+    }
+    /* dark toast */
+    body.ui-mithril .floto-toast {
+      background: rgba(12,14,22,.88) !important;
+      border: 1px solid rgba(255,255,255,.12) !important;
+      color: #eef1f7 !important;
+      backdrop-filter: blur(16px);
+      border-radius: 1rem !important;
+    }
+    body.ui-mithril .floto-toast.err { border-color: rgba(248,113,113,.35) !important; color: #fecaca !important; }
+    body.ui-mithril .floto-toast.ok { border-color: rgba(52,211,153,.35) !important; color: #a7f3d0 !important; }
+    body.ui-mithril .check-result,
+    body.ui-mithril #refundCheckResult,
+    body.ui-mithril #dispatchCheckResult {
+      color: #c4c9d4 !important;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: .75rem; padding: .45rem .65rem;
+      backdrop-filter: blur(8px);
+    }
+    body.ui-mithril .mithril-brand { font-weight: 600; font-size: 13px; color: #f4f4f5; }
     body.ui-mithril .mithril-mark { color: #f5f5f5; filter: none; }
     body.ui-mithril #headerEmail {
-      background: rgba(255,255,255,.08) !important;
-      border-color: rgba(255,255,255,.1) !important;
-      color: #d4d4d8 !important;
-      font-weight: 500 !important;
-      font-size: 11px !important;
+      background: rgba(255,255,255,.06) !important; border-color: transparent !important;
+      color: #d4d4d8 !important; font-size: 11px !important; font-weight: 500 !important;
     }
     body.ui-mithril #signOutBtn {
-      background: transparent !important;
-      border: 1px solid rgba(255,255,255,.12) !important;
-      color: #e4e4e7 !important;
-      border-radius: 999px !important;
+      background: transparent !important; border: 1px solid rgba(255,255,255,.12) !important;
+      color: #e4e4e7 !important; border-radius: 999px !important;
     }
-    /* kill leftover blue/white clutter on overview */
-    body.ui-mithril .app-snow { opacity: .15; }
+    body.ui-mithril .app-snow { display: none !important; }
+    /* cling rain drops on glass shells */
+    body.ui-mithril.weather-rain .shell::after {
+      content: "";
+      position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 3px at 12% 18%, rgba(180,200,255,.35), transparent),
+        radial-gradient(1px 2px at 28% 42%, rgba(180,200,255,.28), transparent),
+        radial-gradient(1.5px 4px at 63% 22%, rgba(180,200,255,.3), transparent),
+        radial-gradient(1px 2.5px at 78% 55%, rgba(180,200,255,.25), transparent),
+        radial-gradient(1.2px 3px at 88% 30%, rgba(180,200,255,.22), transparent);
+      opacity: .55;
+    }
+    body.ui-mithril .shell { position: relative; overflow: hidden; }
 
   </style>
 </head>
 <body class="page-theme-overview min-h-screen ui-mithril">
+  <div id="mithrilWeather" aria-hidden="true"></div>
+  <canvas id="mithrilRainCanvas"></canvas>
+  <canvas id="mithrilSnowCanvas"></canvas>
+  <div id="mithrilNameRail"><span id="mithrilFirstName">—</span></div>
+
     <div id="mithrilScreensaver" aria-hidden="true">
     <div class="ss-stack">
       <div class="ss-ring">
@@ -1195,7 +1269,7 @@
       <!-- Sidebar -->
       <aside class="lg:col-span-3 sidebar-panel p-4 space-y-4 flex flex-col h-full min-h-[calc(100vh-6.5rem)] lg:sticky lg:top-4">
         <div class="flex items-center gap-3 pb-3 border-b border-slate-200/80">
-          <div id="avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 text-white font-bold flex items-center justify-center overflow-hidden shrink-0"></div>
+          <div id="avatar" hidden style="display:none!important" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 text-white font-bold flex items-center justify-center overflow-hidden shrink-0"></div>
           <div class="min-w-0">
             <p id="agentName" class="text-sm font-bold truncate text-white">—</p>
             <p id="agentEmail" class="text-xs truncate text-sky-100/80">—</p>
@@ -1244,6 +1318,7 @@
               <div class="hg-foot">Open →</div>
             </button>
           </div>
+          <div id="homeMore" aria-label="More workspace"></div>
           <div class="shell p-5" style="display:none" aria-hidden="true">
             <h1>Welcome, <span id="welcomeName">agent</span></h1>
           </div>
@@ -1333,7 +1408,7 @@
                   <input id="refundOrderId" class="field !mt-0" inputmode="numeric" maxlength="6" placeholder="482910" required />
                   <button type="button" id="refundCheckBtn" class="btn btn-ghost shrink-0">Check</button>
                 </div>
-                <p id="refundCheckResult" class="text-xs font-semibold mt-1.5 min-h-[1.1rem]"></p>
+                <p id="refundCheckResult" class="text-xs font-semibold mt-1.5 min-h-[1.1rem] check-result"></p>
               </div>
               <div>
                 <label class="text-xs font-bold uppercase text-slate-500">Amount (₹) *</label>
@@ -1363,7 +1438,15 @@
               <input id="refundSearch" class="field !w-full sm:!w-64" placeholder="Filter table order / email" />
             </div>
             <div id="refundLookupBanner" class="hidden mb-3 rounded-xl border px-3 py-2 text-sm font-semibold"></div>
-            <div class="overflow-x-auto rounded-xl border border-slate-200">
+            
+            <div class="mithril-period" id="refundPeriod" data-period="30">
+              <button type="button" data-days="7">7d</button>
+              <button type="button" data-days="30" class="on">30d</button>
+              <button type="button" data-days="90">90d</button>
+              <button type="button" data-days="365">1y</button>
+              <button type="button" data-days="0">All</button>
+            </div>
+<div class="overflow-x-auto rounded-xl border border-slate-200">
               <table>
                 <thead><tr><th>When</th><th>Order</th><th>Agent</th><th>Amount</th><th>Status</th><th></th></tr></thead>
                 <tbody id="refundTableBody"></tbody>
@@ -1421,7 +1504,7 @@
                   <input id="dispatchItemCode" class="field !mt-0" placeholder="e.g. 18026804052130 or FSO0111004-1" required />
                   <button type="button" id="dispatchCheckBtn" class="btn btn-ghost shrink-0">Check</button>
                 </div>
-                <p id="dispatchCheckResult" class="text-xs font-semibold mt-1.5 min-h-[1.1rem]"></p>
+                <p id="dispatchCheckResult" class="text-xs font-semibold mt-1.5 min-h-[1.1rem] check-result"></p>
               </div>
               <div class="sm:col-span-2">
                 <button class="btn btn-primary" type="submit">Submit dispatch escalation</button>
@@ -1965,12 +2048,15 @@
     }
     function setCheckResult(el, kind, html) {
       if (!el) return;
-      el.innerHTML = html;
-      el.className = 'text-xs font-semibold mt-1.5 min-h-[1.1rem] ' + (
-        kind === 'exists' ? 'text-rose-600' :
-        kind === 'free' ? 'text-emerald-600' :
-        kind === 'warn' ? 'text-amber-700' : 'text-slate-500'
-      );
+      el.innerHTML = html || '';
+      const tone =
+        kind === 'exists' ? 'tone-exists' :
+        kind === 'free' ? 'tone-free' :
+        kind === 'warn' ? 'tone-warn' : 'tone-muted';
+      el.className = 'check-result text-xs font-semibold mt-1.5 min-h-[1.1rem] ' + tone;
+      if (html && kind && kind !== 'muted' && kind !== 'empty') {
+        try { flotoToast(String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g,' ').trim().slice(0, 140), kind === 'free' ? 'ok' : (kind === 'exists' || kind === 'warn' ? 'err' : 'ok')); } catch (e) {}
+      }
     }
     function checkRefundOrder(orderId, targetEl) {
       const oid = normalizeOrderId(orderId);
@@ -2147,7 +2233,7 @@
 
     function renderOverview() {
       const myEmail = (user && user.email || '').toLowerCase();
-      const myRefunds = refunds.filter(r => String(r.email || '').toLowerCase() === myEmail);
+      const myRefunds = refunds.filter(r => String(r.email || '').toLowerCase() === myEmail && (typeof refundInPeriod !== 'function' || refundInPeriod(r)));
       const myDispatch = dispatches.filter(d => String(d.email || '').toLowerCase() === myEmail);
       const rf = document.getElementById('overviewRefunds');
       if (rf) {
@@ -2408,7 +2494,7 @@
           }
         } catch (e4) {}
         renderRefunds();
-        try { renderOverview(); try { paintHomePair(); } catch(e) {} } catch (e) {}
+        try { renderOverview(); try { paintHomePair(); try{setMithrilFirstName();}catch(e){} } catch(e) {} } catch (e) {}
       } catch (e) { console.warn('enrich load', e); }
     }
 
@@ -2422,6 +2508,7 @@
 function renderRefunds() {
       const q = (document.getElementById('refundSearch').value || '').trim().toLowerCase();
       const rows = refunds.filter(r => {
+        if (typeof refundInPeriod === 'function' && !refundInPeriod(r)) return false;
         if (!q) return true;
         return String(r.orderId).includes(q) || String(r.email).toLowerCase().includes(q);
       });
@@ -2679,7 +2766,7 @@ function renderRefunds() {
     }
 
     function renderAll() {
-      renderOverview(); try { paintHomePair(); } catch(e) {}
+      renderOverview(); try { paintHomePair(); try{setMithrilFirstName();}catch(e){} } catch(e) {}
       renderRefunds();
       renderDispatch();
     }
@@ -2693,7 +2780,7 @@ function renderRefunds() {
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
       // mithril: keep all pages stacked; scroll only
       try {
-        paintHomePair();
+        paintHomePair(); try{setMithrilFirstName();}catch(e){}
         const page = document.getElementById('view-' + name);
         if (page) page.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (e) {}
@@ -2708,7 +2795,7 @@ function renderRefunds() {
         if (name === 'people') renderPeople();
         if (name === 'admin') renderAdmin();
         if (name === 'dispatch') { renderDispatchChart(); loadMoria().catch(()=>{}); }
-        if (name === 'overview') renderOverview(); try { paintHomePair(); } catch(e) {}
+        if (name === 'overview') renderOverview(); try { paintHomePair(); try{setMithrilFirstName();}catch(e){} } catch(e) {}
       } catch (err) {
         console.error('view render failed', name, err);
       }
@@ -3628,9 +3715,9 @@ function renderRefunds() {
       user = await FlotoAuth.requireAuth({ next: '/app' });
       if (!user) return;
       const displayName = user.name || user.email || 'Agent';
-      document.getElementById('agentName').textContent = displayName;
+      try{setMithrilFirstName();}catch(e){} document.getElementById('agentName').textContent = displayName;
       document.getElementById('agentEmail').textContent = user.email || '';
-      document.getElementById('welcomeName').textContent = String(displayName).split(' ')[0];
+      try{setMithrilFirstName();}catch(e){} document.getElementById('welcomeName').textContent = String(displayName).split(' ')[0];
       const headerEmail = document.getElementById('headerEmail');
       if (headerEmail) {
         headerEmail.textContent = user.email || '';
@@ -3874,7 +3961,7 @@ function renderRefunds() {
       document.querySelectorAll('#themeSwitch [data-theme]').forEach(btn => {
         btn.classList.toggle('on', btn.getAttribute('data-theme') === m);
       });
-      try { paintHomePair(); } catch (e) {}
+      try { paintHomePair(); try{setMithrilFirstName();}catch(e){} } catch (e) {}
     }
     (function initTheme() {
       let m = 'mithril';
@@ -4001,6 +4088,16 @@ function renderRefunds() {
     })();
 
 
+        function setMithrilFirstName() {
+      try {
+        const raw = (user && (user.name || user.email) || '').trim();
+        const first = raw.split(/\s+/)[0].split('@')[0] || '—';
+        const el = document.getElementById('mithrilFirstName');
+        if (el) el.textContent = first;
+      } catch (e) {}
+    }
+
+    /* home more cards for extra access */
     function paintHomePair() {
       const rc = document.getElementById('homeRefundCount');
       const dc = document.getElementById('homeDispatchCount');
@@ -4008,41 +4105,121 @@ function renderRefunds() {
       const pd = document.getElementById('pillDispatch');
       if (rc && pr) rc.textContent = (pr.textContent || '0').trim() || '0';
       if (dc && pd) dc.textContent = (pd.textContent || '0').trim() || '0';
+      const more = document.getElementById('homeMore');
+      if (!more) return;
+      const extras = [];
+      document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
+        if (btn.classList.contains('hidden')) return;
+        const v = btn.getAttribute('data-view');
+        if (!v || v === 'overview' || v === 'refunds' || v === 'dispatch') return;
+        const label = (btn.childNodes[0] && btn.childNodes[0].textContent || btn.textContent || v).trim().replace(/\s+/g,' ');
+        extras.push({ v, label });
+      });
+      more.innerHTML = extras.map(x => (
+        '<button type="button" class="home-glass more" data-go="' + x.v + '">' +
+        '<div class="hg-kicker">Workspace</div>' +
+        '<div class="hg-title" style="margin-top:.6rem">' + x.label + '</div>' +
+        '<div class="hg-foot">Open →</div></button>'
+      )).join('');
     }
-    document.getElementById('homePair')?.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-go]');
+
+    /* refund period filter */
+    window.__refundPeriodDays = 30;
+    function refundInPeriod(r) {
+      const days = window.__refundPeriodDays;
+      if (!days) return true;
+      const t = r.timestamp || r.when || r.createdAt || '';
+      const d = new Date(t);
+      if (isNaN(d.getTime())) return true;
+      return (Date.now() - d.getTime()) <= days * 86400000;
+    }
+    document.getElementById('refundPeriod')?.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-days]');
       if (!b) return;
-      const v = b.getAttribute('data-go');
-      if (typeof mithrilTransit === 'function') mithrilTransit(() => showView(v));
-      else showView(v);
-    });
-    document.body.addEventListener('click', (e) => {
-      const b = e.target.closest('.page-back[data-go]');
-      if (!b) return;
-      const v = b.getAttribute('data-go') || 'overview';
-      if (typeof mithrilTransit === 'function') mithrilTransit(() => showView(v));
-      else showView(v);
+      window.__refundPeriodDays = Number(b.getAttribute('data-days') || 0);
+      document.querySelectorAll('#refundPeriod [data-days]').forEach(x => x.classList.toggle('on', x === b));
+      try { renderRefundTable && renderRefundTable(); } catch (err) {}
+      try { renderOverview && renderOverview(); paintHomePair(); try{setMithrilFirstName();}catch(e){} } catch (err) {}
     });
 
-
-    (function mithrilScrollSpy() {
-      if (!('IntersectionObserver' in window)) return;
-      const root = document.querySelector('main');
-      if (!root) return;
-      const io = new IntersectionObserver((entries) => {
-        if (!document.body.classList.contains('ui-mithril')) return;
-        entries.forEach(en => {
-          if (!en.isIntersecting || en.intersectionRatio < 0.55) return;
-          const id = en.target.id || '';
-          if (!id.startsWith('view-')) return;
-          const name = id.slice(5);
-          document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v === en.target));
-          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
-        });
-      }, { root, threshold: 0.55 });
-      document.querySelectorAll('.view').forEach(v => io.observe(v));
+    /* weather rain / snow */
+    (function mithrilWeather() {
+      const rain = document.getElementById('mithrilRainCanvas');
+      const snow = document.getElementById('mithrilSnowCanvas');
+      if (!rain || !snow) return;
+      const rc = rain.getContext('2d');
+      const sc = snow.getContext('2d');
+      let W = 0, H = 0, mode = 'rain', drops = [], flakes = [], cling = [];
+      function resize() {
+        W = rain.width = snow.width = window.innerWidth;
+        H = rain.height = snow.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      function seed() {
+        drops = Array.from({ length: Math.floor(W / 14) }, () => ({
+          x: Math.random() * W, y: Math.random() * H, l: 8 + Math.random() * 14, sp: 4 + Math.random() * 8, w: 1 + Math.random()
+        }));
+        flakes = Array.from({ length: Math.floor(W / 28) }, () => ({
+          x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2.2, sp: 0.4 + Math.random() * 1.2, drift: Math.random() * 0.6
+        }));
+      }
+      seed();
+      function tick() {
+        rc.clearRect(0, 0, W, H);
+        sc.clearRect(0, 0, W, H);
+        if (mode === 'rain') {
+          rc.strokeStyle = 'rgba(170,190,230,0.28)';
+          drops.forEach(d => {
+            rc.lineWidth = d.w;
+            rc.beginPath(); rc.moveTo(d.x, d.y); rc.lineTo(d.x - 1.2, d.y + d.l); rc.stroke();
+            d.y += d.sp; d.x -= 0.4;
+            if (d.y > H) {
+              d.y = -10; d.x = Math.random() * W;
+              if (Math.random() < 0.08 && cling.length < 40) {
+                cling.push({ x: Math.random() * W, y: Math.random() * H * 0.7, life: 1, r: 1 + Math.random() * 1.8 });
+              }
+            }
+          });
+          cling = cling.filter(c => (c.life -= 0.004) > 0);
+          cling.forEach(c => {
+            rc.fillStyle = 'rgba(190,210,255,' + (0.22 * c.life) + ')';
+            rc.beginPath(); rc.ellipse(c.x, c.y, c.r * 0.7, c.r * 1.3, 0, 0, Math.PI * 2); rc.fill();
+          });
+        } else {
+          sc.fillStyle = 'rgba(255,255,255,0.55)';
+          flakes.forEach(f => {
+            sc.beginPath(); sc.arc(f.x, f.y, f.r, 0, Math.PI * 2); sc.fill();
+            f.y += f.sp; f.x += Math.sin(f.y * 0.01) * f.drift;
+            if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+          });
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      function setMode(m) {
+        mode = m;
+        document.body.classList.toggle('weather-rain', m === 'rain');
+        document.body.classList.toggle('weather-snow', m === 'snow');
+        const w = document.getElementById('mithrilWeather');
+        if (w) w.className = m === 'rain' ? 'rain' : '';
+      }
+      setMode(Math.random() < 0.55 ? 'rain' : 'snow');
+      setInterval(() => setMode(mode === 'rain' ? 'snow' : 'rain'), 120000);
     })();
 
+    /* typewriter feel: brief ghost trail on input */
+    document.addEventListener('input', (e) => {
+      const t = e.target;
+      if (!t || !t.classList || !document.body.classList.contains('ui-mithril')) return;
+      if (t.matches('input, textarea')) {
+        t.style.letterSpacing = '0.04em';
+        clearTimeout(t._tw);
+        t._tw = setTimeout(() => { t.style.letterSpacing = ''; }, 120);
+      }
+    }, true);
+
+    setMithrilFirstName();
     boot();
   })();
   </script>
