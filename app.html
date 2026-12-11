@@ -2927,8 +2927,15 @@ function renderRefunds() {
         document.getElementById('loungeFeed')?.addEventListener('click', async (e) => {
           const react = e.target.closest('[data-react]');
           if (react) {
-            await FlotoSocial.toggleReaction(react.getAttribute('data-react'), user.email, react.getAttribute('data-emoji'));
-            renderLounge();
+            react.disabled = true;
+            try {
+              const res = await FlotoSocial.toggleReaction(react.getAttribute('data-react'), user.email, react.getAttribute('data-emoji'));
+              if (!res.ok) flotoToast(res.error || 'Reaction failed', 'err');
+              else if (res.warning) flotoToast(res.warning, 'warn');
+            } finally {
+              react.disabled = false;
+              renderLounge();
+            }
             return;
           }
           const vote = e.target.closest('[data-vote]');
@@ -2940,18 +2947,34 @@ function renderRefunds() {
           const cmt = e.target.closest('[data-cmt]');
           if (cmt) {
             const id = cmt.getAttribute('data-cmt');
-            const input = document.querySelector(`[data-cmt-input="${id}"]`);
+            const input = document.querySelector(`[data-cmt-input="${CSS.escape(id)}"]`);
             const res = await FlotoSocial.addComment(id, { email: user.email, name: user.name, text: input?.value || '' });
-            if (res.ok) renderLounge();
-            else alert(res.error || 'Comment failed');
+            if (res.ok) {
+              if (input) input.value = '';
+              if (res.warning) flotoToast(res.warning, 'warn');
+              renderLounge();
+            } else flotoToast(res.error || 'Comment failed', 'err');
             return;
           }
           const del = e.target.closest('[data-del-post]');
           if (del) {
             if (!confirm('Delete this post?')) return;
-            await FlotoSocial.deletePost(del.getAttribute('data-del-post'), user.email, user.role === 'admin' || user.role === 'manager');
+            const res = await FlotoSocial.deletePost(del.getAttribute('data-del-post'), user.email, user.role === 'admin');
+            if (!res.ok) flotoToast(res.error || 'Delete failed', 'err');
             renderLounge();
           }
+        });
+        document.getElementById('loungeFeed')?.addEventListener('keydown', async (e) => {
+          if (e.key !== 'Enter' || e.shiftKey) return;
+          const input = e.target.closest('[data-cmt-input]');
+          if (!input) return;
+          e.preventDefault();
+          const id = input.getAttribute('data-cmt-input');
+          const res = await FlotoSocial.addComment(id, { email: user.email, name: user.name, text: input.value || '' });
+          if (res.ok) {
+            input.value = '';
+            renderLounge();
+          } else flotoToast(res.error || 'Comment failed', 'err');
         });
 
         // task buttons live in myTasksList + overviewTasks
