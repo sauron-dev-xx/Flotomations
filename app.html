@@ -1866,14 +1866,41 @@
         });
         document.getElementById('gasTestBtn')?.addEventListener('click', async () => {
           const msg = document.getElementById('gasBridgeMsg');
+          const detail = document.getElementById('gasBridgeDetail');
           const url = GAS_URL();
           if (!url) { msg.textContent = 'No URL saved'; msg.className = 'text-xs font-semibold text-rose-600'; return; }
-          msg.textContent = 'Testing…';
+          msg.textContent = 'Testing both sheets…';
+          msg.className = 'text-xs font-semibold text-slate-600';
           try {
-            const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-            const data = await res.json();
-            msg.textContent = data.ok ? 'Connected ✓ ' + (data.service || '') : ('Failed: ' + (data.message || res.status));
-            msg.className = 'text-xs font-semibold ' + (data.ok ? 'text-emerald-600' : 'text-rose-600');
+            // Prefer POST testBothSheets (after script redeploy); fall back to GET
+            let data = null;
+            try {
+              const resPost = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'testBothSheets' }),
+                redirect: 'follow',
+              });
+              data = await resPost.json();
+            } catch (e1) {
+              const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+              data = await res.json();
+            }
+            const refundOk = data.refund ? !!data.refund.ok : !!data.ok;
+            const dispatchOk = data.dispatch ? !!data.dispatch.ok : !!data.ok;
+            const both = !!(data.ok && refundOk && dispatchOk);
+            msg.textContent = both
+              ? 'Connected ✓ both sheets reachable'
+              : ('Partial/Failed — refund: ' + (refundOk ? 'OK' : 'NO') + ', dispatch: ' + (dispatchOk ? 'OK' : 'NO'));
+            msg.className = 'text-xs font-semibold ' + (both ? 'text-emerald-600' : 'text-rose-600');
+            if (detail) {
+              const lines = [];
+              if (data.refund) lines.push('Refund: ' + (data.refund.ok ? (data.refund.name || 'ok') : (data.refund.error || 'fail')));
+              if (data.dispatch) lines.push('Dispatch: ' + (data.dispatch.ok ? ((data.dispatch.name || 'ok') + (data.dispatch.targetGidFound === false ? ' (gid missing!)' : ' · gid ok')) : (data.dispatch.error || 'fail')));
+              if (!lines.length) lines.push(JSON.stringify(data).slice(0, 240));
+              detail.textContent = lines.join(' · ');
+            }
+            updateSheetBridgeUI();
           } catch (e) {
             msg.textContent = 'Test failed: ' + (e.message || e);
             msg.className = 'text-xs font-semibold text-rose-600';

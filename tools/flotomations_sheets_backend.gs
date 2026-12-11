@@ -50,13 +50,50 @@ function _parseBody(e) {
 }
 
 function doGet(e) {
-  return _json({
+  // Also probe sheet open permissions so Test connection proves BOTH sheets.
+  return testBothSheets_();
+}
+
+function testBothSheets_() {
+  var out = {
     ok: true,
     service: 'flotomations-sheets',
-    refundSheet: REFUND_SHEET_ID,
-    dispatchSheet: DISPATCH_SHEET_ID,
-    time: new Date().toISOString()
-  });
+    time: new Date().toISOString(),
+    refund: { id: REFUND_SHEET_ID, ok: false },
+    dispatch: { id: DISPATCH_SHEET_ID, ok: false }
+  };
+  try {
+    var rs = SpreadsheetApp.openById(REFUND_SHEET_ID);
+    out.refund.ok = true;
+    out.refund.name = rs.getName();
+    out.refund.sheets = rs.getSheets().map(function(sh){ return sh.getName(); });
+  } catch (err) {
+    out.ok = false;
+    out.refund.error = String(err);
+  }
+  try {
+    var ds = SpreadsheetApp.openById(DISPATCH_SHEET_ID);
+    out.dispatch.ok = true;
+    out.dispatch.name = ds.getName();
+    // confirm target gid exists
+    var found = false;
+    var names = [];
+    ds.getSheets().forEach(function(sh){
+      names.push(sh.getName() + ' (gid ' + sh.getSheetId() + ')');
+      if (String(sh.getSheetId()) === String(DISPATCH_GID)) found = true;
+    });
+    out.dispatch.sheets = names;
+    out.dispatch.targetGid = DISPATCH_GID;
+    out.dispatch.targetGidFound = found;
+    if (!found) {
+      out.ok = false;
+      out.dispatch.error = 'Spreadsheet opened but gid ' + DISPATCH_GID + ' not found';
+    }
+  } catch (err2) {
+    out.ok = false;
+    out.dispatch.error = String(err2);
+  }
+  return _json(out);
 }
 
 function doPost(e) {
@@ -69,6 +106,7 @@ function doPost(e) {
     if (action === 'submitDispatch') return submitDispatch_(body);
     if (action === 'cycleDispatchStatus') return cycleDispatch_(body);
     if (action === 'ping') return _json({ ok: true, pong: true });
+    if (action === 'testBothSheets') return testBothSheets_();
     return _json({ ok: false, message: 'Unknown action: ' + action });
   } catch (err) {
     return _json({ ok: false, message: String(err) });
