@@ -112,6 +112,11 @@ function doPost(e) {
     if (action === 'ping') return _json({ ok: true, pong: true });
     if (action === 'testBothSheets') return testBothSheets_();
     if (action === 'bulkUpsertRefunds') return bulkUpsertRefunds_(body);
+    if (action === 'loungeList') return loungeList_();
+    if (action === 'loungeSave') return loungeSave_(body);
+    if (action === 'loungeDelete') return loungeDelete_(body);
+    if (action === 'tasksList') return tasksList_();
+    if (action === 'tasksSave') return tasksSave_(body);
     return _json({ ok: false, message: 'Unknown action: ' + action });
   } catch (err) {
     return _json({ ok: false, message: String(err) });
@@ -415,5 +420,136 @@ function bulkUpsertRefunds_(body) {
     total: rows.length,
     message: 'Sheet updated · ' + updated + ' refreshed · ' + appended + ' new'
   });
+}
+
+
+// ===== Shared Lounge + Tasks (same spreadsheet as refunds) =====
+function _metaSheet(name, headers) {
+  var ss = SpreadsheetApp.openById(REFUND_SHEET_ID);
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    try { sh.hideSheet(); } catch (e) {}
+    sh.appendRow(headers);
+    sh.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+  }
+  return sh;
+}
+
+function _loungeSheet() {
+  return _metaSheet('_FlotoLounge', ['id', 'updated_at', 'payload']);
+}
+
+function _tasksSheet() {
+  return _metaSheet('_FlotoTasks', ['id', 'updated_at', 'payload']);
+}
+
+function loungeList_() {
+  var sh = _loungeSheet();
+  var last = sh.getLastRow();
+  if (last < 2) return _json({ ok: true, posts: [] });
+  var values = sh.getRange(2, 1, last - 1, 3).getValues();
+  var posts = [];
+  for (var i = 0; i < values.length; i++) {
+    var raw = values[i][2];
+    if (!raw) continue;
+    try {
+      posts.push(typeof raw === 'string' ? JSON.parse(raw) : raw);
+    } catch (e) {}
+  }
+  posts.sort(function (a, b) {
+    return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+  });
+  return _json({ ok: true, posts: posts, shared: true });
+}
+
+function loungeSave_(body) {
+  var post = body.post;
+  if (!post || !post.id) return _json({ ok: false, message: 'post required' });
+  // strip huge images > 900k chars to protect sheet quotas
+  if (post.imageDataUrl && String(post.imageDataUrl).length > 900000) {
+    post.imageDataUrl = '';
+    post.imageStripped = true;
+  }
+  var sh = _loungeSheet();
+  var last = sh.getLastRow();
+  var id = String(post.id);
+  var payload = JSON.stringify(post);
+  var now = new Date().toISOString();
+  if (last >= 2) {
+    var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === id) {
+        sh.getRange(i + 2, 2, i + 2, 3).setValues([[now, payload]]);
+        return _json({ ok: true, post: post, updated: true });
+      }
+    }
+  }
+  sh.appendRow([id, now, payload]);
+  return _json({ ok: true, post: post, updated: false });
+}
+
+function loungeDelete_(body) {
+  var id = String(body.id || '');
+  if (!id) return _json({ ok: false, message: 'id required' });
+  var sh = _loungeSheet();
+  var last = sh.getLastRow();
+  if (last < 2) return _json({ ok: false, message: 'not found' });
+  var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]) === id) {
+      sh.deleteRow(i + 2);
+      return _json({ ok: true });
+    }
+  }
+  return _json({ ok: false, message: 'not found' });
+}
+
+function tasksList_() {
+  var sh = _tasksSheet();
+  var last = sh.getLastRow();
+  if (last < 2) return _json({ ok: true, tasks: [] });
+  var values = sh.getRange(2, 1, last - 1, 3).getValues();
+  var tasks = [];
+  for (var i = 0; i < values.length; i++) {
+    var raw = values[i][2];
+    if (!raw) continue;
+    try { tasks.push(typeof raw === 'string' ? JSON.parse(raw) : raw); } catch (e) {}
+  }
+  tasks.sort(function (a, b) {
+    return String(b.assignedAt || '').localeCompare(String(a.assignedAt || ''));
+  });
+  return _json({ ok: true, tasks: tasks, shared: true });
+}
+
+function tasksSave_(body) {
+  var tasks = body.tasks;
+  if (!tasks || !tasks.length) {
+    // single task upsert
+    var task = body.task;
+    if (!task || !task.id) return _json({ ok: false, message: 'task required' });
+    tasks = [task];
+  }
+  var sh = _tasksSheet();
+  var last = sh.getLastRow();
+  var index = {};
+  if (last >= 2) {
+    var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) index[String(ids[i][0])] = i + 2;
+  }
+  var now = new Date().toISOString();
+  for (var t = 0; t < tasks.length; t++) {
+    var task = tasks[t];
+    if (!task || !task.id) continue;
+    var id = String(task.id);
+    var payload = JSON.stringify(task);
+    if (index[id]) {
+      sh.getRange(index[id], 2, index[id], 3).setValues([[now, payload]]);
+    } else {
+      sh.appendRow([id, now, payload]);
+      index[id] = sh.getLastRow();
+    }
+  }
+  return _json({ ok: true, saved: tasks.length });
 }
 

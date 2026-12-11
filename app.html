@@ -7,6 +7,30 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  
+  <div id="toast" class="floto-toast" role="status" aria-live="polite"></div>
+  <div id="pwModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="pwTitle">
+      <h3 id="pwTitle" class="text-lg font-extrabold text-slate-900">Change password</h3>
+      <p class="text-xs muted mt-1 mb-3">Min 8 characters. Stored on this browser account only.</p>
+      <label class="text-[11px] font-bold uppercase text-slate-500">New password</label>
+      <div class="pw-wrap mt-1 mb-3">
+        <input id="pwNew" class="field" type="password" autocomplete="new-password" placeholder="••••••••" />
+        <button type="button" class="pw-toggle" data-pw-toggle="pwNew">Show</button>
+      </div>
+      <label class="text-[11px] font-bold uppercase text-slate-500">Confirm</label>
+      <div class="pw-wrap mt-1 mb-4">
+        <input id="pwConfirm" class="field" type="password" autocomplete="new-password" placeholder="••••••••" />
+        <button type="button" class="pw-toggle" data-pw-toggle="pwConfirm">Show</button>
+      </div>
+      <p id="pwModalMsg" class="text-xs font-semibold min-h-[1.1rem] mb-3"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="pwCancel" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="pwSave" class="btn btn-primary">Save password</button>
+      </div>
+    </div>
+  </div>
+
   <script src="/js/auth.js"></script>
   <script src="/js/social.js"></script>
   <script src="/js/tasks.js"></script>
@@ -213,6 +237,56 @@
     @media (max-width: 640px) {
       .update-row { grid-template-columns: 1fr; gap: .25rem; }
     }
+  
+    .floto-toast {
+      position: fixed; z-index: 80; right: 1rem; bottom: 1rem;
+      max-width: min(24rem, calc(100vw - 2rem));
+      border-radius: 1rem; padding: .85rem 1rem;
+      background: rgba(15,23,42,.96); color: #e2e8f0;
+      border: 1px solid rgba(148,163,184,.35);
+      box-shadow: 0 18px 40px -18px rgba(0,0,0,.55);
+      font-size: .85rem; font-weight: 600;
+      transform: translateY(120%); opacity: 0;
+      transition: transform .25s ease, opacity .25s ease;
+    }
+    .floto-toast.show { transform: none; opacity: 1; }
+    .floto-toast.ok { border-color: rgba(52,211,153,.45); }
+    .floto-toast.err { border-color: rgba(251,113,133,.5); }
+    .floto-toast.warn { border-color: rgba(251,191,36,.5); }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 70;
+      background: rgba(2,8,23,.55); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(26rem, 100%);
+      background: #fff; border-radius: 1.25rem;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 30px 60px -28px rgba(0,0,0,.5);
+      padding: 1.25rem;
+    }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 4.2rem; }
+    .pw-toggle {
+      position: absolute; right: .45rem; top: 50%; transform: translateY(-50%);
+      border: 0; background: #f1f5f9; color: #334155;
+      border-radius: .6rem; padding: .35rem .55rem;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .tag-box {
+      border: 1px solid #cfe0f5; border-radius: .85rem; background: #fff;
+      padding: .45rem .55rem; min-height: 2.6rem;
+    }
+    .tag-box .tag-chips { display:flex; flex-wrap:wrap; gap:.3rem; margin-bottom:.35rem; }
+    .tag-box .tag-chip {
+      display:inline-flex; align-items:center; gap:.25rem;
+      background:#ecfeff; border:1px solid #a5f3fc; color:#0e7490;
+      border-radius:999px; padding:.1rem .45rem; font-size:11px; font-weight:700;
+    }
+    .tag-box .tag-chip button { border:0; background:transparent; color:#0e7490; cursor:pointer; font-weight:800; line-height:1; }
+    .tag-box select.field { border:0; padding:.25rem 0; box-shadow:none; background:transparent; }
+
   </style>
 </head>
 <body class="page-theme-overview">
@@ -586,6 +660,7 @@
             <p class="text-xs font-bold uppercase tracking-wider text-violet-600">Team space</p>
             <h2 class="text-xl font-extrabold">Lounge</h2>
             <p class="text-sm muted">Posts, polls, tags, tasks, and reactions. Available to everyone with Lounge access.</p>
+            <p id="loungeShareBanner" class="text-xs font-semibold mt-2 rounded-xl px-3 py-2 border border-amber-200 bg-amber-50 text-amber-900"></p>
           </div>
           <div class="shell p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -599,8 +674,12 @@
               </div>
               <div>
                 <label class="text-[11px] font-bold uppercase text-slate-500">Tag people</label>
-                <select id="loungeTagSelect" class="field mt-1" multiple size="3"></select>
-                <p class="text-[10px] muted mt-1">Cmd/Ctrl-click for multiple</p>
+                <div class="tag-box mt-1" id="loungeTagBox">
+                  <div class="tag-chips" id="loungeTagChips"></div>
+                  <select id="loungeTagSelect" class="field">
+                    <option value="">Add person…</option>
+                  </select>
+                </div>
               </div>
             </div>
             <textarea id="loungeText" class="field min-h-[88px]" placeholder="What's happening?"></textarea>
@@ -765,6 +844,14 @@
 
   <script>
   (function () {
+    function flotoToast(msg, kind) {
+      const el = document.getElementById('toast');
+      if (!el) { if (kind==='err') alert(msg); return; }
+      el.textContent = msg;
+      el.className = 'floto-toast show ' + (kind || 'ok');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.classList.remove('show'); }, 4200);
+    }
     const REFUND_SHEET = '1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ';
     const REFUND_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0';
     const DISPATCH_SHEET = '1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI';
@@ -773,6 +860,7 @@
       localStorage.getItem('floto_gas_url') ||
       sheetBridge.gas_web_app_url ||
       '';
+    window.__flotoGasUrl = GAS_URL;
     async function loadSheetBridge() {
       try {
         sheetBridge = await (await fetch('/data/sheet_bridge.json?t=' + Date.now())).json();
@@ -1158,7 +1246,7 @@
             ${rail ? `<div class="text-[10px] muted mt-0.5">${esc(rail)}</div>` : ''}
             ${pay || app ? `<div class="text-[10px] font-mono muted">${pay ? esc(pay) : ''}${pay && app ? ' · ' : ''}${app ? ('app ' + esc(app)) : ''}</div>` : ''}
           </td>
-          <td>${canMark ? `<button type="button" class="btn btn-ghost !py-1 !text-[11px]" data-refund-mark="${esc(r.orderId)}">Mark Refunded</button>` : '—'}</td>
+          <td>${canMark ? `<button type="button" class="btn btn-ghost !py-1 !text-[11px]" data-refund-mark="${esc(r.orderId)}">${canMark && String(st).toLowerCase().includes('not marked') ? 'Refunded but not marked' : 'Mark refunded'}</button>` : '—'}</td>
         </tr>`;
       }).join('') : `<tr><td colspan="6" class="text-center muted py-8">No refund rows yet</td></tr>`;
     }
@@ -1658,6 +1746,14 @@
       }
     }
 
+    let loungeSelectedTags = [];
+    function renderLoungeTagChips() {
+      const box = document.getElementById('loungeTagChips');
+      if (!box) return;
+      box.innerHTML = loungeSelectedTags.map(t =>
+        `<span class="tag-chip">@${esc(t.name || t.email)}<button type="button" data-untag="${esc(t.email)}" aria-label="Remove">×</button></span>`
+      ).join('');
+    }
     async function fillLoungePeopleSelects() {
       const users = await FlotoAuth.listUsers();
       const tagSel = document.getElementById('loungeTagSelect');
@@ -1666,8 +1762,27 @@
         .filter(u => u.email)
         .map(u => `<option value="${esc(u.email)}" data-name="${esc(u.name || u.email)}">${esc(u.name || u.email)}</option>`)
         .join('');
-      if (tagSel) tagSel.innerHTML = opts;
+      if (tagSel) tagSel.innerHTML = '<option value="">Add person…</option>' + opts;
       if (assignee) assignee.innerHTML = '<option value="">Select teammate…</option>' + opts;
+      if (tagSel && !tagSel.dataset.bound) {
+        tagSel.dataset.bound = '1';
+        tagSel.addEventListener('change', () => {
+          const opt = tagSel.selectedOptions?.[0];
+          if (!opt || !opt.value) return;
+          if (!loungeSelectedTags.some(t => t.email === opt.value.toLowerCase())) {
+            loungeSelectedTags.push({ email: opt.value.toLowerCase(), name: opt.dataset.name || opt.textContent });
+            renderLoungeTagChips();
+          }
+          tagSel.value = '';
+        });
+        document.getElementById('loungeTagChips')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-untag]');
+          if (!btn) return;
+          const em = btn.getAttribute('data-untag');
+          loungeSelectedTags = loungeSelectedTags.filter(t => t.email !== em);
+          renderLoungeTagChips();
+        });
+      }
     }
 
     function renderMyTasks() {
@@ -1721,7 +1836,19 @@
         ).join('');
       }
 
-      const posts = await FlotoSocial.listPosts();
+      const listed = await FlotoSocial.listPosts();
+      const posts = Array.isArray(listed) ? listed : (listed.posts || []);
+      const shared = Array.isArray(listed) ? false : !!listed.shared;
+      const banner = document.getElementById('loungeShareBanner');
+      if (banner) {
+        if (shared) {
+          banner.className = 'text-xs font-semibold mt-2 rounded-xl px-3 py-2 border border-emerald-200 bg-emerald-50 text-emerald-900';
+          banner.textContent = 'Shared lounge — everyone with the sheet bridge sees the same posts.';
+        } else {
+          banner.className = 'text-xs font-semibold mt-2 rounded-xl px-3 py-2 border border-amber-200 bg-amber-50 text-amber-900';
+          banner.textContent = 'Device-local lounge — Admin must set the shared Apps Script URL (sheet bridge) so posts appear for Mansi and the whole team. Redeploy GAS with lounge endpoints.';
+        }
+      }
       const me = user.email;
       const feed = document.getElementById('loungeFeed');
       const REACTIONS = FlotoSocial.REACTIONS || [];
@@ -1986,10 +2113,7 @@
               options: [1,2,3,4].map(i => document.getElementById('loungePollOpt'+i)?.value || '').filter(Boolean),
             };
           }
-          const tagSel = document.getElementById('loungeTagSelect');
-          const tags = tagSel
-            ? Array.from(tagSel.selectedOptions).map(o => ({ email: o.value, name: o.dataset.name || o.textContent }))
-            : [];
+          const tags = (loungeSelectedTags || []).slice();
           const res = await FlotoSocial.createPost({
             authorEmail: user.email,
             authorName: user.name,
@@ -2001,13 +2125,21 @@
             teamId: user.teamId || '',
             poll,
           });
-          msg.textContent = res.ok ? 'Posted' : (res.error || 'Failed');
-          msg.className = 'text-xs font-semibold ' + (res.ok ? 'text-emerald-600' : 'text-rose-600');
+          if (!res.ok) {
+            msg.textContent = res.error || 'Failed';
+            msg.className = 'text-xs font-semibold text-rose-600';
+            flotoToast(res.error || 'Post failed', 'err');
+          } else {
+            msg.textContent = res.shared ? 'Posted to shared lounge' : 'Posted on this device only';
+            msg.className = 'text-xs font-semibold ' + (res.shared ? 'text-emerald-600' : 'text-amber-700');
+            if (res.warning) flotoToast(res.warning, 'warn');
+            else flotoToast(msg.textContent, res.shared ? 'ok' : 'warn');
+          }
           if (res.ok) {
             document.getElementById('loungeText').value = '';
             if (document.getElementById('loungeImage')) document.getElementById('loungeImage').value = '';
             if (document.getElementById('loungeFileName')) document.getElementById('loungeFileName').textContent = 'No photo selected';
-            if (tagSel) Array.from(tagSel.options).forEach(o => { o.selected = false; });
+            loungeSelectedTags = []; renderLoungeTagChips();
             if (pollToggle) pollToggle.checked = false;
             document.getElementById('loungePollFields')?.classList.add('hidden');
             [1,2,3,4].forEach(i => { const el = document.getElementById('loungePollOpt'+i); if (el) el.value=''; });
@@ -2167,9 +2299,11 @@
           document.getElementById('gasUrlInput').dataset.dirty = '';
           updateSheetBridgeUI();
           document.getElementById('gasBridgeMsg').innerHTML = v
-            ? 'Saved on <strong>this browser</strong>. For the whole team, put this URL into <code>data/sheet_bridge.json</code> → <code>gas_web_app_url</code> and redeploy. Paste the URL to your coding agent if needed.'
+            ? 'Saved on this browser. <strong>Still required for the team:</strong> put the same URL in deployed <code>data/sheet_bridge.json</code> → <code>gas_web_app_url</code> (or send the /exec URL to your agent). Until then Mansi keeps getting “this browser only”.'
             : 'Cleared on this browser';
           document.getElementById('gasBridgeMsg').className = 'text-xs font-semibold ' + (v ? 'text-amber-700' : 'text-emerald-600');
+          if (v) flotoToast('Sheet bridge saved here — deploy gas_web_app_url for the whole team', 'warn');
+          else flotoToast('Sheet bridge cleared on this browser', 'ok');
           if (v) {
             const det = document.getElementById('gasBridgeDetail');
             if (det) det.textContent = 'Team-wide: set gas_web_app_url in data/sheet_bridge.json to:\n' + v;
@@ -2225,16 +2359,64 @@
           if (v) showView(v);
         });
       });
-      document.getElementById('changePwBtn')?.addEventListener('click', async () => {
-      const pw = prompt('New password (min 8 characters):');
-      if (pw == null) return;
-      const pw2 = prompt('Confirm new password:');
-      if (pw2 == null) return;
-      if (pw !== pw2) { alert('Passwords do not match.'); return; }
-      if (String(pw).length < 8) { alert('Password must be at least 8 characters.'); return; }
+      document.getElementById('changePwBtn')?.addEventListener('click', () => {
+      const modal = document.getElementById('pwModal');
+      const msg = document.getElementById('pwModalMsg');
+      if (msg) { msg.textContent = ''; msg.className = 'text-xs font-semibold min-h-[1.1rem] mb-3'; }
+      const a = document.getElementById('pwNew');
+      const b = document.getElementById('pwConfirm');
+      if (a) { a.value = ''; a.type = 'password'; }
+      if (b) { b.value = ''; b.type = 'password'; }
+      document.querySelectorAll('[data-pw-toggle]').forEach(btn => { btn.textContent = 'Show'; });
+      if (modal) {
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        setTimeout(() => a?.focus(), 50);
+      }
+    });
+    document.getElementById('pwCancel')?.addEventListener('click', () => {
+      const modal = document.getElementById('pwModal');
+      modal?.classList.remove('open');
+      modal?.setAttribute('aria-hidden', 'true');
+    });
+    document.getElementById('pwModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'pwModal') {
+        e.currentTarget.classList.remove('open');
+        e.currentTarget.setAttribute('aria-hidden', 'true');
+      }
+    });
+    document.querySelectorAll('[data-pw-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-pw-toggle');
+        const input = document.getElementById(id);
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Hide' : 'Show';
+      });
+    });
+    document.getElementById('pwSave')?.addEventListener('click', async () => {
+      const msg = document.getElementById('pwModalMsg');
+      const pw = document.getElementById('pwNew')?.value || '';
+      const pw2 = document.getElementById('pwConfirm')?.value || '';
+      if (pw.length < 8) {
+        msg.textContent = 'Password must be at least 8 characters.';
+        msg.className = 'text-xs font-semibold min-h-[1.1rem] mb-3 text-rose-600';
+        return;
+      }
+      if (pw !== pw2) {
+        msg.textContent = 'Passwords do not match.';
+        msg.className = 'text-xs font-semibold min-h-[1.1rem] mb-3 text-rose-600';
+        return;
+      }
       const res = await FlotoAuth.updateProfile({ password: pw });
-      if (!res.ok) alert(res.error || 'Could not change password');
-      else alert('Password updated. Use it next time you sign in.');
+      if (!res.ok) {
+        msg.textContent = res.error || 'Could not change password';
+        msg.className = 'text-xs font-semibold min-h-[1.1rem] mb-3 text-rose-600';
+        return;
+      }
+      document.getElementById('pwModal')?.classList.remove('open');
+      flotoToast('Password updated — use it next time you sign in.', 'ok');
     });
     document.getElementById('signOutBtn').onclick = async () => { await FlotoAuth.signOut(); location.href = '/'; };
 

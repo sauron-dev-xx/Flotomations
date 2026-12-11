@@ -1,5 +1,6 @@
 /**
- * Lounge — posts, subjects, tags, polls, cute reactions.
+ * Lounge — posts shared via Apps Script when sheet bridge is set;
+ * falls back to localStorage on this browser only.
  */
 (function (global) {
   const KEY = 'flotomations_lounge_feed_v2';
@@ -29,20 +30,46 @@
   ];
   const REACTION_IDS = REACTIONS.map((r) => r.id);
 
-  function load() {
+  function gasUrl() {
+    if (typeof global.__flotoGasUrl === 'function') return global.__flotoGasUrl() || '';
+    return localStorage.getItem('floto_gas_url') || '';
+  }
+
+  async function gasPost(payload) {
+    const url = gasUrl();
+    if (!url) return { ok: false, localOnly: true, message: 'No sheet bridge' };
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow',
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { ok: false, message: 'Non-JSON from sheet bridge' };
+      }
+    } catch (e) {
+      return { ok: false, message: String(e.message || e) };
+    }
+  }
+
+  function loadLocal() {
     try {
       let data = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (!data) {
         const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || '{"posts":[]}');
         data = { posts: legacy.posts || [] };
-        save(data);
+        saveLocal(data);
       }
       return data;
     } catch {
       return { posts: [] };
     }
   }
-  function save(data) {
+  function saveLocal(data) {
     localStorage.setItem(KEY, JSON.stringify(data));
   }
   function uid() {
@@ -64,16 +91,58 @@
     return out;
   }
 
+  function normalizePost(p) {
+    return {
+      ...p,
+      reactions: normalizeReactions(p.reactions),
+      tags: p.tags || [],
+      subject: p.subject || 'work',
+    };
+  }
+
+  let _shared = null; // null unknown, true/false after first list
+
   async function listPosts() {
-    const data = load();
-    return (data.posts || [])
-      .map((p) => ({
-        ...p,
-        reactions: normalizeReactions(p.reactions),
-        tags: p.tags || [],
-        subject: p.subject || 'work',
-      }))
-      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    const remote = await gasPost({ action: 'loungeList' });
+    if (remote && remote.ok && Array.isArray(remote.posts)) {
+      _shared = true;
+      const posts = remote.posts.map(normalizePost)
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      // mirror cache
+      saveLocal({ posts });
+      return { posts, shared: true };
+    }
+    _shared = false;
+    const data = loadLocal();
+    return {
+      posts: (data.posts || []).map(normalizePost)
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))),
+      shared: false,
+    };
+  }
+
+  async function persistPost(post) {
+    const remote = await gasPost({ action: 'loungeSave', post });
+    if (remote && remote.ok) {
+      _shared = true;
+      return { ok: true, shared: true, post: remote.post || post };
+    }
+    // local fallback
+    const data = loadLocal();
+    data.posts = data.posts || [];
+    const i = data.posts.findIndex((p) => p.id === post.id);
+    if (i >= 0) data.posts[i] = post;
+    else data.posts.unshift(post);
+    data.posts = data.posts.slice(0, 300);
+    saveLocal(data);
+    return {
+      ok: true,
+      shared: false,
+      post,
+      warning: gasUrl()
+        ? (remote.message || 'Could not reach sheet bridge — saved on this device only')
+        : 'Sheet bridge not set — lounge is only on this browser until Admin links the Apps Script URL for everyone',
+    };
   }
 
   async function createPost({
@@ -86,7 +155,6 @@
     tags,
     poll,
   }) {
-    const data = load();
     const options = (poll && poll.options ? poll.options : [])
       .map((o) => String(o || '').trim())
       .filter(Boolean)
@@ -122,16 +190,12 @@
     if (!post.text && !post.imageDataUrl && !post.poll) {
       return { ok: false, error: 'Write something, add a photo, or create a poll (2+ options).' };
     }
-    data.posts = data.posts || [];
-    data.posts.unshift(post);
-    data.posts = data.posts.slice(0, 300);
-    save(data);
-    return { ok: true, post };
+    return persistPost(post);
   }
 
   async function toggleReaction(postId, email, reactionId) {
-    const data = load();
-    const post = (data.posts || []).find((p) => p.id === postId);
+    const listed = await listPosts();
+    const post = (listed.posts || []).find((p) => p.id === postId);
     if (!post) return { ok: false, error: 'Post not found' };
     post.reactions = normalizeReactions(post.reactions);
     const key = REACTION_IDS.includes(reactionId) ? reactionId : 'love';
@@ -140,13 +204,12 @@
     if (arr.has(em)) arr.delete(em);
     else arr.add(em);
     post.reactions[key] = Array.from(arr);
-    save(data);
-    return { ok: true, post };
+    return persistPost(post);
   }
 
   async function votePoll(postId, email, optionIndex) {
-    const data = load();
-    const post = (data.posts || []).find((p) => p.id === postId);
+    const listed = await listPosts();
+    const post = (listed.posts || []).find((p) => p.id === postId);
     if (!post || !post.poll || !post.poll.options) return { ok: false, error: 'Poll not found' };
     const idx = Number(optionIndex);
     if (idx < 0 || idx >= post.poll.options.length) return { ok: false, error: 'Invalid option' };
@@ -156,13 +219,12 @@
     });
     post.poll.options[idx].votes = post.poll.options[idx].votes || [];
     post.poll.options[idx].votes.push(em);
-    save(data);
-    return { ok: true, post };
+    return persistPost(post);
   }
 
   async function addComment(postId, { email, name, text }) {
-    const data = load();
-    const post = (data.posts || []).find((p) => p.id === postId);
+    const listed = await listPosts();
+    const post = (listed.posts || []).find((p) => p.id === postId);
     if (!post) return { ok: false, error: 'Post not found' };
     const t = String(text || '').trim();
     if (!t) return { ok: false, error: 'Empty comment' };
@@ -174,21 +236,29 @@
       text: t,
       createdAt: new Date().toISOString(),
     });
-    save(data);
-    return { ok: true, post };
+    return persistPost(post);
   }
 
   async function deletePost(postId, email, canModerate) {
-    const data = load();
-    const post = (data.posts || []).find((p) => p.id === postId);
+    const listed = await listPosts();
+    const post = (listed.posts || []).find((p) => p.id === postId);
     if (!post) return { ok: false, error: 'Post not found' };
     const em = String(email || '').toLowerCase();
     if (!canModerate && post.authorEmail !== em) {
       return { ok: false, error: 'You can only delete your own posts' };
     }
+    const remote = await gasPost({ action: 'loungeDelete', id: postId });
+    // always update local cache
+    const data = loadLocal();
     data.posts = (data.posts || []).filter((p) => p.id !== postId);
-    save(data);
-    return { ok: true };
+    saveLocal(data);
+    if (remote && remote.ok) return { ok: true, shared: true };
+    if (!gasUrl()) return { ok: true, shared: false, warning: 'Deleted on this browser only' };
+    return { ok: true, shared: false, warning: remote.message || 'Deleted locally; sheet bridge unreachable' };
+  }
+
+  function isShared() {
+    return !!_shared && !!gasUrl();
   }
 
   function reactionSvg(id) {
@@ -220,5 +290,7 @@
     votePoll,
     addComment,
     deletePost,
+    isShared,
+    gasUrl,
   };
 })(window);
