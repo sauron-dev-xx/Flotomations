@@ -2816,12 +2816,12 @@ function renderRefunds() {
       return null;
     }
 
-    async async function loadMoria() {
+    async function loadMoria() {
       if (moriaData) return moriaData;
       moriaData = await (await fetch('/data/moria_strike.json?t=' + Date.now())).json();
       return moriaData;
     }
-    async async function loadRefundPipe() {
+    async function loadRefundPipe() {
       if (refundPipeData) return refundPipeData;
       refundPipeData = await (await fetch('/data/refund_pipeline.json?t=' + Date.now())).json();
       return refundPipeData;
