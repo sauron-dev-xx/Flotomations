@@ -731,7 +731,7 @@
   async function adminDeleteUser(email) {
     const me = await currentUser();
     if (!me) return { ok: false, error: 'Not signed in.' };
-    if (!(me.role === 'admin' || me.role === 'manager')) return { ok: false, error: 'Managers/admins only.' };
+    if (!isManagerOrAdmin(me)) return { ok: false, error: 'Managers/admins only.' };
     const e = normalizeEmail(email);
     if (e === me.email) return { ok: false, error: 'Cannot delete your own account.' };
     const store = loadStore();

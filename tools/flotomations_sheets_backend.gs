@@ -814,16 +814,18 @@ function _authPublicUser(u) {
 function _authRequireAdmin(body) {
   var email = _authNormEmail(body && body.adminEmail);
   var hash = String((body && body.adminPasswordHash) || '').trim();
-  if (!email || !hash) return { ok: false, message: 'Admin auth required.' };
+  if (!email || !hash) return { ok: false, message: 'Manager/admin auth required.' };
   var all = _authLoadAll();
   var u = null;
   var i;
   for (i = 0; i < all.users.length; i++) {
     if (all.users[i].email === email) { u = all.users[i]; break; }
   }
-  if (!u) return { ok: false, message: 'Admin account not found in shared AuthUsers.' };
-  if (u.role !== 'admin') return { ok: false, message: 'Admin only.' };
-  if (u.passwordHash !== hash) return { ok: false, message: 'Admin password incorrect.' };
+  if (!u) return { ok: false, message: 'Manager/admin account not found in shared AuthUsers.' };
+  var role = String(u.role || '').toLowerCase();
+  var canManage = role === 'admin' || role === 'manager' || u.canManageAccounts === true;
+  if (!canManage) return { ok: false, message: 'Managers/admins only.' };
+  if (u.passwordHash !== hash) return { ok: false, message: 'Password incorrect.' };
   return { ok: true, admin: u, all: all };
 }
 
