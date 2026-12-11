@@ -35,6 +35,28 @@
     return localStorage.getItem('floto_gas_url') || '';
   }
 
+
+  function andurilBase() {
+    if (typeof global.__flotoAndurilUrl === 'function') return global.__flotoAndurilUrl() || '';
+    return localStorage.getItem('floto_anduril_url') || 'http://127.0.0.1:8000';
+  }
+
+  async function andurilLounge(path, body) {
+    const base = andurilBase().replace(/\/$/, '');
+    if (!base) return { ok: false, message: 'No Anduril URL' };
+    try {
+      const opts = {
+        method: body ? 'POST' : 'GET',
+        headers: { 'Content-Type': 'application/json' },
+      };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(base + path, opts);
+      return await res.json();
+    } catch (e) {
+      return { ok: false, message: String(e.message || e) };
+    }
+  }
+
   async function gasPost(payload) {
     const url = gasUrl();
     if (!url) return { ok: false, localOnly: true, message: 'No sheet bridge' };
@@ -103,14 +125,22 @@
   let _shared = null; // null unknown, true/false after first list
 
   async function listPosts() {
+    // Prefer Anduril SQLite (shared, no Sheets quota), then GAS, then local
+    const andu = await andurilLounge('/api/flotomations/lounge/list');
+    if (andu && andu.ok && Array.isArray(andu.posts)) {
+      _shared = true;
+      const posts = andu.posts.map(normalizePost)
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      saveLocal({ posts });
+      return { posts, shared: true, source: 'anduril' };
+    }
     const remote = await gasPost({ action: 'loungeList' });
     if (remote && remote.ok && Array.isArray(remote.posts)) {
       _shared = true;
       const posts = remote.posts.map(normalizePost)
         .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-      // mirror cache
       saveLocal({ posts });
-      return { posts, shared: true };
+      return { posts, shared: true, source: 'gas' };
     }
     _shared = false;
     const data = loadLocal();
@@ -118,16 +148,12 @@
       posts: (data.posts || []).map(normalizePost)
         .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))),
       shared: false,
+      source: 'local',
     };
   }
 
   async function persistPost(post) {
-    const remote = await gasPost({ action: 'loungeSave', post });
-    if (remote && remote.ok) {
-      _shared = true;
-      return { ok: true, shared: true, post: remote.post || post };
-    }
-    // local fallback
+    // Always write local first so UI never loses a click
     const data = loadLocal();
     data.posts = data.posts || [];
     const i = data.posts.findIndex((p) => p.id === post.id);
@@ -135,13 +161,27 @@
     else data.posts.unshift(post);
     data.posts = data.posts.slice(0, 300);
     saveLocal(data);
+
+    const andu = await andurilLounge('/api/flotomations/lounge/save', { post });
+    if (andu && andu.ok) {
+      _shared = true;
+      // best-effort mirror to sheet for phones offline from Anduril
+      gasPost({ action: 'loungeSave', post }).catch(() => {});
+      return { ok: true, shared: true, post: andu.post || post, source: 'anduril' };
+    }
+    const remote = await gasPost({ action: 'loungeSave', post });
+    if (remote && remote.ok) {
+      _shared = true;
+      return { ok: true, shared: true, post: remote.post || post, source: 'gas' };
+    }
     return {
       ok: true,
       shared: false,
       post,
+      source: 'local',
       warning: gasUrl()
-        ? (remote.message || 'Could not reach sheet bridge — saved on this device only')
-        : 'Sheet bridge not set — lounge is only on this browser until Admin links the Apps Script URL for everyone',
+        ? (remote.message || andu.message || 'Could not reach shared lounge — saved on this device only')
+        : 'Shared lounge unreachable — saved on this browser only',
     };
   }
 
@@ -256,17 +296,21 @@
     const post = (listed.posts || []).find((p) => p.id === postId);
     if (!post) return { ok: false, error: 'Post not found' };
     const em = String(email || '').toLowerCase();
-    if (!canModerate && post.authorEmail !== em) {
+    const author = String(post.authorEmail || '').toLowerCase();
+    if (!canModerate && author !== em) {
       return { ok: false, error: 'You can only delete your own posts' };
     }
-    const remote = await gasPost({ action: 'loungeDelete', id: postId });
-    // always update local cache
     const data = loadLocal();
     data.posts = (data.posts || []).filter((p) => p.id !== postId);
     saveLocal(data);
-    if (remote && remote.ok) return { ok: true, shared: true };
-    if (!gasUrl()) return { ok: true, shared: false, warning: 'Deleted on this browser only' };
-    return { ok: true, shared: false, warning: remote.message || 'Deleted locally; sheet bridge unreachable' };
+    const andu = await andurilLounge('/api/flotomations/lounge/delete', { id: postId });
+    if (andu && andu.ok) {
+      gasPost({ action: 'loungeDelete', id: postId }).catch(() => {});
+      return { ok: true, shared: true, source: 'anduril' };
+    }
+    const remote = await gasPost({ action: 'loungeDelete', id: postId });
+    if (remote && remote.ok) return { ok: true, shared: true, source: 'gas' };
+    return { ok: true, shared: false, warning: remote.message || andu.message || 'Deleted on this browser only' };
   }
 
   function isShared() {

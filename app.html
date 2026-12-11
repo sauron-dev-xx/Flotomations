@@ -33,6 +33,13 @@
 
   <script src="/js/auth.js"></script>
   <script src="/js/social.js"></script>
+<script>
+  window.__flotoAndurilUrl = function () {
+    try {
+      return localStorage.getItem('floto_anduril_url') || 'http://127.0.0.1:8000';
+    } catch (e) { return 'http://127.0.0.1:8000'; }
+  };
+</script>
   <script src="/js/tasks.js"></script>
   <style>
     :root {
@@ -2523,7 +2530,7 @@ function renderRefunds() {
       if (banner) {
         if (shared) {
           banner.className = 'text-xs font-semibold mt-2 rounded-xl px-3 py-2 border border-emerald-200 bg-emerald-50 text-emerald-900';
-          banner.textContent = 'Shared lounge — everyone with the sheet bridge sees the same posts.';
+          banner.textContent = 'Shared lounge — posts sync via Anduril (and sheet backup).';
         } else {
           banner.className = 'text-xs font-semibold mt-2 rounded-xl px-3 py-2 border border-amber-200 bg-amber-50 text-amber-900';
           banner.textContent = 'Device-local lounge — Admin must set the shared Apps Script URL (sheet bridge) so posts appear for Mansi and the whole team. Redeploy GAS with lounge endpoints.';
