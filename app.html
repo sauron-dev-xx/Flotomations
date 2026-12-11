@@ -864,9 +864,66 @@
 
     body.ui-brutal .mithril-cubes { display: none; }
 
+  
+    /* Idle screensaver */
+    #mithrilScreensaver {
+      position: fixed; inset: 0; z-index: 95;
+      display: grid; place-items: center;
+      background: #0c0c0e;
+      opacity: 0; pointer-events: none;
+      transition: opacity .8s ease;
+    }
+    #mithrilScreensaver.on { opacity: 1; pointer-events: auto; }
+    #mithrilScreensaver .ss-stack {
+      position: relative; width: min(320px, 70vw);
+      aspect-ratio: 9/16;
+      transform: perspective(900px) rotateY(-18deg) rotateX(8deg);
+      border-radius: 1.5rem;
+      background: linear-gradient(160deg, #2a2a2e 0%, #141416 45%, #0a0a0c 100%);
+      box-shadow: 0 40px 80px -20px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08);
+      display: grid; place-items: center;
+    }
+    #mithrilScreensaver .ss-stack::before {
+      content: "";
+      position: absolute; inset: -10% -14% auto auto; height: 70%; width: 70%;
+      border-radius: 1.5rem;
+      background: linear-gradient(160deg, #222 0%, #111 100%);
+      transform: translate(18%, -8%);
+      z-index: -1; opacity: .7;
+      box-shadow: 0 30px 60px -25px rgba(0,0,0,.7);
+    }
+    #mithrilScreensaver .ss-ring { width: 120px; height: 120px; position: relative; }
+    #mithrilScreensaver .ss-ring svg { width: 100%; height: 100%; }
+    #mithrilScreensaver .ss-time {
+      position: absolute; left: 18%; bottom: 22%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px; color: rgba(255,255,255,.55); letter-spacing: .12em;
+    }
+    #mithrilScreensaver .ss-hint {
+      position: absolute; bottom: 8%; left: 0; right: 0; text-align: center;
+      font-size: 10px; color: rgba(255,255,255,.25); letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
   </style>
 </head>
 <body class="page-theme-overview min-h-screen ui-mithril">
+    <div id="mithrilScreensaver" aria-hidden="true">
+    <div class="ss-stack">
+      <div class="ss-ring">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/>
+          <circle id="ssProgress" cx="60" cy="60" r="46" fill="none" stroke="#f5f5f5" stroke-width="3"
+            stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="40"
+            transform="rotate(-90 60 60)"/>
+          <text id="ssPct" x="60" y="64" text-anchor="middle" fill="#f5f5f5"
+            font-size="14" font-family="ui-monospace,monospace">--</text>
+        </svg>
+      </div>
+      <div class="ss-time" id="ssClock">00:00</div>
+      <div class="ss-hint">move to wake</div>
+    </div>
+  </div>
   <div id="mithrilTransit" aria-hidden="true"><div class="grid-floor"></div></div>
   <div id="appSnow" class="app-snow" aria-hidden="true"></div>
 
@@ -3630,6 +3687,44 @@ function renderRefunds() {
         });
       });
     }
+
+
+    (function mithrilScreensaver() {
+      const el = document.getElementById('mithrilScreensaver');
+      if (!el) return;
+      let idle = null;
+      const IDLE_MS = 90000;
+      const arm = () => {
+        el.classList.remove('on');
+        clearTimeout(idle);
+        idle = setTimeout(() => {
+          if (document.body.classList.contains('ui-brutal')) return;
+          el.classList.add('on');
+        }, IDLE_MS);
+      };
+      ['mousemove','keydown','pointerdown','touchstart','scroll','click'].forEach(ev => {
+        document.addEventListener(ev, arm, { passive: true });
+      });
+      el.addEventListener('click', arm);
+      const clock = document.getElementById('ssClock');
+      const pct = document.getElementById('ssPct');
+      const ring = document.getElementById('ssProgress');
+      const circ = 2 * Math.PI * 46;
+      function paint() {
+        const n = new Date();
+        const pad = (x) => String(x).padStart(2,'0');
+        if (clock) clock.textContent = pad(n.getHours()) + ':' + pad(n.getMinutes());
+        const dayPct = (n.getHours() * 3600 + n.getMinutes() * 60 + n.getSeconds()) / 86400;
+        if (pct) pct.textContent = Math.round(dayPct * 100) + '%';
+        if (ring) {
+          ring.style.strokeDasharray = String(circ);
+          ring.style.strokeDashoffset = String(circ * (1 - dayPct));
+        }
+      }
+      paint();
+      setInterval(paint, 1000);
+      arm();
+    })();
 
     boot();
   })();
