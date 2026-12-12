@@ -1869,6 +1869,19 @@
     body.ui-mithril #view-admin table > tbody > tr > td { display: table-cell !important; }
     body.ui-mithril #view-admin #admDirectoryShell .overflow-x-auto { max-height: min(52vh, 460px); overflow: auto !important; }
 
+  
+    /* masked password chips were white cards on dark */
+    body.ui-mithril #view-admin code,
+    body.ui-mithril #view-admin [data-pw-val] {
+      background: rgba(255,255,255,.06) !important;
+      border: 1px solid rgba(255,255,255,.1) !important;
+      color: #cfd6e6 !important;
+    }
+    body.ui-mithril.light #view-admin code,
+    body.ui-mithril.light #view-admin [data-pw-val] {
+      background: rgba(0,0,0,.05) !important; border-color: rgba(0,0,0,.1) !important; color: #374151 !important;
+    }
+
   </style>
 </head>
 <body class="page-theme-overview min-h-screen ui-mithril">
