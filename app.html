@@ -3229,6 +3229,7 @@
           }
         } catch (e) {}
         refundSheetIndex = idx;
+        try { paintHomePair(); } catch (e) {}
         window.__refundEnrichMeta = {
           updated_at: data.updated_at || '',
           source: data.source || source,
@@ -5074,13 +5075,18 @@ function renderRefunds() {
       return soicStatus;
     }
     const soicKeyOf = (code) => String(code || '').trim().toUpperCase();
+    const STATE_LABELS = {
+      DISPATCHED: 'Dispatched', FULFILLABLE: 'Open · not dispatched',
+      UNFULFILLABLE: 'Unfulfillable', CANCELLED: 'Cancelled',
+      'RETURN': 'Return', RTO: 'RTO',
+    };
 
     function dispatchResolved(row) {
       const hit = (soicStatus || {})[soicKeyOf(row.itemCode)];
       if (hit) {
         if (hit.dispatchDate || hit.cancelDate) return { done: true, why: hit.dispatchDate ? 'Dispatched' : 'Cancelled', day: hit.dispatchDate || hit.cancelDate };
-        if (hit.resolved) return { done: true, why: hit.state, day: '' };
-        return { done: false, why: hit.state || 'Open', day: '' };
+        if (hit.resolved) return { done: true, why: STATE_LABELS[hit.state] || hit.state, day: '' };
+        return { done: false, why: STATE_LABELS[hit.state] || hit.state || 'Open', day: '' };
       }
       const st = String(row.strikeStatus || '').toLowerCase();
       if (st.includes('consolidated') || st.includes('ship')) return { done: true, why: statusLabel(row.strikeStatus), day: '' };
