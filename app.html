@@ -1663,19 +1663,19 @@
           <div id="homePair" aria-label="Pending requests">
             <button type="button" class="home-glass refund" id="homeCardRefund" data-go="refunds">
               <div>
-                <div class="hg-kicker">On the sheet</div>
+                <div class="hg-kicker">Your requests</div>
                 <div class="hg-count" id="homeRefundCount">0</div>
                 <div class="hg-title">Refunds</div>
-                <div class="hg-sub" id="homeRefundSub">Refund requests on the sheet</div>
+                <div class="hg-sub" id="homeRefundSub">Requests you raised still open</div>
               </div>
               <div class="hg-foot">Open →</div>
             </button>
             <button type="button" class="home-glass dispatch" id="homeCardDispatch" data-go="dispatch">
               <div>
-                <div class="hg-kicker">On the sheet</div>
+                <div class="hg-kicker">Your requests</div>
                 <div class="hg-count" id="homeDispatchCount">0</div>
                 <div class="hg-title">Dispatches</div>
-                <div class="hg-sub" id="homeDispatchSub">Dispatch SOIC requests on the sheet</div>
+                <div class="hg-sub" id="homeDispatchSub">SOIC / dispatch work still open</div>
               </div>
               <div class="hg-foot">Open →</div>
             </button>
@@ -4577,6 +4577,7 @@ function renderRefunds() {
       const dc = document.getElementById('homeDispatchCount');
       const rSub = document.getElementById('homeRefundSub');
       const dSub = document.getElementById('homeDispatchSub');
+      const me = String((user && user.email) || '').toLowerCase();
 
       const dispatchOpen = (d) => {
         const st = String(statusLabel(d.strikeStatus) || '').toLowerCase();
@@ -4585,23 +4586,24 @@ function renderRefunds() {
         return true;
       };
 
-      // Count what the page lists — the sheet is shared, not per-device.
-      const allR = refunds || [];
-      const allD = dispatches || [];
-      const openR = allR.filter((r) => !isRefundClosed(resolveRefundStatus(r))).length;
-      const openD = allD.filter(dispatchOpen).length;
-      const syncing = !!window.__hydrating && !allR.length && !allD.length;
+      const mineR = (refunds || []).filter((r) => String(r.email || '').toLowerCase() === me);
+      const mineD = (dispatches || []).filter((d) => String(d.email || '').toLowerCase() === me);
+      const openR = mineR.filter((r) => !isRefundClosed(resolveRefundStatus(r))).length;
+      const openD = mineD.filter(dispatchOpen).length;
 
-      if (rc) rc.textContent = String(allR.length);
-      if (dc) dc.textContent = String(allD.length);
-
-      const line = (total, open, what) => {
-        if (!total) return syncing ? 'Syncing with the sheet…' : 'None on the sheet yet · open to add';
-        if (!open) return 'All closed · ' + total + ' ' + what;
-        return open + ' open · ' + total + ' ' + what;
-      };
-      if (rSub) rSub.textContent = line(allR.length, openR, allR.length === 1 ? 'request' : 'requests');
-      if (dSub) dSub.textContent = line(allD.length, openD, allD.length === 1 ? 'request' : 'requests');
+      const syncing = !!window.__hydrating && !mineR.length && !mineD.length;
+      if (rc) rc.textContent = String(mineR.length);
+      if (dc) dc.textContent = String(mineD.length);
+      if (rSub) {
+        if (!mineR.length) rSub.textContent = syncing ? 'Syncing with the sheet…' : 'None raised yet · open to add';
+        else if (!openR) rSub.textContent = 'All refunded · you raised ' + mineR.length;
+        else rSub.textContent = openR + ' still open · you raised ' + mineR.length;
+      }
+      if (dSub) {
+        if (!mineD.length) dSub.textContent = syncing ? 'Syncing with the sheet…' : 'None raised yet · open to add';
+        else if (!openD) dSub.textContent = 'All closed · you raised ' + mineD.length;
+        else dSub.textContent = openD + ' still open · you raised ' + mineD.length;
+      }
     }
 
     /* refund period filter */
