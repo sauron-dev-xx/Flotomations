@@ -2623,7 +2623,7 @@
       return normalizeGasUrl(u).replace(/\/(exec|dev)$/i, '');
     }
     /** Prefer the team URL from sheet_bridge.json when localStorage holds a truncated paste. */
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzuwzUgChfWMyYX1K91UYmWLDK5XVysu9ZbsgSMLLctAd6ndf3ev1L4WupHPd7TGiaa/exec';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycby_OpXybRVK5HdIYl5ECb_YsUcJc9URST4EeKPS5LgLdLkjoG1AVDAAFrOV5dE5ttg/exec';
     const GAS_URL = () => {
       const local = normalizeGasUrl(localStorage.getItem('floto_gas_url') || '');
       const shared = normalizeGasUrl(sheetBridge.gas_web_app_url || '');
