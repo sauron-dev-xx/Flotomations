@@ -258,10 +258,11 @@
           }
         }
       }
-      // best-effort: seed shared AuthUsers with admins if sheet empty / first run
+      // Best effort, never blocking: Apps Script can take 20s a call and that
+      // used to freeze the sign-in button behind the boot promise.
       try {
-        for (const seed of seedAdmins) {
-          await postGas({
+        seedAdmins.forEach((seed) => {
+          postGas({
             action: 'authReset',
             bootstrapAdmin: true,
             email: seed.email,
@@ -269,8 +270,8 @@
             role: 'admin',
             passwordHash: adminHash,
             dept: seed.dept,
-          });
-        }
+          }).catch(() => {});
+        });
       } catch (e) {}
       saveStore(store);
       return store;
