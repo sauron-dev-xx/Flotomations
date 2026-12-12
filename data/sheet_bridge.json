@@ -3,7 +3,7 @@
   "refund_sheet_url": "https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0",
   "dispatch_sheet_id": "1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI",
   "dispatch_sheet_url": "https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954",
-  "gas_web_app_url": "https://script.google.com/macros/s/AKfycbw06bWrvDqg0YdNaV4IuJMPr7fqQZRqP13MRKEGxxeDZnGaW-oixB3QWkO3JznvH7Jh/exec",
-  "note": "Web App Version 2 (11 Dec 2026) \u2014 AuthUsers + listRefunds. Redeploy gs for newer actions.",
+  "gas_web_app_url": "https://script.google.com/macros/s/AKfycbzuwzUgChfWMyYX1K91UYmWLDK5XVysu9ZbsgSMLLctAd6ndf3ev1L4WupHPd7TGiaa/exec",
+  "note": "Deployment AKfycbzu\u2026 (12 Dec 2026). Probe says it still runs the OLD submitRefund_ (rejects any repeat order id). Paste the current tools/flotomations_sheets_backend.gs and Deploy \u2192 New version for the order-id + amount rule.",
   "auth_sheet_tab": "AuthUsers"
 }

@@ -154,16 +154,31 @@ function submitRefund_(body) {
   if (!/^\d{6}$/.test(orderId)) {
     return _json({ ok: false, message: 'Order ID must be exactly 6 digits' });
   }
+  var amount = Number(body.amount) || 0;
+  if (!(amount > 0)) {
+    return _json({ ok: false, message: 'Amount must be greater than zero' });
+  }
   var sheet = _refundSheet();
   _ensureRefundHeaders(sheet);
 
+  // One order legitimately carries several refunds — a part refund in
+  // September and a cancellation in December are two different entries, and
+  // blocking the order id locked the second one out. What must never repeat
+  // is the same order at the same amount: that is the same request raised
+  // twice, and it is what pays a customer twice.
   var last = sheet.getLastRow();
   if (last >= 2) {
-    var ids = sheet.getRange(2, 2, last - 1, 1).getValues();
-    for (var i = 0; i < ids.length; i++) {
-      var cell = String(ids[i][0] || '').replace(/^'/, '').trim();
-      if (cell === orderId) {
-        return _json({ ok: false, message: 'Duplicate Order ID on Google Sheet: #' + orderId });
+    var rows = sheet.getRange(2, 2, last - 1, 4).getValues();  // B..E
+    var wantPaise = Math.round(amount * 100);
+    for (var i = 0; i < rows.length; i++) {
+      var cell = String(rows[i][0] || '').replace(/^'/, '').trim();
+      if (cell !== orderId) continue;
+      if (Math.round((Number(rows[i][3]) || 0) * 100) === wantPaise) {
+        return _json({
+          ok: false,
+          message: 'Duplicate on Google Sheet: #' + orderId + ' for Rs ' +
+                   amount + ' is already on row ' + (i + 2) + '.'
+        });
       }
     }
   }
@@ -173,7 +188,7 @@ function submitRefund_(body) {
     "'" + orderId, // keep leading zeros
     body.email || '',
     body.agentName || body.name || '',
-    Number(body.amount) || 0,
+    amount,
     body.stage || 'Verified',
     body.status || 'Pending',
     body.note || ''

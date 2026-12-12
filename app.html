@@ -2087,7 +2087,7 @@
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Refund sheet</p>
               <h2 class="text-xl font-extrabold">Refund request form</h2>
-              <p class="text-sm muted mt-1">Order must be <strong>Verified</strong> on FloBridge. Duplicate 6-digit Order IDs blocked. Email is your signed-in account.</p>
+              <p class="text-sm muted mt-1">Order must be <strong>Verified</strong> on FloBridge. The same Order ID at the same amount is blocked; a second refund on the same order at a different amount is allowed. Email is your signed-in account.</p>
               <div class="mt-2 flex flex-wrap items-center gap-2">
                 <span id="sheetLinkPill" class="pill st-hold">Sheets: …</span>
                 <a class="text-xs font-bold text-blue-600 underline" target="_blank" rel="noopener"
@@ -2623,7 +2623,7 @@
       return normalizeGasUrl(u).replace(/\/(exec|dev)$/i, '');
     }
     /** Prefer the team URL from sheet_bridge.json when localStorage holds a truncated paste. */
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbw06bWrvDqg0YdNaV4IuJMPr7fqQZRqP13MRKEGxxeDZnGaW-oixB3QWkO3JznvH7Jh/exec';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzuwzUgChfWMyYX1K91UYmWLDK5XVysu9ZbsgSMLLctAd6ndf3ev1L4WupHPd7TGiaa/exec';
     const GAS_URL = () => {
       const local = normalizeGasUrl(localStorage.getItem('floto_gas_url') || '');
       const shared = normalizeGasUrl(sheetBridge.gas_web_app_url || '');
@@ -2749,10 +2749,19 @@
     function normalizeOrderId(id) {
       return String(id || '').replace(/\D/g, '').slice(0, 6);
     }
-    function findRefundByOrderId(id) {
+    function refundsForOrder(id) {
       const oid = normalizeOrderId(id);
-      if (!/^\d{6}$/.test(oid)) return null;
-      return refunds.find(r => normalizeOrderId(r.orderId) === oid) || null;
+      if (!/^\d{6}$/.test(oid)) return [];
+      return refunds.filter(r => normalizeOrderId(r.orderId) === oid);
+    }
+    function samePaise(a, b) {
+      return Math.round((Number(a) || 0) * 100) === Math.round((Number(b) || 0) * 100);
+    }
+    function findRefundByOrderId(id, amount) {
+      const rows = refundsForOrder(id);
+      if (!rows.length) return null;
+      if (amount == null || !(Number(amount) > 0)) return rows[0];
+      return rows.find(r => samePaise(r.amount, amount)) || null;
     }
     function setCheckResult(el, kind, html) {
       if (!el) return;
@@ -2766,24 +2775,45 @@
         try { flotoToast(String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g,' ').trim().slice(0, 140), kind === 'free' ? 'ok' : (kind === 'exists' || kind === 'warn' ? 'err' : 'ok')); } catch (e) {}
       }
     }
-    function checkRefundOrder(orderId, targetEl) {
+    // An order can need more than one refund — a part refund in September
+    // and a cancellation in December are two real entries. Only the same
+    // order at the same amount is a duplicate; the rest is worth saying out
+    // loud, not blocking.
+    function checkRefundOrder(orderId, targetEl, amount) {
       const oid = normalizeOrderId(orderId);
       if (!oid) { setCheckResult(targetEl, 'muted', ''); return { ok: false, reason: 'empty' }; }
       if (!/^\d{6}$/.test(oid)) {
         setCheckResult(targetEl, 'warn', 'Enter a full 6-digit Order ID to check.');
         return { ok: false, reason: 'invalid' };
       }
-      const hit = findRefundByOrderId(oid);
-      if (hit) {
+      const rows = refundsForOrder(oid);
+      const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+      const exact = (Number(amount) > 0)
+        ? rows.find(r => samePaise(r.amount, amount))
+        : null;
+      if (exact) {
         setCheckResult(
           targetEl,
           'exists',
-          'Already on the list — Order <strong>#' + esc(hit.orderId) + '</strong> · status <strong>' +
-            esc(statusLabel(hit.status)) + '</strong>' +
-            (hit.timestamp ? ' · ' + esc(hit.timestamp) : '') +
-            '. New entry will be blocked.'
+          'Already on the list — Order <strong>#' + esc(exact.orderId) + '</strong> for <strong>' +
+            money(exact.amount) + '</strong> · status <strong>' + esc(statusLabel(exact.status)) +
+            '</strong>' + (exact.timestamp ? ' · ' + esc(exact.timestamp) : '') +
+            '. The same order at the same amount will be blocked.'
         );
-        return { ok: false, reason: 'exists', hit };
+        return { ok: false, reason: 'exists', hit: exact };
+      }
+      if (rows.length) {
+        setCheckResult(
+          targetEl,
+          'warn',
+          'Order <strong>#' + esc(oid) + '</strong> already has ' + rows.length +
+            ' entr' + (rows.length === 1 ? 'y' : 'ies') + ' (' +
+            rows.map(r => money(r.amount)).join(', ') + ')' +
+            (Number(amount) > 0
+              ? '. ' + money(amount) + ' is new — it can be submitted.'
+              : '. Enter the amount to check this one.')
+        );
+        return { ok: Number(amount) > 0, reason: 'other_amount', rows, orderId: oid };
       }
       setCheckResult(targetEl, 'free', 'Not on the list — Order <strong>#' + esc(oid) + '</strong> can be submitted.');
       return { ok: true, reason: 'free', orderId: oid };
@@ -3588,7 +3618,8 @@ function renderRefunds() {
     
     document.getElementById('refundCheckBtn')?.addEventListener('click', () => {
       const oid = normalizeOrderId(document.getElementById('refundOrderId')?.value || '');
-      checkRefundOrder(oid, document.getElementById('refundCheckResult'));
+      const amt = Number(document.getElementById('refundAmount')?.value || 0);
+      checkRefundOrder(oid, document.getElementById('refundCheckResult'), amt);
     });
     document.getElementById('refundOrderId')?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -3615,7 +3646,7 @@ function renderRefunds() {
       const amount = Number(document.getElementById('refundAmount').value);
       const note = document.getElementById('refundNote').value.trim();
       const checkEl = document.getElementById('refundCheckResult');
-      const checked = checkRefundOrder(orderId, checkEl);
+      const checked = checkRefundOrder(orderId, checkEl, amount);
       if (!/^\d{6}$/.test(orderId)) {
         alert.textContent = 'Order ID must be 6 digits.';
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
@@ -3633,7 +3664,9 @@ function renderRefunds() {
       }
       if (checked.reason === 'exists') {
         alert.innerHTML =
-          'Blocked — Order <strong>#' + esc(checked.hit.orderId) + '</strong> is already on the list (status: ' +
+          'Blocked — Order <strong>#' + esc(checked.hit.orderId) + '</strong> for ₹' +
+          Number(checked.hit.amount || 0).toLocaleString('en-IN') +
+          ' is already on the list (status: ' +
           esc(statusLabel(checked.hit.status)) + '). Nothing was written.';
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
         return;

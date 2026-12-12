@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "updated_at": "2026-12-12T10:02:11",
-  "generated_at": "2026-12-12T10:02:11",
+  "updated_at": "2026-12-12T11:40:30",
+  "generated_at": "2026-12-12T11:40:30",
   "source": "form_sheet_enrich",
   "rows": [
     {
@@ -17,14 +17,14 @@
     },
     {
       "orderId": "952228",
-      "status": "Refunded but not marked",
-      "flobridgeStatus": "Verified",
-      "palantirStage": "Snapmint · initiated",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Snapmint · completed",
       "rail": "Snapmint",
       "paymentId": "",
       "appId": "104960160",
       "amount": 29294.38,
-      "note": "Snapmint initiated ₹29,294.38 · App 104960160. FloBridge still Verified · FB request ₹29,294.38."
+      "note": "Refunded on FloBridge (Refunded) · Snapmint completed ₹58,588.76 across 2 lines (₹29,294.38, ₹29,294.38) · App 104960160"
     },
     {
       "orderId": "123456",
@@ -50,17 +50,39 @@
     },
     {
       "orderId": "975595",
-      "status": "Not refunded",
-      "flobridgeStatus": "Verified",
-      "palantirStage": "Snapmint · App ID mapped",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Snapmint · initiated",
       "rail": "Snapmint",
       "paymentId": "",
       "appId": "109291943",
       "amount": 12151.87,
-      "note": "App ID 109291943; no Snapmint refund-export row yet."
+      "note": "Refunded on FloBridge (Refunded) · Snapmint initiated ₹3,038.00 · App 109291943"
+    },
+    {
+      "orderId": "869935",
+      "status": "Not refunded",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Razorpay · pay_ mapped",
+      "rail": "Razorpay",
+      "paymentId": "pay_ThQzQhzoAwHXmW",
+      "appId": "",
+      "amount": 19225.26,
+      "note": "Payment pay_ThQzQhzoAwHXmW"
+    },
+    {
+      "orderId": "980792",
+      "status": "Not refunded",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Razorpay · pay_ mapped",
+      "rail": "Razorpay",
+      "paymentId": "pay_U7VjBStQYIkpaL",
+      "appId": "",
+      "amount": 14829.66,
+      "note": "Payment pay_U7VjBStQYIkpaL"
     }
   ],
   "counts": {
-    "total": 5
+    "total": 7
   }
 }
