@@ -1571,6 +1571,66 @@
     body.ui-mithril.light #mithrilScreensaver { background: #e8eaf0; }
     body.ui-mithril.light #maiNgorBabylon { display: none; }
 
+  
+    /* ---- refund table: full width, dense, legible ---- */
+    body.ui-mithril #view-refunds .table-shell {
+      flex: 1 1 auto; min-height: 0;
+      display: flex; flex-direction: column;
+      padding: 0.5rem 0.7rem 0.7rem !important;
+    }
+    body.ui-mithril #view-refunds .table-shell > .overflow-x-auto {
+      flex: 1 1 auto; min-height: 0; overflow: auto !important;
+      border-radius: 0.9rem; border: 1px solid rgba(255,255,255,.07);
+    }
+    body.ui-mithril #view-refunds .table-shell table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+    body.ui-mithril #view-refunds thead th {
+      position: sticky; top: 0; z-index: 2;
+      background: rgba(14,17,26,.97) !important;
+      font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase;
+      color: #7e879b !important; font-weight: 700;
+      padding: 0.65rem 0.8rem !important; white-space: nowrap;
+      border-bottom: 1px solid rgba(255,255,255,.08) !important;
+    }
+    body.ui-mithril #view-refunds tbody td {
+      padding: 0.75rem 0.8rem !important;
+      border-bottom: 1px solid rgba(255,255,255,.05) !important;
+      vertical-align: middle;
+    }
+    body.ui-mithril #view-refunds tbody tr:hover td { background: rgba(255,255,255,.035) !important; }
+    body.ui-mithril #view-refunds .ta-r { text-align: right; }
+    body.ui-mithril #view-refunds .td-when { color: #8b93a7; white-space: nowrap; font-size: 11.5px; }
+    body.ui-mithril #view-refunds .td-order { font-family: ui-monospace,Menlo,monospace; font-weight: 700; color: #eef1f7; white-space: nowrap; }
+    body.ui-mithril #view-refunds .td-agent { color: #aeb6c8; max-width: 20rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.ui-mithril #view-refunds .td-amount { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: #f4f6fb; white-space: nowrap; }
+    body.ui-mithril #view-refunds .td-id { white-space: nowrap; }
+    body.ui-mithril #view-refunds .td-status { min-width: 14rem; }
+    body.ui-mithril .id-chip {
+      display: inline-flex; align-items: center; gap: .35rem;
+      font-family: ui-monospace,Menlo,monospace; font-size: 10.5px;
+      color: #cfd6e6; background: rgba(255,255,255,.045);
+      border: 1px solid rgba(255,255,255,.08); border-radius: 999px;
+      padding: .18rem .5rem; max-width: 12.5rem; overflow: hidden;
+    }
+    body.ui-mithril .id-chip .id-k { color: #6f7890; font-size: 9px; text-transform: uppercase; letter-spacing: .08em; }
+    body.ui-mithril .id-none { color: #4b5464; }
+    body.ui-mithril .rail-chip {
+      display: inline-flex; align-items: center;
+      font-size: 10px; font-weight: 700; letter-spacing: .05em;
+      border-radius: 999px; padding: .22rem .6rem; white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    body.ui-mithril .rail-razorpay { background: rgba(99,102,241,.18); color: #c0bfff; border-color: rgba(129,140,248,.38); }
+    body.ui-mithril .rail-snapmint { background: rgba(16,185,129,.16); color: #6ee7b7; border-color: rgba(52,211,153,.34); }
+    body.ui-mithril .rail-none { background: rgba(255,255,255,.05); color: #8b93a7; border-color: rgba(255,255,255,.08); }
+    body.ui-mithril .status-sub { font-size: 10px; color: #7e879b; margin-top: .25rem; line-height: 1.3; }
+    body.ui-mithril #view-refunds .empty-row { text-align: center; color: #7e879b; padding: 2.5rem 1rem; }
+    body.ui-mithril.light #view-refunds thead th { background: rgba(255,255,255,.97) !important; color: #5b6472 !important; }
+    body.ui-mithril.light #view-refunds tbody td { border-bottom-color: rgba(0,0,0,.06) !important; }
+    body.ui-mithril.light #view-refunds tbody tr:hover td { background: rgba(0,0,0,.03) !important; }
+    body.ui-mithril.light .id-chip { background: rgba(0,0,0,.04); border-color: rgba(0,0,0,.1); color: #374151; }
+    body.ui-mithril.light .td-order, body.ui-mithril.light .td-amount { color: #111827 !important; }
+    body.ui-mithril.light .td-when, body.ui-mithril.light .status-sub { color: #5b6472 !important; }
+
   </style>
 </head>
 <body class="page-theme-overview min-h-screen ui-mithril">
@@ -1789,7 +1849,7 @@
             </form>
           </div>
 
-          <div class="shell p-5">
+          <div class="shell table-shell p-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
               <div>
                 <h3 class="font-bold">Refund entries</h3>
@@ -1808,7 +1868,10 @@
             </div>
 <div class="overflow-x-auto rounded-xl border border-slate-200">
               <table>
-                <thead><tr><th>When</th><th>Order</th><th>Agent</th><th>Amount</th><th>Status</th></tr></thead>
+                <thead><tr>
+                  <th>When</th><th>Order</th><th>Agent</th><th>Rail</th>
+                  <th>Payment ID</th><th>Refund ID</th><th class="ta-r">Amount</th><th>Status</th>
+                </tr></thead>
                 <tbody id="refundTableBody"></tbody>
               </table>
             </div>
@@ -2853,6 +2916,29 @@
           const id = String(row.orderId || '').replace(/\D/g, '').slice(-6);
           if (id) idx[id] = row;
         });
+        // GAS does not carry the gateway refund id yet — the deployed snapshot
+        // does. Fill the gaps so the Refund ID column is never empty by accident.
+        try {
+          const snapRes = await fetch('/data/refund_sheet_rows.json?t=' + Date.now());
+          if (snapRes.ok) {
+            const snap = await snapRes.json();
+            (snap.rows || []).forEach((row) => {
+              const id = String(row.orderId || '').replace(/\D/g, '').slice(-6);
+              if (!id) return;
+              const cur = idx[id] || {};
+              idx[id] = {
+                ...row,
+                ...cur,
+                refundId: cur.refundId || row.refundId || '',
+                refundStatus: cur.refundStatus || row.refundStatus || '',
+                refundDate: cur.refundDate || row.refundDate || '',
+                rail: cur.rail || row.rail || '',
+                paymentId: cur.paymentId || row.paymentId || '',
+                appId: cur.appId || row.appId || '',
+              };
+            });
+          }
+        } catch (e) {}
         refundSheetIndex = idx;
         window.__refundEnrichMeta = {
           updated_at: data.updated_at || '',
@@ -2896,25 +2982,40 @@ function renderRefunds() {
       document.getElementById('refundTableBody').innerHTML = rows.length ? rows.map(r => {
         const enr = refundSheetIndex[String(r.orderId).replace(/\D/g, '').slice(-6)] || {};
         const st = resolveRefundStatus(r);
-        const rail = enr.rail || '';
+        const railRaw = String(enr.rail || '').toLowerCase();
+        const rail = railRaw.includes('razorpay') ? 'Razorpay'
+                   : railRaw.includes('snapmint') ? 'Snapmint'
+                   : (enr.rail || '—');
+        const railCls = rail === 'Razorpay' ? 'rail-razorpay' : rail === 'Snapmint' ? 'rail-snapmint' : 'rail-none';
         const pay = enr.paymentId || '';
         const app = enr.appId || '';
-        const pillClass = (String(st).toLowerCase().includes('refund') && !String(st).toLowerCase().includes('pending'))
-          ? 'st-refunded' : 'st-refund-pending';
+        const refundId = enr.refundId || '';
+        const refStatus = enr.refundStatus || '';
+        const low = String(st).toLowerCase();
+        let pill = 'st-refund-pending';
+        if (low.includes('missing')) pill = 'st-hold';
+        else if (low.includes('not marked')) pill = 'st-not-marked';
+        else if (low.includes('refunded')) pill = 'st-refunded';
+        const idLine = (value, label) => value
+          ? `<span class="id-chip" title="${esc(value)}"><span class="id-k">${label}</span>${esc(String(value).slice(0, 14))}${String(value).length > 14 ? '…' : ''}</span>`
+          : '<span class="id-none">—</span>';
+        const subBits = [];
+        if (enr.flobridgeStatus) subBits.push('FloBridge · ' + enr.flobridgeStatus);
+        if (refStatus) subBits.push('gateway · ' + refStatus);
         return `<tr>
-          <td class="text-xs muted">${esc(fmtWhen(r.timestamp))}</td>
-          <td class="font-mono font-bold">#${esc(r.orderId)}</td>
-          <td>${esc(r.email)}</td>
-          <td>${inr(r.amount)}</td>
-          <td>
-            <span class="pill ${pillClass}">${esc(st)}</span>
-            ${enr.flobridgeStatus ? `<div class="text-[10px] muted mt-0.5">FloBridge · ${esc(enr.flobridgeStatus)}</div>` : ''}
-            ${rail ? `<div class="text-[10px] muted">Gateway · ${esc(rail)}</div>` : ''}
-            ${pay ? `<div class="text-[10px] font-mono muted">pay · ${esc(pay)}</div>` : ''}
-            ${app ? `<div class="text-[10px] font-mono muted">app · ${esc(app)}</div>` : ''}
+          <td class="td-when">${esc(fmtWhen(r.timestamp))}</td>
+          <td class="td-order">#${esc(r.orderId)}</td>
+          <td class="td-agent" title="${esc(r.email)}">${esc(r.email)}</td>
+          <td><span class="rail-chip ${railCls}">${esc(rail)}</span></td>
+          <td class="td-id">${idLine(pay || app, pay ? 'pay' : 'app')}</td>
+          <td class="td-id">${idLine(refundId, 'rfnd')}</td>
+          <td class="td-amount">${inr(r.amount)}</td>
+          <td class="td-status">
+            <span class="pill ${pill}">${esc(st)}</span>
+            <div class="status-sub">${subBits.join(' · ')}</div>
           </td>
         </tr>`;
-      }).join('') : `<tr><td colspan="6" class="text-center muted py-8">No refund rows yet</td></tr>`;
+      }).join('') : `<tr><td colspan="8" class="empty-row">No refund rows yet</td></tr>`;
     }
 
     
