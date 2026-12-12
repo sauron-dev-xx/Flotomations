@@ -4364,14 +4364,16 @@ function renderRefunds() {
 
       const norm = (v) => String(v == null ? '' : v).replace(/[^0-9]/g, '').slice(-6);
 
-      // Status shown on the card comes from the enriched sheet row (Refunded,
-      // Refunded but not marked, Order ID missing) — load it before counting.
-      try { await loadRefundSheetEnrichment(); } catch (e) {}
-      try { renderAll(); paintHomePair(); } catch (e) {}
+      // Enrichment decides the displayed status; fetch it alongside the list
+      // instead of waiting for one then the other (Apps Script is slow).
+      window.__hydrating = true;
+      try { paintHomePair(); } catch (e) {}
+      const enrichP = Promise.resolve().then(() => loadRefundSheetEnrichment()).catch(() => {});
 
       // ---- refunds ----
       try {
-        const r = await call({ action: 'listRefunds' }, 9000);
+        const r = await call({ action: 'listRefunds' }, 15000);
+        await enrichP;
         if (r && r.ok && Array.isArray(r.rows)) {
           const seen = new Set((refunds || []).map((x) => norm(x.orderId)).filter(Boolean));
           let added = 0;
@@ -4416,6 +4418,8 @@ function renderRefunds() {
           }
         }
       } catch (e) { console.warn('dispatch hydrate', e); }
+      window.__hydrating = false;
+      try { renderAll(); paintHomePair(); } catch (e) {}
     }
 
     function applyUiTheme(mode) {
@@ -4585,15 +4589,16 @@ function renderRefunds() {
       const openR = mineR.filter((r) => !isRefundClosed(resolveRefundStatus(r))).length;
       const openD = mineD.filter(dispatchOpen).length;
 
+      const syncing = !!window.__hydrating && !mineR.length && !mineD.length;
       if (rc) rc.textContent = String(mineR.length);
       if (dc) dc.textContent = String(mineD.length);
       if (rSub) {
-        if (!mineR.length) rSub.textContent = 'None raised yet · open to add';
+        if (!mineR.length) rSub.textContent = syncing ? 'Syncing with the sheet…' : 'None raised yet · open to add';
         else if (!openR) rSub.textContent = 'All refunded · you raised ' + mineR.length;
         else rSub.textContent = openR + ' still open · you raised ' + mineR.length;
       }
       if (dSub) {
-        if (!mineD.length) dSub.textContent = 'None raised yet · open to add';
+        if (!mineD.length) dSub.textContent = syncing ? 'Syncing with the sheet…' : 'None raised yet · open to add';
         else if (!openD) dSub.textContent = 'All closed · you raised ' + mineD.length;
         else dSub.textContent = openD + ' still open · you raised ' + mineD.length;
       }
