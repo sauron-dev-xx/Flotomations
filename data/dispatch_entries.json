@@ -1,20 +1,271 @@
 {
-  "updated_at": "2026-12-11T09:20:00+05:30",
-  "sheet_id": "1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI",
-  "gid": "401818954",
+  "ok": true,
+  "updated_at": "2026-12-12T08:49:47+05:30",
+  "source": "dispatch_form_responses",
   "entries": [
-    { "timestamp": "12/10/2026 19:14:55", "email": "zareen.shaikh@flomattress.com", "itemCode": "18026804052130", "strikeStatus": "" },
-    { "timestamp": "12/10/2026 14:03:42", "email": "returns.refunds@flomattress.com", "itemCode": "FSO0111004-1", "strikeStatus": "" },
-    { "timestamp": "12/10/2026 12:52:46", "email": "noorain.sajid@flomattress.com", "itemCode": "18108180365474", "strikeStatus": "" },
-    { "timestamp": "12/10/2026 9:19:06", "email": "bhargav.vyas@flomattress.com", "itemCode": "FSO0110887-1", "strikeStatus": "On consolidated" },
-    { "timestamp": "12/10/2026 9:03:33", "email": "bhargav.vyas@flomattress.com", "itemCode": "18149471355042", "strikeStatus": "Pending Dispatch" },
-    { "timestamp": "12/9/2026 19:04:35", "email": "tejal.keni@flomattress.com", "itemCode": "18145841348770", "strikeStatus": "" },
-    { "timestamp": "12/9/2026 18:28:01", "email": "tanmay.mane@flomattress.com", "itemCode": "17973231681698", "strikeStatus": "On consolidated" },
-    { "timestamp": "12/9/2026 18:11:36", "email": "bismillah.shaikh@flomattress.com", "itemCode": "18123963728034", "strikeStatus": "On consolidated" },
-    { "timestamp": "12/9/2026 16:00:19", "email": "sandhya.sonar@flomattress.com", "itemCode": "17977522094242", "strikeStatus": "On consolidated" },
-    { "timestamp": "12/9/2026 16:00:02", "email": "sandhya.sonar@flomattress.com", "itemCode": "17977522127010", "strikeStatus": "On consolidated" },
-    { "timestamp": "12/9/2026 15:45:56", "email": "pramod.kumar@flomattress.com", "itemCode": "18170257834146", "strikeStatus": "On consolidated" },
-    { "timestamp": "12/9/2026 15:31:23", "email": "amjad.qureshi1@flomattress.com", "itemCode": "FSO0113311", "strikeStatus": "On consolidated" },
-    { "timestamp": "12/9/2026 14:10:46", "email": "bismillah.shaikh@flomattress.com", "itemCode": "18058322182306", "strikeStatus": "On consolidated" }
+    {
+      "timestamp": "12/11/2026 18:40:36",
+      "email": "sandhya.sonar@flomattress.com",
+      "itemCode": "18122770907298",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 18:32:49",
+      "email": "alisha.sayyed@flomattress.com",
+      "itemCode": "FSO0110936-1",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 18:24:07",
+      "email": "pramod.kumar@flomattress.com",
+      "itemCode": "FSO0113706",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 18:19:40",
+      "email": "noorain.sajid@flomattress.com",
+      "itemCode": "18074293895330",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 18:10:38",
+      "email": "pramod.kumar@flomattress.com",
+      "itemCode": "18079442305186",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 18:10:36",
+      "email": "bismillah.shaikh@flomattress.com",
+      "itemCode": "FSO0112924-1",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 18:02:38",
+      "email": "customer.experience@flomattress.com",
+      "itemCode": "FSO0113365-1",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 17:45:00",
+      "email": "bismillah.shaikh@flomattress.com",
+      "itemCode": "18130930270370",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 17:40:42",
+      "email": "zareen.shaikh@flomattress.com",
+      "itemCode": "18060555845794",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 16:51:50",
+      "email": "customer.experience@flomattress.com",
+      "itemCode": "18155497521314",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 16:14:40",
+      "email": "zareen.shaikh@flomattress.com",
+      "itemCode": "18041407439010",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 15:22:40",
+      "email": "arshi.khan@flomattress.com",
+      "itemCode": "18149043732642",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 14:48:24",
+      "email": "noorain.sajid@flomattress.com",
+      "itemCode": "18087219167394",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 14:40:02",
+      "email": "bismillah.shaikh@flomattress.com",
+      "itemCode": "FSO0111693-1",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 14:01:42",
+      "email": "zareen.shaikh@flomattress.com",
+      "itemCode": "18113411809442",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 13:29:00",
+      "email": "huda.sayyed@flomattress.com",
+      "itemCode": "18143720079522",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 12:54:11",
+      "email": "pramod.kumar@flomattress.com",
+      "itemCode": "18140205678754",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 12:20:10",
+      "email": "bismillah.shaikh@flomattress.com",
+      "itemCode": "18123798511778",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 12:19:56",
+      "email": "noorain.sajid@flomattress.com",
+      "itemCode": "18066162090146",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 11:54:17",
+      "email": "huda.sayyed@flomattress.com",
+      "itemCode": "18081193394338",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 11:52:27",
+      "email": "sonali.pol@flomattress.com",
+      "itemCode": "FSO0113611-1",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 11:30:58",
+      "email": "arshi.khan@flomattress.com",
+      "itemCode": "18075041562786",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 11:20:45",
+      "email": "huda.sayyed@flomattress.com",
+      "itemCode": "18149476204706",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 11:07:37",
+      "email": "tejal.keni@flomattress.com",
+      "itemCode": "18169379192994",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 10:21:33",
+      "email": "alisha.sayyed@flomattress.com",
+      "itemCode": "18086761234594",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 9:57:29",
+      "email": "tejal.keni@flomattress.com",
+      "itemCode": "18139558707362",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 9:57:25",
+      "email": "tejal.keni@flomattress.com",
+      "itemCode": "18139558674594",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/11/2026 9:35:20",
+      "email": "mustafa.sham@flomattress.com",
+      "itemCode": "18084740595874",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 19:14:55",
+      "email": "zareen.shaikh@flomattress.com",
+      "itemCode": "18026804052130",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 18:44:56",
+      "email": "zareen.shaikh@flomattress.com",
+      "itemCode": "18076854648994",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 17:25:22",
+      "email": "bismillah.shaikh@flomattress.com",
+      "itemCode": "18054790676642",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 16:49:36",
+      "email": "sandhya.sonar@flomattress.com",
+      "itemCode": "18054717341858",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 16:45:01",
+      "email": "sandhya.sonar@flomattress.com",
+      "itemCode": "18105667485858",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 16:43:08",
+      "email": "divya.kadam@flomattress.com",
+      "itemCode": "FSO0111187-1",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 16:42:49",
+      "email": "bismillah.shaikh@flomattress.com",
+      "itemCode": "FSO0112395-1",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 16:11:24",
+      "email": "tejal.keni@flomattress.com",
+      "itemCode": "FSO0111688-1",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 16:11:05",
+      "email": "noorain.sajid@flomattress.com",
+      "itemCode": "18106774225058",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 15:57:59",
+      "email": "arshi.khan@flomattress.com",
+      "itemCode": "18122523082914",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 15:57:48",
+      "email": "arshi.khan@flomattress.com",
+      "itemCode": "18122523115682",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 14:03:42",
+      "email": "returns.refunds@flomattress.com",
+      "itemCode": "FSO0111004-1",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 13:43:02",
+      "email": "huda.sayyed@flomattress.com",
+      "itemCode": "18098856820898",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 13:41:54",
+      "email": "tejal.keni@flomattress.com",
+      "itemCode": "18053132615842",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 12:59:05",
+      "email": "bismillah.shaikh@flomattress.com",
+      "itemCode": "18080530137250",
+      "strikeStatus": "On consolidated"
+    },
+    {
+      "timestamp": "12/10/2026 12:52:46",
+      "email": "noorain.sajid@flomattress.com",
+      "itemCode": "18108180365474",
+      "strikeStatus": "On consolidated"
+    }
   ]
 }

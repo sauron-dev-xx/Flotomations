@@ -4768,31 +4768,7 @@ function renderRefunds() {
         }
       } catch (e) { console.warn('refund hydrate', e); }
 
-      // ---- dispatch: read the sheet through Anduril (same rows the desk sees) ----
-      try {
-        const base = (typeof __flotoAndurilUrl === 'function' ? __flotoAndurilUrl() : 'http://127.0.0.1:8000').replace(/\/$/, '');
-        const res = await Promise.race([
-          fetch(base + '/api/flotomations/dispatch_rows?limit=600').then((r) => r.json()),
-          new Promise((r) => setTimeout(() => r(null), 6000)),
-        ]);
-        if (res && res.ok && Array.isArray(res.rows) && res.rows.length) {
-          const live = res.rows.map((row) => ({
-            timestamp: row.timestamp || '',
-            email: String(row.email || '').toLowerCase(),
-            itemCode: row.itemCode || '',
-            strikeStatus: row.strikeStatus || '',
-          }));
-          const key = (d) => String(d.itemCode || '').trim(); 
-          const seen = new Set();
-          const merged = [];
-          live.forEach((row) => { const k = key(row); if (k && !seen.has(k)) { seen.add(k); merged.push(row); } });
-          (dispatches || []).forEach((row) => { const k = key(row); if (k && !seen.has(k)) { seen.add(k); merged.push(row); } });
-          dispatches = merged;
-          saveLS(LS_DISPATCH, dispatches);
-          try { renderAll(); } catch (e) {}
-        }
-      } catch (e) { console.warn('dispatch rows', e); }
-
+      // dispatch rows come from data/dispatch_entries.json (refreshed from the sheet)
       try {
         if (!dispatches || !dispatches.length) {
           const seed = await (await fetch('/data/dispatch_entries.json?t=' + Date.now())).json();
