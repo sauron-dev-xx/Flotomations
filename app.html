@@ -4317,8 +4317,10 @@ function renderRefunds() {
 
       renderAll();
       try { paintHomePair(); setMithrilFirstName(); } catch (e) {}
-      // shared request list: makes Pending correct on any device/origin
-      Promise.resolve().then(() => hydrateRequestsFromSheet()).catch(() => {});
+      // shared request list: makes the cards correct on any device/origin
+      window.__hydrating = true;
+      try { paintHomePair(); } catch (e) {}
+      Promise.resolve().then(() => hydrateRequestsFromSheet()).catch(() => { window.__hydrating = false; });
       // hydrate desk data without blocking first paint
       Promise.resolve().then(async () => {
         try {
