@@ -1,11 +1,8 @@
 {
   "ok": true,
-  "generated_at": "2026-12-12T06:28:12",
-  "source": "refund_sheet",
-  "counts": {
-    "total": 4,
-    "with_refund_id": 1
-  },
+  "updated_at": "2026-12-12T10:02:11",
+  "generated_at": "2026-12-12T10:02:11",
+  "source": "form_sheet_enrich",
   "rows": [
     {
       "orderId": "958075",
@@ -14,13 +11,9 @@
       "palantirStage": "Razorpay · processed",
       "rail": "Razorpay",
       "paymentId": "pay_U25tq6TdR1Jn4L",
-      "refundId": "rfnd_UASygjFaq1n7gw",
-      "refundStatus": "processed",
-      "refundDate": "2026-12-11",
-      "arn": "634523002685",
+      "appId": "",
       "amount": 10375.51,
-      "agentEmail": "customer.experience@flomattress.com",
-      "agentName": "Nazgul"
+      "note": "Razorpay processed ₹10375.51 · FloBridge Refunded"
     },
     {
       "orderId": "952228",
@@ -28,20 +21,21 @@
       "flobridgeStatus": "Verified",
       "palantirStage": "Snapmint · initiated",
       "rail": "Snapmint",
+      "paymentId": "",
       "appId": "104960160",
-      "refundStatus": "initiated",
       "amount": 29294.38,
-      "agentEmail": "customer.experience@flomattress.com",
-      "agentName": "Nazgul"
+      "note": "Snapmint initiated ₹29,294.38 · App 104960160. FloBridge still Verified · FB request ₹29,294.38."
     },
     {
       "orderId": "123456",
       "status": "Order ID missing",
-      "flobridgeStatus": "Missing",
-      "palantirStage": "Refunded",
-      "amount": 0.0,
-      "agentEmail": "mansi.revagade@flomattress.com",
-      "agentName": "Mansi"
+      "flobridgeStatus": "",
+      "palantirStage": "",
+      "rail": "",
+      "paymentId": "",
+      "appId": "",
+      "amount": 0,
+      "note": "Order ID missing on FloBridge/Palantir"
     },
     {
       "orderId": "922794",
@@ -49,12 +43,24 @@
       "flobridgeStatus": "Refunded",
       "palantirStage": "Snapmint · completed",
       "rail": "Snapmint",
+      "paymentId": "",
       "appId": "100303100",
-      "refundStatus": "completed",
-      "refundDate": "2026-12-11",
       "amount": 12165.45,
-      "agentEmail": "asmita.pathkala@flomattress.com",
-      "agentName": "Asmita Pathkala"
+      "note": "Refunded on FloBridge (Refunded) · Snapmint completed ₹16,049.30 across 2 lines (₹12,165.45, ₹3,883.85) · App 100303100"
+    },
+    {
+      "orderId": "975595",
+      "status": "Not refunded",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Snapmint · App ID mapped",
+      "rail": "Snapmint",
+      "paymentId": "",
+      "appId": "109291943",
+      "amount": 12151.87,
+      "note": "App ID 109291943; no Snapmint refund-export row yet."
     }
-  ]
+  ],
+  "counts": {
+    "total": 5
+  }
 }

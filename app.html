@@ -1882,6 +1882,25 @@
       background: rgba(0,0,0,.05) !important; border-color: rgba(0,0,0,.1) !important; color: #374151 !important;
     }
 
+  
+    /* card stats block */
+    body.ui-mithril .hg-stats {
+      margin: 1.1rem 0 0; display: grid; gap: .45rem;
+      border-top: 1px solid rgba(255,255,255,.1); padding-top: .9rem;
+    }
+    body.ui-mithril .hg-stats > div { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
+    body.ui-mithril .hg-stats dt {
+      font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+      color: rgba(255,255,255,.42); font-weight: 600;
+    }
+    body.ui-mithril .hg-stats dd {
+      margin: 0; font-size: 13px; font-weight: 700; color: #f3f6fc;
+      font-variant-numeric: tabular-nums;
+    }
+    body.ui-mithril.light .hg-stats { border-top-color: rgba(0,0,0,.12); }
+    body.ui-mithril.light .hg-stats dt { color: #6b7280; }
+    body.ui-mithril.light .hg-stats dd { color: #111827; }
+
   </style>
 </head>
 <body class="page-theme-overview min-h-screen ui-mithril">
@@ -1979,19 +1998,27 @@
           <div id="homePair" aria-label="Pending requests">
             <button type="button" class="home-glass refund" id="homeCardRefund" data-go="refunds">
               <div>
-                <div class="hg-kicker">Your requests</div>
+                <div class="hg-kicker">Refunds</div>
                 <div class="hg-count" id="homeRefundCount">0</div>
-                <div class="hg-title">Refunds</div>
-                <div class="hg-sub" id="homeRefundSub">Requests you raised still open</div>
+                <div class="hg-sub" id="homeRefundSub">raised</div>
+                <dl class="hg-stats">
+                  <div><dt>Closed</dt><dd id="homeRefundClosed">—</dd></div>
+                  <div><dt>Avg days</dt><dd id="homeRefundAvg">—</dd></div>
+                  <div><dt>Last added</dt><dd id="homeRefundLast">—</dd></div>
+                </dl>
               </div>
               <div class="hg-foot">Open →</div>
             </button>
             <button type="button" class="home-glass dispatch" id="homeCardDispatch" data-go="dispatch">
               <div>
-                <div class="hg-kicker">Your requests</div>
+                <div class="hg-kicker">Dispatches</div>
                 <div class="hg-count" id="homeDispatchCount">0</div>
-                <div class="hg-title">Dispatches</div>
-                <div class="hg-sub" id="homeDispatchSub">SOIC / dispatch work still open</div>
+                <div class="hg-sub" id="homeDispatchSub">raised</div>
+                <dl class="hg-stats">
+                  <div><dt>Closed</dt><dd id="homeDispatchClosed">—</dd></div>
+                  <div><dt>Avg days</dt><dd id="homeDispatchAvg">—</dd></div>
+                  <div><dt>Last added</dt><dd id="homeDispatchLast">—</dd></div>
+                </dl>
               </div>
               <div class="hg-foot">Open →</div>
             </button>
@@ -2233,7 +2260,7 @@
               <table>
                 <thead>
                   <tr>
-                    <th>Timestamp</th><th>Email</th><th>Sale Order Item Code</th><th>Strike Status</th><th>Expected</th><th>Update</th>
+                    <th>Timestamp</th><th>Email</th><th>Sale Order Item Code</th><th>Actual status</th><th>Dispatched / cancelled</th><th>State</th>
                   </tr>
                 </thead>
                 <tbody id="dispatchTableBody"></tbody>
@@ -2662,8 +2689,6 @@
     const LS_REFUND = 'floto_refund_records_v2';
     const LS_DISPATCH = 'floto_dispatch_records_v2';
     const LS_UPDATES = 'floto_updates_v2';
-
-    const STATUS_CYCLE = ['', 'On consolidated', 'Pending Dispatch', 'Shipped', 'Courier Hold', 'Priority Re-Dispatch'];
     // Vasai treated as shipped in expected helper
 
     let user = null;
@@ -2835,19 +2860,6 @@
       if (s.includes('priority') || s.includes('re-dispatch')) return 'st-priority';
       if (s === 'refunded') return 'st-refunded';
       return 'st-blank';
-    }
-    function expectedFor(entry) {
-      // Facility not always on form — show rule guidance + heuristic
-      const st = statusLabel(entry.strikeStatus).toLowerCase();
-      if (st.includes('ship') || (entry.facility || '').toLowerCase().includes('vasai')) {
-        return 'Already shipped (Vasai rule)';
-      }
-      const fac = String(entry.facility || entry.facilityGuess || '').toLowerCase();
-      if (fac.includes('saki')) return 'Expected T+4 (Saki Naka)';
-      if (fac.includes('talegaon') || fac.includes('medchal')) return 'Expected T+1 (Talegaon/Medchal)';
-      if (st === 'no update') return 'No update';
-      if (st.includes('consolidated') || st.includes('pending')) return 'T+1 if Talegaon/Medchal · T+4 if Saki Naka';
-      return 'No update';
     }
 
     function pushUpdate(text) {
@@ -3033,7 +3045,8 @@
       });
     }
 
-    function renderDispatch() {
+    async function renderDispatch() {
+      try { await loadSoicStatus(); } catch (e) {}
       const q = (document.getElementById('dispatchSearch').value || '').trim().toLowerCase();
       const scope = (window.__dispatchScope || 'mine');
       const me = String((user && user.email) || '').toLowerCase();
@@ -3042,17 +3055,18 @@
         if (!q) return true;
         return [d.itemCode, d.email, d.strikeStatus, statusLabel(d.strikeStatus)].join(' ').toLowerCase().includes(q);
       });
-      document.getElementById('dispatchTableBody').innerHTML = rows.length ? rows.map((d, idx) => {
-        const st = statusLabel(d.strikeStatus);
-        // find real index in dispatches array
-        const realIdx = dispatches.indexOf(d);
+      document.getElementById('dispatchTableBody').innerHTML = rows.length ? rows.map((d) => {
+        const res = dispatchResolved(d);
+        const st = String(res.why || 'No update');
+        const tone = res.done ? 'st-refunded' : (st.toLowerCase().includes('cancel') ? 'st-hold' : 'st-pending');
+        const when = res.day ? esc(fmtWhen(res.day)) : '<span class="muted">—</span>';
         return `<tr>
-          <td class="text-xs muted whitespace-nowrap">${esc(d.timestamp||'')}</td>
+          <td class="text-xs muted whitespace-nowrap">${esc(fmtWhen(d.timestamp))}</td>
           <td class="text-xs">${esc(d.email||'')}</td>
           <td class="font-mono font-bold">${esc(d.itemCode||'')}</td>
-          <td><span class="pill ${statusClass(d.strikeStatus)}">${esc(st)}</span></td>
-          <td class="text-xs muted">${esc(expectedFor(d))}</td>
-          <td><button type="button" class="btn btn-ghost !py-1 !text-[11px]" data-cycle="${realIdx}">Cycle status</button></td>
+          <td><span class="pill ${tone}">${esc(st)}</span></td>
+          <td class="text-xs muted whitespace-nowrap">${when}</td>
+          <td class="text-xs">${res.done ? '<span class="muted">Closed</span>' : '<span style="color:#fde68a">Open</span>'}</td>
         </tr>`;
       }).join('') : `<tr><td colspan="6" class="text-center muted py-8">No dispatch rows</td></tr>`;
       renderDispatchChart();
@@ -3741,26 +3755,7 @@ function renderRefunds() {
 
     // Mark-refunded UI removed — refunds are marked on FloBridge, not in this app.
 
-    document.getElementById('dispatchTableBody').addEventListener('click', async (e) => {
-      const btn = e.target.closest('[data-cycle]');
-      if (!btn) return;
-      const idx = Number(btn.getAttribute('data-cycle'));
-      const rec = dispatches[idx];
-      if (!rec) return;
-      const cur = String(rec.strikeStatus || '').trim();
-      const i = Math.max(0, STATUS_CYCLE.findIndex(s => s === cur));
-      const next = STATUS_CYCLE[(i + 1) % STATUS_CYCLE.length];
-      rec.strikeStatus = next;
-      saveLS(LS_DISPATCH, dispatches);
-      await postGas({
-        action: 'cycleDispatchStatus',
-        itemCode: rec.itemCode,
-        strikeStatus: next,
-        spreadsheetId: DISPATCH_SHEET,
-      });
-      pushUpdate(`SOIC ${rec.itemCode} → ${statusLabel(next)}`);
-      renderAll();
-    });
+        // Cycle-status button removed: the table now reads Unicom's real state per SOIC.
 
     document.getElementById('refundSearch').addEventListener('input', renderRefunds);
     document.getElementById('dispatchSearch').addEventListener('input', renderDispatch);
@@ -3788,7 +3783,7 @@ function renderRefunds() {
         <p>Found <strong class="font-mono">${esc(hit.itemCode)}</strong></p>
         <p>Worksheet: <strong>${esc(tab)}</strong></p>
         <p>Status: <span class="pill ${statusClass(hit.strikeStatus)}">${esc(statusLabel(hit.strikeStatus))}</span></p>
-        <p>Expected: ${esc(expectedFor(hit))}</p>
+        <p>Actual: ${esc((soicStatus && soicStatus[String(hit.itemCode||'').trim().toUpperCase()] || {}).state || statusLabel(hit.strikeStatus))}</p>
         <p class="text-xs">Logged ${esc(hit.timestamp||'')}</p>
       </div>`;
     });
@@ -5068,38 +5063,74 @@ function renderRefunds() {
     }
 
     /* home more cards for extra access */
+    // Per-SOIC reality from Unicom (data/soic_status.json): dispatched / cancelled / open.
+    let soicStatus = null;
+    async function loadSoicStatus() {
+      if (soicStatus) return soicStatus;
+      try {
+        const r = await fetch('/data/soic_status.json?t=' + Date.now());
+        soicStatus = (await r.json()).codes || {};
+      } catch (e) { soicStatus = {}; }
+      return soicStatus;
+    }
+    const soicKeyOf = (code) => String(code || '').trim().toUpperCase();
+
+    function dispatchResolved(row) {
+      const hit = (soicStatus || {})[soicKeyOf(row.itemCode)];
+      if (hit) {
+        if (hit.dispatchDate || hit.cancelDate) return { done: true, why: hit.dispatchDate ? 'Dispatched' : 'Cancelled', day: hit.dispatchDate || hit.cancelDate };
+        if (hit.resolved) return { done: true, why: hit.state, day: '' };
+        return { done: false, why: hit.state || 'Open', day: '' };
+      }
+      const st = String(row.strikeStatus || '').toLowerCase();
+      if (st.includes('consolidated') || st.includes('ship')) return { done: true, why: statusLabel(row.strikeStatus), day: '' };
+      return { done: false, why: statusLabel(row.strikeStatus) || 'No update', day: '' };
+    }
+
+    const daysBetween = (a, b) => {
+      const d1 = new Date(a), d2 = new Date(b);
+      if (isNaN(d1) || isNaN(d2)) return null;
+      const d = (d2 - d1) / 86400000;
+      return d >= 0 && d < 400 ? d : null;
+    };
+    const shortDay = (v) => {
+      const d = new Date(v);
+      if (isNaN(d)) return '—';
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+    };
+
     function paintHomePair() {
-      const rc = document.getElementById('homeRefundCount');
-      const dc = document.getElementById('homeDispatchCount');
-      const rSub = document.getElementById('homeRefundSub');
-      const dSub = document.getElementById('homeDispatchSub');
       const me = String((user && user.email) || '').toLowerCase();
-
-      const dispatchOpen = (d) => {
-        const st = String(statusLabel(d.strikeStatus) || '').toLowerCase();
-        if (!st || st === 'no update') return true;
-        if (st.includes('shipped') || st.includes('delivered') || st.includes('consolidated')) return false;
-        return true;
-      };
-
       const mineR = (refunds || []).filter((r) => String(r.email || '').toLowerCase() === me);
       const mineD = (dispatches || []).filter((d) => String(d.email || '').toLowerCase() === me);
-      const openR = mineR.filter((r) => !isRefundClosed(resolveRefundStatus(r))).length;
-      const openD = mineD.filter(dispatchOpen).length;
 
-      const syncing = !!window.__hydrating && !mineR.length && !mineD.length;
-      if (rc) rc.textContent = String(mineR.length);
-      if (dc) dc.textContent = String(mineD.length);
-      if (rSub) {
-        if (!mineR.length) rSub.textContent = syncing ? 'Syncing with the sheet…' : 'None raised yet · open to add';
-        else if (!openR) rSub.textContent = 'All refunded · you raised ' + mineR.length;
-        else rSub.textContent = openR + ' still open · you raised ' + mineR.length;
-      }
-      if (dSub) {
-        if (!mineD.length) dSub.textContent = syncing ? 'Syncing with the sheet…' : 'None raised yet · open to add';
-        else if (!openD) dSub.textContent = 'All closed · you raised ' + mineD.length;
-        else dSub.textContent = openD + ' still open · you raised ' + mineD.length;
-      }
+      // refunds: processed / completed = resolved
+      const rClosed = mineR.filter((r) => isRefundClosed(resolveRefundStatus(r)));
+      const rDays = rClosed.map((r) => {
+        const enr = refundSheetIndex[String(r.orderId || '').replace(/\D/g, '').slice(-6)] || {};
+        return daysBetween(r.timestamp, enr.refundDate || '');
+      }).filter((n) => n !== null);
+
+      // dispatches: dispatched or cancelled = resolved
+      const dRes = mineD.map((d) => ({ row: d, res: dispatchResolved(d) }));
+      const dClosed = dRes.filter((x) => x.res.done);
+      const dDays = dClosed.map((x) => daysBetween(x.row.timestamp, x.res.day)).filter((n) => n !== null);
+
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('homeRefundCount', String(mineR.length));
+      set('homeDispatchCount', String(mineD.length));
+      set('homeRefundSub', mineR.length ? 'raised' : 'none raised yet');
+      set('homeDispatchSub', mineD.length ? 'raised' : 'none raised yet');
+      // closed as "n of total"
+      set('homeRefundClosed', mineR.length ? (rClosed.length + ' of ' + mineR.length) : '—');
+      set('homeDispatchClosed', mineD.length ? (dClosed.length + ' of ' + mineD.length) : '—');
+      set('homeRefundAvg', rDays.length ? (rDays.reduce((a, b) => a + b, 0) / rDays.length).toFixed(1) + 'd' : '—');
+      set('homeDispatchAvg', dDays.length ? (dDays.reduce((a, b) => a + b, 0) / dDays.length).toFixed(1) + 'd' : '—');
+      const lastR = mineR.slice().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+      const lastD = mineD.slice().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+      set('homeRefundLast', lastR ? (shortDay(lastR.timestamp) + ' · #' + lastR.orderId) : '—');
+      set('homeDispatchLast', lastD ? (shortDay(lastD.timestamp) + ' · ' + lastD.itemCode) : '—');
+      loadSoicStatus().then(() => { try { paintHomePair(); } catch (e) {} });
     }
 
     /* refund period filter */
