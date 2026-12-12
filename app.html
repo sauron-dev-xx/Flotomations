@@ -1375,10 +1375,7 @@
     body.ui-mithril #view-admin .shell {
       flex: 0 0 auto;
     }
-    body.ui-mithril #admDirectoryShell,
-    body.ui-mithril #view-admin #admList {
-      display: block !important;
-    }
+    
     body.ui-mithril #view-moria #moriaTabs .shell p.text-2xl,
     body.ui-mithril #view-moria #moriaTabs .text-2xl {
       font-size: 1.35rem !important;
@@ -1860,6 +1857,17 @@
     body.ui-mithril #view-admin thead th { text-align: left; }
     body.ui-mithril #view-admin thead th:nth-child(n+4):nth-child(-n+8),
     body.ui-mithril #view-admin tbody td:nth-child(n+4):nth-child(-n+8) { text-align: center; }
+
+  
+    /* admin table must stay a real table (a block tbody breaks alignment) */
+    body.ui-mithril #view-admin table,
+    body.ui-mithril #view-admin table > tbody { display: revert !important; }
+    body.ui-mithril #view-admin table { display: table !important; }
+    body.ui-mithril #view-admin table > tbody { display: table-row-group !important; }
+    body.ui-mithril #view-admin table > thead { display: table-header-group !important; }
+    body.ui-mithril #view-admin table > tbody > tr { display: table-row !important; }
+    body.ui-mithril #view-admin table > tbody > tr > td { display: table-cell !important; }
+    body.ui-mithril #view-admin #admDirectoryShell .overflow-x-auto { max-height: min(52vh, 460px); overflow: auto !important; }
 
   </style>
 </head>
