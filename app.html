@@ -1808,7 +1808,7 @@
             </div>
 <div class="overflow-x-auto rounded-xl border border-slate-200">
               <table>
-                <thead><tr><th>When</th><th>Order</th><th>Agent</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+                <thead><tr><th>When</th><th>Order</th><th>Agent</th><th>Amount</th><th>Status</th></tr></thead>
                 <tbody id="refundTableBody"></tbody>
               </table>
             </div>
@@ -2460,6 +2460,31 @@
         day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true,
       });
     }
+    // Single source of truth for a refund row's displayed state.
+    // The table and the home card must never disagree.
+    function resolveRefundStatus(r) {
+      const row = r || {};
+      const enr = (typeof refundSheetIndex === 'object' && refundSheetIndex)
+        ? (refundSheetIndex[String(row.orderId || '').replace(/\D/g, '').slice(-6)] || {})
+        : {};
+      let st = statusLabel(row.status) || 'No update';
+      if (enr.status) st = enr.status;
+      const low = String(st).toLowerCase();
+      if (low.includes('not marked')) return 'Refunded but not marked';
+      if (low === 'refunded' || low.startsWith('refunded')) return 'Refunded';
+      if (low.includes('missing')) return 'Order ID missing';
+      if (low.includes('not refunded')) return 'Not refunded';
+      return statusLabel(st) || 'No update';
+    }
+
+    function isRefundClosed(statusText) {
+      const t = String(statusText || '').toLowerCase();
+      if (!t || t === 'no update') return false;
+      if (t.includes('missing') || t.includes('pending') || t.includes('not refunded')) return false;
+      // Once the gateway paid out it is closed, marked or not.
+      return t.includes('refunded') || t.includes('processed') || t.includes('completed');
+    }
+
     function statusLabel(raw) {
       const s = String(raw || '').trim();
       if (!s || s === '(blank)') return 'No update';
@@ -2870,15 +2895,12 @@ function renderRefunds() {
       });
       document.getElementById('refundTableBody').innerHTML = rows.length ? rows.map(r => {
         const enr = refundSheetIndex[String(r.orderId).replace(/\D/g, '').slice(-6)] || {};
-        let st = statusLabel(r.status);
-        if (enr.status) st = enr.status;
-        if (String(st).toLowerCase().includes('not marked')) st = 'Refunded but not marked';
+        const st = resolveRefundStatus(r);
         const rail = enr.rail || '';
         const pay = enr.paymentId || '';
         const app = enr.appId || '';
         const pillClass = (String(st).toLowerCase().includes('refund') && !String(st).toLowerCase().includes('pending'))
           ? 'st-refunded' : 'st-refund-pending';
-        const canMark = !String(st).toLowerCase().includes('refunded') || String(st).toLowerCase().includes('not marked');
         return `<tr>
           <td class="text-xs muted">${esc(fmtWhen(r.timestamp))}</td>
           <td class="font-mono font-bold">#${esc(r.orderId)}</td>
@@ -2891,7 +2913,6 @@ function renderRefunds() {
             ${pay ? `<div class="text-[10px] font-mono muted">pay · ${esc(pay)}</div>` : ''}
             ${app ? `<div class="text-[10px] font-mono muted">app · ${esc(app)}</div>` : ''}
           </td>
-          <td>${canMark ? `<button type="button" class="btn btn-ghost !py-1 !text-[11px]" data-refund-mark="${esc(r.orderId)}">${canMark && String(st).toLowerCase().includes('not marked') ? 'Refunded but not marked' : 'Mark refunded'}</button>` : '—'}</td>
         </tr>`;
       }).join('') : `<tr><td colspan="6" class="text-center muted py-8">No refund rows yet</td></tr>`;
     }
@@ -3339,18 +3360,7 @@ function renderRefunds() {
       renderAll();
     });
 
-    document.getElementById('refundTableBody').addEventListener('click', async (e) => {
-      const btn = e.target.closest('[data-refund-mark]');
-      if (!btn) return;
-      const id = btn.getAttribute('data-refund-mark');
-      const rec = refunds.find(r => String(r.orderId) === id);
-      if (!rec) return;
-      rec.status = 'Refunded';
-      saveLS(LS_REFUND, refunds);
-      await postGas({ action: 'markRefunded', orderId: id, email: rec.email, spreadsheetId: REFUND_SHEET });
-      pushUpdate(`Order #${id} marked Refunded`);
-      renderAll();
-    });
+    // Mark-refunded UI removed — refunds are marked on FloBridge, not in this app.
 
     document.getElementById('dispatchTableBody').addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-cycle]');
@@ -4354,6 +4364,11 @@ function renderRefunds() {
 
       const norm = (v) => String(v == null ? '' : v).replace(/[^0-9]/g, '').slice(-6);
 
+      // Status shown on the card comes from the enriched sheet row (Refunded,
+      // Refunded but not marked, Order ID missing) — load it before counting.
+      try { await loadRefundSheetEnrichment(); } catch (e) {}
+      try { renderAll(); paintHomePair(); } catch (e) {}
+
       // ---- refunds ----
       try {
         const r = await call({ action: 'listRefunds' }, 9000);
@@ -4381,6 +4396,7 @@ function renderRefunds() {
             try { renderAll(); } catch (e) {}
             try { paintHomePair(); } catch (e) {}
           }
+          try { renderAll(); paintHomePair(); } catch (e) {}
         }
       } catch (e) { console.warn('refund hydrate', e); }
 
@@ -4557,40 +4573,29 @@ function renderRefunds() {
       const dSub = document.getElementById('homeDispatchSub');
       const me = String((user && user.email) || '').toLowerCase();
 
-      // In flight until the gateway finished it. "Refunded but not marked"
-      // and "initiated" still need someone to close the loop.
-      const refundOpen = (r) => {
-        const label = String(moneyStatusLabel(r.status) || '').toLowerCase();
-        if (!label || label === 'no update') return true;
-        if (label.includes('not marked')) return true;
-        if (label.includes('processed') || label.includes('completed') || label.includes('done')) return false;
-        if (label === 'refunded') return false;
-        return true;
-      };
       const dispatchOpen = (d) => {
         const st = String(statusLabel(d.strikeStatus) || '').toLowerCase();
         if (!st || st === 'no update') return true;
-        if (st.includes('shipped') || st.includes('delivered')) return false;
-        if (st.includes('consolidated')) return false;
-        return st.includes('pending') || st.includes('hold') || st.includes('priority');
+        if (st.includes('shipped') || st.includes('delivered') || st.includes('consolidated')) return false;
+        return true;
       };
 
       const mineR = (refunds || []).filter((r) => String(r.email || '').toLowerCase() === me);
       const mineD = (dispatches || []).filter((d) => String(d.email || '').toLowerCase() === me);
-      const openR = mineR.filter(refundOpen).length;
+      const openR = mineR.filter((r) => !isRefundClosed(resolveRefundStatus(r))).length;
       const openD = mineD.filter(dispatchOpen).length;
 
       if (rc) rc.textContent = String(mineR.length);
       if (dc) dc.textContent = String(mineD.length);
       if (rSub) {
-        rSub.textContent = mineR.length
-          ? (openR + ' still open · you raised ' + mineR.length)
-          : 'None raised yet · open to add';
+        if (!mineR.length) rSub.textContent = 'None raised yet · open to add';
+        else if (!openR) rSub.textContent = 'All refunded · you raised ' + mineR.length;
+        else rSub.textContent = openR + ' still open · you raised ' + mineR.length;
       }
       if (dSub) {
-        dSub.textContent = mineD.length
-          ? (openD + ' still open · you raised ' + mineD.length)
-          : 'None raised yet · open to add';
+        if (!mineD.length) dSub.textContent = 'None raised yet · open to add';
+        else if (!openD) dSub.textContent = 'All closed · you raised ' + mineD.length;
+        else dSub.textContent = openD + ' still open · you raised ' + mineD.length;
       }
     }
 
