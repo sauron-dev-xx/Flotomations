@@ -1802,6 +1802,70 @@
       to   { transform: translate3d(-6px,24px,0); }
     }
 
+  
+    /* ---- placeholders: quieter than typed text ---- */
+    body.ui-mithril .field::placeholder,
+    body.ui-mithril input::placeholder,
+    body.ui-mithril textarea::placeholder {
+      color: #5b6473 !important;
+      -webkit-text-fill-color: #5b6473 !important;
+      font-style: italic;
+      opacity: 1;
+    }
+    body.ui-mithril.light .field::placeholder,
+    body.ui-mithril.light input::placeholder,
+    body.ui-mithril.light textarea::placeholder {
+      color: #9aa1ad !important; -webkit-text-fill-color: #9aa1af !important;
+    }
+
+    /* ---- admin directory: headers must line up with the cells ---- */
+    body.ui-mithril #view-admin table { table-layout: fixed; width: 100%; }
+    body.ui-mithril #view-admin thead th {
+      position: sticky; top: 0; z-index: 2;
+      background: rgba(14,17,26,.97) !important;
+      font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+      color: #8b93a7 !important; padding: .55rem .5rem !important;
+      border-bottom: 1px solid rgba(255,255,255,.08) !important;
+      white-space: normal; line-height: 1.25;
+    }
+    body.ui-mithril #view-admin tbody td {
+      padding: .6rem .5rem !important; vertical-align: middle;
+      border-bottom: 1px solid rgba(255,255,255,.05) !important;
+    }
+    body.ui-mithril #view-admin thead th:nth-child(1),
+    body.ui-mithril #view-admin tbody td:nth-child(1) { width: 26%; }
+    body.ui-mithril #view-admin thead th:nth-child(2),
+    body.ui-mithril #view-admin tbody td:nth-child(2) { width: 9%; }
+    body.ui-mithril #view-admin thead th:nth-child(3),
+    body.ui-mithril #view-admin tbody td:nth-child(3) { width: 17%; }
+    body.ui-mithril #view-admin thead th:nth-child(4),
+    body.ui-mithril #view-admin tbody td:nth-child(4),
+    body.ui-mithril #view-admin thead th:nth-child(5),
+    body.ui-mithril #view-admin tbody td:nth-child(5),
+    body.ui-mithril #view-admin thead th:nth-child(6),
+    body.ui-mithril #view-admin tbody td:nth-child(6),
+    body.ui-mithril #view-admin thead th:nth-child(7),
+    body.ui-mithril #view-admin tbody td:nth-child(7),
+    body.ui-mithril #view-admin thead th:nth-child(8),
+    body.ui-mithril #view-admin tbody td:nth-child(8) { width: 5.4%; text-align: center; }
+    body.ui-mithril #view-admin thead th:nth-child(9),
+    body.ui-mithril #view-admin tbody td:nth-child(9) { width: 12%; }
+    body.ui-mithril #view-admin thead th:nth-child(10),
+    body.ui-mithril #view-admin tbody td:nth-child(10) { width: 10%; }
+    body.ui-mithril #view-admin tbody td:nth-child(2) select,
+    body.ui-mithril #view-admin tbody td:nth-child(3) select { width: 100% !important; }
+    body.ui-mithril #view-admin tbody td .field { padding: .3rem .45rem !important; font-size: 11px !important; }
+
+    /* ---- table scope switch (Mine / All) ---- */
+    .scope-switch { display: inline-flex; gap: .3rem; margin-left: auto; }
+    .scope-switch button {
+      border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04);
+      color: #aeb6c8; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      padding: .25rem .6rem; cursor: pointer; letter-spacing: .04em;
+    }
+    .scope-switch button.on { background: rgba(232,197,71,.16); border-color: rgba(232,197,71,.42); color: #fde68a; }
+    body.ui-mithril.light .scope-switch button.on { background: rgba(232,197,71,.3); color: #6b4d0a; }
+
   </style>
 </head>
 <body class="page-theme-overview min-h-screen ui-mithril">
@@ -2035,12 +2099,18 @@
             </div>
             <div id="refundLookupBanner" class="hidden mb-3 rounded-xl border px-3 py-2 text-sm font-semibold"></div>
             
-            <div class="mithril-period" id="refundPeriod" data-period="30">
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="mithril-period" id="refundPeriod" data-period="30">
               <button type="button" data-days="7">7d</button>
               <button type="button" data-days="30" class="on">30d</button>
               <button type="button" data-days="90">90d</button>
               <button type="button" data-days="365">1y</button>
               <button type="button" data-days="0">All</button>
+            </div>
+              <div class="scope-switch" id="refundScope" data-scope="mine">
+                <button type="button" data-scope="mine" class="on">Mine</button>
+                <button type="button" data-scope="all">All</button>
+              </div>
             </div>
 <div class="overflow-x-auto rounded-xl border border-slate-200">
               <table>
@@ -2138,6 +2208,10 @@
                 <p class="text-xs muted">Cycle status only updates local/sheet mirror. Blank → No update.</p>
               </div>
               <input id="dispatchSearch" class="field !w-full sm:!w-64" placeholder="Filter SOIC / email / status" />
+              <div class="scope-switch" id="dispatchScope" data-scope="mine">
+                <button type="button" data-scope="mine" class="on">Mine</button>
+                <button type="button" data-scope="all">All</button>
+              </div>
             </div>
             <div class="overflow-x-auto rounded-xl border border-slate-200">
               <table>
@@ -2939,7 +3013,10 @@
 
     function renderDispatch() {
       const q = (document.getElementById('dispatchSearch').value || '').trim().toLowerCase();
+      const scope = (window.__dispatchScope || 'mine');
+      const me = String((user && user.email) || '').toLowerCase();
       const rows = dispatches.filter(d => {
+        if (scope === 'mine' && String(d.email || '').toLowerCase() !== me) return false;
         if (!q) return true;
         return [d.itemCode, d.email, d.strikeStatus, statusLabel(d.strikeStatus)].join(' ').toLowerCase().includes(q);
       });
@@ -3150,8 +3227,11 @@
 
 function renderRefunds() {
       const q = (document.getElementById('refundSearch').value || '').trim().toLowerCase();
+      const scope = (window.__refundScope || 'mine');
+      const me = String((user && user.email) || '').toLowerCase();
       const rows = refunds.filter(r => {
         if (typeof refundInPeriod === 'function' && !refundInPeriod(r)) return false;
+        if (scope === 'mine' && String(r.email || '').toLowerCase() !== me) return false;
         if (!q) return true;
         return String(r.orderId).includes(q) || String(r.email).toLowerCase().includes(q);
       });
@@ -5096,6 +5176,26 @@ function renderRefunds() {
       if (!b) return;
       e.preventDefault();
       approveAccount(b.getAttribute('data-approve'));
+    });
+
+
+    window.__refundScope = 'mine';
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('#refundScope [data-scope]');
+      if (!b) return;
+      window.__refundScope = b.getAttribute('data-scope');
+      document.querySelectorAll('#refundScope [data-scope]').forEach(x => x.classList.toggle('on', x === b));
+      try { renderAll(); } catch (err) {}
+    });
+
+
+    window.__dispatchScope = 'mine';
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('#dispatchScope [data-scope]');
+      if (!b) return;
+      window.__dispatchScope = b.getAttribute('data-scope');
+      document.querySelectorAll('#dispatchScope [data-scope]').forEach(x => x.classList.toggle('on', x === b));
+      try { renderDispatch(); } catch (err) {}
     });
 
     boot();
