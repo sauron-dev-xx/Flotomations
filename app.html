@@ -31,8 +31,8 @@
     </div>
   </div>
 
-  <script src="/js/auth.js"></script>
-  <script src="/js/social.js"></script>
+  <script src="/js/auth.js?v=1797039262"></script>
+  <script src="/js/social.js?v=1797039262"></script>
 <script>
   window.__flotoAndurilUrl = function () {
     try {
@@ -40,7 +40,7 @@
     } catch (e) { return 'http://127.0.0.1:8000'; }
   };
 </script>
-  <script src="/js/tasks.js"></script>
+  <script src="/js/tasks.js?v=1797039262"></script>
   <style>
     :root {
       --bg: #eef7ff;
@@ -1631,6 +1631,62 @@
     body.ui-mithril.light .td-order, body.ui-mithril.light .td-amount { color: #111827 !important; }
     body.ui-mithril.light .td-when, body.ui-mithril.light .status-sub { color: #5b6472 !important; }
 
+  
+    /* ---- tweaks: taller cards, no empty result box, click glow ---- */
+    body.ui-mithril .home-glass {
+      min-height: 380px !important;
+      padding: 1.9rem 1.6rem !important;
+    }
+    body.ui-mithril .home-glass .hg-count {
+      font-size: clamp(4rem, 11vw, 5.6rem) !important;
+      margin: 1.35rem 0 .6rem !important;
+    }
+    /* empty check-result strip must not float under the button */
+    body.ui-mithril #refundCheckResult:empty,
+    body.ui-mithril #dispatchCheckResult:empty,
+    body.ui-mithril .check-result:empty {
+      display: none !important;
+    }
+    body.ui-mithril #refundCheckResult,
+    body.ui-mithril #dispatchCheckResult {
+      margin-top: .5rem !important;
+      min-height: 0 !important;
+    }
+    /* press feedback on Check / Submit */
+    body.ui-mithril #refundCheckBtn,
+    body.ui-mithril #dispatchCheckBtn,
+    body.ui-mithril #refundForm button[type=submit],
+    body.ui-mithril #dispatchForm button[type=submit] {
+      transition: box-shadow .18s ease, transform .12s ease, background .18s ease;
+    }
+    body.ui-mithril #refundCheckBtn:active,
+    body.ui-mithril #dispatchCheckBtn:active,
+    body.ui-mithril #refundForm button[type=submit]:active,
+    body.ui-mithril #dispatchForm button[type=submit]:active {
+      transform: translateY(1px) scale(.985);
+    }
+    body.ui-mithril #refundCheckBtn.lit,
+    body.ui-mithril #dispatchCheckBtn.lit,
+    body.ui-mithril #refundForm button[type=submit].lit,
+    body.ui-mithril #dispatchForm button[type=submit].lit {
+      box-shadow: 0 0 0 1px rgba(232,197,71,.45), 0 0 22px 2px rgba(232,197,71,.45) !important;
+      background: rgba(232,197,71,.18) !important;
+      color: #fff8dc !important;
+    }
+    body.ui-mithril #refundForm button[type=submit].lit {
+      background: linear-gradient(135deg,#c9a227,#f0d264) !important;
+      color: #1a1408 !important;
+    }
+
+  
+    #mithrilScreensaver .ss-ring { width: 62%; max-width: 260px; aspect-ratio: 1; }
+    #mithrilScreensaver .ss-ring svg { width: 100%; height: 100%; overflow: visible; }
+    #mithrilScreensaver .ss-glyph-label {
+      position: absolute; left: 0; right: 0; bottom: 18%;
+      text-align: center; font-size: 9px; letter-spacing: .26em;
+      color: rgba(255,255,255,.28); text-transform: uppercase;
+    }
+
   </style>
 </head>
 <body class="page-theme-overview min-h-screen ui-mithril">
@@ -1642,16 +1698,20 @@
     <div id="mithrilScreensaver" aria-hidden="true">
     <div class="ss-stack">
       <div class="ss-ring">
-        <svg viewBox="0 0 120 120">
-          <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/>
-          <circle id="ssProgress" cx="60" cy="60" r="46" fill="none" stroke="#f5f5f5" stroke-width="3"
-            stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="40"
-            transform="rotate(-90 60 60)"/>
-          <text id="ssPct" x="60" y="64" text-anchor="middle" fill="#f5f5f5"
-            font-size="14" font-family="ui-monospace,monospace">--</text>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <filter id="ssGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="6" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <polygon id="ssGlyph" points="" fill="none" stroke="#f5f5f5" stroke-width="2.2"
+                   stroke-linejoin="round" filter="url(#ssGlow)" opacity=".92"/>
+          <circle id="ssGlyphCore" cx="100" cy="100" r="2.2" fill="#f5f5f5" opacity=".85"/>
         </svg>
       </div>
-      <div class="ss-time" id="ssClock">00:00</div>
+      <div class="ss-time"<div class="ss-time" id="ssClock">00:00</div>
+      <div class="ss-glyph-label" id="ssGlyphName">circle</div>
       <div class="ss-hint">move to wake</div>
     </div>
   </div>
@@ -3858,7 +3918,10 @@ function renderRefunds() {
           <td class="text-center">${box(u.email,'canLounge', u.canLounge !== false || u.role==='manager' || u.role==='admin')}</td>
           <td>${pwCell}</td>
           <td class="space-y-1">
-            <button type="button" class="btn btn-ghost !py-1 !text-[11px] w-full" data-reset-pw="${esc(u.email)}">Reset password</button>
+            ${String(u.dept || '').toLowerCase() === 'pending approval'
+              ? `<button type="button" class="btn btn-primary !py-1 !text-[11px] w-full" data-approve="${esc(u.email)}">Approve</button>
+                 <p class="text-[10px] font-bold" style="color:#fde68a">Awaiting approval</p>`
+              : `<button type="button" class="btn btn-ghost !py-1 !text-[11px] w-full" data-reset-pw="${esc(u.email)}">Reset password</button>`}
           </td>
         </tr>`;
       }).join('') || '<tr><td colspan="10" class="text-center muted py-6">No matching accounts</td></tr>';
@@ -4187,6 +4250,10 @@ function renderRefunds() {
       try { /* snow off for perf */ } catch(e) {} // initAppSnow();
       user = await FlotoAuth.requireAuth({ next: '/app' });
       if (!user) return;
+      if (FlotoAuth.isPendingUser && FlotoAuth.isPendingUser(user)) {
+        showPendingApproval(user);
+        return;
+      }
       const displayName = user.name || user.email || 'Agent';
       try{setMithrilFirstName();}catch(e){} document.getElementById('agentName').textContent = displayName;
       document.getElementById('agentEmail').textContent = user.email || '';
@@ -4525,6 +4592,43 @@ function renderRefunds() {
       try { renderAll(); paintHomePair(); } catch (e) {}
     }
 
+
+    function showPendingApproval(u) {
+      const email = (u && u.email) || '';
+      const name = (u && u.name) || '';
+      document.body.innerHTML = `
+        <div style="min-height:100vh;display:grid;place-items:center;background:#07080c;color:#eef1f7;font-family:Inter,system-ui,sans-serif;padding:1.5rem">
+          <div style="width:min(30rem,92vw);border:1px solid rgba(255,255,255,.12);background:rgba(18,22,34,.6);
+                      backdrop-filter:blur(24px);border-radius:1.4rem;padding:1.9rem">
+            <div style="font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#e8c547">Mithril</div>
+            <h1 style="font-size:1.35rem;font-weight:600;margin:.55rem 0 .3rem">Waiting for approval</h1>
+            <p style="color:#9aa3b5;font-size:12.5px;line-height:1.6;margin:0 0 1rem">
+              ${name ? '<b style="color:#e8eefc">' + name + '</b>' : 'Your account'} (<span style="font-family:ui-monospace,monospace">${email}</span>)
+              was created and sent to CX for approval. You can sign in as soon as it is approved.
+            </p>
+            <p style="color:#6b7488;font-size:11.5px;line-height:1.55;margin:0 0 1.2rem">
+              This prevents an account being made with someone else's address by mistake.
+            </p>
+            <button id="pendingSignOut" style="border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
+                    color:#e8eefc;border-radius:999px;padding:.5rem 1rem;font-size:12px;cursor:pointer">Sign out</button>
+          </div>
+        </div>`;
+      document.getElementById('pendingSignOut')?.addEventListener('click', async () => {
+        try { await FlotoAuth.signOut(); } catch (e) {}
+        location.href = '/';
+      });
+    }
+
+    async function approveAccount(email) {
+      const res = await FlotoAuth.adminApproveUser(email);
+      if (!res.ok) { flotoToast(res.error || 'Approval failed', 'err'); return; }
+      flotoToast('Approved · ' + email, 'ok');
+      try {
+        _adminUsersCache = await FlotoAuth.listUsers();
+        paintAdminList();
+      } catch (e) {}
+    }
+
     function applyUiTheme(mode) {
       let m = String(mode || 'mithril').toLowerCase();
       if (m === 'default' || m === 'minimal') m = 'mithril';
@@ -4636,29 +4740,102 @@ function renderRefunds() {
         idle = setTimeout(() => {
           if (document.body.classList.contains('ui-brutal')) return;
           el.classList.add('on');
+          glyphStart();
         }, IDLE_MS);
       };
       ['mousemove','keydown','pointerdown','touchstart','scroll','click'].forEach(ev => {
         document.addEventListener(ev, arm, { passive: true });
       });
       el.addEventListener('click', arm);
+
       const clock = document.getElementById('ssClock');
-      const pct = document.getElementById('ssPct');
-      const ring = document.getElementById('ssProgress');
-      const circ = 2 * Math.PI * 46;
-      function paint() {
-        const n = new Date();
-        const pad = (x) => String(x).padStart(2,'0');
-        if (clock) clock.textContent = pad(n.getHours()) + ':' + pad(n.getMinutes());
-        const dayPct = (n.getHours() * 3600 + n.getMinutes() * 60 + n.getSeconds()) / 86400;
-        if (pct) pct.textContent = Math.round(dayPct * 100) + '%';
-        if (ring) {
-          ring.style.strokeDasharray = String(circ);
-          ring.style.strokeDashoffset = String(circ * (1 - dayPct));
-        }
+      const nameEl = document.getElementById('ssGlyphName');
+      const poly = document.getElementById('ssGlyph');
+
+      // radius profiles per glyph, sampled at N angles
+      const N = 96;
+      const profile = (fn) => Array.from({ length: N }, (_, i) => fn((i / N) * Math.PI * 2));
+      const circle = profile(() => 1);
+      const square = profile((a) => {
+        const c = Math.cos(a), si = Math.sin(a);
+        return 1 / Math.max(Math.abs(c), Math.abs(si));
+      });
+      const triangle = profile((a) => {
+        // 3-fold radial: distance to a triangle edge
+        const k = 3;
+        const seg = ((a * k / (2 * Math.PI)) % 1 + 1) % 1;
+        const tri = Math.abs(Math.cos(Math.PI / k)) / Math.cos((seg - 0.5) * 2 * Math.PI / k * 0.5);
+        return 1 / (tri + 0.001);
+      });
+      const hexagon = profile((a) => {
+        const k = 6;
+        const seg = ((a * k / (2 * Math.PI)) % 1 + 1) % 1;
+        return 1 / (Math.cos(Math.PI / k) / Math.cos((seg - 0.5) * Math.PI / k) + 0.001);
+      });
+      const star = profile((a) => 0.62 + 0.38 * Math.cos(5 * a));
+      const shapes = [
+        { p: circle, name: 'circle' },
+        { p: hexagon, name: 'hexagon' },
+        { p: square, name: 'square' },
+        { p: star, name: 'star' },
+        { p: triangle, name: 'triangle' },
+      ];
+
+      const R = 78;
+      let idx = 0, t0 = 0, running = false, raf = 0;
+      const ease = (x) => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+
+      function draw(radii) {
+        if (!poly) return;
+        const pts = radii.map((r, i) => {
+          const a = (i / N) * Math.PI * 2 - Math.PI / 2;
+          return (100 + Math.cos(a) * R * r).toFixed(2) + ',' + (100 + Math.sin(a) * R * r).toFixed(2);
+        });
+        poly.setAttribute('points', pts.join(' '));
       }
-      paint();
-      setInterval(paint, 1000);
+
+      function step(ts) {
+        if (!running) return;
+        if (!t0) t0 = ts;
+        const dur = 2600;
+        const phase = ((ts - t0) % dur) / dur;
+        const from = shapes[idx % shapes.length];
+        const to = shapes[(idx + 1) % shapes.length];
+        // hold the shape, then morph in the last 45% of the slot
+        const morph = phase < 0.55 ? 0 : ease((phase - 0.55) / 0.45);
+        const radii = from.p.map((r, i) => r + (to.p[i] - r) * morph);
+        draw(radii);
+        if (nameEl) nameEl.textContent = morph < 0.5 ? from.name : to.name;
+        if (phase >= 0.999) idx++;
+        raf = requestAnimationFrame(step);
+      }
+
+      function glyphStart() {
+        if (running) return;
+        running = true;
+        t0 = 0;
+        raf = requestAnimationFrame(step);
+      }
+      function glyphStop() {
+        running = false;
+        cancelAnimationFrame(raf);
+      }
+      // pause when hidden (idle-tab friendly)
+      new MutationObserver(() => {
+        if (el.classList.contains('on')) glyphStart(); else glyphStop();
+      }).observe(el, { attributes: true, attributeFilter: ['class'] });
+
+      function paintClock() {
+        const n = new Date();
+        const pad = (x) => String(x).padStart(2, '0');
+        if (clock) clock.textContent = pad(n.getHours()) + ':' + pad(n.getMinutes());
+      }
+      paintClock();
+      setInterval(paintClock, 1000);
+      draw(circle);
+      // testable hooks (no side effects for users)
+      window.__ssMorph = (ms) => { running = true; if (!t0) t0 = 0; step(ms); running = false; };
+      window.__ssDraw = draw;
       arm();
     })();
 
@@ -4777,6 +4954,24 @@ function renderRefunds() {
         apply(!document.body.classList.contains('light'));
       });
     })();
+
+
+    // brief glow when Check / Submit is pressed
+    (function pressGlow() {
+      document.addEventListener('pointerdown', (e) => {
+        const b = e.target.closest('#refundCheckBtn, #dispatchCheckBtn, #refundForm button[type=submit], #dispatchForm button[type=submit]');
+        if (!b) return;
+        b.classList.add('lit');
+        setTimeout(() => b.classList.remove('lit'), 520);
+      }, true);
+    })();
+
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-approve]');
+      if (!b) return;
+      e.preventDefault();
+      approveAccount(b.getAttribute('data-approve'));
+    });
 
     boot();
   })();

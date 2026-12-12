@@ -8,6 +8,30 @@
   const ROSTER_URL = '/data/agents.json';
   const BRIDGE_URL = '/data/sheet_bridge.json';
   const DEFAULT_SEED_PASSWORD = 'Flotomations@2026';
+  // Accounts made by anyone other than these two wait for approval.
+  const ACCOUNT_APPROVERS = ['customer.experience@flomattress.com', 'bhupesh.sahu@flomattress.com'];
+  const PENDING_DEPT = 'Pending approval';
+
+  function isPendingUser(user) {
+    return !!user && String(user.dept || '').toLowerCase() === PENDING_DEPT.toLowerCase();
+  }
+
+  async function notifyApprover(user, byEmail, kind) {
+    const base = String(localStorage.getItem('floto_anduril_url') || 'http://127.0.0.1:8000').replace(/\/$/, '');
+    try {
+      await Promise.race([
+        fetch(base + '/api/flotomations/signup_approval', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: user.email, name: user.name, role: user.role,
+            by: byEmail || '', kind: kind || 'created',
+          }),
+        }).then((r) => r.json()),
+        new Promise((r) => setTimeout(() => r(null), 2500)),
+      ]);
+    } catch (e) {}
+  }
   const DEFAULT_GAS_URL =
     'https://script.google.com/macros/s/AKfycbw06bWrvDqg0YdNaV4IuJMPr7fqQZRqP13MRKEGxxeDZnGaW-oixB3QWkO3JznvH7Jh/exec';
 
@@ -477,7 +501,7 @@
       name: String(name).trim(),
       passwordHash: hash,
       role: 'agent',
-      dept: agent.dept || '',
+      dept: PENDING_DEPT,
       canRefund: true,
       canDispatch: true,
     });
@@ -636,9 +660,16 @@
       dept: opts.dept || (agent && agent.dept) || '',
       ...(creds || {}),
     };
+    const needsApproval = !ACCOUNT_APPROVERS.includes(me.email);
+    if (needsApproval) payload.dept = PENDING_DEPT;
+
     const up = await postGas(payload);
     if (up && up.ok && up.user) {
       cacheUser({ ...up.user, photoDataUrl: opts.photoDataUrl || '' }, hash);
+      if (needsApproval) {
+        notifyApprover(up.user, me.email, 'created');
+        return { ok: true, user: { ...up.user, dept: PENDING_DEPT }, shared: true, pending: true };
+      }
       return { ok: true, user: up.user, shared: true };
     }
     // local fallback
@@ -719,6 +750,25 @@
         dept: u.dept,
         ...creds,
       });
+      // keep Anduril SQLite in step — sign-in reads it first
+      await postAndurilAuth({
+        action: 'authUpsert',
+        email: e,
+        name: u.name,
+        passwordHash: u.passwordHash,
+        role: u.role,
+        canRefund: u.canRefund,
+        canDispatch: u.canDispatch,
+        canViewRefunds: u.canViewRefunds,
+        canViewMoria: u.canViewMoria,
+        canManageAccounts: u.canManageAccounts,
+        canLounge: u.canLounge !== false,
+        lastIssuedPassword: u.lastIssuedPassword || '',
+        teamId: u.teamId,
+        teamName: u.teamName,
+        managerEmail: u.managerEmail,
+        dept: u.dept,
+      });
     }
     return { ok: true, user: u };
   }
@@ -742,6 +792,16 @@
     return { ok: false, error: 'Account deletion is disabled. Change role or revoke access instead.' };
   }
 
+
+  async function adminApproveUser(email) {
+    const me = await currentUser();
+    if (!me || !ACCOUNT_APPROVERS.includes(normalizeEmail(me.email))) {
+      return { ok: false, error: 'Only CX can approve new accounts.' };
+    }
+    const res = await adminUpdateAccess(email, { dept: '', role: 'agent' });
+    if (!res.ok) return res;
+    return { ok: true };
+  }
 
   async function adminResetPassword(email, newPassword) {
     const me = await currentUser();
@@ -887,6 +947,9 @@
     adminSaveDirectory,
     adminDeleteUser,
     adminResetPassword,
+    adminApproveUser,
+    isPendingUser,
+    PENDING_DEPT,
     updateProfile,
     fileToDataUrl,
     getSession,
