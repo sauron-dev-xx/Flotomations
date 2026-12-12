@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "updated_at": "2026-12-12T07:15:34",
+  "updated_at": "2026-12-12T08:21:09",
   "source": "anduril_sqlite",
-  "count": 38,
+  "count": 37,
   "users": [
     {
       "email": "aakash.wagh@flomattress.com",
@@ -134,7 +134,7 @@
       "dept": "Admin",
       "lastIssuedPassword": "Flotomations@2026",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-12T07:15:34",
+      "updatedAt": "2026-12-12T08:21:09",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
@@ -172,7 +172,7 @@
       "dept": "CX",
       "lastIssuedPassword": "Flotomations@2026",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-12T07:15:34",
+      "updatedAt": "2026-12-12T08:21:09",
       "updatedBy": "customer.experience@flomattress.com"
     },
     {
@@ -668,25 +668,6 @@
       "photoDataUrl": "",
       "updatedAt": "2026-12-11 15:24:57",
       "updatedBy": "bulk_seed"
-    },
-    {
-      "email": "test.pending@flomattress.com",
-      "name": "Test Pending",
-      "role": "agent",
-      "canRefund": true,
-      "canDispatch": true,
-      "canViewRefunds": false,
-      "canViewMoria": false,
-      "canManageAccounts": false,
-      "canLounge": true,
-      "teamId": "",
-      "teamName": "",
-      "managerEmail": "",
-      "dept": "",
-      "lastIssuedPassword": "",
-      "photoDataUrl": "",
-      "updatedAt": "2026-12-12T07:15:16",
-      "updatedBy": "test.pending@flomattress.com"
     },
     {
       "email": "varsh.mithrh@flomattress.com",
