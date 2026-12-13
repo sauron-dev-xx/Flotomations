@@ -2015,7 +2015,7 @@
                 <div class="hg-count" id="homeDispatchCount">0</div>
                 <div class="hg-sub" id="homeDispatchSub">raised</div>
                 <dl class="hg-stats">
-                  <div><dt>Closed</dt><dd id="homeDispatchClosed">—</dd></div>
+                  <div><dt>Progress</dt><dd id="homeDispatchClosed">—</dd></div>
                   <div><dt>Avg days</dt><dd id="homeDispatchAvg">—</dd></div>
                   <div><dt>Last added</dt><dd id="homeDispatchLast">—</dd></div>
                 </dl>
@@ -4819,16 +4819,31 @@ function renderRefunds() {
         }
       } catch (e) { console.warn('refund hydrate', e); }
 
-      // dispatch rows come from data/dispatch_entries.json (refreshed from the sheet)
+      // Dispatch rows come from data/dispatch_entries.json, which Palantir
+      // refreshes from the Form Responses tab. This used to seed only when
+      // the local list was empty, so once a browser had any rows it never
+      // saw another agent's again — and the status on its own copies never
+      // moved. Merge on item code + timestamp: the sheet wins on status,
+      // anything raised locally and not yet on the sheet is kept.
       try {
-        if (!dispatches || !dispatches.length) {
-          const seed = await (await fetch('/data/dispatch_entries.json?t=' + Date.now())).json();
-          const rows = (seed.entries || []).map((e) => ({
-            ...e,
-            strikeStatus: e.strikeStatus === '(blank)' ? '' : (e.strikeStatus || ''),
-          }));
-          if (rows.length) {
-            dispatches = rows;
+        const seed = await (await fetch('/data/dispatch_entries.json?t=' + Date.now())).json();
+        const rows = (seed.entries || []).map((e) => ({
+          ...e,
+          strikeStatus: e.strikeStatus === '(blank)' ? '' : (e.strikeStatus || ''),
+        }));
+        if (rows.length) {
+          const keyOf = (r) => String(r.itemCode || '').trim() + '|'
+            + String(r.timestamp || '').trim();
+          const merged = new Map((dispatches || []).map((r) => [keyOf(r), r]));
+          let changed = 0;
+          for (const row of rows) {
+            const k = keyOf(row);
+            const prev = merged.get(k);
+            if (!prev || prev.strikeStatus !== row.strikeStatus) changed++;
+            merged.set(k, { ...(prev || {}), ...row });
+          }
+          if (changed) {
+            dispatches = Array.from(merged.values());
             saveLS(LS_DISPATCH, dispatches);
             try { renderAll(); } catch (e) {}
             try { paintHomePair(); } catch (e) {}
@@ -5126,15 +5141,34 @@ function renderRefunds() {
       return { done: false, why: statusLabel(row.strikeStatus) || 'No update', day: '' };
     }
 
+    // Both sheets stamp dd/mm/yyyy, and `new Date()` reads that as mm/dd —
+    // so 12/11/2026 (12 Nov) came back as 11 Dec, which is what the Dispatches
+    // card printed as "last added". Anything it cannot read as a date at all
+    // becomes NaN and is silently dropped, which is why Refunds showed "—"
+    // for average days. Parse the format we actually write.
+    function parseStamp(value) {
+      const text = String(value == null ? '' : value).trim();
+      if (!text) return null;
+      const dmy = text.match(
+        /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if (dmy) {
+        const d = new Date(+dmy[3], +dmy[2] - 1, +dmy[1],
+                           +(dmy[4] || 0), +(dmy[5] || 0), +(dmy[6] || 0));
+        return isNaN(d) ? null : d;
+      }
+      const d = new Date(text);          // ISO and anything else the browser knows
+      return isNaN(d) ? null : d;
+    }
+
     const daysBetween = (a, b) => {
-      const d1 = new Date(a), d2 = new Date(b);
-      if (isNaN(d1) || isNaN(d2)) return null;
+      const d1 = parseStamp(a), d2 = parseStamp(b);
+      if (!d1 || !d2) return null;
       const d = (d2 - d1) / 86400000;
       return d >= 0 && d < 400 ? d : null;
     };
     const shortDay = (v) => {
-      const d = new Date(v);
-      if (isNaN(d)) return '—';
+      const d = parseStamp(v);
+      if (!d) return '—';
       return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
     };
 
@@ -5167,9 +5201,16 @@ function renderRefunds() {
         return daysBetween(r.timestamp, enr.refundDate || '');
       }).filter((n) => n !== null);
 
-      // dispatches: dispatched or cancelled = resolved
+      // dispatches: on the plan is progress, dispatched/cancelled is the end.
+      // "12 of 55" alone said nothing about where the other 43 had got to.
       const dRes = mineD.map((d) => ({ row: d, res: dispatchResolved(d) }));
       const dClosed = dRes.filter((x) => x.res.done);
+      const dDispatched = dRes.filter(
+        (x) => /dispatch|cancel/i.test(String(x.res.why || '')));
+      const dOnPlan = dRes.filter(
+        (x) => !/dispatch|cancel/i.test(String(x.res.why || ''))
+          && /consolidat|plan|ship/i.test(
+            String(x.res.why || '') + ' ' + String(x.row.strikeStatus || '')));
       const dDays = dClosed.map((x) => daysBetween(x.row.timestamp, x.res.day)).filter((n) => n !== null);
 
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -5180,11 +5221,15 @@ function renderRefunds() {
       set('homeDispatchSub', mineD.length ? scope : 'none raised yet');
       // closed as "n of total"
       set('homeRefundClosed', mineR.length ? (rClosed.length + ' of ' + mineR.length) : '—');
-      set('homeDispatchClosed', mineD.length ? (dClosed.length + ' of ' + mineD.length) : '—');
+      set('homeDispatchClosed', mineD.length
+        ? (dOnPlan.length + ' on plan · ' + dDispatched.length + ' dispatched')
+        : '—');
       set('homeRefundAvg', rDays.length ? (rDays.reduce((a, b) => a + b, 0) / rDays.length).toFixed(1) + 'd' : '—');
       set('homeDispatchAvg', dDays.length ? (dDays.reduce((a, b) => a + b, 0) / dDays.length).toFixed(1) + 'd' : '—');
-      const lastR = mineR.slice().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
-      const lastD = mineD.slice().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+      const newest = (rows) => rows.slice().sort(
+        (a, b) => (parseStamp(b.timestamp) || 0) - (parseStamp(a.timestamp) || 0))[0];
+      const lastR = newest(mineR);
+      const lastD = newest(mineD);
       set('homeRefundLast', lastR ? (shortDay(lastR.timestamp) + ' · #' + lastR.orderId) : '—');
       set('homeDispatchLast', lastD ? (shortDay(lastD.timestamp) + ' · ' + lastD.itemCode) : '—');
       // load the SOIC map once, then repaint exactly once (no microtask loop)
