@@ -1001,7 +1001,7 @@
     body.ui-mithril #view-overview .overview-activity { display: none !important; }
     body.ui-mithril #homePair {
       display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
-      width: min(780px, 94vw);
+      width: min(1080px, 96vw);
     }
     body.ui-mithril #homeMore { display: none !important; }
     body.ui-mithril .home-glass {
@@ -1023,6 +1023,9 @@
     }
     body.ui-mithril .home-glass.dispatch {
       background: linear-gradient(165deg, rgba(50,90,180,.3), rgba(12,14,22,.55));
+    }
+    body.ui-mithril .home-glass.automation {
+      background: linear-gradient(165deg, rgba(40,150,105,.30), rgba(12,14,22,.55));
     }
     body.ui-mithril .home-glass.more {
       min-height: 120px; flex: 1 1 140px; max-width: 180px;
@@ -1357,6 +1360,7 @@
     body.ui-mithril .home-glass .hg-count { color: #ffffff !important; text-shadow: 0 0 24px rgba(255,255,255,.15); }
     body.ui-mithril .home-glass.refund .hg-kicker { color: #f0a8b4 !important; }
     body.ui-mithril .home-glass.dispatch .hg-kicker { color: #a8c4ff !important; }
+    body.ui-mithril .home-glass.automation .hg-kicker { color: #7cf0b6 !important; }
     /* expected windows box dark */
     body.ui-mithril #view-dispatch .bg-white,
     body.ui-mithril #view-dispatch [class*="bg-white"],
@@ -2021,6 +2025,20 @@
                 </dl>
               </div>
               <div class="hg-foot">Open →</div>
+            </button>
+            <button type="button" class="home-glass automation" id="homeCardAutomation"
+                    onclick="window.location.href='/refund-automation.html'" style="display:none">
+              <div>
+                <div class="hg-kicker">Refund automation</div>
+                <div class="hg-count" id="homeAutoCount">—</div>
+                <div class="hg-sub" id="homeAutoSub">of refunds begin as a cancellation</div>
+                <dl class="hg-stats">
+                  <div><dt>Cases</dt><dd id="homeAutoShare">—</dd></div>
+                  <div><dt>Wait</dt><dd id="homeAutoWait">—</dd></div>
+                  <div><dt>Fewer</dt><dd id="homeAutoSaving">—</dd></div>
+                </dl>
+              </div>
+              <div class="hg-foot">The case →</div>
             </button>
           </div>
           <div id="homeMore" aria-label="More workspace"></div>
@@ -3687,6 +3705,10 @@ function renderRefunds() {
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
         return;
       }
+      // A row that reached the sheet is owned by the sheet from here on:
+      // hydration replaces it from the sheet, so deleting it there deletes
+      // it here too. Only a local-only row (no sheet) stays local.
+      rec.synced = !sheet.localOnly;
       refunds.unshift(rec);
       saveLS(LS_REFUND, refunds);
       pushUpdate(`Refund #${orderId} submitted by ${user.email}`);
@@ -3768,6 +3790,7 @@ function renderRefunds() {
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
         return;
       }
+      rec.synced = !sheet.localOnly;
       dispatches.unshift(rec);
       saveLS(LS_DISPATCH, dispatches);
       pushUpdate(`Dispatch ${itemCode} submitted by ${user.email}` + (sheet.localOnly ? ' (local only — not on Google Sheet)' : ' → Google Sheet'));
@@ -4709,18 +4732,16 @@ function renderRefunds() {
           ...e,
           strikeStatus: e.strikeStatus === '(blank)' ? '' : (e.strikeStatus || ''),
         }));
-        if (!dispatches || !dispatches.length) {
-          dispatches = seedRows;
-        } else {
-          // merge: keep local rows, add any seed SOICs missing locally (dedupe by soicKey)
-          const have = new Set(dispatches.map(d => soicKey(d.itemCode)));
-          seedRows.forEach(row => {
-            const k = soicKey(row.itemCode);
-            if (k && !have.has(k)) {
-              dispatches.push(row);
-              have.add(k);
-            }
-          });
+        if (seedRows.length) {
+          // The form sheet is the source of truth: stale local rows (deleted
+          // or cleaned on the sheet) must not inflate the card. Keep only
+          // rows raised here that never reached the sheet.
+          const keyOf = (r) => String(r.itemCode || '').trim() + '|'
+            + String(r.timestamp || '').trim();
+          const seedKeys = new Set(seedRows.map(keyOf));
+          const localOnly = (dispatches || []).filter(
+            (d) => d.synced === false && !seedKeys.has(keyOf(d)));
+          dispatches = seedRows.concat(localOnly);
         }
         saveLS(LS_DISPATCH, dispatches);
       } catch (e) {
@@ -4792,13 +4813,17 @@ function renderRefunds() {
         const r = await call({ action: 'listRefunds' }, 15000);
         await enrichP;
         if (r && r.ok && Array.isArray(r.rows)) {
-          const seen = new Set((refunds || []).map((x) => norm(x.orderId)).filter(Boolean));
-          let added = 0;
+          // The sheet is the source of truth. Rows deleted there must vanish
+          // here — the old append-only merge kept them forever, so the card
+          // read 17 after a row was deleted and the sheet held 16. Only rows
+          // that never reached the sheet (offline / localOnly) survive.
+          const fromSheet = [];
+          const seen = new Set();
           r.rows.forEach((row) => {
             const id = norm(row.orderId);
             if (!id || seen.has(id)) return;
             seen.add(id);
-            refunds.push({
+            fromSheet.push({
               timestamp: row.timestamp || '',
               orderId: id,
               email: String(row.email || '').toLowerCase(),
@@ -4807,13 +4832,22 @@ function renderRefunds() {
               stage: row.stage || 'Verified',
               status: row.status || 'Pending',
               note: row.note || '',
+              synced: true,
             });
-            added++;
           });
-          if (added) {
+          const localOnly = (refunds || []).filter(
+            (x) => x.synced === false && !seen.has(norm(x.orderId)));
+          const next = fromSheet.concat(localOnly);
+          // A timestamp repaired in the sheet (or a status edited there) has
+          // to reach the card even when the row count is unchanged — the old
+          // length-only test kept the stale "13 Dec" on every row.
+          const sig = (arr) => arr.map(
+            (x) => norm(x.orderId) + '|' + String(x.timestamp || '') + '|' + String(x.status || '')
+          ).sort().join(',');
+          if (next.length !== (refunds || []).length
+              || sig(fromSheet) !== sig((refunds || []).filter((x) => x.synced !== false))) {
+            refunds = next;
             saveLS(LS_REFUND, refunds);
-            try { renderAll(); } catch (e) {}
-            try { paintHomePair(); } catch (e) {}
           }
           try { renderAll(); paintHomePair(); } catch (e) {}
         }
@@ -4832,18 +4866,16 @@ function renderRefunds() {
           strikeStatus: e.strikeStatus === '(blank)' ? '' : (e.strikeStatus || ''),
         }));
         if (rows.length) {
+          // Sheet snapshot is authoritative. Deleted rows disappear; only
+          // rows raised locally and never written to the sheet are kept.
           const keyOf = (r) => String(r.itemCode || '').trim() + '|'
             + String(r.timestamp || '').trim();
-          const merged = new Map((dispatches || []).map((r) => [keyOf(r), r]));
-          let changed = 0;
-          for (const row of rows) {
-            const k = keyOf(row);
-            const prev = merged.get(k);
-            if (!prev || prev.strikeStatus !== row.strikeStatus) changed++;
-            merged.set(k, { ...(prev || {}), ...row });
-          }
-          if (changed) {
-            dispatches = Array.from(merged.values());
+          const seedKeys = new Set(rows.map(keyOf));
+          const localOnly = (dispatches || []).filter(
+            (d) => d.synced === false && !seedKeys.has(keyOf(d)));
+          const next = rows.concat(localOnly);
+          if (next.length !== (dispatches || []).length) {
+            dispatches = next;
             saveLS(LS_DISPATCH, dispatches);
             try { renderAll(); } catch (e) {}
             try { paintHomePair(); } catch (e) {}
@@ -5152,7 +5184,14 @@ function renderRefunds() {
       const dmy = text.match(
         /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
       if (dmy) {
-        const d = new Date(+dmy[3], +dmy[2] - 1, +dmy[1],
+        // The refund sheet stamps dd/mm/yyyy and the dispatch form stamps
+        // mm/dd/yyyy (Google Forms' US locale). A component above 12 tells
+        // us which is which; "12/13/2026" was being read as month 13 and
+        // rolled the card over to 12 Jan.
+        let day = +dmy[1], month = +dmy[2];
+        if (month > 12 && day <= 12) { const t = day; day = month; month = t; }
+        if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+        const d = new Date(+dmy[3], month - 1, day,
                            +(dmy[4] || 0), +(dmy[5] || 0), +(dmy[6] || 0));
         return isNaN(d) ? null : d;
       }
@@ -5186,9 +5225,31 @@ function renderRefunds() {
         || email === 'bhupesh.sahu@flomattress.com';
     }
 
+    let automationCardData = null;
+    async function loadAutomationCard() {
+      if (automationCardData) return;
+      try {
+        const d = await (await fetch('/data/refund_automation.json?t=' + Date.now())).json();
+        if (!d || !d.ok) return;
+        automationCardData = d;
+        const t = d.totals;
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        set('homeAutoCount', Math.round(t.cancellation_share_pct) + '%');
+        set('homeAutoSub', 'of refunds begin as a cancellation');
+        set('homeAutoShare', Number(t.cancellation_refunds).toLocaleString('en-IN'));
+        set('homeAutoWait', d.clock.now_days + 'd → ' + d.clock.after_minutes + 'm');
+        set('homeAutoSaving', '−' + Math.round(t.reduction_pct) + '%');
+      } catch (e) {}
+    }
+
     function paintHomePair() {
       const me = String((user && user.email) || '').toLowerCase();
       const all = seesEverything();
+      // The automation case is the desk's, not an agent's: third card only
+      // for admins and managers, same rule as the nav.
+      const autoCard = document.getElementById('homeCardAutomation');
+      if (autoCard) autoCard.style.display = all ? '' : 'none';
+      if (all) loadAutomationCard();
       const mineR = (refunds || []).filter(
         (r) => all || String(r.email || '').toLowerCase() === me);
       const mineD = (dispatches || []).filter(
@@ -5205,10 +5266,14 @@ function renderRefunds() {
       // "12 of 55" alone said nothing about where the other 43 had got to.
       const dRes = mineD.map((d) => ({ row: d, res: dispatchResolved(d) }));
       const dClosed = dRes.filter((x) => x.res.done);
-      const dDispatched = dRes.filter(
-        (x) => /dispatch|cancel/i.test(String(x.res.why || '')));
+      // "Open · not dispatched" carries the word "dispatch" and means the
+      // opposite of a shipped case; the plain regex filed twelve open rows
+      // under "dispatched" the moment the SOIC map started answering.
+      const isShipped = (t) => /dispatch|cancel/i.test(t)
+        && !/not dispatched|unfulfillabl/i.test(t);
+      const dDispatched = dRes.filter((x) => isShipped(String(x.res.why || '')));
       const dOnPlan = dRes.filter(
-        (x) => !/dispatch|cancel/i.test(String(x.res.why || ''))
+        (x) => !isShipped(String(x.res.why || ''))
           && /consolidat|plan|ship/i.test(
             String(x.res.why || '') + ' ' + String(x.row.strikeStatus || '')));
       const dDays = dClosed.map((x) => daysBetween(x.row.timestamp, x.res.day)).filter((n) => n !== null);
@@ -5221,8 +5286,13 @@ function renderRefunds() {
       set('homeDispatchSub', mineD.length ? scope : 'none raised yet');
       // closed as "n of total"
       set('homeRefundClosed', mineR.length ? (rClosed.length + ' of ' + mineR.length) : '—');
+      // Every raised row must land in one of the buckets, otherwise the
+      // breakdown silently drops rows and 60 + 8 did not add up to 71.
+      const dAwaiting = dRes.filter(
+        (x) => !dDispatched.includes(x) && !dOnPlan.includes(x)).length;
       set('homeDispatchClosed', mineD.length
-        ? (dOnPlan.length + ' on plan · ' + dDispatched.length + ' dispatched')
+        ? (dOnPlan.length + ' on plan · ' + dDispatched.length + ' dispatched'
+           + (dAwaiting ? ' · ' + dAwaiting + ' awaiting update' : ''))
         : '—');
       set('homeRefundAvg', rDays.length ? (rDays.reduce((a, b) => a + b, 0) / rDays.length).toFixed(1) + 'd' : '—');
       set('homeDispatchAvg', dDays.length ? (dDays.reduce((a, b) => a + b, 0) / dDays.length).toFixed(1) + 'd' : '—');

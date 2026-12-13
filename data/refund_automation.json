@@ -1,0 +1,137 @@
+{
+  "ok": true,
+  "generated_at": "2026-12-13T17:39:30+05:30",
+  "window": {
+    "days": 74,
+    "start": "2026-10-01",
+    "end": "2026-12-13"
+  },
+  "totals": {
+    "refund_requests": 15958,
+    "refund_amount": 124134775.52,
+    "cancellation_refunds": 7805,
+    "cancellation_amount": 59888991.8,
+    "cancellation_share_pct": 48.9,
+    "manual_after": 8153,
+    "reduction_pct": 48.9,
+    "cancellations": 27869
+  },
+  "queue": [
+    {
+      "key": "cancellation",
+      "label": "Cancellations",
+      "requests": 9134,
+      "amount": 72373065.26,
+      "median_days": 5.0,
+      "share_pct": 57.2
+    },
+    {
+      "key": "return",
+      "label": "Returns",
+      "requests": 4865,
+      "amount": 42404703.47,
+      "median_days": 4.0,
+      "share_pct": 30.5
+    },
+    {
+      "key": "modification",
+      "label": "Modifications",
+      "requests": 738,
+      "amount": 1437186.74,
+      "median_days": 5.0,
+      "share_pct": 4.6
+    },
+    {
+      "key": "manual",
+      "label": "Manual entries",
+      "requests": 1221,
+      "amount": 7919820.05,
+      "median_days": 4.0,
+      "share_pct": 7.7
+    }
+  ],
+  "escalations": {
+    "total": 52563,
+    "refund_type": 11013,
+    "refund_share_pct": 21.0,
+    "linked_cancellation": 9473,
+    "removed": 5099,
+    "after": 47464,
+    "reduction_pct": 9.7,
+    "per_month": 21601.0
+  },
+  "categories": [
+    {
+      "key": "direct",
+      "label": "Direct",
+      "cancellations": 19659,
+      "refund_requests": 4892,
+      "amount": 38231619.53,
+      "avg_days": 5.0,
+      "request_lag_days": 0.1,
+      "after_minutes": 4,
+      "steps": [
+        "Customer asks to cancel",
+        "FloBridge · cancel request",
+        "Unicommerce · SO cancelled",
+        "Shopify · order cancelled",
+        "Razorpay · refund issued"
+      ]
+    },
+    {
+      "key": "packed",
+      "label": "Packed",
+      "cancellations": 1157,
+      "refund_requests": 236,
+      "amount": 1248917.89,
+      "avg_days": 7.0,
+      "request_lag_days": 4.1,
+      "after_minutes": 4,
+      "steps": [
+        "Customer asks to cancel (packed)",
+        "FloBridge · cancel request",
+        "Unicommerce · package recalled",
+        "Shopify · order cancelled",
+        "Razorpay · refund issued"
+      ]
+    },
+    {
+      "key": "rts",
+      "label": "RTS",
+      "cancellations": 768,
+      "refund_requests": 502,
+      "amount": 3874011.94,
+      "avg_days": 9.0,
+      "request_lag_days": 3.5,
+      "after_minutes": 4,
+      "steps": [
+        "Delivery attempt fails",
+        "FloBridge · RTS request",
+        "Unicommerce · RTS cancelled",
+        "Shopify · order cancelled",
+        "Razorpay · refund issued"
+      ]
+    },
+    {
+      "key": "rto",
+      "label": "RTO",
+      "cancellations": 6285,
+      "refund_requests": 2175,
+      "amount": 16534442.44,
+      "avg_days": 6.0,
+      "request_lag_days": 3.6,
+      "after_minutes": 4,
+      "steps": [
+        "RTO raised",
+        "FloBridge · RTO request",
+        "Unicommerce · RTO cancelled",
+        "Shopify · order cancelled",
+        "Razorpay · refund issued"
+      ]
+    }
+  ],
+  "clock": {
+    "now_days": 5.0,
+    "after_minutes": 4
+  }
+}
