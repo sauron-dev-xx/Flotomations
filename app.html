@@ -338,6 +338,9 @@
     .st-refund-pending { background: #fef3c7; color: #a16207; border: 1px solid #fcd34d; font-weight: 800; }
     .st-not-marked { background: #fff7ed; color: #c2410c; border: 1px solid #fb923c; font-weight: 800; }
     .st-refunded { background: #dcfce7; color: #14532d; border: 1px solid #4ade80; font-weight: 800; }
+    .st-not-refunded { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .st-unfulfillable { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .st-rto { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
     .st-verified { background: #eff6ff; color: #1e40af; border: 1px solid #60a5fa; font-weight: 800; }
     .st-missing { background: #f4f4f5; color: #3f3f46; border: 1px solid #a1a1aa; }
     .view { display: none; }
@@ -1128,6 +1131,9 @@
     body.ui-mithril .st-shipped,
     body.ui-mithril .st-hold,
     body.ui-mithril .st-missing,
+    body.ui-mithril .st-not-refunded,
+    body.ui-mithril .st-unfulfillable,
+    body.ui-mithril .st-rto,
     body.ui-mithril .st-blank {
       border-radius: 999px !important;
       border: 1px solid rgba(255,255,255,.14) !important;
@@ -1137,6 +1143,9 @@
       box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
     }
     body.ui-mithril .st-refund-pending { background: rgba(232,197,71,.18) !important; color: #fde68a !important; }
+    body.ui-mithril .st-not-refunded { background: rgba(148,163,184,.18) !important; color: #e2e8f0 !important; }
+    body.ui-mithril .st-unfulfillable { background: rgba(248,113,113,.20) !important; color: #fca5a5 !important; }
+    body.ui-mithril .st-rto { background: rgba(167,139,250,.20) !important; color: #d8b4fe !important; }
     body.ui-mithril .st-not-marked { background: rgba(251,146,60,.2) !important; color: #fdba74 !important; }
     body.ui-mithril .st-refunded, body.ui-mithril .st-shipped {
       background: rgba(52,211,153,.16) !important; color: #6ee7b7 !important;
@@ -3000,10 +3009,12 @@
     function moneyStatusPill(st) {
       const low = String(st || '').toLowerCase();
       if (low.includes('not marked')) return 'st-not-marked';
+      if (low.startsWith('not refunded')) return 'st-not-refunded';
       if (low.includes('verified')) return 'st-verified';
       if (low === 'refunded' || (low.includes('refunded') && !low.includes('not'))) return 'st-refunded';
       if (low.includes('missing')) return 'st-missing';
       if (low.includes('pending')) return 'st-refund-pending';
+      if (low === 'no update' || !low) return 'st-blank';
       return 'st-refund-pending';
     }
 
@@ -3106,7 +3117,19 @@
       document.getElementById('dispatchTableBody').innerHTML = rows.length ? rows.map((d) => {
         const res = dispatchResolved(d);
         const st = String(res.why || 'No update');
-        const tone = res.done ? 'st-refunded' : (st.toLowerCase().includes('cancel') ? 'st-hold' : 'st-pending');
+        const sl = st.toLowerCase();
+        // Every open state used to render the same blue pill, so
+        // "Unfulfillable", "Open · not dispatched" and "No update" looked
+        // identical. One colour per state now:
+        //   dispatched → green, cancelled → orange, unfulfillable → red,
+        //   return/RTO → violet, open → blue, no update → grey.
+        let tone = 'st-pending';
+        if (sl.includes('unfulfillable')) tone = 'st-unfulfillable';
+        else if (sl.includes('cancel')) tone = 'st-hold';
+        else if (sl.includes('return') || sl.includes('rto')) tone = 'st-rto';
+        else if (sl.includes('not dispatched') || sl.startsWith('open')) tone = 'st-pending';
+        else if (sl.includes('dispatch')) tone = 'st-refunded';
+        else if (sl.includes('no update')) tone = 'st-blank';
         const when = res.day ? esc(fmtWhen(res.day)) : '<span class="muted">—</span>';
         return `<tr>
           <td class="text-xs muted whitespace-nowrap">${esc(fmtWhen(d.timestamp))}</td>
@@ -3334,9 +3357,14 @@ function renderRefunds() {
         const refStatus = enr.refundStatus || '';
         const low = String(st).toLowerCase();
         let pill = 'st-refund-pending';
+        // "Not refunded" contains "refunded"; the green test has to exclude
+        // it explicitly or the open row wears the same pill as a closed one.
         if (low.includes('missing')) pill = 'st-hold';
         else if (low.includes('not marked')) pill = 'st-not-marked';
+        else if (low.startsWith('not refunded')) pill = 'st-not-refunded';
         else if (low.includes('refunded')) pill = 'st-refunded';
+        else if (low.includes('verified')) pill = 'st-verified';
+        else if (low === 'no update' || !low) pill = 'st-blank';
         const idLine = (value, label) => value
           ? `<span class="id-chip" title="${esc(value)}"><span class="id-k">${label}</span>${esc(String(value).slice(0, 14))}${String(value).length > 14 ? '…' : ''}</span>`
           : '<span class="id-none">—</span>';
