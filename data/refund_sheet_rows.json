@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "updated_at": "2026-12-12T11:40:30",
-  "generated_at": "2026-12-12T11:40:30",
+  "updated_at": "2026-12-12T18:46:32",
+  "generated_at": "2026-12-12T18:46:32",
   "source": "form_sheet_enrich",
   "rows": [
     {
@@ -52,23 +52,23 @@
       "orderId": "975595",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
-      "palantirStage": "Snapmint · initiated",
+      "palantirStage": "Snapmint · completed",
       "rail": "Snapmint",
       "paymentId": "",
       "appId": "109291943",
       "amount": 12151.87,
-      "note": "Refunded on FloBridge (Refunded) · Snapmint initiated ₹3,038.00 · App 109291943"
+      "note": "Refunded on FloBridge (Refunded) · Snapmint completed ₹6,076.00 across 2 lines (₹3,038.00, ₹3,038.00) · App 109291943"
     },
     {
       "orderId": "869935",
-      "status": "Not refunded",
+      "status": "Refunded but not marked",
       "flobridgeStatus": "Verified",
-      "palantirStage": "Razorpay · pay_ mapped",
+      "palantirStage": "Razorpay · processed",
       "rail": "Razorpay",
       "paymentId": "pay_ThQzQhzoAwHXmW",
       "appId": "",
       "amount": 19225.26,
-      "note": "Payment pay_ThQzQhzoAwHXmW"
+      "note": "Razorpay shows processed ₹19225.26 on pay_ThQzQhzoAwHXmW. FloBridge is still Verified."
     },
     {
       "orderId": "980792",
@@ -80,9 +80,119 @@
       "appId": "",
       "amount": 14829.66,
       "note": "Payment pay_U7VjBStQYIkpaL"
+    },
+    {
+      "orderId": "965759",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Razorpay · processed",
+      "rail": "Razorpay",
+      "paymentId": "pay_U3sP8aZgPoKHSh",
+      "appId": "",
+      "amount": 7814.02,
+      "note": "Razorpay processed ₹7814.02 · FloBridge Refunded"
+    },
+    {
+      "orderId": "962259",
+      "status": "Not refunded",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Snapmint · App ID mapped",
+      "rail": "Snapmint",
+      "paymentId": "",
+      "appId": "106695131",
+      "amount": 6306.93,
+      "note": "App ID 106695131; no Snapmint refund-export row yet."
+    },
+    {
+      "orderId": "802293",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Razorpay · processed",
+      "rail": "Razorpay",
+      "paymentId": "pay_TNKZ9NTlVyxMPO",
+      "appId": "",
+      "amount": 681.85,
+      "note": "Razorpay processed ₹681.85 · FloBridge Refunded"
+    },
+    {
+      "orderId": "954105",
+      "status": "Not refunded",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Razorpay · pay_ mapped",
+      "rail": "Razorpay",
+      "paymentId": "pay_U1I3oVO7pcQ1Rv",
+      "appId": "",
+      "amount": 14084.54,
+      "note": "Payment pay_U1I3oVO7pcQ1Rv"
+    },
+    {
+      "orderId": "956932",
+      "status": "Not refunded",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Not recorded · on FloBridge",
+      "rail": "Not recorded",
+      "paymentId": "",
+      "appId": "",
+      "amount": 10129.68,
+      "note": "FloBridge Verified"
+    },
+    {
+      "orderId": "980389",
+      "status": "Not refunded",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Not recorded · on FloBridge",
+      "rail": "Not recorded",
+      "paymentId": "",
+      "appId": "",
+      "amount": 9234.9,
+      "note": "FloBridge Verified"
+    },
+    {
+      "orderId": "965152",
+      "status": "Not refunded",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Razorpay · pay_ mapped",
+      "rail": "Razorpay",
+      "paymentId": "pay_U3fLULRTyYGKBu",
+      "appId": "",
+      "amount": 14538.88,
+      "note": "Payment pay_U3fLULRTyYGKBu"
+    },
+    {
+      "orderId": "807569",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Razorpay · processed",
+      "rail": "Razorpay",
+      "paymentId": "pay_TOhrbTDV59xpVJ",
+      "appId": "",
+      "amount": 974.35,
+      "note": "Razorpay processed ₹974.35 · FloBridge Refunded"
+    },
+    {
+      "orderId": "863882",
+      "status": "Not refunded",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Snapmint · App ID mapped",
+      "rail": "Snapmint",
+      "paymentId": "",
+      "appId": "87770917",
+      "amount": 8265.89,
+      "note": "App ID 87770917; no Snapmint refund-export row yet."
+    },
+    {
+      "orderId": "933499",
+      "status": "Refunded but not marked",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Razorpay · processed",
+      "rail": "Razorpay",
+      "paymentId": "pay_Tx38cs4zT1XFrQ",
+      "appId": "",
+      "amount": 1032.31,
+      "note": "Razorpay shows processed ₹15402.06 on pay_Tx38cs4zT1XFrQ. FloBridge is still Verified."
     }
   ],
   "counts": {
-    "total": 7
+    "total": 17
   }
 }

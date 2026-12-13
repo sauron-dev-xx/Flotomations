@@ -5138,10 +5138,27 @@ function renderRefunds() {
       return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
     };
 
+    // Admins and managers run the desk, not a queue of their own: scoping
+    // these two cards to the signed-in email showed the one admin who raises
+    // almost nothing "2 raised" while the team had dozens open. Everyone
+    // else still sees only what they raised.
+    function seesEverything() {
+      const role = String((user && user.role) || '').toLowerCase();
+      const email = String((user && user.email) || '').toLowerCase();
+      // Same rule the nav uses, including the two seeded admins — the cards
+      // must not disagree with the menu about who runs the desk.
+      return role === 'admin' || role === 'manager'
+        || email === 'customer.experience@flomattress.com'
+        || email === 'bhupesh.sahu@flomattress.com';
+    }
+
     function paintHomePair() {
       const me = String((user && user.email) || '').toLowerCase();
-      const mineR = (refunds || []).filter((r) => String(r.email || '').toLowerCase() === me);
-      const mineD = (dispatches || []).filter((d) => String(d.email || '').toLowerCase() === me);
+      const all = seesEverything();
+      const mineR = (refunds || []).filter(
+        (r) => all || String(r.email || '').toLowerCase() === me);
+      const mineD = (dispatches || []).filter(
+        (d) => all || String(d.email || '').toLowerCase() === me);
 
       // refunds: processed / completed = resolved
       const rClosed = mineR.filter((r) => isRefundClosed(resolveRefundStatus(r)));
@@ -5158,8 +5175,9 @@ function renderRefunds() {
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       set('homeRefundCount', String(mineR.length));
       set('homeDispatchCount', String(mineD.length));
-      set('homeRefundSub', mineR.length ? 'raised' : 'none raised yet');
-      set('homeDispatchSub', mineD.length ? 'raised' : 'none raised yet');
+      const scope = all ? 'raised by the team' : 'raised';
+      set('homeRefundSub', mineR.length ? scope : 'none raised yet');
+      set('homeDispatchSub', mineD.length ? scope : 'none raised yet');
       // closed as "n of total"
       set('homeRefundClosed', mineR.length ? (rClosed.length + ' of ' + mineR.length) : '—');
       set('homeDispatchClosed', mineD.length ? (dClosed.length + ' of ' + mineD.length) : '—');
