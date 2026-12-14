@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-14T21:05:37+05:30",
-  "as_of": "2026-12-14T21:05:35",
+  "updated_at": "2026-12-15T02:52:35+05:30",
+  "as_of": "2026-12-14T21:23:58",
   "ok": true,
   "tabs": [
     {
@@ -8636,11 +8636,11 @@
       "ok": true,
       "title": "Planned - BS → shared with a 4-day commitment",
       "rule": "Expected Date is +4 days from the day it was planned.",
-      "total": 500,
+      "total": 700,
       "categories": {
         "Standard": 7,
         "Longtail": 45,
-        "Custom": 448
+        "Custom": 648
       },
       "age_buckets": [
         {
@@ -8649,7 +8649,7 @@
         },
         {
           "label": "15+ days",
-          "count": 481
+          "count": 681
         }
       ],
       "age_bucket_order": [
@@ -8665,37 +8665,37 @@
         "Consumer Forum": 16
       },
       "by_facility": {
-        "FLO TALEGAON": 485,
-        "FLO VASAI": 9,
+        "FLO TALEGAON": 625,
+        "FLO VASAI": 14,
         "FLO GURGAON 2": 2,
-        "FLO MEDCHAL": 2,
+        "FLO MEDCHAL": 35,
         "FLO TALEGAON WH": 1,
-        "FLO SAKINAKA": 1
+        "FLO SAKINAKA": 23
       },
       "stages": [
         {
           "label": "CREATED",
-          "count": 436
+          "count": 586
+        },
+        {
+          "label": "UNFULFILLABLE",
+          "count": 71
         },
         {
           "label": "READY_TO_SHIP",
           "count": 30
         },
         {
-          "label": "UNFULFILLABLE",
-          "count": 24
-        },
-        {
           "label": "PACKED",
-          "count": 9
+          "count": 12
         },
         {
           "label": "CANCELLED",
           "count": 1
         }
       ],
-      "oldest_days": 53,
-      "avg_days": 25.6,
+      "oldest_days": 245,
+      "avg_days": 26.6,
       "codes": [
         "17931787829410-0",
         "17933813743778",
@@ -9196,7 +9196,207 @@
         "FSO0110639-1",
         "18077052534946",
         "18077153558690",
-        "18079593660578"
+        "18079593660578",
+        "17096603271330",
+        "17902732738722",
+        "FSO0104016-1",
+        "17916459253922",
+        "17919226871970",
+        "FSO0104658-1",
+        "17925378310306",
+        "17933095993506",
+        "17940581023906",
+        "17945534726306-1",
+        "17947414397090",
+        "17948126740642",
+        "17957297520802",
+        "FSO0106114-1",
+        "17967891579042",
+        "17968002564258",
+        "17970028511394",
+        "17970097488034",
+        "17975571841186",
+        "17976360730786",
+        "17976718393506",
+        "17981264461986",
+        "17981569171618",
+        "17981722362018",
+        "17982455808162",
+        "17984851542178",
+        "17985452900514",
+        "17985667170466",
+        "17986526347426",
+        "17986628681890",
+        "17987332243618",
+        "17987976102050",
+        "17990306463906",
+        "17990956187810",
+        "17991551254690",
+        "17991714865314",
+        "17992571519138",
+        "FSO0107153-1",
+        "17994919674018",
+        "17995575394466",
+        "17996351209634",
+        "17997384122530",
+        "17997537378466",
+        "17998880440482",
+        "18001001873570",
+        "18001080516770",
+        "18001169645730",
+        "18001616044194",
+        "18001858363554",
+        "18002186961058",
+        "18002766725282",
+        "18002937872546",
+        "18003780239522",
+        "18004276674722",
+        "18004855849122-0",
+        "18008609489058",
+        "18009188401314",
+        "18009225003170",
+        "18009260425378",
+        "18009422266530",
+        "18009480954018",
+        "18013134618786",
+        "18015243894946",
+        "18015417204898",
+        "18016500187298",
+        "18016531087522",
+        "18018235941026",
+        "18018903523490",
+        "18023227490466",
+        "18023400571042",
+        "18023512408226",
+        "18023566901410",
+        "18023660683426",
+        "18025683320994",
+        "18030190461090",
+        "18030282342562",
+        "18030590001314",
+        "18030760788130",
+        "18031474114722",
+        "18031640314018",
+        "18031708962978",
+        "18032238067874",
+        "18032606806178",
+        "FSO0108546-2",
+        "18033133158562",
+        "18035037667490",
+        "18035893829794",
+        "18037723594914",
+        "18038518939810",
+        "18041438699682",
+        "18041492996258",
+        "18041578422434",
+        "18041613746338",
+        "18041723846818",
+        "18041828311202",
+        "18042109132962",
+        "18042219921570",
+        "18042306396322",
+        "18043057471650",
+        "18044079702178",
+        "18044094218402",
+        "FSO0109138-1",
+        "18044409905314",
+        "18045100294306",
+        "18046415470754",
+        "18046712086690",
+        "18046723129506",
+        "18046743380130",
+        "18046867177634",
+        "18047130861730",
+        "18047157141666",
+        "18047232311458",
+        "18047319015586",
+        "18047769280674",
+        "18047900844194",
+        "18048481231010",
+        "18048515702946",
+        "18048594182306",
+        "18048693338274",
+        "18049115553954",
+        "FSO0109151-1",
+        "FSO0109261-1",
+        "FSO0109291-1",
+        "FSO0109292-1",
+        "FSO0109295-1",
+        "18050033189026",
+        "18050033221794",
+        "18051475865762",
+        "18051863642274",
+        "18052419453090",
+        "18052652892322",
+        "18053641633954",
+        "18053680955554-1",
+        "18053718212770-0",
+        "18053718212770-1",
+        "18053923766434",
+        "18054501793954",
+        "18054516342946",
+        "FSO0109653-1",
+        "18058220994722",
+        "18058286792866",
+        "18058629349538",
+        "18058820550818",
+        "18058976034978",
+        "18059343364258",
+        "18059514183842",
+        "18059975000226",
+        "18060038308002",
+        "18060360122530",
+        "18060577734818",
+        "FSO0109864-1",
+        "18060856983714",
+        "18062579368098",
+        "18062681669794",
+        "18063100084386",
+        "18063476785314",
+        "18063525576866",
+        "18063531278498",
+        "18063542747298",
+        "18063574106274",
+        "18063596912802",
+        "18063667822754",
+        "18063847653538",
+        "18063847686306",
+        "18063901982882",
+        "18064023322786",
+        "18064113828002",
+        "18064222290082",
+        "18064246603938-0",
+        "18064246603938-1",
+        "18064464806050",
+        "18064699981986",
+        "18064899965090",
+        "18064977494178",
+        "18065331224738",
+        "18065456791714",
+        "18066099044514",
+        "18068459290786",
+        "18068465778850",
+        "18068575387810",
+        "18068600324258",
+        "18069172355234",
+        "18069249917090",
+        "18069323907234",
+        "18069583954082",
+        "18069982478498",
+        "18070655271074",
+        "18070939599010",
+        "18071009689762",
+        "18071148200098",
+        "18071186079906",
+        "18071295918242",
+        "18071368204450",
+        "18071603970210",
+        "FSO0110174-1",
+        "FSO0110200-1",
+        "FSO0110216-1",
+        "FSO0110250-1",
+        "FSO0110282-1",
+        "18072702812322"
       ],
       "rows": [
         {
@@ -15515,9 +15715,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17916459253922",
@@ -15535,9 +15735,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17919226871970",
@@ -15555,9 +15755,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17925378310306",
@@ -15575,9 +15775,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17933095993506",
@@ -15595,9 +15795,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17940581023906",
@@ -15615,9 +15815,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17947414397090",
@@ -15635,9 +15835,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17948126740642",
@@ -15655,9 +15855,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17965557842082",
@@ -15715,9 +15915,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17968002564258",
@@ -15735,9 +15935,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17969363058850",
@@ -15775,9 +15975,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17975571841186",
@@ -15795,9 +15995,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17976718393506",
@@ -15815,9 +16015,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17977529761954",
@@ -15855,9 +16055,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17981722362018",
@@ -15875,9 +16075,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17982455808162",
@@ -15895,9 +16095,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17982853120162",
@@ -15935,9 +16135,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17985452900514",
@@ -15955,9 +16155,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17985667170466",
@@ -15975,9 +16175,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17986526347426",
@@ -15995,9 +16195,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17986628681890",
@@ -16015,9 +16215,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17987332243618",
@@ -16035,9 +16235,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17987976102050",
@@ -16055,9 +16255,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17989950341282",
@@ -16095,9 +16295,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17990956187810",
@@ -16115,9 +16315,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17991551254690",
@@ -16135,9 +16335,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17991714865314",
@@ -16155,9 +16355,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "FSO0107153-1",
@@ -16175,9 +16375,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17994919674018",
@@ -16195,9 +16395,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17995575394466",
@@ -16215,9 +16415,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17996351209634",
@@ -16235,9 +16435,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17997384122530",
@@ -16255,9 +16455,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "17997537378466",
@@ -16275,9 +16475,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18001001873570",
@@ -16295,9 +16495,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18001080516770",
@@ -16315,9 +16515,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18001169645730",
@@ -16335,9 +16535,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18001616044194",
@@ -16355,9 +16555,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18002186961058",
@@ -16375,9 +16575,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18002766725282",
@@ -16395,9 +16595,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18002937872546",
@@ -16415,9 +16615,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18003780239522",
@@ -16435,9 +16635,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18004276674722",
@@ -16455,9 +16655,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18004855849122-0",
@@ -16475,9 +16675,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18009188401314",
@@ -16495,9 +16695,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18009210781858",
@@ -16535,9 +16735,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18009422266530",
@@ -16555,9 +16755,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18009480954018",
@@ -16575,9 +16775,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "FSO0107799-1",
@@ -16615,9 +16815,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18016531087522",
@@ -16635,9 +16835,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18018903523490",
@@ -16655,9 +16855,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18022364741794",
@@ -16695,9 +16895,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18023566901410",
@@ -16715,9 +16915,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18025683320994",
@@ -16735,9 +16935,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18030190461090",
@@ -16755,9 +16955,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18030282342562",
@@ -16775,9 +16975,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18030760788130",
@@ -16795,9 +16995,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18031474114722",
@@ -16815,9 +17015,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18031640314018",
@@ -16835,9 +17035,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18031708962978",
@@ -16855,9 +17055,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18032238067874",
@@ -16875,9 +17075,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18032606806178",
@@ -16895,9 +17095,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "FSO0108546-2",
@@ -16915,9 +17115,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18033133158562",
@@ -16935,9 +17135,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18035037667490",
@@ -16955,9 +17155,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18035644760226",
@@ -16995,9 +17195,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18038518939810",
@@ -17015,9 +17215,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18038739337378",
@@ -17055,9 +17255,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18041492996258",
@@ -17075,9 +17275,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18041578422434",
@@ -17095,9 +17295,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18041613746338",
@@ -17115,9 +17315,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18041723846818",
@@ -17135,9 +17335,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18041828311202",
@@ -17155,9 +17355,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18042306396322",
@@ -17175,9 +17375,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         },
         {
           "item_code": "18043057471650",
@@ -17195,9 +17395,9 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "",
-          "added_on": "2026-12-12",
-          "expected_date": "2026-12-16",
-          "picked_from": "Sheet"
+          "added_on": "2026-12-13",
+          "expected_date": "",
+          "picked_from": ""
         }
       ],
       "expected_dates": [
