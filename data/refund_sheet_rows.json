@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generated_at": "2026-12-14T11:23:48",
+  "generated_at": "2026-12-14T11:56:26",
   "source": "refund_sheet",
   "counts": {
     "total": 17,
@@ -224,7 +224,8 @@
       "palantirStage": "Snapmint · App ID mapped",
       "rail": "Snapmint",
       "appId": "87770917",
-      "refundStatus": "initiated",
+      "refundStatus": "completed",
+      "refundDate": "2026-12-13",
       "amount": 8265.89,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
