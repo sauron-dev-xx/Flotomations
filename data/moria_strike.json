@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-14T13:11:38+05:30",
-  "as_of": "2026-12-14T13:11:36",
+  "updated_at": "2026-12-14T14:09:55+05:30",
+  "as_of": "2026-12-14T14:09:54",
   "ok": true,
   "tabs": [
     {
@@ -40,12 +40,12 @@
     "consolidated": {
       "ok": true,
       "title": "Consolidated - CS → shared for next-day dispatch",
-      "rule": "Out before 14:00. 200 new today (cap 200, Talegaon + Medchal) + 243 still open from earlier mails.",
+      "rule": "Out before 14:00. 0 new today (cap 200, Talegaon + Medchal) + 443 still open from earlier mails.",
       "total": 443,
       "categories": {
         "Standard": 42,
-        "Longtail": 51,
-        "Custom": 350
+        "Longtail": 50,
+        "Custom": 351
       },
       "age_buckets": [
         {
@@ -58,15 +58,15 @@
         },
         {
           "label": "5-7 days",
-          "count": 20
+          "count": 22
         },
         {
           "label": "8-14 days",
-          "count": 38
+          "count": 40
         },
         {
           "label": "15+ days",
-          "count": 371
+          "count": 367
         }
       ],
       "age_bucket_order": [
@@ -77,24 +77,24 @@
         "15+ days"
       ],
       "escalations": {
-        "Silmaril": 30,
-        "Founder": 378,
+        "Silmaril": 34,
+        "Founder": 374,
         "Consumer Forum": 8
       },
       "by_facility": {
         "FLO VASAI": 75,
         "FLO TALEGAON": 81,
-        "FLO MEDCHAL": 231,
-        "FLO GURGAON 2": 17,
-        "FLO LUCKNOW": 7,
+        "FLO MEDCHAL": 228,
+        "FLO GURGAON 2": 16,
+        "FLO LUCKNOW": 10,
         "FLO TALEGAON WH": 4,
-        "FLO SAKINAKA": 26,
+        "FLO SAKINAKA": 27,
         "FLO BANGALORE": 2
       },
       "stages": [
         {
           "label": "CREATED",
-          "count": 195
+          "count": 193
         },
         {
           "label": "READY_TO_SHIP",
@@ -102,19 +102,15 @@
         },
         {
           "label": "UNFULFILLABLE",
-          "count": 80
+          "count": 83
         },
         {
           "label": "PACKED",
           "count": 1
-        },
-        {
-          "label": "CANCELLED",
-          "count": 1
         }
       ],
       "oldest_days": 47,
-      "avg_days": 18.0,
+      "avg_days": 17.9,
       "codes": [
         "17926494978210-0",
         "17932071141538",
@@ -426,7 +422,6 @@
         "18092093866146",
         "18094839365794-1",
         "18096143663266",
-        "18096522690722",
         "18097315446946",
         "18093446103202",
         "18094088323234",
@@ -518,9 +513,6 @@
         "18114334130338",
         "18114464120994",
         "18116001267874",
-        "18110434607266",
-        "18112551026850",
-        "18112551092386",
         "18117294227618",
         "18124690292898-1",
         "18124690292898-0",
@@ -537,6 +529,8 @@
         "18153391521954",
         "18154536534178",
         "18155533664418",
+        "FSO0112591-1",
+        "FSO0112593-1",
         "18160842997922",
         "18160986456226",
         "18158533640354",
@@ -547,6 +541,8 @@
         "FSO0113061-1",
         "18169934872738",
         "18168841175202",
+        "FSO0113020-1",
+        "FSO0113009-1",
         "18174179442850",
         "18174270406818",
         "18173924933794",
@@ -6762,26 +6758,6 @@
           "picked_from": "Moria"
         },
         {
-          "item_code": "18096522690722",
-          "order_id": "971552",
-          "sku": "ES7830-5",
-          "sku_name": "Flo Ergo Mattress Single 78x30x5 [ES7830-5]",
-          "facility": "FLO MEDCHAL",
-          "order_date": "2026-11-27",
-          "age_days": 17,
-          "status": "CANCELLED",
-          "shipping_status": "",
-          "sale_order_status": "CANCELLED",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "",
-          "category3": "Longtail",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-12",
-          "expected_date": "",
-          "picked_from": "Moria"
-        },
-        {
           "item_code": "18097315446946",
           "order_id": "971664",
           "sku": "CUS_EQ7560",
@@ -8560,21 +8536,41 @@
           "added_on": "2026-12-12",
           "expected_date": "",
           "picked_from": "Moria"
+        },
+        {
+          "item_code": "18114464120994",
+          "order_id": "974389",
+          "sku": "CUS_OS7548",
+          "sku_name": "Flo Ortho Mattress Double 75x48x6 [OS7548]",
+          "facility": "FLO MEDCHAL",
+          "order_date": "2026-11-29",
+          "age_days": 15,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "15+ days",
+          "escalation": "Founder",
+          "added_on": "2026-12-12",
+          "expected_date": "",
+          "picked_from": "Moria"
         }
       ],
       "cap": 200,
-      "new_today": 200,
-      "carried_over": 243,
+      "new_today": 0,
+      "carried_over": 443,
       "working_facilities": [
         "Talegaon",
         "Medchal"
       ],
-      "from_sheet": 45,
-      "from_moria": 155,
+      "from_sheet": 49,
+      "from_moria": 151,
       "overflow": 0,
       "sheet_codes": 0,
       "sheet_reasons": {},
-      "shortfall": 0
+      "shortfall": 200
     },
     "sn_overlap": {
       "ok": true,
@@ -17209,52 +17205,56 @@
   "clearance": {
     "ok": true,
     "headline": {
-      "date": "2026-12-12",
-      "label": "Sat 12 Dec",
-      "sent": 100,
-      "factory_sent": 100,
+      "date": "2026-12-14",
+      "label": "Mon 14 Dec",
+      "sent": 200,
+      "factory_sent": 200,
       "saki_sent": 0,
-      "mailed": 391,
-      "spillover": 291,
-      "carried_in": 291,
-      "cleared": 13,
-      "cancelled": 1,
-      "open": 86,
-      "factory_cleared": 13,
-      "factory_cancelled": 1,
-      "factory_open": 86,
-      "pct": 13.0,
+      "mailed": 443,
+      "spillover": 243,
+      "carried_in": 243,
+      "cleared": 0,
+      "cancelled": 0,
+      "open": 200,
+      "factory_cleared": 0,
+      "factory_cancelled": 0,
+      "factory_open": 200,
+      "pct": 0.0,
       "facilities": [
+        "Talegaon",
         "Medchal"
       ]
     },
     "summary": {
-      "sent": 1400,
+      "sent": 1600,
       "cleared": 1037,
       "cancelled": 72,
-      "open": 291,
-      "factory_open": 243,
-      "factory_sent": 1145,
-      "pct": 74.1
+      "open": 491,
+      "factory_open": 443,
+      "factory_sent": 1345,
+      "pct": 64.8
     },
     "days": [
       {
         "date": "2026-12-14",
         "label": "Mon 14 Dec",
-        "sent": 0,
-        "factory_sent": 0,
+        "sent": 200,
+        "factory_sent": 200,
         "saki_sent": 0,
-        "mailed": 0,
-        "spillover": 0,
-        "carried_in": 0,
+        "mailed": 443,
+        "spillover": 243,
+        "carried_in": 243,
         "cleared": 0,
         "cancelled": 0,
-        "open": 0,
+        "open": 200,
         "factory_cleared": 0,
         "factory_cancelled": 0,
-        "factory_open": 0,
+        "factory_open": 200,
         "pct": 0.0,
-        "facilities": []
+        "facilities": [
+          "Talegaon",
+          "Medchal"
+        ]
       },
       {
         "date": "2026-12-13",
@@ -17445,9 +17445,9 @@
   "pendency": {
     "ok": true,
     "rule": "Next-day dispatch — open past 2 days is overdue. Saki naka lines are excluded (own 4-day clock).",
-    "on_time": 0,
+    "on_time": 118,
     "overdue": 195,
-    "total": 195,
+    "total": 313,
     "by_band": {
       "2-4 days": 185,
       "4-6 days": 4,
