@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "updated_at": "2026-12-15T11:57:24",
+  "updated_at": "2026-12-15T12:06:50",
   "source": "anduril_sqlite",
   "count": 38,
   "users": [
@@ -362,8 +362,8 @@
       "dept": "Order Confirmation",
       "lastIssuedPassword": "FloCobalt192!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T11:26:15",
-      "updatedBy": "bhupesh.sahu@flomattress.com"
+      "updatedAt": "2026-12-15T12:06:50",
+      "updatedBy": "smoke-test cleanup"
     },
     {
       "email": "momin.shaikh@flomattress.com",

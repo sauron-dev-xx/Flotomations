@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-15T11:56:35+05:30",
-  "as_of": "2026-12-15T11:56:28",
+  "updated_at": "2026-12-15T12:06:51+05:30",
+  "as_of": "2026-12-15T12:06:33",
   "ok": true,
   "tabs": [
     {
@@ -82,9 +82,9 @@
         "FLO TALEGAON": 155,
         "FLO MEDCHAL": 218,
         "FLO GURGAON 2": 4,
-        "FLO LUCKNOW": 4,
+        "FLO SAKINAKA": 4,
+        "FLO LUCKNOW": 2,
         "FLO TALEGAON WH": 3,
-        "FLO SAKINAKA": 2,
         "FLO BANGALORE": 2
       },
       "stages": [
@@ -102,7 +102,7 @@
         },
         {
           "label": "UNFULFILLABLE",
-          "count": 85
+          "count": 84
         },
         {
           "label": "DISPATCHED",
@@ -110,7 +110,7 @@
         },
         {
           "label": "CANCELLED",
-          "count": 6
+          "count": 7
         },
         {
           "label": "PACKED",
@@ -3590,7 +3590,7 @@
           "order_id": "989080",
           "sku": "CUS_OQ8460-4",
           "sku_name": "Flo Ortho Mattress Queen 84x60x4 [OQ8460-4]",
-          "facility": "FLO LUCKNOW",
+          "facility": "FLO SAKINAKA",
           "order_date": "2026-12-08",
           "age_days": 7,
           "status": "UNFULFILLABLE",
@@ -5310,7 +5310,7 @@
           "order_id": "986363",
           "sku": "CUS_G_OK8478-8",
           "sku_name": "Flo Ortho Mattress King 84x78x8 [G OK8478-8] (Grey)",
-          "facility": "FLO LUCKNOW",
+          "facility": "FLO SAKINAKA",
           "order_date": "2026-12-06",
           "age_days": 9,
           "status": "UNFULFILLABLE",
@@ -6693,10 +6693,10 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-11-27",
           "age_days": 18,
-          "status": "UNFULFILLABLE",
+          "status": "CANCELLED",
           "shipping_status": "",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "UNFULFILLABLE",
+          "sale_order_status": "COMPLETE",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
@@ -10243,7 +10243,7 @@
         },
         {
           "label": "UNFULFILLABLE",
-          "count": 72
+          "count": 70
         },
         {
           "label": "PACKED",
@@ -10255,7 +10255,7 @@
         },
         {
           "label": "CANCELLED",
-          "count": 2
+          "count": 4
         },
         {
           "label": "DISPATCHED",
@@ -18675,10 +18675,10 @@
           "facility": "FLO SAKINAKA",
           "order_date": "2026-11-16",
           "age_days": 29,
-          "status": "UNFULFILLABLE",
+          "status": "CANCELLED",
           "shipping_status": "",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "UNFULFILLABLE",
+          "sale_order_status": "CANCELLED",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
@@ -18990,11 +18990,11 @@
       "spillover": 243,
       "carried_in": 243,
       "cleared": 11,
-      "cancelled": 5,
-      "open": 184,
+      "cancelled": 6,
+      "open": 183,
       "factory_cleared": 11,
-      "factory_cancelled": 5,
-      "factory_open": 184,
+      "factory_cancelled": 6,
+      "factory_open": 183,
       "pct": 5.5,
       "facilities": [
         "Talegaon",
@@ -19004,9 +19004,9 @@
     "summary": {
       "sent": 1400,
       "cleared": 1004,
-      "cancelled": 70,
-      "open": 326,
-      "factory_open": 301,
+      "cancelled": 71,
+      "open": 325,
+      "factory_open": 300,
       "factory_sent": 1151,
       "pct": 71.7
     },
@@ -19039,11 +19039,11 @@
         "spillover": 243,
         "carried_in": 243,
         "cleared": 11,
-        "cancelled": 5,
-        "open": 184,
+        "cancelled": 6,
+        "open": 183,
         "factory_cleared": 11,
-        "factory_cancelled": 5,
-        "factory_open": 184,
+        "factory_cancelled": 6,
+        "factory_open": 183,
         "pct": 5.5,
         "facilities": [
           "Talegaon",
@@ -19218,9 +19218,9 @@
   "pendency": {
     "ok": true,
     "rule": "Next-day dispatch — open past 2 days is overdue. Saki naka lines are excluded (own 4-day clock).",
-    "on_time": 175,
+    "on_time": 174,
     "overdue": 80,
-    "total": 255,
+    "total": 254,
     "by_band": {
       "2-4 days": 33,
       "4-6 days": 39,
