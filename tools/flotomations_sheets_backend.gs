@@ -122,6 +122,8 @@ function doPost(e) {
     if (action === 'authReset') return authReset_(body);
     if (action === 'authList') return authList_(body);
     if (action === 'authDelete') return authDelete_(body);
+    if (action === 'authChangeOwn') return authChangeOwn_(body);
+    if (action === 'authForgot') return authForgot_(body);
     return _json({ ok: false, message: 'Unknown action: ' + action });
   } catch (err) {
     return _json({ ok: false, message: String(err) });
@@ -1019,4 +1021,86 @@ function authDelete_(body) {
   if (!rowNum) return _json({ ok: false, message: 'User not found.' });
   (gate.all.sheet || _authSheet()).deleteRow(rowNum);
   return _json({ ok: true, email: email, shared: true });
+}
+
+// ===== Self-service passwords =====
+// Apps Script is the only backend a phone off the office LAN can reach, so it
+// takes these two requests. It never invents a password: Anduril owns that,
+// mails it as Anuradha and keeps SQLite and this sheet in step. Requests land
+// on a queue tab that Anduril drains every few minutes.
+
+var AUTH_QUEUE_TAB = '_FlotoAuthRequests';
+var AUTH_QUEUE_HEADERS = ['id', 'created_at', 'kind', 'email', 'new_hash',
+                          'status', 'done_at', 'detail'];
+
+function _authQueueSheet() {
+  var ss = SpreadsheetApp.openById(REFUND_SHEET_ID);
+  var sh = ss.getSheetByName(AUTH_QUEUE_TAB);
+  if (!sh) {
+    sh = ss.insertSheet(AUTH_QUEUE_TAB);
+    try { sh.hideSheet(); } catch (e) {}
+    sh.appendRow(AUTH_QUEUE_HEADERS);
+    sh.getRange(1, 1, 1, AUTH_QUEUE_HEADERS.length).setFontWeight('bold');
+  }
+  return sh;
+}
+
+function _authQueue(kind, email, newHash) {
+  _authQueueSheet().appendRow([
+    Utilities.getUuid(), new Date().toISOString(), kind, email,
+    newHash || '', 'pending', '', ''
+  ]);
+}
+
+function _authFindUser(email) {
+  var all = _authLoadAll();
+  var i;
+  for (i = 0; i < all.users.length; i++) {
+    if (all.users[i].email === email) return { user: all.users[i], all: all };
+  }
+  return { user: null, all: all };
+}
+
+function authChangeOwn_(body) {
+  var email = _authNormEmail(body.email);
+  var currentHash = String(body.currentHash || '').trim();
+  var newHash = String(body.newHash || '').trim();
+  if (!email || !currentHash) {
+    return _json({ ok: false, message: 'Email and current password required.' });
+  }
+  if (!newHash || newHash.length < 40) {
+    return _json({ ok: false, message: 'New password required.' });
+  }
+  var found = _authFindUser(email);
+  // Same wording either way: a wrong address must not be distinguishable
+  // from a wrong password.
+  if (!found.user || found.user.passwordHash !== currentHash) {
+    return _json({ ok: false, message: 'Current password is incorrect.' });
+  }
+  var u = found.user;
+  u.passwordHash = newHash;
+  u.lastIssuedPassword = '(chosen by the user)';
+  u.updatedAt = new Date().toISOString();
+  u.updatedBy = email;
+  var sh = found.all.sheet || _authSheet();
+  var header = found.all.header && found.all.header.length ? found.all.header : AUTH_HEADERS;
+  var width = Math.max(header.length, AUTH_HEADERS.length);
+  sh.getRange(found.all.index[email], 1, 1, width)
+    .setValues([_authUserToLine(u, header, width)]);
+  // Mirror into SQLite so the office-LAN path agrees with this sheet.
+  _authQueue('change', email, newHash);
+  return _json({ ok: true, message: 'Password changed.', shared: true });
+}
+
+function authForgot_(body) {
+  var email = _authNormEmail(body.email);
+  if (!email) return _json({ ok: false, message: 'Enter your work email.' });
+  var neutral = _json({
+    ok: true,
+    message: 'If that account exists, a new password is on its way to that '
+           + 'inbox from Anuradha.'
+  });
+  // Queue only for a real account, but answer identically either way.
+  if (_authFindUser(email).user) _authQueue('forgot', email, '');
+  return neutral;
 }

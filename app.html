@@ -12,7 +12,12 @@
   <div id="pwModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-card" role="dialog" aria-labelledby="pwTitle">
       <h3 id="pwTitle" class="text-lg font-extrabold text-slate-900">Change password</h3>
-      <p class="text-xs muted mt-1 mb-3">Min 8 characters. Stored on this browser account only.</p>
+      <p class="text-xs muted mt-1 mb-3">Min 8 characters. Your current password is the proof — the change applies everywhere you sign in, not just this browser.</p>
+      <label class="text-[11px] font-bold uppercase text-slate-500">Current password</label>
+      <div class="pw-wrap mt-1 mb-3">
+        <input id="pwCurrent" class="field" type="password" autocomplete="current-password" placeholder="••••••••" />
+        <button type="button" class="pw-toggle" data-pw-toggle="pwCurrent">Show</button>
+      </div>
       <label class="text-[11px] font-bold uppercase text-slate-500">New password</label>
       <div class="pw-wrap mt-1 mb-3">
         <input id="pwNew" class="field" type="password" autocomplete="new-password" placeholder="••••••••" />
@@ -4774,26 +4779,26 @@ function renderRefunds() {
     });
     document.getElementById('pwSave')?.addEventListener('click', async () => {
       const msg = document.getElementById('pwModalMsg');
+      const cur = document.getElementById('pwCurrent')?.value || '';
       const pw = document.getElementById('pwNew')?.value || '';
       const pw2 = document.getElementById('pwConfirm')?.value || '';
-      if (pw.length < 8) {
-        msg.textContent = 'Password must be at least 8 characters.';
+      const fail = (text) => {
+        msg.textContent = text;
         msg.className = 'text-xs font-semibold min-h-[1.1rem] mb-3 text-rose-600';
-        return;
-      }
-      if (pw !== pw2) {
-        msg.textContent = 'Passwords do not match.';
-        msg.className = 'text-xs font-semibold min-h-[1.1rem] mb-3 text-rose-600';
-        return;
-      }
-      const res = await FlotoAuth.updateProfile({ password: pw });
-      if (!res.ok) {
-        msg.textContent = res.error || 'Could not change password';
-        msg.className = 'text-xs font-semibold min-h-[1.1rem] mb-3 text-rose-600';
-        return;
-      }
+      };
+      if (!cur) return fail('Enter your current password.');
+      if (pw.length < 8) return fail('New password must be at least 8 characters.');
+      if (pw !== pw2) return fail('Passwords do not match.');
+      msg.textContent = 'Saving…';
+      msg.className = 'text-xs font-semibold min-h-[1.1rem] mb-3 muted';
+      const res = await FlotoAuth.changeOwnPassword(cur, pw);
+      if (!res.ok) return fail(res.error || 'Could not change password');
+      ['pwCurrent', 'pwNew', 'pwConfirm'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
       document.getElementById('pwModal')?.classList.remove('open');
-      flotoToast('Password updated — use it next time you sign in.', 'ok');
+      flotoToast('Password changed — use it next time you sign in.', 'ok');
     });
     document.getElementById('signOutBtn').onclick = async () => { await FlotoAuth.signOut(); location.href = '/'; };
 

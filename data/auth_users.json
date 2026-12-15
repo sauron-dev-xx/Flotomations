@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "updated_at": "2026-12-15T11:56:27",
+  "updated_at": "2026-12-15T11:57:24",
   "source": "anduril_sqlite",
   "count": 38,
   "users": [
@@ -132,10 +132,10 @@
       "teamName": "",
       "managerEmail": "",
       "dept": "Admin",
-      "lastIssuedPassword": "FloDriftwood748!",
+      "lastIssuedPassword": "FloLagoon994!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T11:55:49",
-      "updatedBy": "security rotation"
+      "updatedAt": "2026-12-15T11:56:46",
+      "updatedBy": "self (web)"
     },
     {
       "email": "cs.qc@flomattress.com",
@@ -341,10 +341,10 @@
       "teamName": "",
       "managerEmail": "",
       "dept": "",
-      "lastIssuedPassword": "(chosen by the user)",
+      "lastIssuedPassword": "FloKestrel163!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T11:56:27",
-      "updatedBy": "kiran.lad@flomattress.com"
+      "updatedAt": "2026-12-15T11:57:24",
+      "updatedBy": "smoke-test cleanup"
     },
     {
       "email": "mansi.revagade@flomattress.com",

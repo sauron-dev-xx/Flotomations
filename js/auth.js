@@ -7,7 +7,6 @@
   const SESSION_KEY = 'flotomations_session_v1';
   const ROSTER_URL = '/data/agents.json';
   const BRIDGE_URL = '/data/sheet_bridge.json';
-  const DEFAULT_SEED_PASSWORD = 'Flotomations@2026';
   // Accounts made by anyone other than these two wait for approval.
   const ACCOUNT_APPROVERS = ['customer.experience@flomattress.com', 'bhupesh.sahu@flomattress.com'];
   const PENDING_DEPT = 'Pending approval';
@@ -715,6 +714,7 @@
         teamName: u.teamName,
         managerEmail: u.managerEmail,
         dept: u.dept,
+        ...creds,
       });
     }
     return { ok: true, user: u };
@@ -835,35 +835,54 @@
     if (!u) return { ok: false, error: 'User missing.' };
     if (name) u.name = String(name).trim();
     if (photoDataUrl !== undefined) u.photoDataUrl = photoDataUrl || '';
-    if (password) {
-      if (String(password).length < 8) {
-        return { ok: false, error: 'Password must be at least 8 characters.' };
-      }
-      u.passwordHash = await sha256(password);
-      // push to shared
-      await postGas({
-        action: 'authUpsert',
-        email: u.email,
-        name: u.name,
-        passwordHash: u.passwordHash,
-        role: u.role,
-        canRefund: u.canRefund,
-        canDispatch: u.canDispatch,
-        canViewRefunds: u.canViewRefunds,
-        canViewMoria: u.canViewMoria,
-        canManageAccounts: u.canManageAccounts,
-        canLounge: u.canLounge !== false,
-        lastIssuedPassword: u.lastIssuedPassword || '',
-        teamId: u.teamId,
-        teamName: u.teamName,
-        managerEmail: u.managerEmail,
-        dept: u.dept,
-      });
-    }
+    // Password is no longer part of a profile save: it needs the current one
+    // as proof, so it has its own call.
     store.users[me.email] = u;
     saveStore(store);
     setSession(u);
     return { ok: true, user: u };
+  }
+
+  /** Change your own password. The current one is the proof; no admin needed. */
+  async function changeOwnPassword(currentPassword, newPassword) {
+    const me = await currentUser();
+    if (!me) return { ok: false, error: 'Not signed in.' };
+    if (!currentPassword) return { ok: false, error: 'Enter your current password.' };
+    if (!newPassword || String(newPassword).length < 8) {
+      return { ok: false, error: 'New password must be at least 8 characters.' };
+    }
+    if (String(newPassword) === String(currentPassword)) {
+      return { ok: false, error: 'New password must be different.' };
+    }
+    const currentHash = await sha256(String(currentPassword));
+    const newHash = await sha256(String(newPassword));
+    const res = await postGas({
+      action: 'authChangeOwn',
+      email: me.email,
+      currentHash,
+      newHash,
+    });
+    if (!res || !res.ok) {
+      return { ok: false, error: (res && (res.message || res.error)) || 'Could not change the password.' };
+    }
+    // The device cache must move with it or this browser keeps the old hash.
+    const store = loadStore();
+    if (store.users[me.email]) {
+      store.users[me.email].passwordHash = newHash;
+      saveStore(store);
+    }
+    return { ok: true, message: res.message || 'Password changed.' };
+  }
+
+  /** Forgotten password: Mithril issues a new one and mails it from Anuradha. */
+  async function requestPasswordReset(email) {
+    const e = normalizeEmail(email);
+    if (!e) return { ok: false, error: 'Enter your work email.' };
+    const res = await postGas({ action: 'authForgot', email: e });
+    if (res && res.ok) {
+      return { ok: true, message: res.message || 'If that account exists, a new password is on its way to that inbox from Anuradha.' };
+    }
+    return { ok: false, error: (res && (res.message || res.error)) || 'Could not reach the reset service.' };
   }
 
   function fileToDataUrl(file, maxBytes) {
@@ -898,8 +917,9 @@
     isPendingUser,
     PENDING_DEPT,
     updateProfile,
+    changeOwnPassword,
+    requestPasswordReset,
     fileToDataUrl,
     getSession,
-    DEFAULT_SEED_PASSWORD,
   };
 })(window);

@@ -415,10 +415,22 @@
       msg.className = 'msg';
       msg.textContent = 'Ask an admin or manager to create your account in Directory.';
     });
-    document.getElementById('forgotLink').addEventListener('click', (e) => {
+    document.getElementById('forgotLink').addEventListener('click', async (e) => {
       e.preventDefault();
+      const link = e.currentTarget;
+      const field = document.getElementById('email');
+      const email = (field.value || '').trim();
       msg.className = 'msg';
-      msg.textContent = 'Last issued for CX desk is Flotomations@2026 unless an admin reset it.';
+      if (!email) {
+        msg.textContent = 'Type your work email above first, then press Forgot password.';
+        field.focus();
+        return;
+      }
+      link.style.pointerEvents = 'none';
+      msg.textContent = 'Resetting…';
+      const res = await FlotoAuth.requestPasswordReset(email);
+      msg.textContent = res.ok ? res.message : (res.error || 'Could not request a reset.');
+      setTimeout(() => { link.style.pointerEvents = ''; }, 4000);
     });
 
     btn.addEventListener('mousedown', () => btn.classList.add('clicked'));
