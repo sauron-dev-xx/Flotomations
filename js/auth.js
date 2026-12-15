@@ -633,6 +633,13 @@
   async function adminCreateUser(opts) {
     const me = await currentUser();
     if (!me || !isManagerOrAdmin(me)) return { ok: false, error: 'Managers/admins only.' };
+    // A manager may make logins, not promote one: an account it creates can
+    // never come out holding the refund desk or admin rights it lacks itself.
+    const meIsAdmin = String(me.role || '').toLowerCase() === 'admin';
+    if (!meIsAdmin) {
+      opts = { ...opts, canViewRefunds: false };
+      if (String(opts.role || '').toLowerCase() === 'admin') opts.role = 'agent';
+    }
     const e = normalizeEmail(opts.email);
     if (!e) return { ok: false, error: 'Email required.' };
     if (!opts.password || String(opts.password).length < 8) {
@@ -685,7 +692,9 @@
       role: isAdmin ? 'admin' : isManager ? 'manager' : 'agent',
       canRefund: isAdmin || isManager ? true : opts.canRefund !== false,
       canDispatch: isAdmin || isManager ? true : opts.canDispatch !== false,
-      canViewRefunds: isAdmin || isManager ? true : !!opts.canViewRefunds,
+      // Running a team never implies the refund desk — that stays an explicit
+      // grant, otherwise every manager silently became an admin.
+      canViewRefunds: isAdmin ? true : !!opts.canViewRefunds,
       canViewMoria: isAdmin || isManager ? true : !!opts.canViewMoria,
       canManageAccounts: isAdmin || isManager ? true : !!opts.canManageAccounts,
       canLounge: isAdmin || isManager ? true : opts.canLounge !== false,
@@ -710,8 +719,8 @@
 
   async function adminUpdateAccess(email, flags) {
     const me = await currentUser();
-    if (!me || (me.role !== 'admin' && me.role !== 'manager')) {
-      return { ok: false, error: 'Managers/admins only.' };
+    if (!me || String(me.role || '').toLowerCase() !== 'admin') {
+      return { ok: false, error: 'Admins only.' };
     }
     const e = normalizeEmail(email);
     const store = loadStore();
@@ -724,8 +733,10 @@
     ['teamId', 'teamName', 'managerEmail', 'name', 'dept'].forEach((k) => {
       if (flags[k] != null) u[k] = flags[k];
     });
-    if (u.role === 'admin' || u.role === 'manager') {
+    if (u.role === 'admin') {
       u.canRefund = u.canDispatch = u.canViewRefunds = u.canViewMoria = u.canManageAccounts = u.canLounge = true;
+    } else if (u.role === 'manager') {
+      u.canRefund = u.canDispatch = u.canViewMoria = u.canManageAccounts = u.canLounge = true;
     }
     store.users[e] = u;
     saveStore(store);
@@ -776,8 +787,8 @@
 
   async function adminSaveDirectory(rows) {
     const me = await currentUser();
-    if (!me || (me.role !== 'admin' && me.role !== 'manager')) {
-      return { ok: false, error: 'Managers/admins only.' };
+    if (!me || String(me.role || '').toLowerCase() !== 'admin') {
+      return { ok: false, error: 'Admins only.' };
     }
     let n = 0;
     for (const row of rows || []) {

@@ -105,7 +105,6 @@ function doPost(e) {
     var body = _parseBody(e);
     var action = String(body.action || '');
     if (action === 'submitRefund') return submitRefund_(body);
-    if (action === 'markRefunded') return markRefunded_(body);
     if (action === 'listRefunds') return listRefunds_(body);
     if (action === 'submitDispatch') return submitDispatch_(body);
     if (action === 'cycleDispatchStatus') return cycleDispatch_(body);
@@ -201,22 +200,6 @@ function submitRefund_(body) {
     sheetId: REFUND_SHEET_ID,
     row: sheet.getLastRow()
   });
-}
-
-function markRefunded_(body) {
-  var orderId = String(body.orderId || '').trim();
-  var sheet = _refundSheet();
-  var last = sheet.getLastRow();
-  if (last < 2) return _json({ ok: false, message: 'Sheet empty' });
-  var values = sheet.getRange(2, 1, last - 1, 8).getValues();
-  for (var i = 0; i < values.length; i++) {
-    var cell = String(values[i][1] || '').replace(/^'/, '').trim();
-    if (cell === orderId) {
-      sheet.getRange(i + 2, 7).setValue('Refunded');
-      return _json({ ok: true, message: 'Marked Refunded on sheet' });
-    }
-  }
-  return _json({ ok: false, message: 'Order not found on sheet' });
 }
 
 function listRefunds_(body) {
@@ -625,6 +608,12 @@ function listRefundEnrichment_(body) {
   var cEmail = col('agent email', 'email');
   var cName = col('agent name', 'name');
   var cTs = col('timestamp');
+  var cMarked = col('refund marked on', 'refund marked');
+  function markedOn(v) {
+    if (!v) return '';
+    if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'dd-MMM-yyyy');
+    return String(v);
+  }
   var values = sheet.getRange(2, 1, last - 1, lastCol).getValues();
   var rows = [];
   for (var r = 0; r < values.length; r++) {
@@ -645,7 +634,8 @@ function listRefundEnrichment_(body) {
       note: String(cell(cNote) || ''),
       email: String(cell(cEmail) || ''),
       agentName: String(cell(cName) || ''),
-      timestamp: String(cell(cTs) || '')
+      timestamp: String(cell(cTs) || ''),
+      refundMarkedOn: markedOn(cell(cMarked))
     });
   }
   return _json({
@@ -737,7 +727,8 @@ function _authRowToUser(row, header) {
     passwordHash: String(cell('PasswordHash') || '').trim(),
     canRefund: isAdmin || isManager ? true : _authBool(cell('CanRefund'), true),
     canDispatch: isAdmin || isManager ? true : _authBool(cell('CanDispatch'), true),
-    canViewRefunds: isAdmin || isManager ? true : _authBool(cell('CanViewRefunds'), false),
+    // Running a team is not a reason to see the refund-automation desk.
+    canViewRefunds: isAdmin ? true : _authBool(cell('CanViewRefunds'), false),
     canViewMoria: isAdmin || isManager ? true : _authBool(cell('CanViewMoria'), false),
     canManageAccounts: isAdmin || isManager ? true : _authBool(cell('CanManageAccounts'), false),
     canLounge: isAdmin || isManager ? true : _authBool(cell('CanLounge'), true),
@@ -925,8 +916,10 @@ function authUpsert_(body) {
     updatedAt: new Date().toISOString(),
     updatedBy: isAdminCall ? _authNormEmail(body.adminEmail) : email
   };
-  if (u.role === 'admin' || u.role === 'manager') {
+  if (u.role === 'admin') {
     u.canRefund = u.canDispatch = u.canViewRefunds = u.canViewMoria = u.canManageAccounts = u.canLounge = true;
+  } else if (u.role === 'manager') {
+    u.canRefund = u.canDispatch = u.canViewMoria = u.canManageAccounts = u.canLounge = true;
   }
 
   var sh = all.sheet || _authSheet();
@@ -987,8 +980,10 @@ function authReset_(body) {
   if (body.role && (body.role === 'admin' || body.role === 'manager' || body.role === 'agent')) {
     u.role = body.role;
   }
-  if (u.role === 'admin' || u.role === 'manager') {
+  if (u.role === 'admin') {
     u.canRefund = u.canDispatch = u.canViewRefunds = u.canViewMoria = u.canManageAccounts = true;
+  } else if (u.role === 'manager') {
+    u.canRefund = u.canDispatch = u.canViewMoria = u.canManageAccounts = true;
   }
 
   var sh = all.sheet || _authSheet();

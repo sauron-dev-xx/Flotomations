@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where each cancellation goes · Flotomations</title>
+<script src="/js/auth.js?v=1797039262"></script>
+<style>
+  :root{
+    --bg:#060910; --card:rgba(255,255,255,.045); --line:rgba(255,255,255,.10);
+    --fg:#eef2ff; --muted:rgba(238,242,255,.55); --dim:rgba(238,242,255,.35);
+    --auto:#7cf0b6; --blue:#8fb6ff; --violet:#b9a3ff; --amber:#ffd28f; --today:#f5a97f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  body{min-height:100vh;background:
+    radial-gradient(1100px 600px at 12% -10%, rgba(124,240,182,.10), transparent 60%),
+    radial-gradient(900px 500px at 88% 0%, rgba(143,182,255,.10), transparent 55%),
+    var(--bg);}
+  a{color:inherit}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 26px 90px}
+
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}
+  .back{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    text-decoration:none;border:1px solid var(--line);padding:8px 12px;border-radius:999px}
+  .back:hover{color:var(--fg);border-color:rgba(255,255,255,.25)}
+  .kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--auto);font-weight:700}
+  h1{font-size:clamp(26px,3.6vw,40px);line-height:1.06;margin:10px 0 12px;font-weight:800;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--auto)}
+  .lede{max-width:660px;color:var(--muted);font-size:14.5px;line-height:1.6;margin:0}
+  .lede b{color:var(--fg);font-weight:600}
+
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0;align-items:center}
+  .lg{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.02)}
+  .lg .k{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:700}
+  .lg.who .v{color:var(--amber)}
+  .lg.where .v{color:var(--blue)}
+  .lg .dot{width:7px;height:7px;border-radius:50%;background:var(--auto)}
+
+  /* --- shared trunk ------------------------------------------------------ */
+  .trunk-wrap{position:relative;margin:34px auto 0;padding-bottom:26px;max-width:76%}
+  .node{border:1px solid var(--line);border-radius:18px;padding:15px 18px;background:var(--card);
+    position:relative;transition:border-color .4s,background .4s,transform .4s}
+  .node + .node{margin-top:10px}
+  .node.shared{border-color:rgba(124,240,182,.40);
+    background:linear-gradient(180deg,rgba(124,240,182,.10),rgba(255,255,255,.03))}
+  .node .n{font-size:10px;letter-spacing:.16em;color:var(--dim);font-weight:700}
+  .node .t{font-size:15px;line-height:1.35;margin-top:8px;font-weight:650}
+  .node .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .node.lit{border-color:rgba(124,240,182,.7);transform:translateY(-1px)}
+  .node.done{border-color:rgba(124,240,182,.25)}
+
+  .spine{position:absolute;left:50%;bottom:0;height:26px;width:1px;
+    background:linear-gradient(180deg,rgba(124,240,182,.55),rgba(124,240,182,.15))}
+  .branchbar{position:relative;height:34px;margin-bottom:6px}
+  .branchbar .h{position:absolute;top:0;left:12.5%;right:12.5%;height:1px;
+    background:rgba(255,255,255,.14)}
+  .branchbar .v{position:absolute;top:0;width:1px;height:34px;background:rgba(255,255,255,.14)}
+  .branchbar .mid{position:absolute;left:50%;top:-1px;width:1px;height:16px;
+    background:rgba(124,240,182,.45)}
+  .branchlabel{text-align:center;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--dim);font-weight:700;margin:0 0 22px}
+
+  /* --- four vertical lanes ---------------------------------------------- */
+  .lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:start}
+  .lane{position:relative}
+  .lane-head{border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+    background:rgba(255,255,255,.03);margin-bottom:14px;transition:border-color .4s}
+  .lane-head .name{font-size:13.5px;font-weight:750;display:flex;align-items:center;gap:8px}
+  .lane-head .name .swatch{width:9px;height:9px;border-radius:3px;background:var(--auto)}
+  .lane-head .sub{font-size:11px;color:var(--dim);margin-top:5px;font-variant-numeric:tabular-nums}
+  .lane[data-k="Direct"] .swatch{background:#7cf0b6}
+  .lane[data-k="Packed"] .swatch{background:#8fb6ff}
+  .lane[data-k="RTS"] .swatch{background:#b9a3ff}
+  .lane[data-k="RTO"] .swatch{background:#ffd28f}
+  .lane-head.on{border-color:rgba(124,240,182,.45);background:rgba(124,240,182,.06)}
+
+  .stack{position:relative;padding-left:18px}
+  .stack::before{content:"";position:absolute;left:5px;top:6px;bottom:14px;width:1px;
+    background:rgba(255,255,255,.13)}
+  .step{position:relative;margin-bottom:12px}
+  .step:last-child{margin-bottom:0}
+  .step::before{content:"";position:absolute;left:-16px;top:20px;width:7px;height:7px;
+    border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.22);
+    transition:background .3s,border-color .3s}
+  .step::after{content:"";position:absolute;left:-9px;top:23px;width:9px;height:1px;
+    background:rgba(255,255,255,.13)}
+  .step.lit::before{background:var(--auto);border-color:var(--auto);box-shadow:0 0 0 4px rgba(124,240,182,.14)}
+  .step.done::before{background:rgba(124,240,182,.45);border-color:rgba(124,240,182,.45)}
+
+  .card{border:1px solid var(--line);border-radius:16px;padding:13px 14px 14px;
+    background:rgba(255,255,255,.025);transition:border-color .3s,background .3s,transform .3s}
+  .step.lit .card{border-color:rgba(124,240,182,.55);background:rgba(124,240,182,.07);
+    transform:translateY(-1px)}
+  .step.done .card{border-color:rgba(124,240,182,.20)}
+  .card .n{font-size:9.5px;letter-spacing:.16em;color:var(--dim);font-weight:700}
+  .card .t{font-size:12.8px;line-height:1.38;margin-top:7px;color:var(--muted);transition:color .3s}
+  .step.lit .card .t{color:var(--fg)}
+
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+  .chip{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:4px 8px;
+    font-size:10.5px;line-height:1;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .chip .k{font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700}
+  .chip.who{border-color:rgba(255,210,143,.28);background:rgba(255,210,143,.07)}
+  .chip.who .v{color:var(--amber);font-weight:650}
+  .chip.where{border-color:rgba(143,182,255,.28);background:rgba(143,182,255,.07)}
+  .chip.where .v{color:var(--blue);font-weight:650}
+
+  .lane-foot{font-size:11px;color:var(--dim);margin:14px 0 0;padding-left:18px;line-height:1.5}
+
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:26px 0 0}
+  .ctl{font:inherit;font-size:11.5px;font-weight:650;color:var(--muted);background:rgba(255,255,255,.03);
+    border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;transition:.2s}
+  .ctl:hover{color:var(--fg);border-color:rgba(255,255,255,.24)}
+  .ctl.on{color:var(--auto);border-color:rgba(124,240,182,.45);background:rgba(124,240,182,.10)}
+  .ctl.auto.on{color:#0b1a13;background:var(--auto);border-color:var(--auto)}
+  .mode-note{margin-left:auto;font-size:11.5px;color:var(--dim);transition:color .3s}
+  .mode-note b{color:var(--auto)}
+
+  /* automation: all four rails move on the same beat */
+  .auto-strip{display:none;margin:20px 0 0;border:1px solid rgba(124,240,182,.35);border-radius:16px;
+    padding:14px 16px;background:linear-gradient(180deg,rgba(124,240,182,.10),rgba(255,255,255,.02))}
+  .auto-strip.on{display:block;animation:rtoIn .35s ease both}
+  @keyframes rtoIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .auto-strip .h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .auto-strip .h b{font-size:13px}
+  .auto-strip .h span{font-size:11.5px;color:var(--muted)}
+  .auto-bar{margin-top:12px;height:6px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+  .auto-bar i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,rgba(124,240,182,.5),var(--auto));
+    transition:width .35s ease}
+  .auto-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  .auto-step{font-size:11px;color:var(--dim);border-left:2px solid rgba(255,255,255,.12);
+    padding:2px 0 2px 9px;transition:color .3s,border-color .3s}
+  .auto-step.on{color:var(--fg);border-color:var(--auto)}
+  .auto-step b{display:block;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--dim);margin-bottom:4px}
+
+
+  /* --- automation: the same board, lit gold ------------------------------ */
+  body.automation .auto-strip{border-color:rgba(255,210,143,.45);
+    background:linear-gradient(180deg,rgba(255,210,143,.12),rgba(255,255,255,.02))}
+  body.automation .auto-bar i{background:linear-gradient(90deg,rgba(255,210,143,.55),#ffd28f)}
+  body.automation .auto-step.on{border-color:#ffd28f;color:var(--fg)}
+  body.automation .lane-head.on{border-color:rgba(255,210,143,.5);background:rgba(255,210,143,.07)}
+  body.automation .node.lit,body.automation .node.done{border-color:rgba(255,210,143,.55)}
+  body.automation .step.lit .card{border-color:rgba(255,210,143,.6);
+    background:rgba(255,210,143,.09);box-shadow:0 0 0 1px rgba(255,210,143,.18)}
+  body.automation .step.done .card{border-color:rgba(255,210,143,.24)}
+  body.automation .step.lit::before{background:#ffd28f;border-color:#ffd28f;
+    box-shadow:0 0 0 4px rgba(255,210,143,.18)}
+  body.automation .step.done::before{background:rgba(255,210,143,.5);border-color:rgba(255,210,143,.5)}
+  body.automation #modeNote b{color:#ffd28f}
+  body.automation .ctl.auto.on{color:#1b1408;background:#ffd28f;border-color:#ffd28f;
+    box-shadow:0 0 18px rgba(255,210,143,.28)}
+  body.automation .chip.who[data-pragma] .v{color:#ffd28f}
+
+  .note{margin-top:34px;font-size:12px;color:var(--dim);line-height:1.7;max-width:760px}
+  .note b{color:var(--muted)}
+  .foot{margin-top:40px;font-size:11px;color:var(--dim);line-height:1.7}
+
+  @media (max-width:1000px){
+    .lanes,.auto-steps{grid-template-columns:1fr 1fr;gap:22px}
+    .branchbar{display:none}
+  }
+  @media (max-width:640px){
+    .lanes,.auto-steps{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="/refund-automation.html">← Refund automation</a>
+    <span class="stamp" id="stamp">—</span>
+  </div>
+
+  <div class="kicker">Cancellations</div>
+  <h1>One start, <em>four ways</em> a cancellation ends</h1>
+  <p class="lede">Every cancellation starts the same way — the customer asks for their money back and
+    an agent raises the request. What happens next depends on where the order is: not yet built
+    (Direct), built and waiting (Packed), refused at the door (RTS), or already on its way back
+    (RTO). Each lane runs top to bottom, and every step says <b>who</b> moves it and <b>where</b>
+    it is recorded.</p>
+
+  <div class="legend">
+    <span class="lg"><span class="dot"></span>Shared by all four</span>
+    <span class="lg who"><span class="k">who</span><span class="v">who initiates it</span></span>
+    <span class="lg where"><span class="k">where</span><span class="v">where it happens</span></span>
+  </div>
+
+  <div class="controls">
+    <button class="ctl on" id="btnPlay" type="button">▶ Play the flow</button>
+    <button class="ctl" id="btnAll" type="button">Show all stages</button>
+    <button class="ctl auto" id="btnAuto" type="button">Automation</button>
+    <span class="mode-note" id="modeNote"></span>
+  </div>
+
+  <div class="auto-strip" id="autoStrip">
+    <div class="h">
+      <span id="autoCaption">one trigger, four rails — no handoff waits for a person</span>
+    </div>
+    <div class="auto-bar"><i id="autoBar"></i></div>
+    <div class="auto-steps" id="autoSteps"></div>
+  </div>
+
+  <div id="board"></div>
+
+  <p class="note">
+    <b>Who and where are separate questions.</b> “Cancellation marked complete” is <b>Ops</b>
+    initiating it on <b>FloBridge</b> — the system that records it. “AWB cancelled” is raised by
+    <b>FloBridge</b> against the <b>courier partner</b>, who is the one actually stopping the
+    delivery. And the automation path does not change any of that: it removes the wait between
+    them.
+  </p>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => (n == null ? '—' : Number(n).toLocaleString('en-IN'));
+
+  /* Two steps are shared by every cancellation, then the lanes split.
+     who   = who initiates it
+     where = the system or party it happens on */
+  const SHARED = [
+    { t: 'Customer asks to cancel / raises a return request', who: 'Customer' },
+    { t: 'Cancellation request raised', who: 'Agent', where: 'FloBridge' },
+  ];
+
+  const LANES = [
+    {
+      key: 'Direct',
+      name: 'Direct',
+      sub: 'order not built yet',
+      steps: [
+        { t: 'Order cancelled', who: 'System', where: 'Shopify' },
+        { t: 'Refund processed', who: 'Accounts', where: 'Payment gateway' },
+      ],
+      foot: 'Nothing physical to recover — the order is closed before it is picked.',
+    },
+    {
+      key: 'Packed',
+      name: 'Packed',
+      sub: 'built, awaiting pickup',
+      steps: [
+        { t: 'Packed order cancellation confirmed', who: 'Accounts', where: 'FloBridge' },
+        { t: 'Cancellation processed', who: 'Agent', where: 'Unicommerce' },
+        { t: 'Refund processed', who: 'Accounts', where: 'Payment gateway' },
+      ],
+      foot: 'Accounts has to confirm the packed order before the cancellation can be keyed.',
+    },
+    {
+      key: 'RTS',
+      name: 'RTS',
+      sub: 'delivery attempt failed',
+      steps: [
+        { t: 'AWB cancelled', who: 'FloBridge', where: 'Courier partner' },
+        { t: 'Cancellation marked complete', who: 'Ops', where: 'FloBridge' },
+        { t: 'Cancellation completed', who: 'Agent', where: 'Unicommerce' },
+        { t: 'Refund processed', who: 'Accounts', where: 'Payment gateway' },
+      ],
+      foot: 'The AWB is dead the moment it is cancelled; Ops closing it on FloBridge is what lets the desk key it.',
+    },
+    {
+      key: 'RTO',
+      name: 'RTO',
+      sub: 'on its way back',
+      steps: [
+        { t: 'AWB cancelled', who: 'FloBridge', where: 'Courier partner' },
+        { t: 'Product on its way back', who: 'Courier partner', where: 'In transit' },
+        { t: 'SRN passed on receipt', who: 'Warehouse', where: 'Unicommerce' },
+        { t: 'Refund processed', who: 'Accounts', where: 'Payment gateway' },
+      ],
+      foot: 'Money only moves after the product is back and the SRN is passed — the goods are the collateral.',
+    },
+  ];
+
+  let counts = {};
+  let clock = null;
+  let timer = null;
+  let mode = 'play';          // play | all | auto
+  let at = 0;
+
+  function chip(kind, key, value) {
+    return '<span class="chip ' + kind + '" data-role="' + kind + '">' +
+      '<span class="k">' + key + '</span>' +
+      '<span class="v">' + value + '</span></span>';
+  }
+  function chips(o) {
+    const out = [];
+    if (o.who) out.push(chip('who', 'who', o.who));
+    if (o.where) out.push(chip('where', 'where', o.where));
+    return out.length ? '<div class="chips">' + out.join('') + '</div>' : '';
+  }
+
+  function render() {
+    const lanes = LANES.map((l) => {
+      const c = counts[l.key];
+      const sub = c
+        ? fmt(c.cancellations) + ' cancellations · ' + fmt(c.refund_requests) + ' refunds'
+        : (l.sub || '');
+      return '<div class="lane" data-k="' + l.key + '">' +
+        '<div class="lane-head" data-head="' + l.key + '">' +
+        '<div class="name"><span class="swatch"></span>' + l.name + '</div>' +
+        '<div class="sub">' + sub + '</div></div>' +
+        '<div class="stack">' +
+        l.steps.map((s, i) =>
+          '<div class="step" data-lane="' + l.key + '" data-i="' + i + '">' +
+          '<div class="card"><div class="n">0' + (i + 3) + '</div>' +
+          '<div class="t">' + s.t + '</div>' + chips(s) + '</div></div>').join('') +
+        '</div>' +
+        '<div class="lane-foot">' + l.foot + '</div>' +
+        '</div>';
+    }).join('');
+
+    $('board').innerHTML =
+      '<div class="trunk-wrap">' +
+      SHARED.map((s, i) =>
+        '<div class="node shared" data-shared="' + i + '">' +
+        '<div class="n">0' + (i + 1) + ' · shared by all four</div>' +
+        '<div class="t">' + s.t + '</div>' + chips(s) + '</div>').join('') +
+      '<div class="spine"></div></div>' +
+      '<div class="branchbar"><div class="mid"></div><div class="h"></div>' +
+      [0, 1, 2, 3].map((i) =>
+        '<div class="v" style="left:calc(12.5% + ' + i + ' * 25%)"></div>').join('') +
+      '</div>' +
+      '<div class="branchlabel">then it depends where the order is</div>' +
+      '<div class="lanes">' + lanes + '</div>';
+
+    $('autoSteps').innerHTML = LANES.map((l) =>
+      '<div class="auto-step" data-as="' + l.key + '"><b>' + l.name + '</b>' +
+      '<span data-as-txt="' + l.key + '">—</span></div>').join('');
+  }
+
+  function clearLights() {
+    document.querySelectorAll('.node, .step, .auto-step, .lane-head')
+      .forEach((el) => el.classList.remove('lit', 'done', 'on'));
+  }
+
+  /* Under automation the money step stops being a person's job: Pragma raises
+     the refund the moment the cancellation closes. Everything else keeps its
+     owner — the point is that the desk is out of the loop, not that the work
+     disappears. */
+  function applyAutomationWho(on) {
+    document.querySelectorAll('.step').forEach((step) => {
+      const title = step.querySelector('.t');
+      if (!title || !/refund/i.test(title.textContent)) return;
+      const who = step.querySelector('.chip.who');
+      if (!who) return;
+      const v = who.querySelector('.v');
+      who.toggleAttribute('data-pragma', on);
+      v.textContent = on ? 'Pragma' : 'Accounts';
+    });
+  }
+
+  function setAuto(on) {
+    $('autoStrip').classList.toggle('on', on);
+  }
+
+  /* ---- the human path: one step at a time, walking the trunk then each lane */
+  function playSequence() {
+    const seq = Array.from(document.querySelectorAll('.node.shared'))
+      .concat(Array.from(document.querySelectorAll('.step')));
+    if (!seq.length) return;
+    clearLights();
+    setAuto(false);
+    at = -1;
+    const tick = () => {
+      at += 1;
+      if (at >= seq.length) at = -1;
+      seq.forEach((el, i) => {
+        el.classList.toggle('lit', i === at);
+        el.classList.toggle('done', at > 0 && i < at);
+      });
+    };
+    tick();
+    timer = setInterval(tick, 900);
+  }
+
+  /* ---- the automation path: the same rails, all four lit on one beat ------ */
+  function automation() {
+    clearLights();
+    setAuto(true);
+    const maxLen = Math.max(...LANES.map((l) => l.steps.length));
+    const bar = $('autoBar');
+    at = -1;
+    const tick = () => {
+      at += 1;
+      if (at > maxLen) at = -1;
+      const wave = at;
+      document.querySelectorAll('.node.shared').forEach((el) => {
+        el.classList.toggle('lit', wave === 0);
+        el.classList.toggle('done', wave > 0);
+      });
+      LANES.forEach((l) => {
+        document.querySelectorAll('.step[data-lane="' + l.key + '"]').forEach((el) => {
+          const i = Number(el.dataset.i);
+          el.classList.toggle('lit', i === wave);
+          el.classList.toggle('done', i < wave);
+        });
+        const head = document.querySelector('.lane-head[data-head="' + l.key + '"]');
+        if (head) head.classList.toggle('on', wave >= 0 && wave < l.steps.length);
+        const cell = document.querySelector('.auto-step[data-as="' + l.key + '"]');
+        const txt = document.querySelector('[data-as-txt="' + l.key + '"]');
+        const stage = wave >= 0 ? l.steps[Math.min(wave, l.steps.length - 1)].t : '';
+        if (txt) txt.textContent = wave >= 0 ? stage : '—';
+        if (cell) cell.classList.toggle('on', wave >= 0);
+      });
+      bar.style.width = Math.round(((wave + 1) / (maxLen + 1)) * 100) + '%';
+      $('autoCaption').textContent = wave < 0 ? 'One trigger, four rails — no handoff'
+        : 'All four move together — step ' + (wave + 1) + ' of ' + maxLen
+          + (clock && clock.after_minutes ? ' · ~' + clock.after_minutes + ' minutes end to end'
+             : '');
+    };
+    tick();
+    timer = setInterval(tick, 700);
+  }
+
+  function stopTimer() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+
+  function setMode(next) {
+    mode = next;
+    $('btnPlay').classList.toggle('on', mode === 'play');
+    $('btnAll').classList.toggle('on', mode === 'all');
+    $('btnAuto').classList.toggle('on', mode === 'auto');
+    $('modeNote').innerHTML = mode === 'auto'
+      ? '<b>Automation</b> — every lane in parallel, triggered once'
+      : (mode === 'all' ? 'every stage at once, no timing'
+        : 'today: the work is handed on, one step at a time');
+    stopTimer();
+    document.body.classList.toggle('automation', mode === 'auto');
+    applyAutomationWho(mode === 'auto');
+    if (mode === 'play') playSequence();
+    else if (mode === 'all') { clearLights(); setAuto(false);
+      document.querySelectorAll('.node, .step').forEach((el) => el.classList.add('lit', 'done')); }
+    else automation();
+  }
+
+  $('btnPlay').onclick = () => setMode('play');
+  $('btnAll').onclick = () => setMode('all');
+  $('btnAuto').onclick = () => setMode('auto');
+
+  async function boot() {
+    try {
+      const u = window.FlotoAuth ? await FlotoAuth.requireAuth({ admin: true }) : null;
+      if (window.FlotoAuth && !u) return;
+    } catch (e) { /* offline: the diagram does not need the gate */ }
+
+    try {
+      const d = await (await fetch('/data/refund_automation.json', { cache: 'no-store' })).json();
+      (d.categories || []).forEach((c) => { counts[c.label] = c; });
+      clock = d.clock || null;
+      $('stamp').textContent = 'counts ' + String(d.generated_at || '').replace('T', ' ').slice(0, 16);
+      const w = d.window || {};
+      const span = (w.start && w.end)
+        ? w.start.split('-').reverse().join('/') + ' → ' + w.end.split('-').reverse().join('/')
+        : 'the current window';
+      $('foot').textContent = 'Cancellations and refunds are the desk\'s own totals · '
+        + span + (w.days ? ' · ' + w.days + ' days' : '')
+        + (clock && clock.after_minutes
+           ? ' · today 5–9 days per case, automated ' + clock.after_minutes + ' minutes' : '');
+    } catch (e) {
+      $('stamp').textContent = 'counts unavailable';
+    }
+    render();
+    setMode('play');
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

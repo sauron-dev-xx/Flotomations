@@ -110,15 +110,29 @@
   .pill.auto{border-color:rgba(124,240,182,.35);color:var(--auto)}
 
   .flow{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px}
+  .flow-tools{display:flex;justify-content:flex-end;margin-bottom:10px}
+  .flow-link{font-size:11px;letter-spacing:.04em;color:var(--muted);text-decoration:none;
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px;transition:.2s}
+  .flow-link:hover{color:var(--auto);border-color:rgba(124,240,182,.45);background:rgba(124,240,182,.08)}
   .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
   .tabs button{font:inherit;font-size:12px;font-weight:600;color:var(--muted);background:transparent;
     border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;transition:.2s}
   .tabs button.on{color:var(--fg);border-color:rgba(124,240,182,.45);background:rgba(124,240,182,.08)}
-  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .steps{display:grid;grid-template-columns:repeat(var(--cols,5),1fr);gap:10px;
+    transition:opacity .28s ease,transform .28s ease}
+  /* Switching segment fades the row out and back in rather than blinking a
+     different list into place: the eye has to follow the same cards. */
+  .steps.swap{opacity:0;transform:translateY(6px)}
+  .step .ic{position:absolute;right:11px;top:11px;width:16px;height:16px;color:var(--dim);
+    transition:color .35s}
+  .step.lit .ic{color:var(--auto)}
+  .step.done .ic{color:rgba(124,240,182,.55)}
   .step{position:relative;padding:14px 12px 16px;border-radius:16px;border:1px solid var(--line);
-    background:rgba(255,255,255,.02);min-height:96px;transition:border-color .35s,background .35s,transform .35s}
+    background:rgba(255,255,255,.02);min-height:106px;padding-bottom:26px;
+    transition:border-color .35s,background .35s,transform .35s}
   .step .n{font-size:10px;letter-spacing:.14em;color:var(--dim);font-weight:700}
-  .step .t{font-size:13px;line-height:1.35;margin-top:8px;color:var(--muted);transition:color .35s}
+  .step .t{font-size:12.8px;line-height:1.32;margin-top:8px;color:var(--muted);transition:color .35s;
+    max-width:calc(100% - 18px)}
   .step .sg{position:absolute;left:12px;bottom:12px;font-size:10px;letter-spacing:.06em;
     text-transform:uppercase;color:var(--dim);transition:color .35s}
   .step.lit{border-color:rgba(124,240,182,.5);background:rgba(124,240,182,.07);transform:translateY(-2px)}
@@ -127,6 +141,60 @@
   .step.done{border-color:rgba(124,240,182,.22)}
   .step::after{content:"";position:absolute;top:50%;right:-9px;width:8px;height:1px;background:var(--line)}
   .step:last-child::after{display:none}
+  /* --- RTO: the process we are proposing -------------------------------- */
+  .rto{display:none;margin-top:22px;border-top:1px solid var(--line);padding-top:20px;
+    animation:rtoIn .4s ease both}
+  .rto.show{display:block}
+  @keyframes rtoIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .rto-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+  .rto-head h3{margin:0;font-size:14px;letter-spacing:.01em}
+  .rto-head .tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--auto);border:1px solid rgba(124,240,182,.35);border-radius:999px;padding:3px 9px}
+  .rto-sub{font-size:11.5px;color:var(--dim);margin-bottom:16px}
+  .rto-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .rto-card,.step{background:rgba(255,255,255,.02)}
+  .rto-card{position:relative;padding:14px 12px 26px;border-radius:16px;
+    border:1px solid var(--line);min-height:106px;
+    transition:border-color .35s,background .35s,transform .35s}
+  .rto-card .n{font-size:10px;letter-spacing:.14em;color:var(--dim);font-weight:700}
+  .rto-card .t{font-size:12.8px;line-height:1.32;margin-top:8px;color:var(--muted);transition:color .35s;
+    max-width:calc(100% - 18px)}
+  .rto-card .sg{position:absolute;left:12px;bottom:12px;font-size:10px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--dim);transition:color .35s}
+  .rto-card .ic{position:absolute;right:11px;top:11px;width:16px;height:16px;color:var(--dim)}
+  .rto-card.lit{border-color:rgba(124,240,182,.5);background:rgba(124,240,182,.07);transform:translateY(-2px)}
+  .rto-card.lit .t{color:var(--fg)}
+  .rto-card.lit .sg,.rto-card.lit .n,.rto-card.lit .ic{color:var(--auto)}
+  .rto-card.done{border-color:rgba(124,240,182,.22)}
+
+  /* the exchange / refund fork, drawn as two rails off the decision card */
+  .rto-fork{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .fork{position:relative;padding:14px 14px 16px;border-radius:16px;
+    border:1px dashed var(--line);background:rgba(255,255,255,.015);
+    transition:border-color .35s,background .35s}
+  .fork .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:700}
+  .fork .t{font-size:12.5px;line-height:1.4;margin-top:7px;color:var(--muted)}
+  .fork .why{font-size:10.5px;color:var(--dim);margin-top:8px}
+  .fork.on{border-color:rgba(124,240,182,.5);border-style:solid;background:rgba(124,240,182,.06)}
+  .fork.on .t{color:var(--fg)}
+  .fork.on .k{color:var(--auto)}
+
+  .rto-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:18px}
+  .rto-box{border:1px solid var(--line);border-radius:16px;padding:14px 16px;
+    background:rgba(255,255,255,.015)}
+  .rto-box h4{margin:0 0 10px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--dim);font-weight:700}
+  .rto-box ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+  .rto-box li{font-size:12.5px;color:var(--muted);line-height:1.45;padding-left:22px;position:relative}
+  .rto-box li::before{content:"";position:absolute;left:2px;top:6px;width:9px;height:9px;
+    border-radius:3px;border:1px solid var(--auto);background:rgba(124,240,182,.18)}
+  .rto-box li b{color:var(--fg);font-weight:600}
+  .rto-box.need li::before{border-radius:50%;border-color:rgba(255,208,120,.8);
+    background:rgba(255,208,120,.15)}
+  @media (max-width:900px){
+    .rto-flow{grid-template-columns:1fr 1fr}
+    .rto-grid{grid-template-columns:1fr}
+  }
   .flow-foot{display:flex;justify-content:space-between;gap:12px;margin-top:18px;font-size:11.5px;color:var(--dim)}
   .flow-foot b{color:var(--auto)}
 
@@ -327,11 +395,56 @@
       <span id="flowNote">—</span>
     </div>
     <div class="flow">
+      <div class="flow-tools">
+        <a class="flow-link" href="/cancellation-flow.html">One start, four ways →</a>
+      </div>
       <div class="tabs" id="flowTabs"></div>
       <div class="steps" id="flowSteps"></div>
       <div class="flow-foot">
         <span id="flowMetaLeft">—</span>
         <span id="flowMetaRight">—</span>
+      </div>
+
+      <!-- RTO only: today's path versus the one we are proposing. Hidden on
+           every other segment so the tab stays a comparison, not a brochure. -->
+      <div class="rto" id="rtoNext">
+        <div class="rto-head">
+          <h3>Suggested process — RTO</h3>
+          <span class="tag">proposal</span>
+        </div>
+        <div class="rto-sub">AWB cancelled and marked RTO is the whole event.
+          Pragma asks the customer once, and the answer decides the rail — no SO
+          is re-created, and no case waits on a sheet.</div>
+
+        <div class="rto-flow" id="rtoFlow"></div>
+        <div class="rto-fork" id="rtoFork"></div>
+
+        <div class="rto-grid">
+          <div class="rto-box">
+            <h4>What it removes</h4>
+            <ul>
+              <li><b>No SO creation.</b> The original order stays the only
+                order; the RTO close is the trigger, not a new sale order.</li>
+              <li><b>No chance of a missed RTO.</b> Every AWB marked RTO enters
+                the same queue the moment it is cancelled, so nothing depends on
+                somebody remembering to raise it.</li>
+              <li><b>No delay in refund processing.</b> The customer's choice is
+                captured once, so accounts refund on the same day instead of
+                chasing a confirmation for days.</li>
+            </ul>
+          </div>
+          <div class="rto-box need">
+            <h4>What it needs</h4>
+            <ul>
+              <li><b>Daily inbound report</b> of RTO + Return products, shared
+                with the accounts team — that is what proves the product is back
+                before money moves.</li>
+              <li><b>Debit note on FloBridge generated automatically after 30
+                days</b>, so a product that never arrives cannot sit open for
+                ever.</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -387,11 +500,13 @@
     } catch (e) { return null; }
   }
 
+  // Admin only. Managers run a team; this page is the whole refund-automation
+  // case book — cancellation joins, payout rails and per-order money state.
   function isAdmin(u) {
     if (!u) return false;
     const role = String(u.role || '').toLowerCase();
     const email = String(u.email || '').toLowerCase();
-    return role === 'admin' || role === 'manager'
+    return role === 'admin'
       || email === 'customer.experience@flomattress.com'
       || email === 'bhupesh.sahu@flomattress.com';
   }
@@ -701,34 +816,155 @@
     $('flowTabs').onclick = (e) => {
       const b = e.target.closest('[data-flow]'); if (!b) return;
       state.flow = Number(b.dataset.flow);
-      renderFlowTabs(); playFlow();
+      renderFlowTabs();
+      // Same cards, different segment: fade the row out, swap, fade it back.
+      const host = $('flowSteps');
+      const swap = SEGMENTS[d.categories[state.flow].label];
+      host.classList.add('swap');
+      setTimeout(() => {
+        host.classList.remove('swap');
+        if (!swap) host.innerHTML = '';
+        playFlow();
+      }, 180);
     };
+  }
+
+  /* ---- the four segments, as the desk actually runs them ----------------
+     The server supplies counts; the stage list is product definition and
+     lives here so a stage rename is a one-line diff, not an API change.
+     `sys` is the system that owns the step, `ic` the icon. Keep every list in
+     the same order of play: customer → FloBridge → physical world → Unicom →
+     money. That is what makes Direct → Packed → RTS → RTO read smoothly. */
+  const ICON = {
+    customer: '<circle cx="8" cy="5.5" r="2.6"/><path d="M2.8 13.6c0-2.6 2.3-4.2 5.2-4.2s5.2 1.6 5.2 4.2"/>',
+    flobridge: '<path d="M8 1.8 14.2 5v6L8 14.2 1.8 11V5z"/><path d="M1.8 5 8 8.2 14.2 5"/><path d="M8 8.2v6"/>',
+    unicom: '<rect x="2" y="2" width="5.6" height="5.6" rx="1"/><rect x="8.4" y="2" width="5.6" height="5.6" rx="1"/><rect x="2" y="8.4" width="5.6" height="5.6" rx="1"/><rect x="8.4" y="8.4" width="5.6" height="5.6" rx="1"/>',
+    accounts: '<circle cx="8" cy="8" r="6.2"/><path d="M10.4 5.6H7.1c-1 0-1.6.6-1.6 1.4 0 .9.7 1.4 1.7 1.4h1.7c1 0 1.7.5 1.7 1.4 0 .8-.6 1.4-1.6 1.4H5.6"/><path d="M8 4.2v7.6"/>',
+    awb: '<path d="M1.8 10.6h12.4"/><path d="M3.4 10.6V6.2h4.4l2.2 2.4h2.4v2"/><circle cx="5.2" cy="12" r="1.2"/><circle cx="11.4" cy="12" r="1.2"/><path d="M2.6 4.4h3.2"/>',
+    ops: '<path d="M8 1.8 13.4 4v4.4c0 3.2-2.3 5.4-5.4 6.2-3.1-.8-5.4-3-5.4-6.2V4z"/><path d="m5.7 8.1 1.6 1.6 3-3"/>',
+    back: '<path d="M6.2 3.2 2.6 6.8l3.6 3.6"/><path d="M2.6 6.8h7.2c2 0 3.6 1.5 3.6 3.4s-1.6 3.4-3.6 3.4H9"/>',
+    srn: '<path d="M4 1.8h5.2L12.8 5v9H4z"/><path d="M9.2 1.8V5h3.6"/><path d="M6 8.2h5"/><path d="M6 10.4h3.4"/>',
+    razorpay: '<rect x="1.6" y="3.4" width="12.8" height="9.2" rx="1.6"/><path d="M1.6 6.4h12.8"/><path d="M4.2 9.8h2.6"/>',
+    exchange: '<path d="M2.4 5.6h8.4"/><path d="m8.6 3.2 2.2 2.4-2.2 2.4"/><path d="M13.6 10.4H5.2"/><path d="m7.4 8 2.2 2.4-2.2 2.4"/>',
+    decision: '<path d="M8 2.2 14 8l-6 5.8L2 8z"/><path d="M8 5.6v3"/><path d="M8 10.4h.01"/>',
+  };
+  const icon = (k) => '<svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">' +
+    (ICON[k] || ICON.flobridge) + '</svg>';
+
+  /* Stage lists exactly as the desk described them on 15-Dec. `sys` is what
+     has to happen, not which team is blamed for it. */
+  const SEGMENTS = {
+    Direct: [
+      { t: 'Customer asks to cancel', sys: 'customer', ic: 'customer' },
+      { t: 'Cancel request', sys: 'Flobridge', ic: 'flobridge' },
+      { t: 'Order cancelled', sys: 'system · Shopify', ic: 'ops' },
+      { t: 'Refund processed', sys: 'payment gateway', ic: 'razorpay' },
+    ],
+    Packed: [
+      { t: 'Customer raises return request', sys: 'customer', ic: 'customer' },
+      { t: 'Request accepted', sys: 'Flobridge', ic: 'flobridge' },
+      { t: 'Packed order cancellation confirmed', sys: 'accounts', ic: 'accounts' },
+      { t: 'Cancellation processed', sys: 'Unicommerce', ic: 'unicom' },
+      { t: 'Refund processed', sys: 'payment gateway', ic: 'razorpay' },
+    ],
+    RTS: [
+      { t: 'Customer raises return request', sys: 'customer', ic: 'customer' },
+      { t: 'Request accepted', sys: 'Flobridge', ic: 'flobridge' },
+      { t: 'AWB cancelled', sys: 'courier', ic: 'awb' },
+      { t: 'Ops mark the cancellation complete', sys: 'operations', ic: 'ops' },
+      { t: 'Cancellation completed', sys: 'Unicommerce', ic: 'unicom' },
+      { t: 'Refund processed', sys: 'payment gateway', ic: 'razorpay' },
+    ],
+    RTO: [
+      { t: 'Customer raises return request', sys: 'customer', ic: 'customer' },
+      { t: 'Request accepted', sys: 'Flobridge', ic: 'flobridge' },
+      { t: 'AWB cancelled', sys: 'courier', ic: 'awb' },
+      { t: 'Product on its way back', sys: 'in transit', ic: 'back' },
+      { t: 'SRN passed on receipt', sys: 'warehouse', ic: 'srn' },
+      { t: 'Refund processed', sys: 'payment gateway', ic: 'razorpay' },
+    ],
+  };
+
+  /* The proposed RTO rail: same cards, one decision in the middle. */
+  const RTO_NEXT = [
+    { t: 'Return request raised, AWB cancelled and marked RTO', sys: 'event', ic: 'awb' },
+    { t: 'Pragma asks the customer: exchange or refund?', sys: 'one question', ic: 'decision' },
+    { t: 'Answer recorded on the case', sys: 'Flobridge', ic: 'flobridge' },
+  ];
+  const RTO_FORK = [
+    { k: 'If exchange', t: 'A new order is created for the same product',
+      why: 'The customer is made whole by a replacement, not by money.' },
+    { k: 'If refund', t: 'Refund is processed against the original payment',
+      why: 'No new SO, no second cancellation to chase.' },
+  ];
+
+  /* Draws the proposed RTO rail, and shows or hides it with the segment. */
+  function renderRtoNext(show) {
+    const box = $('rtoNext');
+    if (!box) return;
+    box.classList.toggle('show', !!show);
+    if (!show) {
+      // Wipe the highlight when the block is hidden, so returning to RTO
+      // starts the proposal from its first card rather than mid-way.
+      box.querySelectorAll('.lit').forEach((el) => el.classList.remove('lit'));
+      box.querySelectorAll('.done').forEach((el) => el.classList.remove('done'));
+      box.querySelectorAll('.fork.on').forEach((el) => el.classList.remove('on'));
+      return;
+    }
+    if (!$('rtoFlow').innerHTML) {
+      $('rtoFlow').innerHTML = RTO_NEXT.map((st, i) =>
+        '<div class="rto-card" data-rto="' + i + '"><div class="n">0' + (i + 1) + '</div>' +
+        icon(st.ic) + '<div class="t">' + st.t + '</div>' +
+        '<div class="sg">' + st.sys + '</div></div>').join('');
+      $('rtoFork').innerHTML = RTO_FORK.map((f, i) =>
+        '<div class="fork" data-fork="' + i + '"><div class="k">' + f.k + '</div>' +
+        '<div class="t">' + f.t + '</div><div class="why">' + f.why + '</div></div>').join('');
+    }
   }
 
   function playFlow() {
     const d = state.data; if (!d) return;
     const c = d.categories[state.flow];
     if (state.flowTimer) { clearInterval(state.flowTimer); state.flowTimer = null; }
-    $('flowSteps').innerHTML = c.steps.map((s, i) => {
-      const parts = s.split(' · ');
-      let title = parts.length > 1 ? parts[1] : parts[0];
-      title = title.charAt(0).toUpperCase() + title.slice(1);
-      const sys = parts.length > 1 ? parts[0] : '';
+    // Stages come from SEGMENTS when the segment is known, so Packed / RTS /
+    // RTO read as the desk describes them rather than as a generic cancel.
+    const stages = SEGMENTS[c.label] || c.steps.map((raw) => {
+      const parts = String(raw).split(' · ');
+      return { t: (parts.length > 1 ? parts[1] : parts[0]), sys: parts.length > 1 ? parts[0] : '' };
+    });
+    const hostSteps = $('flowSteps');
+    hostSteps.style.setProperty('--cols', stages.length);
+    hostSteps.innerHTML = stages.map((st, i) => {
+      const title = st.t.charAt(0).toUpperCase() + st.t.slice(1);
       return '<div class="step" data-step="' + i + '"><div class="n">0' + (i + 1) + '</div>' +
-        '<div class="t">' + title + '</div><div class="sg">' + sys + '</div></div>';
+        icon(st.ic) + '<div class="t">' + title + '</div>' +
+        '<div class="sg">' + st.sys + '</div></div>';
     }).join('');
+    renderRtoNext(c.label === 'RTO');
     $('flowNote').textContent = c.label + ' · ' + fmt(c.cancellations) + ' cancellations · ' + fmt(c.refund_requests) + ' refunds';
     $('flowMetaLeft').innerHTML = 'Today: <b>' + c.avg_days + ' days</b> · request lands after ' + c.request_lag_days + ' d';
     $('flowMetaRight').innerHTML = 'Automated: <b>' + c.after_minutes + ' minutes</b>';
     state.step = -1;
     const steps = Array.from(document.querySelectorAll('#flowSteps .step'));
+    const rtoCards = Array.from(document.querySelectorAll('#rtoFlow .rto-card'));
+    const forks = Array.from(document.querySelectorAll('#rtoFork .fork'));
+    const led = (els, at) => els.forEach((el, i) => {
+      el.classList.toggle('lit', i === at);
+      el.classList.toggle('done', i < at);
+    });
     const advance = () => {
-      if (!steps.length) return;
-      state.step = (state.step + 1) % (steps.length + 2);
-      steps.forEach((el, i) => {
-        el.classList.toggle('lit', i === state.step);
-        el.classList.toggle('done', i < state.step);
-      });
+      const total = steps.length + 2;
+      state.step = (state.step + 1) % total;
+      led(steps, state.step);
+      // The proposal runs its own beat, one card behind, so the eye finishes
+      // reading today's path before the alternative starts moving.
+      if (rtoCards.length) {
+        const phase = state.step % (rtoCards.length + forks.length + 2);
+        led(rtoCards, Math.min(phase, rtoCards.length));
+        forks.forEach((f, i) => f.classList.toggle(
+          'on', phase === rtoCards.length + i));
+      }
     };
     advance();
     state.flowTimer = setInterval(advance, 950);

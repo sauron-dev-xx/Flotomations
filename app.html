@@ -1421,7 +1421,7 @@
       max-height: calc(100vh - 3.5rem) !important;
       min-height: calc(100vh - 3.5rem) !important;
     }
-    body.ui-mithril #admDirectoryShell {
+    body.ui-mithril #admDirectoryShell:not(.hidden) {
       display: block !important;
       min-height: 200px;
     }
@@ -2487,10 +2487,10 @@
 
                 <section id="view-admin" class="view space-y-4">
 <div class="shell p-5 space-y-2">
-            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Admin / Manager</p>
-            <h2 class="text-xl font-extrabold">People & access</h2>
-            <p class="text-sm muted">Agents get landing + request forms by default. Managers and admins can create accounts, reset passwords, and set access. Account deletion is disabled.</p>
-            <div class="rounded-xl border border-indigo-100 bg-indigo-50/80 px-3 py-2 text-xs text-indigo-900 leading-relaxed">
+            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600" id="adminKicker">Admin / Manager</p>
+            <h2 class="text-xl font-extrabold" id="adminTitle">People &amp; access</h2>
+            <p class="text-sm muted" id="adminLede">Agents get landing + request forms by default. Managers and admins can create accounts, reset passwords, and set access. Account deletion is disabled.</p>
+            <div class="rounded-xl border border-indigo-100 bg-indigo-50/80 px-3 py-2 text-xs text-indigo-900 leading-relaxed admin-only">
               <strong>How to give access:</strong> Create a user, set role (Agent / Manager / Admin), pick team for managers, tick form/desk permissions, then press <strong>Save changes</strong>.
               Primary admin: <code>customer.experience@flomattress.com</code>
             </div>
@@ -2498,7 +2498,7 @@
           </div>
 
           <div class="shell p-5 space-y-3">
-          <div class="shell p-5 space-y-3" id="sheetBridgePanel">
+          <div class="shell p-5 space-y-3 admin-only" id="sheetBridgePanel">
             <h3 class="font-bold">Sheet bridge (Google) — Refund + Dispatch</h3>
             <p class="text-xs muted leading-relaxed">
               One Web App links <strong>both</strong> sheets.
@@ -2541,15 +2541,15 @@
             <div class="grid sm:grid-cols-2 gap-2 text-xs font-semibold text-slate-700">
               <label class="flex items-center gap-2"><input id="admCanRefund" type="checkbox" checked /> Refund requests form</label>
               <label class="flex items-center gap-2"><input id="admCanDispatch" type="checkbox" checked /> Dispatch requests form</label>
-              <label class="flex items-center gap-2"><input id="admCanPipe" type="checkbox" /> Returns / Refunds cards</label>
-              <label class="flex items-center gap-2"><input id="admCanMoria" type="checkbox" /> Moria / Strike desk</label>
+              <label class="flex items-center gap-2 admin-only"><input id="admCanPipe" type="checkbox" /> Returns / Refunds cards</label>
+              <label class="flex items-center gap-2 admin-only"><input id="admCanMoria" type="checkbox" /> Moria / Strike desk</label>
               <label class="flex items-center gap-2"><input id="admCanLounge" type="checkbox" checked /> Lounge</label>
             </div>
             <button id="admCreate" class="btn btn-primary" type="button">Create account</button>
             <p id="admMsg" class="text-sm font-semibold"></p>
           </div>
 
-          <div id="admDirectoryShell" class="shell p-5 space-y-3">
+          <div id="admDirectoryShell" class="shell p-5 space-y-3 admin-only">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold">Directory</h3>
               <button type="button" id="admSaveBtn" class="btn btn-primary">Save changes</button>
@@ -2603,7 +2603,7 @@
               </table>
             </div>
           </div>
-          <div class="shell p-5 space-y-3 mt-4">
+          <div class="shell p-5 space-y-3 mt-4 admin-only">
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h3 class="font-bold">Auth activity log</h3>
@@ -3178,6 +3178,7 @@
             let appId = r.appId || '';
             let note = r.note || '';
             let amount = r.amount || 0;
+            let refundMarkedOn = r.refundMarkedOn || '';
 
             if (from === 'listRefunds') {
               // remap old 8-col export
@@ -3218,6 +3219,7 @@
               appId,
               amount,
               note,
+              refundMarkedOn,
               email: r.email || '',
               agentName: r.agentName || '',
               timestamp: r.timestamp || '',
@@ -3295,6 +3297,7 @@
                 rail: cur.rail || row.rail || '',
                 paymentId: cur.paymentId || row.paymentId || '',
                 appId: cur.appId || row.appId || '',
+                refundMarkedOn: cur.refundMarkedOn || row.refundMarkedOn || '',
               };
             });
           }
@@ -3370,6 +3373,7 @@ function renderRefunds() {
           : '<span class="id-none">—</span>';
         const subBits = [];
         if (enr.flobridgeStatus) subBits.push('FloBridge · ' + enr.flobridgeStatus);
+        if (enr.refundMarkedOn) subBits.push('FloBridge marked ' + enr.refundMarkedOn);
         if (refStatus) subBits.push('gateway · ' + refStatus);
         return `<tr>
           <td class="td-when">${esc(fmtWhen(r.timestamp))}</td>
@@ -3621,6 +3625,14 @@ function renderRefunds() {
         function showView(name) {
       const el = document.getElementById('view-' + name);
       if (!el) return;
+      // A hidden nav entry must also be an unreachable view: a stale
+      // floto_open_view in sessionStorage used to re-open Returns / Refunds
+      // for someone whose menu no longer offers it.
+      const navBtn = document.querySelector('.nav-btn[data-view="' + name + '"]');
+      if (navBtn && navBtn.classList.contains('hidden')) {
+        if (name !== 'overview') showView('overview');
+        return;
+      }
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       el.classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
@@ -4137,6 +4149,16 @@ function renderRefunds() {
       }
     }
     let _adminUsersCache = [];
+    // The directory prints every account's last issued password, the sheet
+    // bridge URL and the permission grid. Managers may create logins; only an
+    // admin may see or change the rest, so one helper decides both.
+    function isAdminUser() {
+      const role = String((user && user.role) || '').toLowerCase();
+      const email = String((user && user.email) || '').toLowerCase();
+      return role === 'admin'
+        || email === 'customer.experience@flomattress.com'
+        || email === 'bhupesh.sahu@flomattress.com';
+    }
     function adminTeamLabel(u) {
       const managers = (teamsData && teamsData.managers) || [];
       const byId = managers.find(m => m.id === (u.teamId || ''));
@@ -4161,6 +4183,7 @@ function renderRefunds() {
       });
     }
     function paintAdminList() {
+      if (!isAdminUser()) return;
       const users = filteredAdminUsers();
       const all = _adminUsersCache || [];
       const countEl = document.getElementById('adminCount');
@@ -4211,7 +4234,7 @@ function renderRefunds() {
           </td>
           <td class="text-center">${box(u.email,'canRefund', u.canRefund !== false)}</td>
           <td class="text-center">${box(u.email,'canDispatch', u.canDispatch !== false)}</td>
-          <td class="text-center">${box(u.email,'canViewRefunds', !!u.canViewRefunds || u.role==='manager' || u.role==='admin')}</td>
+          <td class="text-center">${box(u.email,'canViewRefunds', !!u.canViewRefunds || u.role==='admin')}</td>
           <td class="text-center">${box(u.email,'canViewMoria', !!u.canViewMoria || u.role==='manager' || u.role==='admin')}</td>
           <td class="text-center">${box(u.email,'canLounge', u.canLounge !== false || u.role==='manager' || u.role==='admin')}</td>
           <td>${pwCell}</td>
@@ -4227,6 +4250,9 @@ function renderRefunds() {
     async function renderAdmin() {
       await loadTeams();
       fillTeamSelects();
+      // Managers stop here: they get the Create account form, never the
+      // roster, its passwords or the auth log.
+      if (!isAdminUser()) return;
       _adminUsersCache = await FlotoAuth.listUsers();
       loadAuthEvents();
       const teamFilter = document.getElementById('admTeamFilter');
@@ -4280,8 +4306,8 @@ function renderRefunds() {
             managerEmail: document.getElementById('admManager').value,
             canRefund: document.getElementById('admCanRefund')?.checked,
             canDispatch: document.getElementById('admCanDispatch')?.checked,
-            canViewRefunds: document.getElementById('admCanPipe')?.checked,
-            canViewMoria: document.getElementById('admCanMoria')?.checked,
+            canViewRefunds: isAdminUser() && document.getElementById('admCanPipe')?.checked,
+            canViewMoria: isAdminUser() && document.getElementById('admCanMoria')?.checked,
             canLounge: document.getElementById('admCanLounge')?.checked !== false,
           });
           msg.textContent = res.ok ? 'Created ' + res.user.email : (res.error || 'Failed');
@@ -4572,16 +4598,34 @@ function renderRefunds() {
       const isManager = isAdmin || user.role === 'manager';
       const canRefund = isAdmin || isManager || user.canRefund !== false;
       const canDispatch = isAdmin || isManager || user.canDispatch !== false;
-      const canPipe = isAdmin || isManager || user.canViewRefunds === true;
+      // Returns / Refunds is the refund-automation desk — gateway ids, payment
+      // ids and payout state for every order. Running a team is not a reason to
+      // see it, so it needs the explicit per-user grant or admin.
+      const canPipe = isAdmin || user.canViewRefunds === true;
       const canMoria = isAdmin || isManager || user.canViewMoria === true;
-      const canManage = isAdmin || isManager || user.canManageAccounts === true;
+      // Creating logins is delegated to managers. The admin panel itself —
+      // sheet bridge, roster, permission grid, issued passwords, auth log — is not.
+      const canAccounts = isAdmin || isManager || user.canManageAccounts === true;
       document.getElementById('navRefundReq')?.classList.toggle('hidden', !canRefund);
       document.getElementById('navDispatch')?.classList.toggle('hidden', !canDispatch);
       document.getElementById('navRefundPipeline')?.classList.toggle('hidden', !canPipe);
       document.getElementById('navMoria')?.classList.toggle('hidden', !canMoria);
       document.getElementById('navLounge')?.classList.toggle('hidden', !(isAdmin || isManager || user.canLounge !== false));
       document.getElementById('navPeople')?.classList.toggle('hidden', !isManager);
-      document.getElementById('navAdmin')?.classList.toggle('hidden', !canManage);
+      const navAdminBtn = document.getElementById('navAdmin');
+      navAdminBtn?.classList.toggle('hidden', !canAccounts);
+      if (navAdminBtn) navAdminBtn.textContent = isAdmin ? 'Admin' : 'Accounts';
+      document.querySelectorAll('#view-admin .admin-only').forEach((el) => {
+        el.classList.toggle('hidden', !isAdmin);
+      });
+      if (!isAdmin) {
+        document.querySelector('#admRole option[value="admin"]')?.remove();
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt('adminKicker', 'Team');
+        setTxt('adminTitle', 'Create account');
+        setTxt('adminLede', 'Create a login for someone on your team. Roles, access changes and password resets stay with the admin.');
+        setTxt('adminCount', '');
+      }
       if (isAdmin) document.getElementById('adminTop')?.classList.remove('hidden');
       // load teams for admin mapping
       loadTeams().catch(()=>{});
