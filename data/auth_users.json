@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "updated_at": "2026-12-15T11:15:50",
+  "updated_at": "2026-12-15T11:26:15",
   "source": "anduril_sqlite",
   "count": 38,
   "users": [
@@ -83,11 +83,11 @@
     {
       "email": "asmita.pathkala@flomattress.com",
       "name": "Asmita Pathkala",
-      "role": "agent",
+      "role": "manager",
       "canRefund": true,
       "canDispatch": true,
       "canViewRefunds": false,
-      "canViewMoria": false,
+      "canViewMoria": true,
       "canManageAccounts": true,
       "canLounge": true,
       "teamId": "",
@@ -96,7 +96,7 @@
       "dept": "Operations",
       "lastIssuedPassword": "FloTrellis189!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:41:59",
+      "updatedAt": "2026-12-15T11:26:15",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
@@ -134,7 +134,7 @@
       "dept": "Admin",
       "lastIssuedPassword": "Flotomations@2026",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T11:15:50",
+      "updatedAt": "2026-12-15T11:23:30",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
@@ -172,17 +172,17 @@
       "dept": "CX",
       "lastIssuedPassword": "Flotomations@2026",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T11:15:50",
+      "updatedAt": "2026-12-15T11:23:30",
       "updatedBy": "customer.experience@flomattress.com"
     },
     {
       "email": "escalations@flomattress.com",
       "name": "Tejal (Escalations)",
-      "role": "agent",
+      "role": "manager",
       "canRefund": true,
       "canDispatch": true,
       "canViewRefunds": false,
-      "canViewMoria": false,
+      "canViewMoria": true,
       "canManageAccounts": true,
       "canLounge": true,
       "teamId": "",
@@ -191,7 +191,7 @@
       "dept": "Escalations",
       "lastIssuedPassword": "FloSaffron308!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:41:59",
+      "updatedAt": "2026-12-15T11:26:15",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
@@ -267,17 +267,17 @@
       "dept": "Availability / Cancellations",
       "lastIssuedPassword": "FloJuniper928!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:42:43",
+      "updatedAt": "2026-12-15T11:26:15",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
       "email": "joseph.pinto@flomattress.com",
       "name": "Joseph Pinto",
-      "role": "agent",
+      "role": "manager",
       "canRefund": true,
       "canDispatch": true,
       "canViewRefunds": false,
-      "canViewMoria": false,
+      "canViewMoria": true,
       "canManageAccounts": true,
       "canLounge": true,
       "teamId": "",
@@ -286,7 +286,7 @@
       "dept": "CSAT",
       "lastIssuedPassword": "FloMarigold170!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:41:59",
+      "updatedAt": "2026-12-15T11:26:15",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
@@ -324,17 +324,17 @@
       "dept": "Social Media",
       "lastIssuedPassword": "FloHarbour923!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:42:43",
+      "updatedAt": "2026-12-15T11:26:15",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
       "email": "kiran.lad@flomattress.com",
       "name": "Kiran Lad",
-      "role": "agent",
+      "role": "manager",
       "canRefund": true,
       "canDispatch": true,
       "canViewRefunds": false,
-      "canViewMoria": false,
+      "canViewMoria": true,
       "canManageAccounts": true,
       "canLounge": true,
       "teamId": "",
@@ -343,7 +343,7 @@
       "dept": "",
       "lastIssuedPassword": "FloKestrel163!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:41:59",
+      "updatedAt": "2026-12-15T11:26:15",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
@@ -362,7 +362,7 @@
       "dept": "Order Confirmation",
       "lastIssuedPassword": "FloCobalt192!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:42:43",
+      "updatedAt": "2026-12-15T11:26:15",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
@@ -381,7 +381,7 @@
       "dept": "Delivery / RTO",
       "lastIssuedPassword": "FloBramble924!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:42:43",
+      "updatedAt": "2026-12-15T11:26:15",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
@@ -425,11 +425,11 @@
     {
       "email": "pramod.kumar@flomattress.com",
       "name": "Pramod Kumar",
-      "role": "agent",
+      "role": "manager",
       "canRefund": true,
       "canDispatch": true,
       "canViewRefunds": false,
-      "canViewMoria": false,
+      "canViewMoria": true,
       "canManageAccounts": true,
       "canLounge": true,
       "teamId": "",
@@ -438,7 +438,7 @@
       "dept": "Customer Support",
       "lastIssuedPassword": "FloPebble301!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:41:59",
+      "updatedAt": "2026-12-15T11:26:15",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
@@ -520,11 +520,11 @@
     {
       "email": "returns.refunds@flomattress.com",
       "name": "Sarthak (Returns)",
-      "role": "agent",
+      "role": "manager",
       "canRefund": true,
       "canDispatch": true,
       "canViewRefunds": false,
-      "canViewMoria": false,
+      "canViewMoria": true,
       "canManageAccounts": true,
       "canLounge": true,
       "teamId": "",
@@ -533,7 +533,7 @@
       "dept": "Returns",
       "lastIssuedPassword": "FloThicket793!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:41:59",
+      "updatedAt": "2026-12-15T11:26:15",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
@@ -577,11 +577,11 @@
     {
       "email": "sarthak.deshmukh@flomattress.com",
       "name": "Sarthak Deshmukh",
-      "role": "agent",
+      "role": "manager",
       "canRefund": true,
       "canDispatch": true,
       "canViewRefunds": false,
-      "canViewMoria": false,
+      "canViewMoria": true,
       "canManageAccounts": true,
       "canLounge": true,
       "teamId": "",
@@ -590,7 +590,7 @@
       "dept": "Returns",
       "lastIssuedPassword": "FloCopper538!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:41:59",
+      "updatedAt": "2026-12-15T11:26:15",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
@@ -653,11 +653,11 @@
     {
       "email": "tanmay.mane@flomattress.com",
       "name": "Tanmay Mane",
-      "role": "agent",
+      "role": "manager",
       "canRefund": true,
       "canDispatch": true,
       "canViewRefunds": false,
-      "canViewMoria": false,
+      "canViewMoria": true,
       "canManageAccounts": true,
       "canLounge": true,
       "teamId": "",
@@ -666,17 +666,17 @@
       "dept": "Customer Support",
       "lastIssuedPassword": "FloLantern376!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:41:59",
+      "updatedAt": "2026-12-15T11:26:15",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
       "email": "tejal.keni@flomattress.com",
       "name": "Tejal Keni",
-      "role": "agent",
+      "role": "manager",
       "canRefund": true,
       "canDispatch": true,
       "canViewRefunds": false,
-      "canViewMoria": false,
+      "canViewMoria": true,
       "canManageAccounts": true,
       "canLounge": true,
       "teamId": "",
@@ -685,7 +685,7 @@
       "dept": "Escalations",
       "lastIssuedPassword": "FloDriftwood228!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:41:59",
+      "updatedAt": "2026-12-15T11:26:15",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
