@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generated_at": "2026-12-15T13:39:06",
+  "generated_at": "2026-12-15T13:45:42",
   "source": "refund_sheet",
   "counts": {
     "total": 24,
@@ -296,51 +296,48 @@
     },
     {
       "orderId": "874195",
-      "status": "The customer is requesting an urgent refund, as it has been more than 20 days since the return request was raised, and the refund has still not been received.",
+      "status": "Pending",
       "flobridgeStatus": "Verified",
-      "palantirStage": "Pending",
       "amount": 24699.56,
       "agentEmail": "momin.shaikh@flomattress.com",
       "agentName": "Momin"
     },
     {
       "orderId": "977548",
-      "status": "Refund Not Received case",
+      "status": "Pending",
       "flobridgeStatus": "Verified",
-      "palantirStage": "Pending",
       "amount": 12410.0,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
     },
     {
       "orderId": "968261",
+      "status": "Pending",
       "flobridgeStatus": "Verified",
-      "palantirStage": "Pending",
       "amount": 11266.68,
       "agentEmail": "tejal.keni@flomattress.com",
       "agentName": "Tejal Keni"
     },
     {
       "orderId": "977548",
-      "status": "Refund Not Received case",
+      "status": "Pending",
       "flobridgeStatus": "Verified",
-      "palantirStage": "Pending",
       "amount": 1119.36,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
     },
     {
       "orderId": "825336",
+      "status": "Pending",
       "flobridgeStatus": "Verified",
-      "palantirStage": "Pending",
       "amount": 14591.5,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
     },
     {
       "orderId": "965722",
+      "status": "Pending",
       "flobridgeStatus": "Verified",
-      "palantirStage": "Pending",
       "amount": 11492.48,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
