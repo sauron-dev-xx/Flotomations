@@ -95,6 +95,8 @@
       authList: '/api/flotomations/auth/list',
       authDelete: '/api/flotomations/auth/delete',
       authEvents: '/api/flotomations/auth/events',
+      authChangeOwn: '/api/flotomations/auth/change_own',
+      authForgot: '/api/flotomations/auth/forgot',
     };
     return base + (map[action] || '/api/flotomations/auth/verify');
   }
@@ -856,12 +858,19 @@
     }
     const currentHash = await sha256(String(currentPassword));
     const newHash = await sha256(String(newPassword));
-    const res = await postGas({
+    const payload = {
       action: 'authChangeOwn',
       email: me.email,
       currentHash,
       newHash,
-    });
+    };
+    // Anduril answers in milliseconds on the office network and its "no" is
+    // final. Only a dead connection should fall through to Apps Script,
+    // otherwise a wrong password is reported as a deployment problem.
+    let res = await postAndurilAuth(payload);
+    if (!res || (!res.ok && (res.networkError || !res.message))) {
+      res = await postGas(payload);
+    }
     if (!res || !res.ok) {
       return { ok: false, error: (res && (res.message || res.error)) || 'Could not change the password.' };
     }
@@ -878,7 +887,10 @@
   async function requestPasswordReset(email) {
     const e = normalizeEmail(email);
     if (!e) return { ok: false, error: 'Enter your work email.' };
-    const res = await postGas({ action: 'authForgot', email: e });
+    let res = await postAndurilAuth({ action: 'authForgot', email: e });
+    if (!res || (!res.ok && (res.networkError || !res.message))) {
+      res = await postGas({ action: 'authForgot', email: e });
+    }
     if (res && res.ok) {
       return { ok: true, message: res.message || 'If that account exists, a new password is on its way to that inbox from Anuradha.' };
     }
