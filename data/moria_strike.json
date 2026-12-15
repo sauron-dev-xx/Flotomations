@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-15T12:31:04+05:30",
-  "as_of": "2026-12-15T12:31:02",
+  "updated_at": "2026-12-15T12:45:40+05:30",
+  "as_of": "2026-12-15T12:45:35",
   "ok": true,
   "tabs": [
     {
@@ -18819,6 +18819,7 @@
       "factory_cleared": 11,
       "factory_cancelled": 6,
       "factory_open": 183,
+      "due_later": true,
       "pct": 5.5,
       "facilities": [
         "Talegaon",
@@ -18830,7 +18831,7 @@
       "cleared": 1004,
       "cancelled": 71,
       "open": 325,
-      "factory_open": 300,
+      "factory_open": 117,
       "factory_sent": 1151,
       "pct": 71.7
     },
@@ -18850,6 +18851,7 @@
         "factory_cleared": 0,
         "factory_cancelled": 0,
         "factory_open": 0,
+        "due_later": true,
         "pct": 0.0,
         "facilities": []
       },
@@ -18868,6 +18870,7 @@
         "factory_cleared": 11,
         "factory_cancelled": 6,
         "factory_open": 183,
+        "due_later": true,
         "pct": 5.5,
         "facilities": [
           "Talegaon",
@@ -18889,6 +18892,7 @@
         "factory_cleared": 0,
         "factory_cancelled": 0,
         "factory_open": 0,
+        "due_later": false,
         "pct": 0.0,
         "facilities": []
       },
@@ -18907,6 +18911,7 @@
         "factory_cleared": 56,
         "factory_cancelled": 2,
         "factory_open": 42,
+        "due_later": false,
         "pct": 56.0,
         "facilities": [
           "Medchal"
@@ -18927,6 +18932,7 @@
         "factory_cleared": 146,
         "factory_cancelled": 5,
         "factory_open": 49,
+        "due_later": false,
         "pct": 73.0,
         "facilities": [
           "Talegaon",
@@ -18948,6 +18954,7 @@
         "factory_cleared": 187,
         "factory_cancelled": 8,
         "factory_open": 5,
+        "due_later": false,
         "pct": 93.5,
         "facilities": [
           "Talegaon",
@@ -18969,6 +18976,7 @@
         "factory_cleared": 184,
         "factory_cancelled": 10,
         "factory_open": 6,
+        "due_later": false,
         "pct": 92.0,
         "facilities": [
           "Talegaon",
@@ -18990,6 +18998,7 @@
         "factory_cleared": 107,
         "factory_cancelled": 7,
         "factory_open": 11,
+        "due_later": false,
         "pct": 83.5,
         "facilities": [
           "Talegaon",
@@ -19011,6 +19020,7 @@
         "factory_cleared": 94,
         "factory_cancelled": 7,
         "factory_open": 4,
+        "due_later": false,
         "pct": 84.5,
         "facilities": [
           "Talegaon",
@@ -19032,6 +19042,7 @@
         "factory_cleared": 17,
         "factory_cancelled": 4,
         "factory_open": 0,
+        "due_later": false,
         "pct": 84.0,
         "facilities": [
           "Talegaon"
