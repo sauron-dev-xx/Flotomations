@@ -221,58 +221,27 @@
   async function ensureBoot() {
     if (_boot) return _boot;
     _boot = (async () => {
+      // Role shape only — never a password. This used to stamp the shared
+      // seed hash onto the two admin records and broadcast an `authReset`
+      // for them on every page load, which put the default password back on
+      // AuthUsers whenever that tab was empty.
       const store = loadStore();
       if (!store.users) store.users = {};
-      const adminHash = await sha256(DEFAULT_SEED_PASSWORD);
       const seedAdmins = [
         { email: 'customer.experience@flomattress.com', name: 'Nazgul', dept: 'CX' },
         { email: 'bhupesh.sahu@flomattress.com', name: 'Bhupesh Sahu', dept: 'Admin' },
       ];
       for (const seed of seedAdmins) {
-        const email = seed.email;
-        if (!store.users[email]) {
-          store.users[email] = {
-            email,
-            name: seed.name,
-            role: 'admin',
-            canRefund: true,
-            canDispatch: true,
-            canViewRefunds: true,
-            canViewMoria: true,
-            canManageAccounts: true,
-            passwordHash: adminHash,
-            photoDataUrl: '',
-            dept: seed.dept,
-            createdAt: new Date().toISOString(),
-          };
-        } else {
-          store.users[email].role = 'admin';
-          store.users[email].canRefund = true;
-          store.users[email].canDispatch = true;
-          store.users[email].canViewRefunds = true;
-          store.users[email].canViewMoria = true;
-          store.users[email].canManageAccounts = true;
-          if (!store.users[email].name) store.users[email].name = seed.name;
-          if (!store.users[email].passwordHash || store.users[email].passwordHash.length < 40) {
-            store.users[email].passwordHash = adminHash;
-          }
-        }
+        const u = store.users[seed.email];
+        if (!u) continue;
+        u.role = 'admin';
+        u.canRefund = true;
+        u.canDispatch = true;
+        u.canViewRefunds = true;
+        u.canViewMoria = true;
+        u.canManageAccounts = true;
+        if (!u.name) u.name = seed.name;
       }
-      // Best effort, never blocking: Apps Script can take 20s a call and that
-      // used to freeze the sign-in button behind the boot promise.
-      try {
-        seedAdmins.forEach((seed) => {
-          postGas({
-            action: 'authReset',
-            bootstrapAdmin: true,
-            email: seed.email,
-            name: seed.name,
-            role: 'admin',
-            passwordHash: adminHash,
-            dept: seed.dept,
-          }).catch(() => {});
-        });
-      } catch (e) {}
       saveStore(store);
       return store;
     })();
@@ -422,54 +391,20 @@
       return finish(remote.user, { shared: true, source: 'gas' });
     }
 
-    // 3) Local device cache
-    const store = loadStore();
-    const local = store.users[e];
-    if (local && local.passwordHash === hash) {
-      return finish(local, {
-        shared: false,
-        source: 'local',
-        warning: 'Signed in from this device cache.',
-      });
+    // No device-cache or roster fallback. Both used to sign people in:
+    // the cache accepted whatever password that browser last used, and the
+    // roster path let ANY address in data/agents.json log in with the shared
+    // seed password and silently reset the real one back to it. An account
+    // exists for everyone now, so only AuthUsers may say yes.
+    if (remote && remote.ok === false && !remote.networkError && !remote.timeout) {
+      return { ok: false, error: remote.message || 'Incorrect email or password.' };
     }
-
-    if ((remote && remote.code === 'BAD_PASSWORD') || (typeof anduBad !== 'undefined' && anduBad)) {
+    if (typeof anduBad !== 'undefined' && anduBad) {
       return { ok: false, error: 'Incorrect password.' };
     }
-    if (local && local.passwordHash && local.passwordHash !== hash) {
-      return { ok: false, error: 'Incorrect password.' };
-    }
-
-    // 4) First-time seed provision if on roster
-    const agent = await findAgent(e);
-    const seedHash = await sha256(DEFAULT_SEED_PASSWORD);
-    if (agent && hash === seedHash) {
-      const created = await postAndurilAuth({
-        action: 'authUpsert',
-        email: e,
-        passwordHash: hash,
-        name: agent.name || e.split('@')[0],
-        role: 'agent',
-        plainPassword: DEFAULT_SEED_PASSWORD,
-        lastIssuedPassword: DEFAULT_SEED_PASSWORD,
-      }).catch(() => null);
-      if (created && created.ok && created.user) {
-        return finish(created.user, { shared: true, source: 'anduril', provisioned: true });
-      }
-      // local provision
-      const user = {
-        email: e,
-        name: agent.name || e.split('@')[0],
-        role: 'agent',
-        passwordHash: hash,
-        lastIssuedPassword: DEFAULT_SEED_PASSWORD,
-      };
-      return finish(user, { shared: false, provisioned: true });
-    }
-
     return {
       ok: false,
-      error: (remote && remote.message) || (typeof anduErr !== 'undefined' && anduErr && anduErr.message) || 'Sign-in failed. Check email/password or ask admin to reset.',
+      error: 'Could not reach the sign-in service. Check your connection and try again.',
     };
   }
 
