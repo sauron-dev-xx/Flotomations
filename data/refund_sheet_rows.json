@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "generated_at": "2026-12-15T10:23:38",
+  "generated_at": "2026-12-15T10:54:54",
   "source": "refund_sheet",
   "counts": {
     "total": 18,
-    "with_refund_id": 10
+    "with_refund_id": 11
   },
   "rows": [
     {
@@ -84,9 +84,9 @@
     {
       "timestamp": "2026-12-05",
       "orderId": "980792",
-      "status": "Not refunded",
-      "flobridgeStatus": "Verified",
-      "palantirStage": "Razorpay · pay_ mapped",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Razorpay · processed",
       "rail": "Razorpay",
       "paymentId": "pay_U7VjBStQYIkpaL",
       "refundId": "rfnd_UBT7U2XoetKnF6",
@@ -116,9 +116,9 @@
     {
       "timestamp": "2026-12-07",
       "orderId": "962259",
-      "status": "Not refunded",
-      "flobridgeStatus": "Verified",
-      "palantirStage": "Snapmint · App ID mapped",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Snapmint · completed",
       "rail": "Snapmint",
       "appId": "106695131",
       "refundStatus": "completed",
@@ -178,9 +178,10 @@
     {
       "timestamp": "2026-12-03",
       "orderId": "980389",
-      "status": "Refunded",
-      "flobridgeStatus": "Refunded",
-      "palantirStage": "nan · on FloBridge",
+      "status": "Not refunded",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Not recorded · on FloBridge",
+      "rail": "Not recorded",
       "amount": 9234.9,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
@@ -188,9 +189,9 @@
     {
       "timestamp": "2026-12-07",
       "orderId": "965152",
-      "status": "Not refunded",
-      "flobridgeStatus": "Verified",
-      "palantirStage": "Razorpay · pay_ mapped",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Razorpay · processed",
       "rail": "Razorpay",
       "paymentId": "pay_U3fLULRTyYGKBu",
       "refundId": "rfnd_UBT6qW4EMDYKxp",
@@ -220,9 +221,9 @@
     {
       "timestamp": "2026-12-09",
       "orderId": "863882",
-      "status": "Not refunded",
-      "flobridgeStatus": "Verified",
-      "palantirStage": "Snapmint · App ID mapped",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Snapmint · completed",
       "rail": "Snapmint",
       "appId": "87770917",
       "refundStatus": "completed",
@@ -248,19 +249,32 @@
       "agentName": "Nazgul"
     },
     {
+      "timestamp": "2026-12-14",
       "orderId": "933248",
-      "flobridgeStatus": "Verified",
-      "palantirStage": "Pending",
-      "amount": 17428.2,
+      "status": "Refunded but not marked",
+      "flobridgeStatus": "Don't Refund",
+      "palantirStage": "Razorpay · processed",
+      "rail": "Razorpay",
+      "paymentId": "pay_TwyKPgIIcKbG56",
+      "refundId": "rfnd_UBT6P6R9EaqkQn",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-13",
+      "arn": "634725028131",
+      "amount": 1084.38,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-14",
       "orderId": "961311",
-      "status": "652 .86 pay_U2qtlY137E2EDm",
-      "flobridgeStatus": "Verified",
-      "palantirStage": "Pending",
-      "amount": 652.86,
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Snapmint · completed",
+      "rail": "Snapmint",
+      "appId": "106501784",
+      "refundStatus": "completed",
+      "refundDate": "2026-12-08",
+      "amount": 15685.38,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
     }
