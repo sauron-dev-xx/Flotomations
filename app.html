@@ -2170,12 +2170,12 @@
             <div id="refundLookupBanner" class="hidden mb-3 rounded-xl border px-3 py-2 text-sm font-semibold"></div>
             
             <div class="flex items-center gap-2 flex-wrap">
-              <div class="mithril-period" id="refundPeriod" data-period="30">
+              <div class="mithril-period" id="refundPeriod" data-period="0">
               <button type="button" data-days="7">7d</button>
-              <button type="button" data-days="30" class="on">30d</button>
+              <button type="button" data-days="30">30d</button>
               <button type="button" data-days="90">90d</button>
               <button type="button" data-days="365">1y</button>
-              <button type="button" data-days="0">All</button>
+              <button type="button" data-days="0" class="on">All</button>
             </div>
               <div class="scope-switch" id="refundScope" data-scope="mine">
                 <button type="button" data-scope="mine" class="on">Mine</button>
@@ -2650,7 +2650,7 @@
       return normalizeGasUrl(u).replace(/\/(exec|dev)$/i, '');
     }
     /** Prefer the team URL from sheet_bridge.json when localStorage holds a truncated paste. */
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycby_OpXybRVK5HdIYl5ECb_YsUcJc9URST4EeKPS5LgLdLkjoG1AVDAAFrOV5dE5ttg/exec';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwhRumJDfrb_OASiA5bsYx5p2Kyc_NqFymIfyC4Ms5QFc7AJSt4dtIr4uyB61IkN3J3/exec';
     const GAS_URL = () => {
       const local = normalizeGasUrl(localStorage.getItem('floto_gas_url') || '');
       const shared = normalizeGasUrl(sheetBridge.gas_web_app_url || '');
@@ -3137,7 +3137,9 @@
           <td class="font-mono font-bold">${esc(d.itemCode||'')}</td>
           <td><span class="pill ${tone}">${esc(st)}</span></td>
           <td class="text-xs muted whitespace-nowrap">${when}</td>
-          <td class="text-xs">${res.done ? '<span class="muted">Closed</span>' : '<span style="color:#fde68a">Open</span>'}</td>
+          <td class="text-xs">${d.removedReason
+            ? `<span class="muted" title="Cleared off the form tab on ${esc(d.removedOn || '')}">Cleared · ${esc(d.removedReason)}</span>`
+            : (res.done ? '<span class="muted">Closed</span>' : '<span style="color:#fde68a">Open</span>')}</td>
         </tr>`;
       }).join('') : `<tr><td colspan="6" class="text-center muted py-8">No dispatch rows</td></tr>`;
       renderDispatchChart();
@@ -5386,13 +5388,16 @@ function renderRefunds() {
     }
 
     /* refund period filter */
-    window.__refundPeriodDays = 30;
+    // Every request an agent ever raised, until they narrow it. A 30-day
+    // default quietly hid older rows from "Mine".
+    window.__refundPeriodDays = 0;
     function refundInPeriod(r) {
       const days = window.__refundPeriodDays;
       if (!days) return true;
-      const t = r.timestamp || r.when || r.createdAt || '';
-      const d = new Date(t);
-      if (isNaN(d.getTime())) return true;
+      // Both sheets stamp dd/mm/yyyy; `new Date()` reads that as mm/dd and
+      // silently moved rows in and out of the window.
+      const d = parseStamp(r.timestamp || r.when || r.createdAt || '');
+      if (!d) return true;
       return (Date.now() - d.getTime()) <= days * 86400000;
     }
     document.getElementById('refundPeriod')?.addEventListener('click', (e) => {

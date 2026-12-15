@@ -33,7 +33,7 @@
     } catch (e) {}
   }
   const DEFAULT_GAS_URL =
-    'https://script.google.com/macros/s/AKfycby_OpXybRVK5HdIYl5ECb_YsUcJc9URST4EeKPS5LgLdLkjoG1AVDAAFrOV5dE5ttg/exec';
+    'https://script.google.com/macros/s/AKfycbwhRumJDfrb_OASiA5bsYx5p2Kyc_NqFymIfyC4Ms5QFc7AJSt4dtIr4uyB61IkN3J3/exec';
 
   function loadStore() {
     try {
