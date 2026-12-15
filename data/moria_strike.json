@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-15T13:07:17+05:30",
-  "as_of": "2026-12-15T13:07:08",
+  "updated_at": "2026-12-15T13:39:13+05:30",
+  "as_of": "2026-12-15T13:39:11",
   "ok": true,
   "tabs": [
     {
@@ -40,21 +40,21 @@
     "consolidated": {
       "ok": true,
       "title": "Consolidated - CS → shared for next-day dispatch",
-      "rule": "Out before 14:00. 200 new today (cap 200, Talegaon + Medchal) + 305 still open from earlier mails.",
+      "rule": "Out before 14:00. 0 new today (cap 200, Talegaon + Medchal) + 505 still open from earlier mails.",
       "total": 505,
       "categories": {
-        "Standard": 45,
+        "Standard": 50,
         "Longtail": 66,
-        "Custom": 394
+        "Custom": 389
       },
       "age_buckets": [
         {
           "label": "0-1 days",
-          "count": 5
+          "count": 8
         },
         {
           "label": "2-4 days",
-          "count": 7
+          "count": 9
         },
         {
           "label": "5-7 days",
@@ -62,11 +62,11 @@
         },
         {
           "label": "8-14 days",
-          "count": 102
+          "count": 96
         },
         {
           "label": "15+ days",
-          "count": 373
+          "count": 374
         }
       ],
       "age_bucket_order": [
@@ -77,28 +77,28 @@
         "15+ days"
       ],
       "escalations": {
-        "Silmaril": 33,
-        "Founder": 435,
+        "Silmaril": 36,
+        "Founder": 425,
         "Consumer Forum": 8
       },
       "by_facility": {
         "FLO VASAI": 63,
-        "FLO MEDCHAL": 259,
+        "FLO MEDCHAL": 258,
         "FLO TALEGAON": 103,
-        "FLO GURGAON 2": 26,
-        "FLO SAKINAKA": 44,
+        "FLO GURGAON 2": 25,
+        "FLO SAKINAKA": 45,
         "FLO LUCKNOW": 3,
         "FLO TALEGAON WH": 6,
-        "FLO BANGALORE": 1
+        "FLO BANGALORE": 2
       },
       "stages": [
         {
           "label": "CREATED",
-          "count": 227
+          "count": 228
         },
         {
           "label": "UNFULFILLABLE",
-          "count": 158
+          "count": 157
         },
         {
           "label": "READY_TO_SHIP",
@@ -110,7 +110,7 @@
         }
       ],
       "oldest_days": 48,
-      "avg_days": 17.2,
+      "avg_days": 17.1,
       "codes": [
         "17926494978210-0",
         "17938406703266",
@@ -438,6 +438,7 @@
         "18076422242466",
         "18080031703202",
         "18088796553378",
+        "18087093502114",
         "18086884835490",
         "18088902033570",
         "18087830323362-1",
@@ -534,6 +535,7 @@
         "FSO0111514-1",
         "18135981293730",
         "18136092016802",
+        "18130000904354",
         "18133134901410",
         "18134069018786",
         "18135742152866",
@@ -586,37 +588,35 @@
         "FSO0111815-1",
         "FSO0111786-1",
         "FSO0111771-1",
-        "FSO0111770-1",
-        "FSO0111750-1",
-        "FSO0111745-1",
-        "FSO0111731-1",
-        "FSO0111715-1",
-        "FSO0111709-1",
         "18138130153634",
         "18139448606882",
         "18139090223266",
-        "18140926509218",
-        "18141610475682",
-        "18139954741410",
-        "18139812135074",
-        "18141173874850",
         "18146380021922",
+        "18144553828514",
         "18148350951586",
         "18148784308386",
+        "18148330733730",
         "18147189555362",
         "18154042458274",
         "18154164682914",
+        "FSO0112536-1",
         "18160329752738",
+        "18164479819938",
         "FSO0112984-1",
         "18166509306018",
         "FSO0113626-1",
         "FSO0112644-1",
+        "18186539139234",
+        "FSO0113657-1",
         "FSO0113910-1",
         "FSO0114303-1",
         "FSO0114327-1",
         "FSO0114048-1",
         "18201058246818",
-        "FSO0114170-1"
+        "FSO0114170-1",
+        "FSO0112737-1",
+        "FSO0114329-1",
+        "FSO0113936-1"
       ],
       "rows": [
         {
@@ -7140,6 +7140,26 @@
           "picked_from": "Form"
         },
         {
+          "item_code": "18087093502114",
+          "order_id": "969541",
+          "sku": "CUS_EQ7566-8",
+          "sku_name": "Flo Ergo Mattress Queen 75x66x8 [EQ7566-8]",
+          "facility": "FLO MEDCHAL",
+          "order_date": "2026-11-26",
+          "age_days": 19,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "15+ days",
+          "escalation": "",
+          "added_on": "2026-12-15",
+          "expected_date": "",
+          "picked_from": "Bulk"
+        },
+        {
           "item_code": "18086884835490",
           "order_id": "969485",
           "sku": "G_EK7872-10",
@@ -8598,41 +8618,21 @@
           "added_on": "2026-12-15",
           "expected_date": "",
           "picked_from": "Moria"
-        },
-        {
-          "item_code": "18122174955682",
-          "order_id": "975918",
-          "sku": "CUS_AGK8478-5",
-          "sku_name": "Flo Antigravity Mattress King 84x78x5 [AGK8478-5]",
-          "facility": "FLO MEDCHAL",
-          "order_date": "2026-11-30",
-          "age_days": 15,
-          "status": "UNFULFILLABLE",
-          "shipping_status": "",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "UNFULFILLABLE",
-          "dispatch_date": "",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-15",
-          "expected_date": "",
-          "picked_from": "Moria"
         }
       ],
       "cap": 200,
-      "new_today": 200,
-      "carried_over": 305,
+      "new_today": 0,
+      "carried_over": 505,
       "working_facilities": [
         "Talegaon",
         "Medchal"
       ],
-      "from_sheet": 26,
-      "from_moria": 174,
+      "from_sheet": 37,
+      "from_moria": 163,
       "overflow": 0,
       "sheet_codes": 0,
       "sheet_reasons": {},
-      "shortfall": 0
+      "shortfall": 200
     },
     "sn_overlap": {
       "ok": true,
@@ -18805,55 +18805,58 @@
   "clearance": {
     "ok": true,
     "headline": {
-      "date": "2026-12-14",
-      "label": "Mon 14 Dec",
+      "date": "2026-12-15",
+      "label": "Tue 15 Dec",
       "sent": 200,
       "factory_sent": 200,
       "saki_sent": 0,
-      "mailed": 443,
-      "spillover": 243,
-      "carried_in": 243,
-      "cleared": 11,
-      "cancelled": 6,
-      "open": 183,
-      "factory_cleared": 11,
-      "factory_cancelled": 6,
-      "factory_open": 183,
+      "mailed": 505,
+      "spillover": 305,
+      "carried_in": 305,
+      "cleared": 0,
+      "cancelled": 0,
+      "open": 200,
+      "factory_cleared": 0,
+      "factory_cancelled": 0,
+      "factory_open": 200,
       "due_later": true,
-      "pct": 5.5,
+      "pct": 0.0,
       "facilities": [
         "Talegaon",
         "Medchal"
       ]
     },
     "summary": {
-      "sent": 1400,
+      "sent": 1600,
       "cleared": 1004,
       "cancelled": 71,
-      "open": 325,
+      "open": 525,
       "factory_open": 117,
-      "factory_sent": 1151,
-      "pct": 71.7
+      "factory_sent": 1351,
+      "pct": 62.8
     },
     "days": [
       {
         "date": "2026-12-15",
         "label": "Tue 15 Dec",
-        "sent": 0,
-        "factory_sent": 0,
+        "sent": 200,
+        "factory_sent": 200,
         "saki_sent": 0,
-        "mailed": 0,
-        "spillover": 0,
-        "carried_in": 0,
+        "mailed": 505,
+        "spillover": 305,
+        "carried_in": 305,
         "cleared": 0,
         "cancelled": 0,
-        "open": 0,
+        "open": 200,
         "factory_cleared": 0,
         "factory_cancelled": 0,
-        "factory_open": 0,
+        "factory_open": 200,
         "due_later": true,
         "pct": 0.0,
-        "facilities": []
+        "facilities": [
+          "Talegaon",
+          "Medchal"
+        ]
       },
       {
         "date": "2026-12-14",
@@ -19053,9 +19056,9 @@
   "pendency": {
     "ok": true,
     "rule": "Next-day dispatch — open past 2 days is overdue. Saki naka lines are excluded (own 4-day clock).",
-    "on_time": 174,
+    "on_time": 287,
     "overdue": 80,
-    "total": 254,
+    "total": 367,
     "by_band": {
       "2-4 days": 33,
       "4-6 days": 39,
