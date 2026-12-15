@@ -3,7 +3,7 @@
   "refund_sheet_url": "https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0",
   "dispatch_sheet_id": "1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI",
   "dispatch_sheet_url": "https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954",
-  "gas_web_app_url": "https://script.google.com/macros/s/AKfycby_OpXybRVK5HdIYl5ECb_YsUcJc9URST4EeKPS5LgLdLkjoG1AVDAAFrOV5dE5ttg/exec",
-  "note": "Web App version deployed 12 Dec 2026 (AKfycby_\u2026): submitRefund refuses only order id + amount duplicates, so one order can carry several refund entries; amount must be > 0. Verified live against the deployment.",
+  "gas_web_app_url": "https://script.google.com/macros/s/AKfycbwhRumJDfrb_OASiA5bsYx5p2Kyc_NqFymIfyC4Ms5QFc7AJSt4dtIr4uyB61IkN3J3/exec",
+  "note": "Web App version deployed 15 Dec 2026 (AKfycbwhRumJ\u2026): role=manager no longer implies canViewRefunds \u2014 the AuthUsers row decides. submitRefund still refuses only order id + amount duplicates. Verified live against this deployment.",
   "auth_sheet_tab": "AuthUsers"
 }
