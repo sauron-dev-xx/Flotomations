@@ -845,6 +845,15 @@
     return { ok: true, user: u };
   }
 
+  /** Anduril, but never for longer than a login would wait. */
+  async function andurilFirst(payload, ms) {
+    return Promise.race([
+      postAndurilAuth(payload),
+      new Promise((resolve) => setTimeout(
+        () => resolve({ ok: false, networkError: true, timeout: true }), ms || 2500)),
+    ]);
+  }
+
   /** Change your own password. The current one is the proof; no admin needed. */
   async function changeOwnPassword(currentPassword, newPassword) {
     const me = await currentUser();
@@ -865,9 +874,9 @@
       newHash,
     };
     // Anduril answers in milliseconds on the office network and its "no" is
-    // final. Only a dead connection should fall through to Apps Script,
-    // otherwise a wrong password is reported as a deployment problem.
-    let res = await postAndurilAuth(payload);
+    // final. Off the LAN the address may hang rather than refuse, so the
+    // attempt is bounded before falling through to Apps Script.
+    let res = await andurilFirst(payload);
     if (!res || (!res.ok && (res.networkError || !res.message))) {
       res = await postGas(payload);
     }
@@ -887,7 +896,7 @@
   async function requestPasswordReset(email) {
     const e = normalizeEmail(email);
     if (!e) return { ok: false, error: 'Enter your work email.' };
-    let res = await postAndurilAuth({ action: 'authForgot', email: e });
+    let res = await andurilFirst({ action: 'authForgot', email: e });
     if (!res || (!res.ok && (res.networkError || !res.message))) {
       res = await postGas({ action: 'authForgot', email: e });
     }
