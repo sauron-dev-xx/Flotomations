@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-15T14:48:23",
+  "generated_at": "2026-12-15T14:49:43",
   "source": "refund_sheet",
   "counts": {
-    "total": 26,
+    "total": 25,
     "with_refund_id": 13
   },
   "rows": [
@@ -305,6 +305,7 @@
       "refundStatus": "processed",
       "refundDate": "2026-10-15",
       "refundMarkedOn": "14-Oct-2026",
+      "agentNote": "The customer is requesting an urgent refund, as it has been more than 20 days since the return request was raised, and the refund has still not been received.",
       "arn": "104251158643",
       "amount": 1405.66,
       "agentEmail": "momin.shaikh@flomattress.com",
@@ -314,6 +315,7 @@
       "orderId": "977548",
       "status": "Pending",
       "flobridgeStatus": "Verified",
+      "agentNote": "Refund Not Received case",
       "amount": 12410.0,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
@@ -340,6 +342,7 @@
       "refundStatus": "processed",
       "refundDate": "2026-12-11",
       "refundMarkedOn": "12-Dec-2026",
+      "agentNote": "Refund Not Received case",
       "amount": 1119.36,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
@@ -375,17 +378,6 @@
       "amount": 13665.42,
       "agentEmail": "tanmay.mane@flomattress.com",
       "agentName": "Tanmay Mane"
-    },
-    {
-      "orderId": "999001",
-      "status": "Not refunded",
-      "flobridgeStatus": "Missing",
-      "palantirStage": "Gateway only · not on FloBridge",
-      "rail": "Snapmint",
-      "appId": "114234127",
-      "amount": 0.0,
-      "agentEmail": "bhupesh.sahu@flomattress.com",
-      "agentName": "Bhupesh Sahu"
     }
   ]
 }

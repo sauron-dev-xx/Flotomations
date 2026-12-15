@@ -3186,6 +3186,7 @@
             let note = r.note || '';
             let amount = r.amount || 0;
             let refundMarkedOn = r.refundMarkedOn || '';
+            const agentNote = r.agentNote || r.agent_note || '';
 
             if (from === 'listRefunds') {
               // remap old 8-col export
@@ -3227,6 +3228,7 @@
               amount,
               note,
               refundMarkedOn,
+              agentNote,
               email: r.email || '',
               agentName: r.agentName || '',
               timestamp: r.timestamp || '',
@@ -3305,6 +3307,7 @@
                 paymentId: cur.paymentId || row.paymentId || '',
                 appId: cur.appId || row.appId || '',
                 refundMarkedOn: cur.refundMarkedOn || row.refundMarkedOn || '',
+                agentNote: cur.agentNote || row.agentNote || '',
               };
             });
           }
@@ -3381,6 +3384,9 @@ function renderRefunds() {
         const subBits = [];
         if (enr.flobridgeStatus) subBits.push('FloBridge · ' + enr.flobridgeStatus);
         if (enr.refundMarkedOn) subBits.push('FloBridge marked ' + enr.refundMarkedOn);
+        // What the agent typed. Lives in its own column because the sheet's
+        // Note is rebuilt from FloBridge on every sync.
+        if (enr.agentNote) subBits.push('Agent: ' + enr.agentNote);
         if (refStatus) subBits.push('gateway · ' + refStatus);
         return `<tr>
           <td class="td-when">${esc(fmtWhen(r.timestamp))}</td>

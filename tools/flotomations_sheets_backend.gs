@@ -40,7 +40,10 @@ var REFUND_HEADERS = [
   'App ID',
   'Note',
   'Refund ID',
-  'Refund Marked On'
+  'Refund Marked On',
+  // What the agent typed. `Note` is rebuilt from FloBridge on every sync, so
+  // a comment parked there is erased; this column is written only by the form.
+  'Agent Note'
 ];
 
 function _json(obj) {
@@ -213,7 +216,8 @@ function submitRefund_(body) {
   put('Flobridge Status', body.stage || 'Verified');
   put('Palantir Stage', '');
   put('Status', body.status || 'Pending');
-  put('Note', body.note || '');
+  put('Note', '');
+  put('Agent Note', body.note || '');
   sheet.appendRow(line);
 
   return _json({
