@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "updated_at": "2026-12-15T10:51:36",
+  "updated_at": "2026-12-15T11:03:29",
   "source": "anduril_sqlite",
   "count": 38,
   "users": [
@@ -134,7 +134,7 @@
       "dept": "Admin",
       "lastIssuedPassword": "Flotomations@2026",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:51:36",
+      "updatedAt": "2026-12-15T11:03:29",
       "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
@@ -172,7 +172,7 @@
       "dept": "CX",
       "lastIssuedPassword": "Flotomations@2026",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T10:51:36",
+      "updatedAt": "2026-12-15T11:03:29",
       "updatedBy": "customer.experience@flomattress.com"
     },
     {
@@ -257,7 +257,7 @@
       "role": "manager",
       "canRefund": true,
       "canDispatch": true,
-      "canViewRefunds": false,
+      "canViewRefunds": true,
       "canViewMoria": true,
       "canManageAccounts": true,
       "canLounge": true,
@@ -314,7 +314,7 @@
       "role": "manager",
       "canRefund": true,
       "canDispatch": true,
-      "canViewRefunds": false,
+      "canViewRefunds": true,
       "canViewMoria": true,
       "canManageAccounts": true,
       "canLounge": true,
@@ -352,7 +352,7 @@
       "role": "manager",
       "canRefund": true,
       "canDispatch": true,
-      "canViewRefunds": false,
+      "canViewRefunds": true,
       "canViewMoria": true,
       "canManageAccounts": true,
       "canLounge": true,
@@ -371,7 +371,7 @@
       "role": "manager",
       "canRefund": true,
       "canDispatch": true,
-      "canViewRefunds": false,
+      "canViewRefunds": true,
       "canViewMoria": true,
       "canManageAccounts": true,
       "canLounge": true,

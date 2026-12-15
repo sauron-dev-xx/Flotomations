@@ -5229,6 +5229,7 @@ function renderRefunds() {
     const soicKeyOf = (code) => String(code || '').trim().toUpperCase();
     const STATE_LABELS = {
       DISPATCHED: 'Dispatched', FULFILLABLE: 'Open · not dispatched',
+      CREATED: 'Open · not dispatched',
       UNFULFILLABLE: 'Unfulfillable', CANCELLED: 'Cancelled',
       'RETURN': 'Return', RTO: 'RTO',
     };
