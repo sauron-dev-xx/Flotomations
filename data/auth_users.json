@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "updated_at": "2026-12-15T11:26:15",
+  "updated_at": "2026-12-15T11:56:27",
   "source": "anduril_sqlite",
   "count": 38,
   "users": [
@@ -132,10 +132,10 @@
       "teamName": "",
       "managerEmail": "",
       "dept": "Admin",
-      "lastIssuedPassword": "Flotomations@2026",
+      "lastIssuedPassword": "FloDriftwood748!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T11:23:30",
-      "updatedBy": "bhupesh.sahu@flomattress.com"
+      "updatedAt": "2026-12-15T11:55:49",
+      "updatedBy": "security rotation"
     },
     {
       "email": "cs.qc@flomattress.com",
@@ -170,10 +170,10 @@
       "teamName": "",
       "managerEmail": "",
       "dept": "CX",
-      "lastIssuedPassword": "Flotomations@2026",
+      "lastIssuedPassword": "FloAmber467!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T11:23:30",
-      "updatedBy": "customer.experience@flomattress.com"
+      "updatedAt": "2026-12-15T11:55:49",
+      "updatedBy": "security rotation"
     },
     {
       "email": "escalations@flomattress.com",
@@ -341,10 +341,10 @@
       "teamName": "",
       "managerEmail": "",
       "dept": "",
-      "lastIssuedPassword": "FloKestrel163!",
+      "lastIssuedPassword": "(chosen by the user)",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T11:26:15",
-      "updatedBy": "bhupesh.sahu@flomattress.com"
+      "updatedAt": "2026-12-15T11:56:27",
+      "updatedBy": "kiran.lad@flomattress.com"
     },
     {
       "email": "mansi.revagade@flomattress.com",
