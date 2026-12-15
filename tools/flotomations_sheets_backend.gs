@@ -930,7 +930,10 @@ function authUpsert_(body) {
   var line = _authUserToLine(u, header, width);
   var rowNum = all.index[email];
   if (rowNum) {
-    sh.getRange(rowNum, 1, rowNum, width).setValues([line]);
+    // getRange(row, column, numRows, numColumns) — the third argument is a
+    // COUNT. Passing rowNum there asked for rowNum rows and threw on a
+    // one-row setValues, so an upsert low down the tab could not save.
+    sh.getRange(rowNum, 1, 1, width).setValues([line]);
   } else {
     sh.appendRow(line);
   }
@@ -993,7 +996,7 @@ function authReset_(body) {
   var width = Math.max(header.length, AUTH_HEADERS.length);
   var line = _authUserToLine(u, header, width);
   var rowNum = all.index[email];
-  if (rowNum) sh.getRange(rowNum, 1, rowNum, width).setValues([line]);
+  if (rowNum) sh.getRange(rowNum, 1, 1, width).setValues([line]);
   else sh.appendRow(line);
   return _json({
     ok: true,
