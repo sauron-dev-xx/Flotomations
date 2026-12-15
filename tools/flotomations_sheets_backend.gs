@@ -23,19 +23,24 @@ var REFUND_SHEET_NAME = 'Sheet1';
 var DISPATCH_SHEET_ID = '1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI';
 var DISPATCH_GID = 401818954;
 
+// The live sheet's columns, in order. This drifted: it still described the
+// old 8-column layout while the sheet had grown to 14, so appendRow put the
+// agent's note into Status and 'Pending' into Palantir Stage.
 var REFUND_HEADERS = [
   'Timestamp',
   'Order ID (6-Digit)',
   'Agent Email',
   'Agent Name',
   'Amount',
-  'Flobridge Stage',
+  'Flobridge Status',
+  'Palantir Stage',
   'Status',
-  'Note',
+  'Payment Gateway',
   'Payment ID',
   'App ID',
-  'Rail',
-  'Gateway Status'
+  'Note',
+  'Refund ID',
+  'Refund Marked On'
 ];
 
 function _json(obj) {
@@ -184,16 +189,32 @@ function submitRefund_(body) {
     }
   }
 
-  sheet.appendRow([
-    body.timestamp || new Date().toISOString(),
-    "'" + orderId, // keep leading zeros
-    body.email || '',
-    body.agentName || body.name || '',
-    amount,
-    body.stage || 'Verified',
-    body.status || 'Pending',
-    body.note || ''
-  ]);
+  // Placed by header name, never by position. Positional appends are what
+  // put the agent's reason into Status, where the next enrichment run
+  // overwrites it with "Refunded".
+  var width = Math.max(sheet.getLastColumn(), REFUND_HEADERS.length);
+  var header = sheet.getRange(1, 1, 1, width).getValues()[0];
+  var line = [];
+  for (var c = 0; c < width; c++) line.push('');
+  function put(name, value) {
+    var want = String(name).toLowerCase();
+    for (var k = 0; k < header.length; k++) {
+      if (String(header[k] || '').trim().toLowerCase() === want) {
+        line[k] = value;
+        return;
+      }
+    }
+  }
+  put('Timestamp', body.timestamp || new Date().toISOString());
+  put('Order ID (6-Digit)', "'" + orderId); // keep leading zeros
+  put('Agent Email', body.email || '');
+  put('Agent Name', body.agentName || body.name || '');
+  put('Amount', amount);
+  put('Flobridge Status', body.stage || 'Verified');
+  put('Palantir Stage', '');
+  put('Status', body.status || 'Pending');
+  put('Note', body.note || '');
+  sheet.appendRow(line);
 
   return _json({
     ok: true,
