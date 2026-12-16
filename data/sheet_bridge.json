@@ -3,8 +3,8 @@
   "refund_sheet_url": "https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0",
   "dispatch_sheet_id": "1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI",
   "dispatch_sheet_url": "https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954",
-  "gas_web_app_url": "https://script.google.com/macros/s/AKfycbyYq2C_qx3qDAQvXgsOiqckHammWF_Gq4FoH29a7Vg9mpUUPmhEA9LGbmG0J0VWuzQ/exec",
-  "note": "Web App POST this file and press Deploy → New version. The /exec URL answers with its release name — quote it in any bug report. Current: v1 · The Shire (14 refund columns, Agent Note, manager create).",
+  "gas_web_app_url": "https://script.google.com/macros/s/AKfycbwWaIa8k5_dF9rtWGCcm95drorFAsUJ4IlizFRva3znpLchXxvBOo_agNnFNpsQ8uid/exec",
+  "note": "Current: v2 · Bree — roster closed to managers, 14 refund columns + Agent Note, manager-created accounts work. The /exec URL reports its own release name; open it and read the first field before reporting a problem.",
   "auth_sheet_tab": "AuthUsers",
-  "release": "v1 · The Shire"
+  "release": "v2 · Bree"
 }

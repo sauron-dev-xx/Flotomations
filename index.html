@@ -445,7 +445,19 @@
       try {
         const email = document.getElementById('email').value.trim();
         const password = document.getElementById('password').value;
-        const res = await FlotoAuth.signIn(email, password);
+        msg.className = 'msg';
+        msg.textContent = 'Signing in…';
+        // A freshly published bridge can take 10-20s to answer once. Say so
+        // rather than looking frozen, and only if it really drags.
+        const slow = setTimeout(() => {
+          if (btn.disabled) msg.textContent = 'Still waiting on the sign-in service - it may be waking up.';
+        }, 6000);
+        let res;
+        try {
+          res = await FlotoAuth.signIn(email, password);
+        } finally {
+          clearTimeout(slow);
+        }
         if (!res.ok) {
           msg.className = 'msg';
           msg.textContent = res.error || 'Sign-in failed';

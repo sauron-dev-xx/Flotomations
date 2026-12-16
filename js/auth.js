@@ -32,7 +32,7 @@
     } catch (e) {}
   }
   const DEFAULT_GAS_URL =
-    'https://script.google.com/macros/s/AKfycbyYq2C_qx3qDAQvXgsOiqckHammWF_Gq4FoH29a7Vg9mpUUPmhEA9LGbmG0J0VWuzQ/exec';
+    'https://script.google.com/macros/s/AKfycbwWaIa8k5_dF9rtWGCcm95drorFAsUJ4IlizFRva3znpLchXxvBOo_agNnFNpsQ8uid/exec';
 
   function loadStore() {
     try {
@@ -380,9 +380,13 @@
     // 2) GAS AuthUsers (phones / public) with short timeout so login never hangs
     let remote = null;
     try {
+      // 4s was tuned for a warm deployment. A freshly published Apps Script
+      // web app takes 10–20s on its first request, so the first person to
+      // sign in after every deploy was told "could not reach the sign-in
+      // service" while the call was still coming back fine.
       remote = await Promise.race([
         postGas({ action: 'authVerify', email: e, passwordHash: hash }),
-        new Promise((resolve) => setTimeout(() => resolve({ ok: false, timeout: true, networkError: true, message: 'Auth bridge slow' }), 4000)),
+        new Promise((resolve) => setTimeout(() => resolve({ ok: false, timeout: true, networkError: true, message: 'Auth bridge slow' }), 20000)),
       ]);
     } catch (err) {
       remote = { ok: false, networkError: true, message: String(err && err.message || err) };
