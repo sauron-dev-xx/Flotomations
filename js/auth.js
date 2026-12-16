@@ -604,16 +604,14 @@
       dept: opts.dept || (agent && agent.dept) || '',
       ...(creds || {}),
     };
-    const needsApproval = !ACCOUNT_APPROVERS.includes(me.email);
-    if (needsApproval) payload.dept = PENDING_DEPT;
-
+    // No approval step here. The account is created by someone signed in with
+    // manager or admin rights — that IS the authorisation. The approval gate
+    // exists to stop a stranger self-signing up with a colleague's address,
+    // and it still covers that path (signUp). Parking manager-created logins
+    // in "Pending approval" meant the new person could not sign in at all.
     const up = await postGas(payload);
     if (up && up.ok && up.user) {
       cacheUser({ ...up.user, photoDataUrl: opts.photoDataUrl || '' }, hash);
-      if (needsApproval) {
-        notifyApprover(up.user, me.email, 'created');
-        return { ok: true, user: { ...up.user, dept: PENDING_DEPT }, shared: true, pending: true };
-      }
       return { ok: true, user: up.user, shared: true };
     }
     // local fallback

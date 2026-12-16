@@ -906,10 +906,12 @@ function authUpsert_(body) {
   }
 
   var isAdminCall = false;
+  var callerIsAdmin = false;
   if (body.adminEmail && body.adminPasswordHash) {
     var gate = _authRequireAdmin(body);
     if (!gate.ok) return _json(gate);
     isAdminCall = true;
+    callerIsAdmin = String(gate.admin.role || '').toLowerCase() === 'admin';
     all = gate.all;
   }
 
@@ -922,6 +924,16 @@ function authUpsert_(body) {
     // self sign-up cannot self-promote
     role = existing ? existing.role : 'agent';
     if (role !== 'admin' && role !== 'manager') role = 'agent';
+  }
+  // A manager may create logins, not widen the account. Without this the
+  // upsert accepts role=admin from anyone who can manage accounts.
+  if (isAdminCall && !callerIsAdmin && role !== 'agent') {
+    return _json({ ok: false,
+                   message: 'Only an admin may create a manager or admin account.' });
+  }
+  if (isAdminCall && !callerIsAdmin && existing && existing.role !== 'agent') {
+    return _json({ ok: false,
+                   message: 'Only an admin may change a manager or admin account.' });
   }
 
   var u = {
@@ -948,6 +960,9 @@ function authUpsert_(body) {
   } else if (u.role === 'manager') {
     u.canRefund = u.canDispatch = u.canViewMoria = u.canManageAccounts = u.canLounge = true;
   }
+  // The refund desk is an explicit grant a manager does not hold, so it
+  // cannot hand it out either.
+  if (isAdminCall && !callerIsAdmin) u.canViewRefunds = false;
 
   var sh = all.sheet || _authSheet();
   var header = all.header && all.header.length ? all.header : AUTH_HEADERS;
@@ -983,6 +998,16 @@ function authReset_(body) {
   var hash = String(body.passwordHash || '').trim();
   if (!email) return _json({ ok: false, message: 'Email required.' });
   if (!hash || hash.length < 40) return _json({ ok: false, message: 'Password hash required.' });
+  // A manager resetting an admin's password is a promotion.
+  if (String(gate.admin.role || '').toLowerCase() !== 'admin') {
+    for (var r = 0; r < gate.all.users.length; r++) {
+      if (gate.all.users[r].email === email
+          && String(gate.all.users[r].role || '').toLowerCase() !== 'agent') {
+        return _json({ ok: false,
+                       message: 'Only an admin may reset a manager or admin password.' });
+      }
+    }
+  }
 
   var all = gate.all;
   var existing = null;
