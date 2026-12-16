@@ -16,7 +16,41 @@
  * 7. In Flotomations Admin → paste URL → Save sheet bridge
  *
  * Test: open the /exec URL in a browser — should show {"ok":true,...}
+ *       The first field after `service` is the release. Quote it when you
+ *       report a problem: a name beats a commit sha for "which version?".
  */
+
+// ===== Releases =====
+// Every deploy takes the next name on the Fellowship's road, in order, so a
+// version is short enough to say out loud and impossible to confuse with the
+// one before it. Opening /exec prints the live name — compare before
+// reporting anything about this bridge.
+//
+//   v1  The Shire     baseline: 14 refund columns, manager create, per-header writes
+//   v2  Bree
+//   v3  Weathertop
+//   v4  Rivendell
+//   v5  Caradhras
+//   v6  Moria
+//   v7  Lothlorien
+//   v8  Amon Hen
+//   v9  Rohan
+//   v10 Fangorn
+//   v11 Helm's Deep
+//   v12 Osgiliath
+//   v13 Minas Tirith
+//   v14 Cirith Ungol
+//   v15 Mount Doom
+//   v16 Cormallen
+//   v17 The Grey Havens
+var RELEASES = [
+  'The Shire', 'Bree', 'Weathertop', 'Rivendell', 'Caradhras', 'Moria',
+  'Lothlorien', 'Amon Hen', 'Rohan', 'Fangorn', "Helm's Deep", 'Osgiliath',
+  'Minas Tirith', 'Cirith Ungol', 'Mount Doom', 'Cormallen', 'The Grey Havens'
+];
+var RELEASE_N = 1;                       // bump BOTH when you deploy
+var RELEASE_NAME = RELEASES[RELEASE_N - 1];
+var RELEASE = 'v' + RELEASE_N + ' · ' + RELEASE_NAME;
 
 var REFUND_SHEET_ID = '1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ';
 var REFUND_SHEET_NAME = 'Sheet1';
@@ -70,6 +104,7 @@ function testBothSheets_() {
   var out = {
     ok: true,
     service: 'flotomations-sheets',
+    release: RELEASE,
     time: new Date().toISOString(),
     refund: { id: REFUND_SHEET_ID, ok: false },
     dispatch: { id: DISPATCH_SHEET_ID, ok: false }
@@ -116,7 +151,7 @@ function doPost(e) {
     if (action === 'listRefunds') return listRefunds_(body);
     if (action === 'submitDispatch') return submitDispatch_(body);
     if (action === 'cycleDispatchStatus') return cycleDispatch_(body);
-    if (action === 'ping') return _json({ ok: true, pong: true });
+    if (action === 'ping') return _json({ ok: true, pong: true, release: RELEASE });
     if (action === 'testBothSheets') return testBothSheets_();
     if (action === 'bulkUpsertRefunds') return bulkUpsertRefunds_(body);
     if (action === 'listRefundEnrichment') return listRefundEnrichment_(body);
@@ -132,7 +167,8 @@ function doPost(e) {
     if (action === 'authDelete') return authDelete_(body);
     if (action === 'authChangeOwn') return authChangeOwn_(body);
     if (action === 'authForgot') return authForgot_(body);
-    return _json({ ok: false, message: 'Unknown action: ' + action });
+    return _json({ ok: false, message: 'Unknown action: ' + action,
+                   release: RELEASE });
   } catch (err) {
     return _json({ ok: false, message: String(err) });
   }

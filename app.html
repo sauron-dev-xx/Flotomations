@@ -4720,16 +4720,21 @@ function renderRefunds() {
             const refundOk = data.refund ? !!data.refund.ok : !!data.ok;
             const dispatchOk = data.dispatch ? !!data.dispatch.ok : !!data.ok;
             const both = !!(data.ok && refundOk && dispatchOk);
+            // The release name is the point of the probe: it is what you
+            // quote when something looks wrong, and "v1 · The Shire" is
+            // checkable at a glance where a 40-char sha is not.
+            const rel = data.release ? ' — ' + data.release : '';
             msg.textContent = both
               ? (data.legacy
                   ? 'Connected ✓ bridge live (redeploy latest .gs for full sheet-name check + lounge)'
-                  : 'Connected ✓ both sheets reachable')
+                  : 'Connected ✓ both sheets reachable' + rel)
               : ('Partial/Failed — refund: ' + (refundOk ? 'OK' : 'NO') + ', dispatch: ' + (dispatchOk ? 'OK' : 'NO'));
             msg.className = 'text-xs font-semibold ' + (both ? 'text-emerald-600' : 'text-rose-600');
             if (detail) {
               const lines = [];
               if (data.refund) lines.push('Refund: ' + (data.refund.ok ? (data.refund.name || 'ok') : (data.refund.error || 'fail')));
               if (data.dispatch) lines.push('Dispatch: ' + (data.dispatch.ok ? ((data.dispatch.name || 'ok') + (data.dispatch.targetGidFound === false ? ' (gid missing!)' : ' · gid ok')) : (data.dispatch.error || 'fail')));
+              if (data.release) lines.push('Release: ' + data.release);
               if (!lines.length) lines.push(JSON.stringify(data).slice(0, 240));
               detail.textContent = lines.join(' · ');
             }

@@ -4,6 +4,7 @@
   "dispatch_sheet_id": "1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI",
   "dispatch_sheet_url": "https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954",
   "gas_web_app_url": "https://script.google.com/macros/s/AKfycbwrhYNwc6mbHwjO4Ue7YBNz5smOLs2IfWLWlIx4Th7-_3HttHOvOq2Eq0T0oR6dspzj/exec",
-  "note": "Web App version deployed 15 Dec 2026 (AKfycbwrhYNw\u2026): authChangeOwn + authForgot live, role=manager no longer implies canViewRefunds. Verified: tejal.keni and returns.refunds sign in, the old shared password does not.",
-  "auth_sheet_tab": "AuthUsers"
+  "note": "Web App POST this file and press Deploy → New version. The /exec URL answers with its release name — quote it in any bug report. Current: v1 · The Shire (14 refund columns, Agent Note, manager create).",
+  "auth_sheet_tab": "AuthUsers",
+  "release": "v1 · The Shire"
 }
