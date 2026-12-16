@@ -3,8 +3,8 @@
   "refund_sheet_url": "https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0",
   "dispatch_sheet_id": "1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI",
   "dispatch_sheet_url": "https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954",
-  "gas_web_app_url": "https://script.google.com/macros/s/AKfycbwWaIa8k5_dF9rtWGCcm95drorFAsUJ4IlizFRva3znpLchXxvBOo_agNnFNpsQ8uid/exec",
-  "note": "Deploy to v4 · Rivendell: dispatch duplicates refused across every tab, and a SOIC's -1 line suffix is not a separate entry. Open the /exec URL and read the release field before reporting a problem.",
+  "gas_web_app_url": "https://script.google.com/macros/s/AKfycbwD5IuYFB5bsXW-X3GgSlD97JInTskp0yK5SwTwvgKQN8ZMIjFfJJGe7H2dSMNlVWkg/exec",
+  "note": "Deploy as v4 · Rivendell: dispatch duplicates refused across every tab, and a SOIC's -1 line suffix is not a separate entry. Open the /exec URL and read the release field before reporting a problem.",
   "auth_sheet_tab": "AuthUsers",
   "release": "v4 · Rivendell"
 }
