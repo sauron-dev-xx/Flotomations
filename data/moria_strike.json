@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-16T13:24:44+05:30",
-  "as_of": "2026-12-16T13:24:40",
+  "updated_at": "2026-12-16T15:10:45+05:30",
+  "as_of": "2026-12-16T15:10:43",
   "ok": true,
   "tabs": [
     {
@@ -40,7 +40,7 @@
     "consolidated": {
       "ok": true,
       "title": "Consolidated - CS → shared for next-day dispatch",
-      "rule": "Out before 14:00. 200 new today (cap 200, Talegaon + Medchal) + 362 still open from earlier mails.",
+      "rule": "Out before 14:00. 0 new today (cap 200, Talegaon + Medchal) + 562 still open from earlier mails.",
       "total": 562,
       "categories": {
         "Standard": 60,
@@ -8678,8 +8678,8 @@
         }
       ],
       "cap": 200,
-      "new_today": 200,
-      "carried_over": 362,
+      "new_today": 0,
+      "carried_over": 562,
       "working_facilities": [
         "Talegaon",
         "Medchal"
@@ -8689,7 +8689,7 @@
       "overflow": 0,
       "sheet_codes": 0,
       "sheet_reasons": {},
-      "shortfall": 0
+      "shortfall": 200
     },
     "sn_overlap": {
       "ok": true,

@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-16T13:24:26",
+  "generated_at": "2026-12-16T15:10:37",
   "source": "refund_sheet",
   "counts": {
-    "total": 34,
+    "total": 38,
     "with_refund_id": 13
   },
   "rows": [
@@ -450,6 +450,41 @@
       "flobridgeStatus": "Verified",
       "palantirStage": "Pending",
       "amount": 10871.7,
+      "agentEmail": "asmita.pathkala@flomattress.com",
+      "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "867309",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 15369.89,
+      "agentEmail": "escalations@flomattress.com",
+      "agentName": "Tejal (Escalations)"
+    },
+    {
+      "orderId": "836295",
+      "status": "refund not received",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Pending",
+      "amount": 11563.53,
+      "agentEmail": "asmita.pathkala@flomattress.com",
+      "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "975476",
+      "status": "Pragma Failed refund",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Pending",
+      "amount": 6426.2,
+      "agentEmail": "asmita.pathkala@flomattress.com",
+      "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "940606",
+      "status": "pay_TyVeji2zeOQCOw",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Pending",
+      "amount": 1766.0,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
     }
