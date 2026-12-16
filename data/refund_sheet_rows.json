@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "generated_at": "2026-12-16T18:53:33",
+  "generated_at": "2026-12-16T19:16:13",
   "source": "refund_sheet",
   "counts": {
-    "total": 43,
-    "with_refund_id": 17
+    "total": 44,
+    "with_refund_id": 18
   },
   "rows": [
     {
@@ -402,6 +402,10 @@
       "palantirStage": "Razorpay · pay_ mapped",
       "rail": "Razorpay",
       "paymentId": "pay_TzyBYQCgoo02CZ",
+      "refundId": "rfnd_UCgdnva7IF6CRc",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-16",
+      "arn": "104720066800",
       "amount": 4913.7,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
@@ -598,6 +602,14 @@
       "amount": 12732.94,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "958783",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 10700.58,
+      "agentEmail": "tanmay.mane@flomattress.com",
+      "agentName": "Tanmay Mane"
     }
   ]
 }
