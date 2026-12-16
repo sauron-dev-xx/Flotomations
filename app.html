@@ -2888,6 +2888,17 @@
     function checkDispatchSoic(code, targetEl) {
       const itemCode = String(code || '').trim().replace(/\s+/g, '');
       if (!itemCode) { setCheckResult(targetEl, 'muted', ''); return { ok: false, reason: 'empty' }; }
+      const known = (dispatchKnown && dispatchKnown.codes) || {};
+      const where = known[knownCodeKey(itemCode)];
+      if (where) {
+        setCheckResult(
+          targetEl,
+          'exists',
+          'Already on <strong>' + esc(where.tab) + '</strong> (row ' + where.row + ') — <strong>' +
+            esc(itemCode) + '</strong> cannot be escalated again. Nothing will be written.'
+        );
+        return { ok: false, reason: 'exists', hit: { itemCode, strikeStatus: '', tab: where.tab, row: where.row } };
+      }
       const hit = findDispatchBySoic(itemCode);
       const sheetTab = worksheetForSoic(itemCode);
       if (hit || sheetTab) {
@@ -3237,6 +3248,7 @@
 
     async function renderDispatch() {
       try { await loadSoicStatus(); } catch (e) {}
+      try { await loadDispatchKnown(); } catch (e) {}
       const q = (document.getElementById('dispatchSearch').value || '').trim().toLowerCase();
       const scope = (window.__dispatchScope || 'mine');
       const me = String((user && user.email) || '').toLowerCase();
@@ -3560,6 +3572,23 @@ function renderRefunds() {
         ? rows.map(x => miniChip(x.label || x.name || '—', x.count ?? 0)).join('')
         : '<span class="text-xs muted">No update</span>';
     }
+    // Every SOIC already on ANY tab of the dispatch workbook (Talegaon +
+    // Medchal, Saki naka, Dispatched - Ops, Bulk, Form Responses), published by
+    // Palantir every few minutes. The old check only knew about Form
+    // Responses, so a code ops had already moved onto Talegaon sailed through
+    // and became a duplicate on a second tab.
+    let dispatchKnown = null;
+    async function loadDispatchKnown() {
+      if (dispatchKnown) return dispatchKnown;
+      try {
+        dispatchKnown = await (await fetch('/data/dispatch_known.json?t=' + Date.now())).json();
+      } catch (e) {
+        dispatchKnown = { ok: false, codes: {} };
+      }
+      return dispatchKnown;
+    }
+    const knownCodeKey = (c) => String(c || '').trim().replace(/\s+/g, '').replace(/^`/, '').toUpperCase();
+
     function worksheetForSoic(code) {
       if (!moriaData || !moriaData.soic_tabs) return null;
       const key = soicKey(code);
@@ -3928,9 +3957,25 @@ function renderRefunds() {
         return;
       }
       if (checked.reason === 'exists') {
+        const h = checked.hit || {};
         alert.innerHTML =
-          'Blocked — <strong>' + esc(checked.hit.itemCode) + '</strong> is already on the list (status: ' +
-          esc(statusLabel(checked.hit.strikeStatus)) + '). Nothing was written.';
+          'Blocked — <strong>' + esc(h.itemCode || itemCode) + '</strong> is already on ' +
+          (h.tab ? '<strong>' + esc(h.tab) + '</strong> (row ' + h.row + ')' : 'the list') +
+          '. Nothing was written.';
+        alert.className = 'text-sm font-semibold mt-2 text-rose-600';
+        return;
+      }
+      // Re-read the index at the moment of the write: the snapshot was taken
+      // when the page opened and ops may have moved this code since.
+      dispatchKnown = null;
+      await loadDispatchKnown();
+      const fresh = checkDispatchSoic(itemCode, checkEl);
+      if (fresh.reason === 'exists') {
+        const h = fresh.hit || {};
+        alert.innerHTML =
+          'Blocked — <strong>' + esc(itemCode) + '</strong> is already on ' +
+          (h.tab ? '<strong>' + esc(h.tab) + '</strong> (row ' + h.row + ')' : 'the list') +
+          '. Nothing was written.';
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
         return;
       }

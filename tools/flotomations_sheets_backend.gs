@@ -28,7 +28,7 @@
 //
 //   v1  The Shire     baseline: 14 refund columns, manager create, per-header writes
 //   v2  Bree         roster closed to managers (it carried every password)
-//   v3  Weathertop
+//   v3  Weathertop   dispatch duplicates refused across every tab
 //   v4  Rivendell
 //   v5  Caradhras
 //   v6  Moria
@@ -48,7 +48,7 @@ var RELEASES = [
   'Lothlorien', 'Amon Hen', 'Rohan', 'Fangorn', "Helm's Deep", 'Osgiliath',
   'Minas Tirith', 'Cirith Ungol', 'Mount Doom', 'Cormallen', 'The Grey Havens'
 ];
-var RELEASE_N = 2;                       // bump BOTH when you deploy
+var RELEASE_N = 3;                       // bump BOTH when you deploy
 var RELEASE_NAME = RELEASES[RELEASE_N - 1];
 var RELEASE = 'v' + RELEASE_N + ' · ' + RELEASE_NAME;
 
@@ -306,9 +306,54 @@ function _dispatchSheet() {
   return ss.getSheetByName('Form Responses 1') || ss.getSheetByName('Form Responses') || sheets[0];
 }
 
+//: Tabs that HOLD a code. 'Incorrect Entries' is a removal log — a code ops
+//: deleted as a duplicate must stay raisable, so it is not in this list.
+var DISPATCH_HOME_TABS = ['Form Responses', 'Bulk -CS Managers',
+                          'Talegaon + Medchal', 'Saki naka', 'Dispatched - Ops'];
+
+function _dispatchCodeHomes(code) {
+  var want = String(code || '').trim().replace(/^`/, '').toUpperCase();
+  if (!want) return null;
+  var ss = SpreadsheetApp.openById(DISPATCH_SHEET_ID);
+  var sheets = ss.getSheets();
+  for (var i = 0; i < sheets.length; i++) {
+    var title = String(sheets[i].getName() || '');
+    var home = false;
+    for (var t = 0; t < DISPATCH_HOME_TABS.length; t++) {
+      if (title.toLowerCase().indexOf(DISPATCH_HOME_TABS[t].toLowerCase()) === 0) home = true;
+    }
+    if (!home) continue;
+    var values = sheets[i].getDataRange().getValues();
+    if (!values.length) continue;
+    var col = -1;
+    for (var c = 0; c < values[0].length; c++) {
+      var h = String(values[0][c] || '').toLowerCase();
+      if (h.indexOf('soic') >= 0 || h.indexOf('sale order item') >= 0) { col = c; break; }
+    }
+    if (col < 0) continue;
+    for (var r = 1; r < values.length; r++) {
+      var cell = String(values[r][col] === undefined ? '' : values[r][col]).trim().replace(/^`/, '');
+      if (cell.toUpperCase() === want) return { tab: title, row: r + 1 };
+    }
+  }
+  return null;
+}
+
 function submitDispatch_(body) {
   var itemCode = String(body.itemCode || '').trim();
   if (!itemCode) return _json({ ok: false, message: 'Sale Order Item Code required' });
+  // The form only used to duplicate-check this one tab, so a code already
+  // sitting on Talegaon + Medchal was accepted and became a second row on a
+  // second tab. Refuse it wherever it already lives.
+  var here = _dispatchCodeHomes(itemCode);
+  if (here) {
+    return _json({
+      ok: false,
+      duplicate: true,
+      message: itemCode + ' is already on ' + here.tab + ' (row ' + here.row +
+               '). Nothing was written.'
+    });
+  }
   var sheet = _dispatchSheet();
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(['Timestamp', 'Email Address', 'Sale Order Item Code', 'Strike Status']);
