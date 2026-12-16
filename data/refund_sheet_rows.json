@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "generated_at": "2026-12-16T21:24:04",
+  "generated_at": "2026-12-16T21:59:28",
   "source": "refund_sheet",
   "counts": {
     "total": 44,
-    "with_refund_id": 18
+    "with_refund_id": 21
   },
   "rows": [
     {
@@ -295,6 +295,7 @@
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-15",
       "orderId": "874195",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -312,15 +313,24 @@
       "agentName": "Momin"
     },
     {
+      "timestamp": "2026-12-15",
       "orderId": "977548",
-      "status": "Pending",
-      "flobridgeStatus": "Verified",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Razorpay · processed",
+      "rail": "Razorpay",
+      "paymentId": "pay_U6i4A9WtmhaJtB",
+      "refundId": "rfnd_UAjqKUQQUWaGpW",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-11",
+      "refundMarkedOn": "12-Dec-2026",
       "agentNote": "Refund Not Received case",
       "amount": 12410.0,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-15",
       "orderId": "968261",
       "status": "Not refunded",
       "flobridgeStatus": "Don't Refund",
@@ -332,6 +342,7 @@
       "agentName": "Tejal Keni"
     },
     {
+      "timestamp": "2026-12-15",
       "orderId": "977548",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -348,6 +359,7 @@
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-15",
       "orderId": "825336",
       "status": "Not refunded",
       "flobridgeStatus": "Verified",
@@ -359,6 +371,7 @@
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-15",
       "orderId": "965722",
       "status": "Not refunded",
       "flobridgeStatus": "Verified",
@@ -369,17 +382,20 @@
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-15",
       "orderId": "957485",
       "status": "Not refunded",
       "flobridgeStatus": "Verified",
       "palantirStage": "Snapmint · App ID mapped",
       "rail": "Snapmint",
       "appId": "105804742",
+      "agentNote": "https://rzp.io/rzp/6qghXbDZ",
       "amount": 13665.42,
       "agentEmail": "tanmay.mane@flomattress.com",
       "agentName": "Tanmay Mane"
     },
     {
+      "timestamp": "2026-12-15",
       "orderId": "950589",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -396,21 +412,24 @@
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-15",
       "orderId": "947550",
-      "status": "Not refunded",
-      "flobridgeStatus": "Verified",
-      "palantirStage": "Razorpay · pay_ mapped",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Razorpay · processed",
       "rail": "Razorpay",
       "paymentId": "pay_TzyBYQCgoo02CZ",
       "refundId": "rfnd_UCgdnva7IF6CRc",
       "refundStatus": "processed",
       "refundDate": "2026-12-16",
+      "refundMarkedOn": "16-Dec-2026",
       "arn": "104720066800",
       "amount": 4913.7,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-15",
       "orderId": "915022",
       "status": "Not refunded",
       "flobridgeStatus": "Verified",
@@ -423,6 +442,7 @@
       "agentName": "Sarthak (Returns)"
     },
     {
+      "timestamp": "2026-12-15",
       "orderId": "896514",
       "status": "Not refunded",
       "flobridgeStatus": "Verified",
@@ -434,6 +454,7 @@
       "agentName": "Sarthak (Returns)"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "953458",
       "status": "Not refunded",
       "flobridgeStatus": "Verified",
@@ -445,6 +466,7 @@
       "agentName": "Tejal Keni"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "859960",
       "status": "Not refunded",
       "flobridgeStatus": "Verified",
@@ -456,6 +478,7 @@
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "969035",
       "status": "Not refunded",
       "flobridgeStatus": "Verified",
@@ -466,6 +489,7 @@
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "867477",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -477,6 +501,7 @@
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "931901",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -494,6 +519,7 @@
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "867309",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -510,6 +536,7 @@
       "agentName": "Tejal (Escalations)"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "836295",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -527,6 +554,7 @@
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "975476",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -540,6 +568,7 @@
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "940606",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -555,6 +584,7 @@
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "961311",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -570,43 +600,71 @@
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "842312",
-      "status": "pay_Td4F28gKH1jkfN            Less logistic charges of Rs.1000",
-      "flobridgeStatus": "Verified",
-      "palantirStage": "Pending",
-      "amount": 7616.0,
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Not recorded · on FloBridge",
+      "rail": "Not recorded",
+      "refundMarkedOn": "12-Oct-2026",
+      "agentNote": "pay_Td4F28gKH1jkfN            Less logistic charges of Rs.1000",
+      "amount": 19711.4,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "964991",
-      "flobridgeStatus": "Verified",
-      "palantirStage": "Pending",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Manual · on FloBridge",
+      "rail": "Manual",
+      "refundMarkedOn": "16-Dec-2026",
       "amount": 7354.24,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "944873",
-      "status": "Pending",
+      "status": "Refunded but not marked",
       "flobridgeStatus": "Verified",
-      "amount": 11546.0,
+      "palantirStage": "Razorpay · processed",
+      "rail": "Razorpay",
+      "paymentId": "pay_TzLMbFVIQg9wkZ",
+      "refundId": "rfnd_UBT5nqQY0PQyZm",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-13",
+      "arn": "634714794827",
+      "amount": 11546.88,
       "agentEmail": "tanmay.mane@flomattress.com",
       "agentName": "Tanmay Mane"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "807569",
-      "status": "Refund not received",
-      "flobridgeStatus": "Verified",
-      "palantirStage": "Pending",
-      "amount": 12732.94,
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Razorpay · processed",
+      "rail": "Razorpay",
+      "paymentId": "pay_TOhrbTDV59xpVJ",
+      "refundId": "rfnd_TUxd2z0c3svN6K",
+      "refundStatus": "processed",
+      "refundDate": "2026-08-28",
+      "refundMarkedOn": "31-Aug-2026",
+      "agentNote": "Refund not received",
+      "arn": "624004271447",
+      "amount": 974.35,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
     },
     {
+      "timestamp": "2026-12-16",
       "orderId": "958783",
-      "status": "Pending",
+      "status": "Not refunded",
       "flobridgeStatus": "Verified",
+      "palantirStage": "Not recorded · on FloBridge",
+      "rail": "Not recorded",
       "amount": 10700.58,
       "agentEmail": "tanmay.mane@flomattress.com",
       "agentName": "Tanmay Mane"
