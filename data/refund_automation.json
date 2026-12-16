@@ -1,51 +1,51 @@
 {
   "ok": true,
-  "generated_at": "2026-12-16T11:54:52+05:30",
+  "generated_at": "2026-12-16T18:20:58+05:30",
   "window": {
     "days": 77,
     "start": "2026-10-01",
     "end": "2026-12-16"
   },
   "totals": {
-    "refund_requests": 16807,
-    "refund_amount": 130795374.04,
-    "cancellation_refunds": 7871,
-    "cancellation_amount": 60338420.22,
-    "cancellation_share_pct": 46.8,
-    "manual_after": 8936,
-    "reduction_pct": 46.8,
+    "refund_requests": 17049,
+    "refund_amount": 132694331.84,
+    "cancellation_refunds": 7875,
+    "cancellation_amount": 60376797.29,
+    "cancellation_share_pct": 46.2,
+    "manual_after": 9174,
+    "reduction_pct": 46.2,
     "cancellations": 28020
   },
   "queue": [
     {
       "key": "cancellation",
       "label": "Cancellations",
-      "requests": 9616,
-      "amount": 76102056.49,
+      "requests": 9750,
+      "amount": 77172641.31,
       "median_days": 5.0,
       "share_pct": 57.2
     },
     {
       "key": "return",
       "label": "Returns",
-      "requests": 5142,
-      "amount": 44801065.54,
+      "requests": 5214,
+      "amount": 45439313.85,
       "median_days": 4.0,
       "share_pct": 30.6
     },
     {
       "key": "modification",
       "label": "Modifications",
-      "requests": 772,
-      "amount": 1515979.43,
+      "requests": 782,
+      "amount": 1535755.27,
       "median_days": 5.0,
       "share_pct": 4.6
     },
     {
       "key": "manual",
       "label": "Manual entries",
-      "requests": 1277,
-      "amount": 8376272.58,
+      "requests": 1303,
+      "amount": 8546621.41,
       "median_days": 4.0,
       "share_pct": 7.6
     }
@@ -82,10 +82,10 @@
       "key": "packed",
       "label": "Packed",
       "cancellations": 1175,
-      "refund_requests": 239,
-      "amount": 1268350.29,
+      "refund_requests": 240,
+      "amount": 1281983.24,
       "avg_days": 7.0,
-      "request_lag_days": 4.2,
+      "request_lag_days": 4.1,
       "after_minutes": 4,
       "steps": [
         "Customer asks to cancel (packed)",
@@ -116,8 +116,8 @@
       "key": "rto",
       "label": "RTO",
       "cancellations": 6354,
-      "refund_requests": 2213,
-      "amount": 16755616.89,
+      "refund_requests": 2216,
+      "amount": 16780361.01,
       "avg_days": 6.0,
       "request_lag_days": 4.0,
       "after_minutes": 4,
