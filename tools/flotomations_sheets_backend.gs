@@ -27,7 +27,7 @@
 // reporting anything about this bridge.
 //
 //   v1  The Shire     baseline: 14 refund columns, manager create, per-header writes
-//   v2  Bree
+//   v2  Bree         roster closed to managers (it carried every password)
 //   v3  Weathertop
 //   v4  Rivendell
 //   v5  Caradhras
@@ -48,7 +48,7 @@ var RELEASES = [
   'Lothlorien', 'Amon Hen', 'Rohan', 'Fangorn', "Helm's Deep", 'Osgiliath',
   'Minas Tirith', 'Cirith Ungol', 'Mount Doom', 'Cormallen', 'The Grey Havens'
 ];
-var RELEASE_N = 1;                       // bump BOTH when you deploy
+var RELEASE_N = 2;                       // bump BOTH when you deploy
 var RELEASE_NAME = RELEASES[RELEASE_N - 1];
 var RELEASE = 'v' + RELEASE_N + ' · ' + RELEASE_NAME;
 
@@ -1096,8 +1096,14 @@ function authReset_(body) {
 function authList_(body) {
   var gate = _authRequireAdmin(body);
   if (!gate.ok) return _json(gate);
+  // _authRequireAdmin admits managers — they may create logins — but this
+  // response carries every account's last issued password in plain text.
+  // Admins only.
+  if (String(gate.admin.role || '').toLowerCase() !== 'admin') {
+    return _json({ ok: false, message: 'Admins only.' });
+  }
   var users = gate.all.users.map(_authPublicUser);
-  return _json({ ok: true, users: users, shared: true, count: users.length });
+  return _json({ ok: true, users: users, shared: true, count: users.length, release: RELEASE });
 }
 
 function authDelete_(body) {
