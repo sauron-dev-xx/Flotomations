@@ -1999,6 +1999,7 @@
           <button type="button" class="nav-btn hidden" data-view="moria" id="navMoria">Moria / Strike</button>
           <button type="button" class="nav-btn hidden" data-view="lounge" class="nav-btn hidden" hidden id="navLounge">Lounge</button>
           <button type="button" class="nav-btn hidden" data-view="people" id="navPeople" hidden style="display:none">People</button>
+          <button type="button" class="nav-btn hidden" data-view="team" id="navTeam">Team</button>
           <button type="button" class="nav-btn hidden" data-view="admin" id="navAdmin">Admin</button>
         </nav>
         <div class="sidebar-foot pt-3 border-t border-white/15 text-[11px] muted space-y-1">
@@ -2490,7 +2491,41 @@
           <div id="peopleGrid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
         </section>
 
-                <section id="view-admin" class="view space-y-4">
+                <section id="view-team" class="view space-y-4">
+          <div class="shell p-5 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-600">Your people</p>
+            <h2 class="text-xl font-extrabold">Team</h2>
+            <p class="text-sm muted">Who is on the team, when they last signed in, and how much they have actually raised. “Active” = signed in or raised something in the last <span id="teamWindow">30</span> days.</p>
+            <p id="teamSummary" class="text-sm font-bold text-slate-700"></p>
+            <div class="flex flex-wrap gap-2 items-center">
+              <input id="teamSearch" class="field !py-1.5 !text-sm max-w-xs" type="search" placeholder="Search name or email" autocomplete="off" />
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <input id="teamOnlyMine" type="checkbox" /> Only my team
+              </label>
+              <button type="button" id="teamRefresh" class="btn btn-ghost !text-xs">Refresh</button>
+            </div>
+          </div>
+          <div class="shell p-5 space-y-3">
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th><th>Email</th><th>Role</th><th>Dept</th>
+                    <th class="text-center">Last login</th>
+                    <th class="text-center">Refunds</th>
+                    <th class="text-center">Dispatches</th>
+                    <th class="text-center">Entries</th>
+                    <th class="text-center">Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="teamBody"><tr><td colspan="10" class="text-center muted py-6">Open Team to load…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-admin" class="view space-y-4">
 <div class="shell p-5 space-y-2">
             <p class="text-xs font-bold uppercase tracking-wider text-indigo-600" id="adminKicker">Admin / Manager</p>
             <h2 class="text-xl font-extrabold" id="adminTitle">People &amp; access</h2>
@@ -2874,6 +2909,97 @@
       setCheckResult(targetEl, 'free', 'Not on any worksheet/list — <strong>' + esc(itemCode) + '</strong> can be submitted.');
       return { ok: true, reason: 'free', itemCode };
     }
+    // ----- team -----
+    let teamData = null;
+
+    function teamAge(days) {
+      if (days == null) return '<span class="muted">never</span>';
+      if (days < 1) return 'today';
+      if (days < 2) return 'yesterday';
+      if (days < 30) return Math.round(days) + 'd ago';
+      return Math.round(days / 30) + 'mo ago';
+    }
+
+    function paintTeam() {
+      const body = document.getElementById('teamBody');
+      if (!body) return;
+      if (!teamData || !teamData.ok) {
+        body.innerHTML = `<tr><td colspan="10" class="text-center muted py-6">${esc((teamData && teamData.error) || 'Could not load the team.')}</td></tr>`;
+        return;
+      }
+      const q = (document.getElementById('teamSearch')?.value || '').trim().toLowerCase();
+      const mineOnly = !!document.getElementById('teamOnlyMine')?.checked;
+      const rows = (teamData.members || []).filter((m) => {
+        if (mineOnly && !m.mine) return false;
+        if (!q) return true;
+        return (m.name + ' ' + m.email + ' ' + (m.dept || '')).toLowerCase().includes(q);
+      });
+      body.innerHTML = rows.length ? rows.map((m) => {
+        const badge = m.active
+          ? '<span class="pill st-refunded">Active</span>'
+          : '<span class="pill st-blank">Idle</span>';
+        const mine = m.mine
+          ? '<span class="text-[11px] font-bold text-emerald-700">My team</span>'
+          : `<button type="button" class="btn btn-ghost !py-0.5 !px-1.5 !text-[10px]" data-claim="${esc(m.email)}">Add to my team</button>`;
+        return `<tr data-email="${esc(m.email)}">
+          <td><div class="font-bold text-sm">${esc(m.name || '')}</div></td>
+          <td class="text-xs muted">${esc(m.email)}</td>
+          <td class="text-xs">${esc(m.role || '')}</td>
+          <td class="text-xs muted">${esc(m.dept || '—')}</td>
+          <td class="text-xs text-center">${teamAge(m.lastLoginDays)}</td>
+          <td class="text-center text-xs">${m.refunds || 0}</td>
+          <td class="text-center text-xs">${m.dispatches || 0}</td>
+          <td class="text-center text-xs font-bold">${m.entries || 0}</td>
+          <td class="text-center">${badge}</td>
+          <td class="text-right">${mine}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="10" class="text-center muted py-6">Nobody matches.</td></tr>';
+
+      const summary = document.getElementById('teamSummary');
+      if (summary) {
+        summary.textContent = teamData.mine_count
+          ? `${teamData.mine_count} on your team · ${teamData.mine_active} active · `
+            + `${teamData.count} accounts in all · ${teamData.entries} entries`
+          : `${teamData.count} accounts · ${teamData.active} active · `
+            + `${teamData.never_logged_in} have never signed in · ${teamData.entries} entries`;
+      }
+      const win = document.getElementById('teamWindow');
+      if (win) win.textContent = String(teamData.window_days || 30);
+    }
+
+    async function renderTeam() {
+      const body = document.getElementById('teamBody');
+      if (body && !teamData) body.innerHTML = '<tr><td colspan="10" class="text-center muted py-6">Loading…</td></tr>';
+      const res = await FlotoAuth.teamView();
+      teamData = res;
+      paintTeam();
+      if (!(window.__teamBound)) {
+        window.__teamBound = true;
+        document.getElementById('teamSearch')?.addEventListener('input', paintTeam);
+        document.getElementById('teamOnlyMine')?.addEventListener('change', paintTeam);
+        document.getElementById('teamRefresh')?.addEventListener('click', () => {
+          teamData = null;
+          renderTeam();
+        });
+        document.getElementById('teamBody')?.addEventListener('click', async (ev) => {
+          const btn = ev.target.closest('[data-claim]');
+          if (!btn) return;
+          const email = btn.getAttribute('data-claim');
+          btn.disabled = true;
+          btn.textContent = 'saving…';
+          const out = await FlotoAuth.claimMember(email);
+          if (!out.ok) {
+            flotoToast(out.error || 'Could not add to your team', 'err');
+            btn.disabled = false;
+            btn.textContent = 'Add to my team';
+            return;
+          }
+          teamData = null;
+          renderTeam();
+        });
+      }
+    }
+
     function fmtWhen(raw) {
       if (!raw) return '—';
       const d = new Date(raw);
@@ -3661,6 +3787,7 @@ function renderRefunds() {
         if (name === 'dispatch') { try { renderDispatchChart && renderDispatchChart(); } catch(e){} try { renderDispatchTable && renderDispatchTable(); } catch(e){} }
         if (name === 'admin') { try { renderAdmin(); } catch(e){ console.warn(e); } }
         if (name === 'people') { try { renderPeople && renderPeople(); } catch(e){} }
+        if (name === 'team') { try { renderTeam(); } catch(e){ console.warn('team', e); } }
       } catch (e) { console.warn('showView', e); }
       // per-page background theme
       const themes = ['overview','refunds','dispatch','refundPipeline','moria','lounge','people','admin'];
@@ -4323,7 +4450,12 @@ function renderRefunds() {
             canViewMoria: isAdminUser() && document.getElementById('admCanMoria')?.checked,
             canLounge: document.getElementById('admCanLounge')?.checked !== false,
           });
-          msg.textContent = res.ok ? 'Created ' + res.user.email : (res.error || 'Failed');
+          const mailNote = res.ok
+            ? (res.mailed && res.mailed.ok
+                ? ' — credentials mailed from Anuradha'
+                : (res.mailWarning ? ' — but the mail did not send: ' + res.mailWarning : ''))
+            : '';
+          msg.textContent = res.ok ? ('Created ' + res.user.email + mailNote) : (res.error || 'Failed');
           msg.className = 'text-sm font-semibold ' + (res.ok ? 'text-emerald-600' : 'text-rose-600');
           if (res.ok) {
             document.getElementById('admPass').value = '';
@@ -4625,6 +4757,7 @@ function renderRefunds() {
       document.getElementById('navMoria')?.classList.toggle('hidden', !canMoria);
       document.getElementById('navLounge')?.classList.toggle('hidden', !(isAdmin || isManager || user.canLounge !== false));
       document.getElementById('navPeople')?.classList.toggle('hidden', !isManager);
+      document.getElementById('navTeam')?.classList.toggle('hidden', !isManager);
       const navAdminBtn = document.getElementById('navAdmin');
       navAdminBtn?.classList.toggle('hidden', !canAccounts);
       if (navAdminBtn) navAdminBtn.textContent = isAdmin ? 'Admin' : 'Accounts';

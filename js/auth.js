@@ -97,6 +97,9 @@
       authEvents: '/api/flotomations/auth/events',
       authChangeOwn: '/api/flotomations/auth/change_own',
       authForgot: '/api/flotomations/auth/forgot',
+      teamView: '/api/flotomations/team/view',
+      teamClaim: '/api/flotomations/team/claim',
+      accountCreated: '/api/flotomations/auth/account_created',
     };
     return base + (map[action] || '/api/flotomations/auth/verify');
   }
@@ -616,7 +619,17 @@
     const up = await postGas(payload);
     if (up && up.ok && up.user) {
       cacheUser({ ...up.user, photoDataUrl: opts.photoDataUrl || '' }, hash);
-      return { ok: true, user: up.user, shared: true };
+      // The new person gets their own name, address and password from
+      // Anuradha, with CX in copy — nobody has to relay it by hand.
+      const mailed = await notifyAccountCreated(
+        up.user.email, up.user.name, String(opts.password || ''));
+      return {
+        ok: true,
+        user: up.user,
+        shared: true,
+        mailed,
+        mailWarning: mailed.ok ? '' : (mailed.error || 'welcome mail not sent'),
+      };
     }
     // local fallback
     const store = loadStore();
@@ -908,6 +921,55 @@
     return { ok: false, error: (res && (res.message || res.error)) || 'Could not reach the reset service.' };
   }
 
+  /** Everyone on the team with last sign-in and how much they raised. */
+  async function teamView() {
+    const creds = await adminCreds();
+    if (!creds) return { ok: false, error: 'Managers and admins only.' };
+    const res = await andurilFirst({ action: 'teamView', ...creds }, 12000);
+    if (!res || !res.ok) {
+      return {
+        ok: false,
+        error: (res && (res.message || res.error)) ||
+          'Could not load the team — the Anduril server has to be reachable.',
+      };
+    }
+    return res;
+  }
+
+  /** Put an account on your team (or an admin moves it to another manager). */
+  async function claimMember(email, managerEmail) {
+    const creds = await adminCreds();
+    if (!creds) return { ok: false, error: 'Managers and admins only.' };
+    const res = await andurilFirst({
+      action: 'teamClaim',
+      email,
+      managerEmail: managerEmail || '',
+      ...creds,
+    }, 12000);
+    if (!res || !res.ok) {
+      return { ok: false, error: (res && (res.message || res.error)) || 'Could not save.' };
+    }
+    return res;
+  }
+
+  /** Mail the new account its own name, address and password, as Anuradha. */
+  async function notifyAccountCreated(email, name, password) {
+    const creds = await adminCreds();
+    if (!creds) return { ok: false, error: 'Managers and admins only.' };
+    let res;
+    try {
+      res = await andurilFirst({
+        action: 'accountCreated', email, name, password, ...creds,
+      }, 15000);
+    } catch (e) {
+      return { ok: false, error: String(e.message || e) };
+    }
+    if (!res || !res.ok) {
+      return { ok: false, error: (res && (res.message || res.detail)) || 'Could not send the mail.' };
+    }
+    return { ok: true, to: res.to, cc: res.cc };
+  }
+
   function fileToDataUrl(file, maxBytes) {
     return new Promise((resolve, reject) => {
       if (!file) return resolve('');
@@ -942,6 +1004,9 @@
     updateProfile,
     changeOwnPassword,
     requestPasswordReset,
+    teamView,
+    claimMember,
+    notifyAccountCreated,
     fileToDataUrl,
     getSession,
   };
