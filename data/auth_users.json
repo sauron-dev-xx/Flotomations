@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "updated_at": "2026-12-16T07:18:24",
+  "updated_at": "2026-12-16T08:06:07",
   "source": "anduril_sqlite",
   "count": 38,
   "users": [
@@ -681,12 +681,12 @@
       "canLounge": true,
       "teamId": "",
       "teamName": "",
-      "managerEmail": "",
+      "managerEmail": "mansi.revagade@flomattress.com",
       "dept": "Escalations",
       "lastIssuedPassword": "FloDriftwood228!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T11:26:15",
-      "updatedBy": "bhupesh.sahu@flomattress.com"
+      "updatedAt": "2026-12-16T08:06:06",
+      "updatedBy": "mansi.revagade@flomattress.com"
     },
     {
       "email": "varsh.mithrh@flomattress.com",
