@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-16T18:20:53",
+  "generated_at": "2026-12-16T18:53:33",
   "source": "refund_sheet",
   "counts": {
-    "total": 39,
+    "total": 43,
     "with_refund_id": 17
   },
   "rows": [
@@ -562,6 +562,40 @@
       "refundMarkedOn": "26-Nov-2026",
       "agentNote": "pay_U2qtlY137E2EDm    Refund NOT Received",
       "amount": 15685.38,
+      "agentEmail": "asmita.pathkala@flomattress.com",
+      "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "842312",
+      "status": "pay_Td4F28gKH1jkfN            Less logistic charges of Rs.1000",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Pending",
+      "amount": 7616.0,
+      "agentEmail": "asmita.pathkala@flomattress.com",
+      "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "964991",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Pending",
+      "amount": 7354.24,
+      "agentEmail": "asmita.pathkala@flomattress.com",
+      "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "944873",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 11546.0,
+      "agentEmail": "tanmay.mane@flomattress.com",
+      "agentName": "Tanmay Mane"
+    },
+    {
+      "orderId": "807569",
+      "status": "Refund not received",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Pending",
+      "amount": 12732.94,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
     }
