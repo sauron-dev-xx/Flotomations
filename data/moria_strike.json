@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-16T15:56:35+05:30",
-  "as_of": "2026-12-16T15:56:32",
+  "updated_at": "2026-12-16T16:28:36+05:30",
+  "as_of": "2026-12-16T16:28:34",
   "ok": true,
   "tabs": [
     {
@@ -8723,11 +8723,11 @@
       "ok": true,
       "title": "Vasai — custom clean-up check",
       "rule": "Dispatched in the last 24h, custom size, and 6+ days old when it shipped.",
-      "total": 78,
+      "total": 77,
       "categories": {
         "Standard": 0,
         "Longtail": 0,
-        "Custom": 78
+        "Custom": 77
       },
       "age_buckets": [
         {
@@ -8740,7 +8740,7 @@
         },
         {
           "label": "15+ days",
-          "count": 38
+          "count": 37
         }
       ],
       "age_bucket_order": [
@@ -8752,20 +8752,16 @@
       ],
       "escalations": {},
       "by_facility": {
-        "FLO VASAI": 78
+        "FLO VASAI": 77
       },
       "stages": [
         {
           "label": "SHIPPED",
           "count": 77
-        },
-        {
-          "label": "DISPATCHED",
-          "count": 1
         }
       ],
       "oldest_days": 35,
-      "avg_days": 14.6,
+      "avg_days": 14.4,
       "codes": [
         "FSO0113280-1",
         "18168549867682",
@@ -8843,8 +8839,7 @@
         "FSO0109292-1",
         "18030590001314",
         "18008813568162",
-        "17992102052002",
-        "17992518762658"
+        "17992102052002"
       ],
       "rows": [
         {
@@ -10155,27 +10150,10 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": ""
-        },
-        {
-          "item_code": "17992518762658",
-          "order_id": "940710",
-          "sku": "CUS_G_EQ7866",
-          "sku_name": "Flo Ergo Mattress Queen 78x66x6 [G EQ7866] (Grey)",
-          "facility": "FLO VASAI",
-          "order_date": "2026-11-10",
-          "age_days": 35,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "2026-12-15",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
         }
       ],
       "window_hours": 24,
-      "dispatched": 78
+      "dispatched": 77
     },
     "planned": {
       "ok": true,
