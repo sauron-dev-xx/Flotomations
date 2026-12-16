@@ -2894,8 +2894,9 @@
         setCheckResult(
           targetEl,
           'exists',
-          'Already on <strong>' + esc(where.tab) + '</strong> (row ' + where.row + ') — <strong>' +
-            esc(itemCode) + '</strong> cannot be escalated again. Nothing will be written.'
+          'Already on <strong>' + esc(where.tab) + '</strong> (row ' + where.row +
+            (where.code && where.code !== itemCode ? ', as <strong>' + esc(where.code) + '</strong>' : '') +
+            ') — <strong>' + esc(itemCode) + '</strong> cannot be escalated again. Nothing will be written.'
         );
         return { ok: false, reason: 'exists', hit: { itemCode, strikeStatus: '', tab: where.tab, row: where.row } };
       }
@@ -3587,7 +3588,12 @@ function renderRefunds() {
       }
       return dispatchKnown;
     }
-    const knownCodeKey = (c) => String(c || '').trim().replace(/\s+/g, '').replace(/^`/, '').toUpperCase();
+    // A SOIC's trailing -1/-2 is the line number on that sale order, not a
+    // different item: escalating any line of an order already on a list is
+    // the same order raised twice. Compare the base code.
+    const knownCodeKey = (c) => String(c || '')
+      .trim().replace(/\s+/g, '').replace(/^`/, '').toUpperCase()
+      .replace(/-\d+$/, '');
 
     function worksheetForSoic(code) {
       if (!moriaData || !moriaData.soic_tabs) return null;

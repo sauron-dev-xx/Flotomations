@@ -29,7 +29,7 @@
 //   v1  The Shire     baseline: 14 refund columns, manager create, per-header writes
 //   v2  Bree         roster closed to managers (it carried every password)
 //   v3  Weathertop   dispatch duplicates refused across every tab
-//   v4  Rivendell
+//   v4  Rivendell    a SOIC's -1 line suffix is not a separate entry
 //   v5  Caradhras
 //   v6  Moria
 //   v7  Lothlorien
@@ -48,7 +48,7 @@ var RELEASES = [
   'Lothlorien', 'Amon Hen', 'Rohan', 'Fangorn', "Helm's Deep", 'Osgiliath',
   'Minas Tirith', 'Cirith Ungol', 'Mount Doom', 'Cormallen', 'The Grey Havens'
 ];
-var RELEASE_N = 3;                       // bump BOTH when you deploy
+var RELEASE_N = 4;                       // bump BOTH when you deploy
 var RELEASE_NAME = RELEASES[RELEASE_N - 1];
 var RELEASE = 'v' + RELEASE_N + ' · ' + RELEASE_NAME;
 
@@ -311,8 +311,17 @@ function _dispatchSheet() {
 var DISPATCH_HOME_TABS = ['Form Responses', 'Bulk -CS Managers',
                           'Talegaon + Medchal', 'Saki naka', 'Dispatched - Ops'];
 
+// A SOIC's trailing -1/-2 is the line number on that sale order, not a
+// different item: escalating any line of an order already on a list is the
+// same order raised twice.
+function _soicBase(code) {
+  var text = String(code || '').trim().replace(/^`/, '').toUpperCase();
+  var m = text.match(/^(.*)-\d+$/);
+  return (m && m[1]) ? m[1] : text;
+}
+
 function _dispatchCodeHomes(code) {
-  var want = String(code || '').trim().replace(/^`/, '').toUpperCase();
+  var want = _soicBase(code);
   if (!want) return null;
   var ss = SpreadsheetApp.openById(DISPATCH_SHEET_ID);
   var sheets = ss.getSheets();
@@ -333,7 +342,7 @@ function _dispatchCodeHomes(code) {
     if (col < 0) continue;
     for (var r = 1; r < values.length; r++) {
       var cell = String(values[r][col] === undefined ? '' : values[r][col]).trim().replace(/^`/, '');
-      if (cell.toUpperCase() === want) return { tab: title, row: r + 1 };
+      if (_soicBase(cell) === want) return { tab: title, row: r + 1, code: cell };
     }
   }
   return null;
@@ -351,6 +360,7 @@ function submitDispatch_(body) {
       ok: false,
       duplicate: true,
       message: itemCode + ' is already on ' + here.tab + ' (row ' + here.row +
+               (here.code && here.code !== itemCode ? ', as ' + here.code : '') +
                '). Nothing was written.'
     });
   }
