@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "generated_at": "2026-12-17T21:11:17",
+  "generated_at": "2026-12-17T21:59:23",
   "source": "refund_sheet",
   "counts": {
     "total": 59,
-    "with_refund_id": 21
+    "with_refund_id": 24
   },
   "rows": [
     {
@@ -367,6 +367,10 @@
       "palantirStage": "Razorpay · pay_ mapped",
       "rail": "Razorpay",
       "paymentId": "pay_TU0YfvmZeYQgB4",
+      "refundId": "rfnd_UCmSO5eBgu6AxS",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-16",
+      "arn": "104721938071",
       "amount": 14591.5,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
@@ -450,6 +454,10 @@
       "palantirStage": "Razorpay · pay_ mapped",
       "rail": "Razorpay",
       "paymentId": "pay_ToGLAh2nfMzL5Y",
+      "refundId": "rfnd_UD5Fxyh0erG3DZ",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-17",
+      "arn": "635122042046",
       "amount": 9766.35,
       "agentEmail": "returns.refunds@flomattress.com",
       "agentName": "Sarthak (Returns)"
@@ -462,6 +470,9 @@
       "palantirStage": "Razorpay · pay_ mapped",
       "rail": "Razorpay",
       "paymentId": "pay_U1BnS4sNNGzWAK",
+      "refundId": "rfnd_UD5GVNakWKdxo5",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-17",
       "amount": 1628.74,
       "agentEmail": "tejal.keni@flomattress.com",
       "agentName": "Tejal Keni"
