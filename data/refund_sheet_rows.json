@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generated_at": "2026-12-17T10:12:11",
+  "generated_at": "2026-12-17T10:45:40",
   "source": "refund_sheet",
   "counts": {
     "total": 44,
@@ -268,7 +268,7 @@
       "timestamp": "2026-12-14",
       "orderId": "933248",
       "status": "Refunded but not marked",
-      "flobridgeStatus": "Don't Refund",
+      "flobridgeStatus": "Verified",
       "palantirStage": "Razorpay · processed",
       "rail": "Razorpay",
       "paymentId": "pay_TwyKPgIIcKbG56",
@@ -334,7 +334,7 @@
       "timestamp": "2026-12-15",
       "orderId": "968261",
       "status": "Not refunded",
-      "flobridgeStatus": "Don't Refund",
+      "flobridgeStatus": "Verified",
       "palantirStage": "Razorpay · pay_ mapped",
       "rail": "Razorpay",
       "paymentId": "pay_U4SGT6w9RGAkZ1",
