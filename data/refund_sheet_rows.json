@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generated_at": "2026-12-16T21:59:28",
+  "generated_at": "2026-12-17T07:23:09",
   "source": "refund_sheet",
   "counts": {
     "total": 44,
@@ -8,7 +8,7 @@
   },
   "rows": [
     {
-      "timestamp": "2026-11-27",
+      "timestamp": "2026-12-10",
       "orderId": "958075",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -40,7 +40,7 @@
       "agentName": "Nazgul"
     },
     {
-      "timestamp": "2026-12-09",
+      "timestamp": "2026-12-10",
       "orderId": "922794",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -70,7 +70,7 @@
       "agentName": "Karan"
     },
     {
-      "timestamp": "2026-12-08",
+      "timestamp": "2026-12-10",
       "orderId": "869935",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -87,7 +87,7 @@
       "agentName": "Karan"
     },
     {
-      "timestamp": "2026-12-05",
+      "timestamp": "2026-12-10",
       "orderId": "980792",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -104,7 +104,7 @@
       "agentName": "Karan"
     },
     {
-      "timestamp": "2026-12-12",
+      "timestamp": "2026-12-10",
       "orderId": "965759",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -121,7 +121,7 @@
       "agentName": "Heth"
     },
     {
-      "timestamp": "2026-12-07",
+      "timestamp": "2026-12-10",
       "orderId": "962259",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -136,7 +136,7 @@
       "agentName": "Karan"
     },
     {
-      "timestamp": "2026-08-24",
+      "timestamp": "2026-12-10",
       "orderId": "802293",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -170,7 +170,7 @@
       "agentName": "Asmita Pathkala"
     },
     {
-      "timestamp": "2026-11-23",
+      "timestamp": "2026-12-10",
       "orderId": "956932",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -187,18 +187,19 @@
       "agentName": "Asmita Pathkala"
     },
     {
-      "timestamp": "2026-12-03",
+      "timestamp": "2026-12-10",
       "orderId": "980389",
-      "status": "Not refunded",
-      "flobridgeStatus": "Verified",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
       "palantirStage": "Not recorded · on FloBridge",
       "rail": "Not recorded",
+      "refundMarkedOn": "16-Dec-2026",
       "amount": 9234.9,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
     },
     {
-      "timestamp": "2026-12-07",
+      "timestamp": "2026-12-10",
       "orderId": "965152",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -215,7 +216,7 @@
       "agentName": "Asmita Pathkala"
     },
     {
-      "timestamp": "2026-08-26",
+      "timestamp": "2026-12-10",
       "orderId": "807569",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -232,7 +233,7 @@
       "agentName": "Asmita Pathkala"
     },
     {
-      "timestamp": "2026-12-09",
+      "timestamp": "2026-12-10",
       "orderId": "863882",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -247,7 +248,7 @@
       "agentName": "Asmita Pathkala"
     },
     {
-      "timestamp": "2026-11-16",
+      "timestamp": "2026-12-10",
       "orderId": "933499",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
@@ -333,7 +334,7 @@
       "timestamp": "2026-12-15",
       "orderId": "968261",
       "status": "Not refunded",
-      "flobridgeStatus": "Don't Refund",
+      "flobridgeStatus": "Verified",
       "palantirStage": "Razorpay · pay_ mapped",
       "rail": "Razorpay",
       "paymentId": "pay_U4SGT6w9RGAkZ1",
@@ -480,10 +481,11 @@
     {
       "timestamp": "2026-12-16",
       "orderId": "969035",
-      "status": "Not refunded",
-      "flobridgeStatus": "Verified",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
       "palantirStage": "Not recorded · on FloBridge",
       "rail": "Not recorded",
+      "refundMarkedOn": "16-Dec-2026",
       "amount": 11919.36,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"

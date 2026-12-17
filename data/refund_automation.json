@@ -1,51 +1,51 @@
 {
   "ok": true,
-  "generated_at": "2026-12-16T18:20:58+05:30",
+  "generated_at": "2026-12-17T07:23:14+05:30",
   "window": {
-    "days": 77,
+    "days": 78,
     "start": "2026-10-01",
-    "end": "2026-12-16"
+    "end": "2026-12-17"
   },
   "totals": {
-    "refund_requests": 17049,
-    "refund_amount": 132694331.84,
-    "cancellation_refunds": 7875,
-    "cancellation_amount": 60376797.29,
-    "cancellation_share_pct": 46.2,
-    "manual_after": 9174,
-    "reduction_pct": 46.2,
+    "refund_requests": 17184,
+    "refund_amount": 133727361.27,
+    "cancellation_refunds": 7880,
+    "cancellation_amount": 60416325.76,
+    "cancellation_share_pct": 45.9,
+    "manual_after": 9304,
+    "reduction_pct": 45.9,
     "cancellations": 28020
   },
   "queue": [
     {
       "key": "cancellation",
       "label": "Cancellations",
-      "requests": 9750,
-      "amount": 77172641.31,
+      "requests": 9851,
+      "amount": 77974485.34,
       "median_days": 5.0,
-      "share_pct": 57.2
+      "share_pct": 57.3
     },
     {
       "key": "return",
       "label": "Returns",
-      "requests": 5214,
-      "amount": 45439313.85,
+      "requests": 5233,
+      "amount": 45584037.89,
       "median_days": 4.0,
-      "share_pct": 30.6
+      "share_pct": 30.5
     },
     {
       "key": "modification",
       "label": "Modifications",
-      "requests": 782,
-      "amount": 1535755.27,
+      "requests": 786,
+      "amount": 1537219.81,
       "median_days": 5.0,
       "share_pct": 4.6
     },
     {
       "key": "manual",
       "label": "Manual entries",
-      "requests": 1303,
-      "amount": 8546621.41,
+      "requests": 1314,
+      "amount": 8631618.23,
       "median_days": 4.0,
       "share_pct": 7.6
     }
@@ -58,7 +58,7 @@
     "removed": 5149,
     "after": 49616,
     "reduction_pct": 9.4,
-    "per_month": 21618.0
+    "per_month": 21337.0
   },
   "categories": [
     {
@@ -82,8 +82,8 @@
       "key": "packed",
       "label": "Packed",
       "cancellations": 1175,
-      "refund_requests": 240,
-      "amount": 1281983.24,
+      "refund_requests": 242,
+      "amount": 1301183.16,
       "avg_days": 7.0,
       "request_lag_days": 4.1,
       "after_minutes": 4,
@@ -99,8 +99,8 @@
       "key": "rts",
       "label": "RTS",
       "cancellations": 770,
-      "refund_requests": 504,
-      "amount": 3886187.38,
+      "refund_requests": 505,
+      "amount": 3893682.99,
       "avg_days": 9.0,
       "request_lag_days": 3.6,
       "after_minutes": 4,
@@ -116,8 +116,8 @@
       "key": "rto",
       "label": "RTO",
       "cancellations": 6354,
-      "refund_requests": 2216,
-      "amount": 16780361.01,
+      "refund_requests": 2218,
+      "amount": 16793193.95,
       "avg_days": 6.0,
       "request_lag_days": 4.0,
       "after_minutes": 4,
