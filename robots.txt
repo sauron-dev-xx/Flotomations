@@ -1,0 +1,7 @@
+# Link-only pages live under /private/<random>/… Nothing on the site links to
+# them. Only the folder is named here, never a page: a robots.txt is public,
+# so listing the full path would publish the very URL it is meant to protect.
+# The pages also carry their own noindex meta and an X-Robots-Tag header, in
+# case a crawler ignores this file.
+User-agent: *
+Disallow: /private/
