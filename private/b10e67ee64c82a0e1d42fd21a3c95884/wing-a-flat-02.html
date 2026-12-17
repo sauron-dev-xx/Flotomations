@@ -136,12 +136,115 @@
       z-index: 60;
       animation: pillFade 1.4s ease forwards;
     }
+    /* ---- View switcher + mode HUD ------------------------------------- */
+    .view-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 10px; font-size: 10px; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase;
+      color: #57534e; border-radius: 6px; border: 1px solid transparent;
+      background: transparent; cursor: pointer; white-space: nowrap;
+      transition: background .14s, color .14s, border-color .14s;
+    }
+    .view-btn:hover { background: #e7e2d9; color: #1c1917; }
+    .view-btn.active { background: #1c1917; color: #faf9f6; border-color: #1c1917; }
+    .view-btn.active .vb-dot { background: #7dd3fc; }
+    .vb-dot { width: 6px; height: 6px; border-radius: 50%; background: #a8a29e; }
+
+    .hud-panel {
+      background: rgba(255, 255, 255, .93);
+      border: 1px solid #e0dcd4;
+      border-radius: 12px;
+      backdrop-filter: blur(9px);
+      box-shadow: 0 10px 30px -18px rgba(28, 25, 23, .35);
+    }
+    .hud-title {
+      font-size: 9px; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase; color: #78716c; margin-bottom: 6px;
+    }
+    .st-bar { height: 7px; border-radius: 99px; background: #ece8e1; overflow: hidden; margin: 4px 0 7px; }
+    .st-fill {
+      height: 100%; border-radius: 99px;
+      transition: width .35s cubic-bezier(.4, 0, .2, 1);
+      background: linear-gradient(90deg, #8d9f87, #6b8f63);
+    }
+    .st-fill.warn { background: linear-gradient(90deg, #e0b168, #d99b3f); }
+    .st-fill.full { background: linear-gradient(90deg, #d98b7a, #c1614a); }
+    .st-row { font-size: 10.5px; color: #57534e; display: flex; justify-content: space-between; gap: 10px; }
+    .st-row b { color: #1c1917; font-variant-numeric: tabular-nums; }
+
+    #crosshair {
+      position: absolute; left: 50%; top: 50%; width: 18px; height: 18px;
+      margin: -9px 0 0 -9px; pointer-events: none; opacity: 0;
+      transition: opacity .2s; z-index: 15;
+    }
+    #crosshair::before, #crosshair::after {
+      content: ''; position: absolute; background: rgba(255,255,255,.92);
+      box-shadow: 0 0 3px rgba(0,0,0,.55);
+    }
+    #crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
+    #crosshair::after { top: 8px; left: 0; height: 2px; width: 18px; }
+
+    #interactPrompt {
+      position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%);
+      z-index: 40; display: none; align-items: center; gap: 10px;
+      padding: 8px 14px; border-radius: 999px;
+      background: rgba(20, 18, 16, .9); color: #faf9f6;
+      font-size: 11.5px; letter-spacing: .02em;
+      box-shadow: 0 12px 30px -12px rgba(0,0,0,.6);
+    }
+    #interactPrompt kbd {
+      background: #faf9f6; color: #1c1917; border-radius: 5px;
+      padding: 2px 7px; font-size: 10px; font-weight: 800;
+      font-family: ui-monospace, monospace;
+    }
+    #interactPrompt.show { display: flex; }
+
+    #showerAlert {
+      position: absolute; right: 18px; bottom: 24px; z-index: 38;
+      width: 236px; padding: 11px 13px; display: none;
+      border-left: 3px solid #d98b7a;
+    }
+    #showerAlert.show { display: block; }
+    .sh-num { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+    .sh-num.bad { color: #b4442b; }
+    .sh-num.ok { color: #4d7c46; }
+
+    #modeBanner {
+      /* Inside the bar's own wrapper, so `100%` is the bar's height: the
+         banner sits UNDER the buttons rather than over them (a fixed 14px
+         put it straight on top of them, which is what overlapped). */
+      position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%);
+      z-index: 36; display: none; padding: 7px 15px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: #1c1917; white-space: nowrap;
+      max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    #modeBanner.show { display: block; }
+
+    .legend-dot {
+      width: 8px; height: 8px; border-radius: 2px; display: inline-block;
+      margin-right: 6px; vertical-align: middle;
+    }
+    body.walk-mode #catalogSection,
+    body.walk-mode #topHeader,
+    body.walk-mode #theaterHint { display: none; }
+    body.walk-mode #mainStage { background: #0b1220; }
+    #theaterHint {
+      position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+      z-index: 20; pointer-events: none;
+    }
+    .keycap {
+      display: inline-block; min-width: 20px; text-align: center;
+      padding: 2px 5px; margin: 0 1px; border-radius: 4px;
+      background: #f4f2ee; border: 1px solid #ded9d0; color: #57534e;
+      font-size: 9.5px; font-weight: 700; font-family: ui-monospace, monospace;
+    }
   </style>
 </head>
 <body class="flex flex-col">
 
   <!-- TOP ARCHITECTURAL HUD BAR -->
-  <header class="w-full bg-white/95 backdrop-blur-md border-b border-[#e0dcd4] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 z-30 shrink-0">
+  <header id="topHeader" class="w-full bg-white/95 backdrop-blur-md border-b border-[#e0dcd4] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 z-30 shrink-0">
     <div class="flex items-center gap-3">
       <div class="w-8 h-8 rounded-full border border-[#d6d2c9] bg-[#f4f2ee] flex items-center justify-center text-[11px] font-medium tracking-wider text-[#1c1917]">
         02
@@ -186,8 +289,38 @@
   </header>
 
   <!-- MAIN 3D VIEWPORT -->
-  <main class="relative flex-1 min-h-0 overflow-hidden bg-[#f4f2ee]">
+  <main id="mainStage" class="relative flex-1 min-h-0 overflow-hidden bg-[#f4f2ee]">
     <div id="threeRoot" class="absolute inset-0 w-full h-full"></div>
+
+    <!-- ============ VIEW / MODE SWITCHER ============ -->
+    <div id="viewBar" class="absolute top-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5">
+      <div class="hud-panel flex items-center gap-0.5 p-1 overflow-x-auto studio-scroll max-w-[94vw]">
+        <button class="view-btn active" data-view="design"><span class="vb-dot"></span>Design</button>
+        <button class="view-btn" data-view="airflow"><span class="vb-dot"></span>AC &amp; Airflow</button>
+        <button class="view-btn" data-view="cat"><span class="vb-dot"></span>Cat</button>
+        <button class="view-btn" data-view="storage"><span class="vb-dot"></span>Storage</button>
+        <button class="view-btn" data-view="walk"><span class="vb-dot"></span>Walk</button>
+        <button class="view-btn" data-view="play"><span class="vb-dot"></span>Play</button>
+      </div>
+      <div id="modeBanner" class="hud-panel"></div>
+    </div>
+
+    <!-- ============ MODE HUD (right rail) ============ -->
+    <div id="modeHud" class="absolute top-[124px] right-4 z-30 flex flex-col gap-2 w-[268px] pointer-events-none max-h-[calc(100%-150px)] overflow-y-auto studio-scroll"></div>
+
+    <!-- First-person crosshair + prompts -->
+    <div id="crosshair"></div>
+    <div id="interactPrompt"><kbd>E</kbd><span id="interactLabel">Interact</span></div>
+    <div id="showerAlert" class="hud-panel">
+      <div class="hud-title">Shower clearance</div>
+      <div class="sh-num bad" id="shLeft">—</div>
+      <div class="st-row" style="margin-top:2px;"><span>to nearest wall</span><b id="shWall">—</b></div>
+      <div class="st-row"><span>arm span needed</span><b>5.6 ft</b></div>
+      <div class="st-row" style="margin-top:5px;color:#78716c;">
+        <span id="shVerdict">—</span>
+      </div>
+    </div>
+
 
     <!-- Live 2D Floating Dimension Label projected directly above the selected 3D item -->
     <div id="itemDimBadge" class="hidden absolute z-40 pointer-events-none -translate-x-1/2 -translate-y-full studio-panel rounded-full px-3 py-1 border border-[#0284c7]/40 bg-white/95 shadow-md whitespace-nowrap">
@@ -284,7 +417,7 @@
   </main>
 
   <!-- BOTTOM BUILD CATALOG DRAWER -->
-  <section class="w-full bg-white border-t border-[#e0dcd4] shrink-0 z-30 flex flex-col">
+  <section id="catalogSection" class="w-full bg-white border-t border-[#e0dcd4] shrink-0 z-30 flex flex-col">
     <div class="px-4 sm:px-6 py-2 bg-[#f4f2ee] border-b border-[#e0dcd4] flex items-center justify-between gap-3 overflow-x-auto studio-scroll">
       <div class="flex items-center gap-1 shrink-0">
         <span class="text-[10px] font-medium uppercase tracking-[0.14em] text-[#78716c] mr-2">Catalog</span>
@@ -295,6 +428,8 @@
         <button data-cat="bath" class="cat-btn studio-btn px-3 py-1 uppercase">Bath</button>
         <button data-cat="outdoor" class="cat-btn studio-btn px-3 py-1 uppercase">Deck</button>
         <button data-cat="decor" class="cat-btn studio-btn px-3 py-1 uppercase">Decor</button>
+        <button data-cat="lighting" class="cat-btn studio-btn px-3 py-1 uppercase">Lighting</button>
+        <button data-cat="comfort" class="cat-btn studio-btn px-3 py-1 uppercase">Comfort / AC</button>
       </div>
       <span class="hidden lg:inline-block text-[10px] text-[#78716c] shrink-0">
         Select an item, then click the floor to place
@@ -337,23 +472,30 @@
       { name: 'Walnut', hex: '#6d523e' }
     ];
 
+    // `storage` is cubic feet of usable storage the piece provides — the unit
+    // the Storage view adds up. `wallMount` items snap their back to a wall and
+    // hang at `mountY` (ft, centre height) instead of sitting on the floor.
+    // `airflow` describes what an AC throws: cone range in ft and half-angle.
     const CATALOG = {
       living: [
         { type: 'sofa3', name: '3-Seater Sofa', icon: '🛋️', cost: 28000, defaultColor: '#dfd8cc' },
         { type: 'sofaL', name: 'L-Shape Sofa', icon: '🛋️', cost: 42000, defaultColor: '#f2efe9' },
         { type: 'armchair', name: 'Armchair', icon: '💺', cost: 11000, defaultColor: '#b87c65' },
+        { type: 'recliner', name: 'Recliner Chair', icon: '🛋️', cost: 34000, defaultColor: '#6d523e' },
         { type: 'coffee_table', name: 'Coffee Table', icon: '☕', cost: 8500, defaultColor: '#6d523e' },
-        { type: 'tv_console', name: 'TV Console', icon: '📺', cost: 19500, defaultColor: '#6d523e' },
-        { type: 'floor_lamp', name: 'Floor Lamp', icon: '💡', cost: 4500, defaultColor: '#f2efe9', isLamp: true },
+        { type: 'tv_console', name: 'TV Console', icon: '📺', cost: 19500, defaultColor: '#6d523e', storage: 12 },
+        { type: 'tv_wall', name: 'Wall-Mount TV', icon: '📺', cost: 26000, defaultColor: '#1c1917', wallMount: true, mountY: 5.2 },
+        { type: 'floor_lamp', name: 'Floor Lamp', icon: '💡', cost: 4500, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffd9a0', lightPower: 2.4 },
         { type: 'area_rug', name: 'Woven Rug', icon: '🧶', cost: 6500, defaultColor: '#dfd8cc' }
       ],
       bedroom: [
         { type: 'king_bed', name: 'King Bed (6×6.5)', icon: '🛏️', cost: 44000, defaultColor: '#f2efe9' },
         { type: 'queen_bed', name: 'Queen Bed', icon: '🛏️', cost: 34000, defaultColor: '#f2efe9' },
         { type: 'single_bed', name: 'Single Bed', icon: '🛏️', cost: 18000, defaultColor: '#748696' },
-        { type: 'wardrobe', name: 'Wardrobe', icon: '🚪', cost: 29000, defaultColor: '#dfd8cc' },
-        { type: 'side_table', name: 'Nightstand', icon: '🗄️', cost: 4200, defaultColor: '#6d523e' },
-        { type: 'study_desk', name: 'Study Desk', icon: '💻', cost: 14500, defaultColor: '#6d523e' }
+        { type: 'wardrobe', name: 'Wardrobe', icon: '🚪', cost: 29000, defaultColor: '#dfd8cc', storage: 42 },
+        { type: 'side_table', name: 'Nightstand', icon: '🗄️', cost: 4200, defaultColor: '#6d523e', storage: 3 },
+        { type: 'study_desk', name: 'Study Desk', icon: '💻', cost: 14500, defaultColor: '#6d523e', storage: 4 },
+        { type: 'reading_lamp', name: 'Bedside Lamp', icon: '🕯️', cost: 2600, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffd7a8', lightPower: 1.5 }
       ],
       cat: [
         { type: 'cat_tree', name: 'Cat Tree Tower', icon: '🐾', cost: 6800, defaultColor: '#dfd8cc' },
@@ -365,32 +507,53 @@
       ],
       dining: [
         { type: 'dining_table', name: 'Dining Table', icon: '🍽️', cost: 24000, defaultColor: '#6d523e' },
-        { type: 'kitchen_counter', name: 'Kitchen Counter', icon: '🍳', cost: 16000, defaultColor: '#44403c' },
+        { type: 'kitchen_counter', name: 'Kitchen Counter', icon: '🍳', cost: 16000, defaultColor: '#44403c', storage: 10 },
         { type: 'stove_hob', name: 'Stove & Range Hood', icon: '🔥', cost: 18500, defaultColor: '#3b3733' },
         { type: 'kitchen_sink', name: 'Kitchen Sink', icon: '🚰', cost: 9200, defaultColor: '#d1d5db' },
-        { type: 'prep_island', name: 'Prep Island', icon: '🪑', cost: 21000, defaultColor: '#f2efe9' },
-        { type: 'fridge', name: 'Fridge', icon: '🧊', cost: 32000, defaultColor: '#e5e2dc' },
-        { type: 'washing_machine', name: 'Washing Machine', icon: '🧺', cost: 22000, defaultColor: '#f2efe9' }
+        { type: 'prep_island', name: 'Prep Island', icon: '🪑', cost: 21000, defaultColor: '#f2efe9', storage: 8 },
+        { type: 'fridge', name: 'Fridge', icon: '🧊', cost: 32000, defaultColor: '#e5e2dc', storage: 16 },
+        { type: 'washing_machine', name: 'Washing Machine', icon: '🧺', cost: 22000, defaultColor: '#f2efe9' },
+        { type: 'utensil_rack', name: 'Utensil Rail', icon: '🥄', cost: 2400, defaultColor: '#cbd5e1', storage: 6, wallMount: true, mountY: 4.4, utensilSlots: 18 },
+        { type: 'kitchen_wall_shelf', name: 'Kitchen Wall Shelf', icon: '🫙', cost: 7600, defaultColor: '#6d523e', storage: 14, wallMount: true, mountY: 5.6, utensilSlots: 24 }
       ],
       bath: [
         { type: 'wc_toilet', name: 'WC Toilet', icon: '🚽', cost: 9500, defaultColor: '#faf9f6' },
-        { type: 'vanity_sink', name: 'Vanity Sink', icon: '🪞', cost: 11500, defaultColor: '#f2efe9' },
-        { type: 'shower_area', name: 'Glass Shower Area', icon: '🚿', cost: 22000, defaultColor: '#e2e8f0' }
+        { type: 'vanity_sink', name: 'Vanity Sink', icon: '🪞', cost: 11500, defaultColor: '#f2efe9', storage: 5 },
+        { type: 'shower_area', name: 'Glass Shower Area', icon: '🚿', cost: 22000, defaultColor: '#e2e8f0' },
+        { type: 'bath_shelf', name: 'Bath Shelf Unit', icon: '🧴', cost: 5400, defaultColor: '#dfd8cc', storage: 8 },
+        { type: 'towel_ladder', name: 'Towel Ladder', icon: '🧺', cost: 3200, defaultColor: '#c9b393', storage: 5, wallMount: true, mountY: 3.6 }
       ],
       outdoor: [
         { type: 'bistro_chair', name: 'Bistro Chair', icon: '🪑', cost: 3800, defaultColor: '#dfd8cc' },
         { type: 'deck_table', name: 'Deck Table', icon: '☕', cost: 4500, defaultColor: '#f2efe9' },
         { type: 'planter_box', name: 'Planter Box', icon: '🌱', cost: 3200, defaultColor: '#8d9f87' },
-        { type: 'lantern', name: 'Deck Lantern', icon: '🏮', cost: 2600, defaultColor: '#f2efe9', isLamp: true }
+        { type: 'lantern', name: 'Deck Lantern', icon: '🏮', cost: 2600, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffcf8a', lightPower: 1.8 }
       ],
       decor: [
         { type: 'monstera', name: 'Monstera', icon: '🌿', cost: 2200, defaultColor: '#8d9f87' },
         { type: 'palm', name: 'Potted Olive', icon: '🌳', cost: 3200, defaultColor: '#7b8f74' },
-        { type: 'wall_art', name: 'Canvas Art', icon: '🖼️', cost: 3800, defaultColor: '#b87c65' },
-        { type: 'bookshelf', name: 'Bookshelf', icon: '📚', cost: 12000, defaultColor: '#6d523e' },
+        { type: 'wall_art', name: 'Canvas Art', icon: '🖼️', cost: 3800, defaultColor: '#b87c65', wallMount: true, mountY: 5.4 },
+        { type: 'bookshelf', name: 'Bookshelf', icon: '📚', cost: 12000, defaultColor: '#6d523e', storage: 30 },
+        { type: 'shelf_unit', name: 'Open Shelf Unit', icon: '🗄️', cost: 9800, defaultColor: '#6d523e', storage: 26 },
+        { type: 'wall_shelf', name: 'Wall Shelf', icon: '📐', cost: 4200, defaultColor: '#6d523e', storage: 12, wallMount: true, mountY: 5.2 },
         { type: 'bean_bag', name: 'Pouf Chair', icon: '⚪', cost: 3500, defaultColor: '#dfd8cc' }
+      ],
+      lighting: [
+        { type: 'pendant_light', name: 'Pendant Light', icon: '💡', cost: 5200, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffe2b0', lightPower: 2.2, ceiling: true },
+        { type: 'chandelier', name: 'Chandelier', icon: '✨', cost: 24000, defaultColor: '#d9c9a4', isLamp: true, lightColor: '#ffe8bf', lightPower: 3.4, ceiling: true },
+        { type: 'track_light', name: 'Track Spotlights', icon: '🔦', cost: 8600, defaultColor: '#57534e', isLamp: true, lightColor: '#fff1d6', lightPower: 2.8, ceiling: true },
+        { type: 'wall_sconce', name: 'Wall Sconce', icon: '🕯️', cost: 3200, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffd9a0', lightPower: 1.3, wallMount: true, mountY: 5.6 },
+        { type: 'led_strip', name: 'LED Cove Strip', icon: '➖', cost: 2800, defaultColor: '#e2e8f0', isLamp: true, lightColor: '#cfe6ff', lightPower: 1.6, wallMount: true, mountY: 7.6 },
+        { type: 'table_lamp', name: 'Table Lamp', icon: '🛋️', cost: 2600, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffd9a0', lightPower: 1.4 }
+      ],
+      comfort: [
+        { type: 'ac_split', name: 'Split AC (1.5T)', icon: '❄️', cost: 46000, defaultColor: '#f4f4f5', wallMount: true, mountY: 7.0, airflow: { range: 24, halfAngle: 56, cool: 1.0 } },
+        { type: 'ac_cassette', name: 'Cassette AC', icon: '🌀', cost: 62000, defaultColor: '#f4f4f5', ceiling: true, airflow: { range: 20, halfAngle: 78, cool: 1.2 } },
+        { type: 'ceiling_fan', name: 'Ceiling Fan', icon: '🌀', cost: 6400, defaultColor: '#57534e', ceiling: true, fan: true },
+        { type: 'air_purifier', name: 'Air Purifier', icon: '🌬️', cost: 18000, defaultColor: '#f2efe9' }
       ]
     };
+
 
     const ALL_CATALOG_ITEMS = Object.values(CATALOG).flat();
 
@@ -415,6 +578,12 @@
         { type: 'kitchen_counter', x: 22.8, z: 19.8, rot: 90, color: '#44403c' },
         { type: 'fridge', x: 18.6, z: 22.4, rot: 0, color: '#e5e2dc' },
         { type: 'washing_machine', x: 18.6, z: 14.6, rot: 0, color: '#f2efe9' },
+        // Comfort + light: an AC over the living room and the bedroom, a
+        // pendant over the table, a sconce by the bed.
+        { type: 'ac_split', x: 6.0, z: 28.5, rot: 0 },
+        { type: 'ac_split', x: 4.0, z: 6.0, rot: 0 },
+        { type: 'pendant_light', x: 17.0, z: 27.0, rot: 0 },
+        { type: 'wall_sconce', x: 11.6, z: 5.0, rot: -90 },
         // Deck
         { type: 'bistro_chair', x: -2.0, z: 25.0, rot: 0, color: '#dfd8cc' },
         { type: 'deck_table', x: -2.0, z: 26.8, rot: 0, color: '#f2efe9' }
@@ -451,6 +620,15 @@
         { type: 'prep_island', x: 19.4, z: 18.2, rot: 0, color: '#f2efe9' },
         { type: 'fridge', x: 18.6, z: 22.4, rot: 0, color: '#e5e2dc' },
         { type: 'washing_machine', x: 18.6, z: 14.6, rot: 0, color: '#f2efe9' },
+        // Comfort + light
+        { type: 'ac_split', x: 6.0, z: 28.5, rot: 0 },
+        { type: 'ac_split', x: 4.0, z: 6.0, rot: 0 },
+        { type: 'pendant_light', x: 17.0, z: 27.0, rot: 0 },
+        { type: 'wall_sconce', x: 11.6, z: 5.0, rot: -90 },
+        { type: 'utensil_rack', x: 22.8, z: 23.2, rot: -90 },
+        { type: 'kitchen_wall_shelf', x: 22.8, z: 16.2, rot: -90 },
+        { type: 'bath_shelf', x: 16.6, z: 6.6, rot: 0 },
+        { type: 'towel_ladder', x: 12.9, z: 2.2, rot: 90 },
         // Deck Bistro Set
         { type: 'planter_box', x: -2.0, z: 22.0, rot: 0, color: '#8d9f87' },
         { type: 'bistro_chair', x: -2.0, z: 24.4, rot: 0, color: '#dfd8cc' },
@@ -712,8 +890,13 @@
     const wallMatInner = new THREE.MeshStandardMaterial({ color: '#f4f2ee', roughness: 0.9 });
     const wallCapMat = new THREE.MeshStandardMaterial({ color: '#c7c3bc', roughness: 0.82 });
     const wallMeshes = [];
+    // Plan-space footprints of every wall segment: {x1,z1,x2,z2}. Furniture
+    // cannot be placed through these, and the walk modes collide with them.
+    // Recorded as the walls are built, so the two can never disagree.
+    const WALL_COLLIDERS = [];
 
     function addWall(x, z, w, d, outer = false) {
+      WALL_COLLIDERS.push({ x1: x, z1: z, x2: x + w, z2: z + d, outer });
       const h = WALL_FULL_H;
       const g = new THREE.Group();
       const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), outer ? wallMatOuter : wallMatInner);
@@ -1127,6 +1310,260 @@
           bb.scale.set(1, 0.72, 1); bb.position.y = 0.82; bb.castShadow = true; bb.userData.isPrimary = true; g.add(bb);
           break;
         }
+
+        /* ---------------- recliner ---------------- */
+        case 'recliner': {
+          // Seat, back and an extended footrest — the footrest is the tell.
+          add(2.6, 0.9, 2.5, 0, 0.45, 0, primaryMat, true);
+          const back = add(2.6, 2.3, 0.55, 0, 1.35, -1.05, primaryMat, true);
+          back.rotation.x = -0.16;
+          add(0.45, 1.15, 2.5, -1.28, 0.9, 0, primaryMat, true);
+          add(0.45, 1.15, 2.5, 1.28, 0.9, 0, primaryMat, true);
+          const foot = add(2.4, 0.28, 1.5, 0, 0.72, 1.55, darkMat);
+          foot.rotation.x = 0.12;
+          add(2.4, 0.9, 0.22, 0, 0.02, 2.25, darkMat);
+          break;
+        }
+
+        /* ---------------- wall-mount TV ---------------- */
+        case 'tv_wall': {
+          const bezel = add(5.4, 3.15, 0.16, 0, 1.45, 0, darkMat, true);
+          const screenMat = new THREE.MeshStandardMaterial({
+            color: '#0e1116', roughness: 0.18, metalness: 0.1,
+            emissive: '#16202e', emissiveIntensity: 0.55
+          });
+          add(5.05, 2.82, 0.06, 0, 1.6, 0.1, screenMat);
+          add(1.1, 0.36, 0.3, 0, 0, -0.1, darkMat);   // bracket
+          break;
+        }
+
+        /* ---------------- lights ---------------- */
+        case 'pendant_light': {
+          const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), darkMat);
+          cord.position.y = 0.75; g.add(cord);
+          const shade = new THREE.Mesh(new THREE.ConeGeometry(1.05, 1.25, 22, 1, true),
+            new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.6, side: THREE.DoubleSide }));
+          shade.position.y = -0.1; shade.castShadow = true; shade.userData.isPrimary = true; g.add(shade);
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10),
+            new THREE.MeshStandardMaterial({ color: '#fff6e2', emissive: '#ffdfa8', emissiveIntensity: 1.4 }));
+          bulb.position.y = -0.52; g.add(bulb);
+          lampLight = new THREE.PointLight('#ffe2b0', 0, 20, 1.5);
+          lampLight.position.set(0, -0.55, 0); g.add(lampLight);
+          break;
+        }
+        case 'chandelier': {
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.6, 6), darkMat);
+          stem.position.y = 0.8; g.add(stem);
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.06, 8, 30), primaryMat);
+          ring.position.y = -0.1; ring.rotation.x = Math.PI / 2; g.add(ring);
+          for (let i = 0; i < 8; i++) {
+            const ang = (i / 8) * Math.PI * 2;
+            const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.15, 6), primaryMat);
+            arm.position.set(Math.cos(ang) * 0.82, -0.42, Math.sin(ang) * 0.82);
+            arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0),
+              new THREE.Vector3(Math.cos(ang), -0.55, Math.sin(ang)).normalize());
+            g.add(arm);
+            const tip = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8),
+              new THREE.MeshStandardMaterial({ color: '#fff6e2', emissive: '#ffe9c0', emissiveIntensity: 1.6 }));
+            tip.position.set(Math.cos(ang) * 1.18, -0.92, Math.sin(ang) * 1.18);
+            g.add(tip);
+          }
+          lampLight = new THREE.PointLight('#ffe8bf', 0, 26, 1.4);
+          lampLight.position.set(0, -0.9, 0); g.add(lampLight);
+          break;
+        }
+        case 'track_light': {
+          const rail = add(4.6, 0.14, 0.16, 0, 0, 0, darkMat);
+          for (let i = 0; i < 4; i++) {
+            const head = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.24, 0.5, 12), darkMat);
+            head.position.set(-1.65 + i * 1.1, -0.34, 0);
+            head.rotation.x = 0.55; g.add(head);
+            const lens = new THREE.Mesh(new THREE.CircleGeometry(0.19, 14),
+              new THREE.MeshStandardMaterial({ color: '#fff8e6', emissive: '#fff0cf', emissiveIntensity: 1.5 }));
+            lens.position.set(-1.65 + i * 1.1, -0.55, 0.16);
+            lens.rotation.x = -Math.PI / 2 + 0.55; g.add(lens);
+          }
+          lampLight = new THREE.PointLight('#fff1d6', 0, 22, 1.4);
+          lampLight.position.set(0, -0.7, 0.4); g.add(lampLight);
+          break;
+        }
+        case 'wall_sconce': {
+          const plate = add(0.3, 1.0, 0.9, 0, -0.5, 0, darkMat);
+          const shade = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.85, 18, 1, true),
+            new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.55, side: THREE.DoubleSide }));
+          shade.position.set(0, 0.1, 0.34); shade.rotation.x = Math.PI; g.add(shade);
+          const glow = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8),
+            new THREE.MeshStandardMaterial({ color: '#fff6e2', emissive: '#ffd9a0', emissiveIntensity: 1.5 }));
+          glow.position.set(0, -0.24, 0.34); g.add(glow);
+          lampLight = new THREE.PointLight('#ffd9a0', 0, 13, 1.6);
+          lampLight.position.set(0, -0.2, 0.9); g.add(lampLight);
+          break;
+        }
+        case 'led_strip': {
+          const strip = add(8.0, 0.1, 0.16, 0, 0, 0,
+            new THREE.MeshStandardMaterial({ color: '#e8f2ff', emissive: '#cfe6ff', emissiveIntensity: 1.25 }));
+          strip.userData.isPrimary = true;
+          add(8.1, 0.22, 0.3, 0, -0.16, -0.06, darkMat);
+          break;
+        }
+        case 'table_lamp':
+        case 'reading_lamp': {
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.12, 16), darkMat);
+          base.position.y = 0.06; g.add(base);
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.85, 8), darkMat);
+          stem.position.y = 0.5; g.add(stem);
+          const shade = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.62, 18, 1, true),
+            new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.6, side: THREE.DoubleSide }));
+          shade.position.y = 1.12; shade.castShadow = true; shade.userData.isPrimary = true; g.add(shade);
+          lampLight = new THREE.PointLight('#ffd9a0', 0, 11, 1.7);
+          lampLight.position.set(0, 1.0, 0); g.add(lampLight);
+          break;
+        }
+
+        /* ---------------- storage ---------------- */
+        case 'shelf_unit': {
+          // Open cube shelving: two uprights, four shelves, visible voids.
+          add(0.22, 6.0, 1.2, -1.7, 0, 0, primaryMat, true);
+          add(0.22, 6.0, 1.2, 1.7, 0, 0, primaryMat, true);
+          [0.1, 1.6, 3.1, 4.6, 5.9].forEach((y, i) => {
+            add(3.62, 0.16, 1.24, 0, y, 0, primaryMat, i === 0);
+          });
+          // A few books so the capacity reads as real.
+          for (let i = 0; i < 10; i++) {
+            const h = 0.5 + (i % 3) * 0.16;
+            const b = new THREE.Mesh(new THREE.BoxGeometry(0.16, h, 0.9),
+              new THREE.MeshStandardMaterial({ color: ['#b87c65', '#8d9f87', '#748696', '#c9b393'][i % 4], roughness: 0.85 }));
+            b.position.set(-1.5 + (i % 5) * 0.28, (i < 5 ? 1.68 : 3.16) + h / 2, 0);
+            b.castShadow = true; g.add(b);
+          }
+          break;
+        }
+        case 'wall_shelf':
+        case 'kitchen_wall_shelf': {
+          const wide = type === 'kitchen_wall_shelf';
+          add(wide ? 4.4 : 3.2, 0.18, 1.05, 0, 0, 0, primaryMat, true);
+          // Two brackets under the shelf.
+          [-0.9, 0.9].forEach(bx => add(0.12, 0.5, 0.12, bx * (wide ? 1.7 : 1.2), -0.62, -0.28, darkMat));
+          if (wide) {
+            // Jam jars and a utensil crock on the kitchen shelf.
+            for (let i = 0; i < 4; i++) {
+              const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.46, 10), steelMat);
+              jar.position.set(-1.5 + i * 1.0, 0.32, 0.1); jar.castShadow = true; g.add(jar);
+            }
+            const crock = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.6, 12), whiteMat);
+            crock.position.set(1.7, 0.39, 0.1); g.add(crock);
+            for (let i = 0; i < 4; i++) {
+              const utensil = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.0, 6), darkMat);
+              utensil.position.set(1.6 + i * 0.11, 1.0, 0.1);
+              utensil.rotation.z = -0.16 + i * 0.1; g.add(utensil);
+            }
+          } else {
+            for (let i = 0; i < 3; i++) {
+              const basket = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.42, 0.75),
+                new THREE.MeshStandardMaterial({ color: '#c9b393', roughness: 0.9 }));
+              basket.position.set(-1.05 + i * 1.05, 0.3, 0.05); basket.castShadow = true; g.add(basket);
+            }
+          }
+          break;
+        }
+        case 'utensil_rack': {
+          add(4.0, 0.1, 0.14, 0, 0, 0, steelMat, true);
+          for (let i = 0; i < 12; i++) {
+            const hookX = -1.8 + i * 0.33;
+            const hook = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.014, 6, 10), steelMat);
+            hook.position.set(hookX, -0.08, 0); g.add(hook);
+            // Alternate: hanging ladle / spatula / whisk.
+            const kind = i % 3;
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.85 + (kind === 2 ? 0.2 : 0), 6), steelMat);
+            shaft.position.set(hookX, -0.55, 0); g.add(shaft);
+            if (kind === 0) {
+              const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), steelMat);
+              bowl.position.set(hookX, -0.98, 0); bowl.rotation.x = Math.PI; g.add(bowl);
+            } else if (kind === 1) {
+              const blade = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 0.04), darkMat);
+              blade.position.set(hookX, -1.0, 0); g.add(blade);
+            } else {
+              for (let w = 0; w < 4; w++) {
+                const wire = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.01, 5, 8, Math.PI), steelMat);
+                wire.position.set(hookX, -0.86 - w * 0.09, 0); wire.rotation.y = w * 0.4; g.add(wire);
+              }
+            }
+          }
+          break;
+        }
+        case 'bath_shelf': {
+          add(2.2, 3.9, 0.95, 0, 0, 0, primaryMat, true);
+          for (let i = 0; i < 3; i++) {
+            add(1.95, 0.12, 0.8, 0, 0.7 + i * 1.35, 0.06, whiteMat);
+            for (let j = 0; j < 2; j++) {
+              const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.42, 10),
+                new THREE.MeshStandardMaterial({ color: ['#dfe9f5', '#e8e2d6', '#d7e8dd'][(i + j) % 3], roughness: 0.4 }));
+              bottle.position.set(-0.5 + j * 0.9, 0.97 + i * 1.35, 0.1); bottle.castShadow = true; g.add(bottle);
+            }
+          }
+          break;
+        }
+        case 'towel_ladder': {
+          [-1.15, 1.15].forEach(x => add(0.1, 5.2, 0.1, x, 0, 0, primaryMat, true));
+          [0.9, 2.1, 3.3, 4.5].forEach((y, i) => {
+            add(2.3, 0.09, 0.09, 0, y, 0, primaryMat);
+            const towel = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.0, 0.16),
+              new THREE.MeshStandardMaterial({ color: ['#e8e2d6', '#cfe0d8', '#e3d9cb', '#dfe9f5'][i], roughness: 0.95 }));
+            towel.position.set(0.1, y + 0.5, 0.1); towel.castShadow = true; g.add(towel);
+          });
+          break;
+        }
+
+        /* ---------------- comfort ---------------- */
+        case 'ac_split': {
+          // Indoor split unit: wide louvred box; the louvre is the outlet.
+          add(3.5, 1.05, 0.85, 0, 0, 0, primaryMat, true);
+          add(3.3, 0.22, 0.1, 0, 0.62, 0.44, darkMat);        // outlet grille
+          add(0.55, 0.08, 0.05, 1.32, -0.30, 0.44,
+            new THREE.MeshStandardMaterial({ color: '#7dd3fc', emissive: '#38bdf8', emissiveIntensity: 0.9 }));
+          g.userData.acOutlet = new THREE.Vector3(0, 0.35, 0.5);
+          break;
+        }
+        case 'ac_cassette': {
+          add(3.2, 0.42, 3.2, 0, 0, 0, primaryMat, true);
+          const grille = new THREE.Mesh(new THREE.CircleGeometry(1.42, 26),
+            new THREE.MeshStandardMaterial({ color: '#e7edf2', roughness: 0.6 }));
+          grille.position.y = -0.22; grille.rotation.x = Math.PI / 2; g.add(grille);
+          for (let i = 0; i < 4; i++) {
+            const flap = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.05, 0.24), darkMat);
+            const ang = (i / 4) * Math.PI * 2;
+            flap.position.set(Math.cos(ang) * 1.0, -0.26, Math.sin(ang) * 1.0);
+            flap.rotation.y = -ang; g.add(flap);
+          }
+          g.userData.acOutlet = new THREE.Vector3(0, -0.2, 0);
+          break;
+        }
+        case 'ceiling_fan': {
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 8), darkMat);
+          rod.position.y = 0.55; g.add(rod);
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.3, 0.28, 16), darkMat);
+          hub.position.y = -0.05; g.add(hub);
+          const blades = new THREE.Group();
+          for (let i = 0; i < 3; i++) {
+            const blade = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.05, 0.55), primaryMat);
+            blade.position.set(1.3, 0, 0);
+            blade.rotation.z = 0.09;
+            const arm = new THREE.Group();
+            arm.rotation.y = (i / 3) * Math.PI * 2;
+            arm.add(blade); blades.add(arm);
+          }
+          blades.position.y = -0.05; g.add(blades);
+          g.userData.spinner = blades;
+          break;
+        }
+        case 'air_purifier': {
+          add(1.15, 2.7, 1.15, 0, 0, 0, primaryMat, true);
+          const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 18),
+            new THREE.MeshStandardMaterial({ color: '#dbeafe', emissive: '#bfdbfe', emissiveIntensity: 0.35 }));
+          vent.position.y = 2.5; g.add(vent);
+          break;
+        }
+
       }
       g.userData.lampLight = lampLight;
       return g;
@@ -1141,6 +1578,9 @@
     let ghostSpec = null;
     let ghostGroup = null;
     let lightingMode = 'day';
+    //: Which view is running. Declared next to the other render state so
+    //: spawnItem() can consult it during the initial layout.
+    const MODE = { current: 'design' };
     const settleAnims = [];
 
     const selRing = new THREE.Mesh(
@@ -1190,24 +1630,263 @@
       document.getElementById('selDims').textContent = `${(b.x * s).toFixed(1)} × ${(b.z * s).toFixed(1)} × ${(b.y * s).toFixed(1)} ft`;
     }
 
+    // =========================================================================
+    // 6b. PLACEMENT RULES — nothing through a wall, nothing off the floor
+    // =========================================================================
+    // Plan-space rects for every room; the union is the floor we may stand or
+    // place on. Kept next to ROOMS so a room edit cannot drift from the test.
+    const FLOOR_RECTS = ROOMS.map(r => ({ id: r.id, x1: r.x, z1: r.z, x2: r.x + r.w, z2: r.z + r.d }));
+
+    function pointOnFloor(x, z, pad = 0) {
+      return FLOOR_RECTS.some(r => x >= r.x1 - pad && x <= r.x2 + pad && z >= r.z1 - pad && z <= r.z2 + pad);
+    }
+
+    function floorAt(x, z) {
+      return FLOOR_RECTS.find(r => x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) || null;
+    }
+
+    /**
+     * Separating-axis test: rotated footprint (OBB) against an axis-aligned
+     * wall rect. Four candidate axes — the rect's x and z, then the item's own
+     * two — is enough in 2D: a gap on any one of them is a gap.
+     */
+    function obbHitsRect(cx, cz, sx, sz, rotRad, rect, pad = 0) {
+      const hx = sx / 2 + pad, hz = sz / 2 + pad;
+      const c = Math.cos(rotRad), s = Math.sin(rotRad);
+      const rx = (rect.x1 + rect.x2) / 2, rz = (rect.z1 + rect.z2) / 2;
+      const rhx = (rect.x2 - rect.x1) / 2, rhz = (rect.z2 - rect.z1) / 2;
+      const dx = cx - rx, dz = cz - rz;
+      // World X
+      if (Math.abs(dx) > Math.abs(c) * hx + Math.abs(s) * hz + rhx) return false;
+      // World Z
+      if (Math.abs(dz) > Math.abs(s) * hx + Math.abs(c) * hz + rhz) return false;
+      // Item U axis
+      if (Math.abs(dx * c + dz * s) > hx + Math.abs(c) * rhx + Math.abs(s) * rhz) return false;
+      // Item V axis
+      if (Math.abs(-dx * s + dz * c) > hz + Math.abs(s) * rhx + Math.abs(c) * rhz) return false;
+      return true;
+    }
+
+    function footprintCorners(cx, cz, sx, sz, rotRad) {
+      const c = Math.cos(rotRad), s = Math.sin(rotRad);
+      const hx = sx / 2, hz = sz / 2;
+      return [
+        [cx + c * hx - s * hz, cz + s * hx + c * hz],
+        [cx - c * hx - s * hz, cz - s * hx + c * hz],
+        [cx + c * hx + s * hz, cz + s * hx - c * hz],
+        [cx - c * hx + s * hz, cz - s * hx - c * hz]
+      ];
+    }
+
+    /** World-space axis-aligned box of a placed item, in PLAN coordinates. */
+    function itemPlanAABB(item) {
+      const p = item.group.position, s = item.scale, b = item.baseSize;
+      const rot = THREE.MathUtils.degToRad(item.rotDeg);
+      const c = Math.abs(Math.cos(rot)), sn = Math.abs(Math.sin(rot));
+      const hx = (b.x * c + b.z * sn) * s / 2;
+      const hz = (b.x * sn + b.z * c) * s / 2;
+      const cx = p.x + CX, cz = p.z + CZ;
+      return { x1: cx - hx, z1: cz - hz, x2: cx + hx, z2: cz + hz };
+    }
+
+    /**
+     * Can this item stand here? Returns `{ok, why}` so the ghost can say which
+     * rule it broke rather than just refusing.
+     */
+    function placementStatus(cx, cz, sx, sz, rotDeg, opts = {}) {
+      const rot = THREE.MathUtils.degToRad(rotDeg);
+      if (!opts.wallMounted) {
+        for (const w of WALL_COLLIDERS) {
+          if (obbHitsRect(cx, cz, sx, sz, rot, w, 0.1)) {
+            return { ok: false, why: 'wall' };
+          }
+        }
+      }
+      for (const [px, pz] of footprintCorners(cx, cz, sx, sz, rot)) {
+        if (!pointOnFloor(px, pz, 0.02)) return { ok: false, why: 'offfloor' };
+      }
+      // Bulky pieces should not be dropped inside each other. Rugs, lamps and
+      // small decor are exempt: those are exactly what gets layered.
+      const floorArea = sx * sz;
+      if (!opts.wallMounted && !opts.allowOverlap && floorArea > 7) {
+        for (const other of placedItems) {
+          if (other === opts.ignore) continue;
+          const t = other.spec || {};
+          if (t.type === 'area_rug') continue;
+          const a = itemPlanAABB(other);
+          if (obbHitsRect(cx, cz, sx, sz, rot, a, 0.05)) {
+            return { ok: false, why: 'occupied', with: other.spec.name };
+          }
+        }
+      }
+      return { ok: true, why: '' };
+    }
+
+    /**
+     * Closest wall face to a point, expressed as a mount pose.
+     *
+     * Distance is measured to the FACE SEGMENT, not to its infinite line: the
+     * first version scored a face by its perpendicular distance alone, so an
+     * AC dropped near the bedroom window snapped onto a wall eleven feet away
+     * in the next room. Lateral overhang counts, and the item is slid along
+     * the wall until it is fully carried by it.
+     */
+    function nearestWallMount(cx, cz, sx, sz) {
+      let best = null;
+      for (const w of WALL_COLLIDERS) {
+        const wWide = (w.x2 - w.x1) >= (w.z2 - w.z1);
+        const faces = wWide
+          ? [{ n: [0, 1], p: [w.z2, 'z'] }, { n: [0, -1], p: [w.z1, 'z'] }]
+          : [{ n: [1, 0], p: [w.x2, 'x'] }, { n: [-1, 0], p: [w.x1, 'x'] }];
+        for (const f of faces) {
+          const nx = f.n[0], nz = f.n[1];
+          // Only a face that looks into a room is a candidate.
+          const probeX = (f.p[1] === 'x' ? f.p[0] : Math.min(Math.max(cx, w.x1), w.x2)) + nx * 0.9;
+          const probeZ = (f.p[1] === 'z' ? f.p[0] : Math.min(Math.max(cz, w.z1), w.z2)) + nz * 0.9;
+          if (!pointOnFloor(probeX, probeZ)) continue;
+
+          // The pose turns the item so its LOCAL +Z faces out of the wall,
+          // which puts its width (sx) along the wall and its depth (sz)
+          // across it — true for a horizontal wall and a vertical one alike.
+          // Using sx as the offset pushed a wall-mounted AC 2.7 ft into the
+          // room instead of 0.4.
+          const off = sz / 2;
+          let px, pz, perp, lat;
+          if (wWide) {
+            const halfW = Math.min(sx, (w.x2 - w.x1)) / 2;
+            px = THREE.MathUtils.clamp(cx, w.x1 + halfW, w.x2 - halfW);
+            pz = f.p[0];
+            perp = Math.abs(cz - pz);
+            lat = Math.abs(cx - px);
+          } else {
+            const halfW = Math.min(sx, (w.z2 - w.z1)) / 2;
+            pz = THREE.MathUtils.clamp(cz, w.z1 + halfW, w.z2 - halfW);
+            px = f.p[0];
+            perp = Math.abs(cx - px);
+            lat = Math.abs(cz - pz);
+          }
+          const score = Math.hypot(perp, lat);
+          if (score > 12) continue;
+          if (!best || score < best.score) {
+            best = {
+              score,
+              x: px + (nx !== 0 ? nx * off : 0),
+              z: pz + (nz !== 0 ? nz * off : 0),
+              rotDeg: THREE.MathUtils.radToDeg(Math.atan2(nx, nz))
+            };
+          }
+        }
+      }
+      return best;
+    }
+
+    //: Where the visual ceiling sits right now — the wall slider, not the
+    //: structural 9.2 ft. A pendant has to hang off what you can see.
+    let currentWallPct = 45;
+    function ceilingY() { return WALL_FULL_H * (currentWallPct / 100); }
+
+    /** Vertical offset that puts a wall/ceiling item where it belongs. */
+    function mountOffsetY(spec, box, scaleVal) {
+      const s = scaleVal;
+      if (spec.ceiling) return ceilingY() - box.max.y * s - 0.1;
+      if (spec.wallMount) {
+        const mid = (box.min.y + box.max.y) / 2;
+        // The wall slider is a cutaway: at 45% the walls are 4.1 ft tall, so a
+        // fixture hung at its real 5.2 ft would float above them. Scale the
+        // mounting height with the wall and keep the piece on it.
+        const scale = currentWallPct / 100;
+        const want = Math.min((spec.mountY || 5.2) * scale,
+                              Math.max(1.6, ceilingY() - (box.max.y - box.min.y) * s / 2 - 0.15));
+        return want - mid * s - 0.1;
+      }
+      return 0;
+    }
+
+    //: Soft contact shadow under each piece — the cheapest way to make the
+    //: floor read as a surface instead of a colour.
+    const blobTex = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const ctx = c.getContext('2d');
+      const grd = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+      grd.addColorStop(0, 'rgba(28,25,23,.42)');
+      grd.addColorStop(0.55, 'rgba(28,25,23,.16)');
+      grd.addColorStop(1, 'rgba(28,25,23,0)');
+      ctx.fillStyle = grd; ctx.fillRect(0, 0, 128, 128);
+      const t = new THREE.CanvasTexture(c); t.needsUpdate = true; return t;
+    })();
+
+    function makeBlob(item) {
+      const b = item.baseSize, s = item.scale;
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(Math.max(1.6, b.x * s * 1.5), Math.max(1.6, b.z * s * 1.5)),
+        new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: 0.85 })
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(item.group.position.x, 0.13, item.group.position.z);
+      mesh.renderOrder = 2;
+      scene.add(mesh);
+      return mesh;
+    }
+
+    function syncBlob(item) {
+      if (!item.blob) return;
+      item.blob.position.set(item.group.position.x, 0.13, item.group.position.z);
+      const b = item.baseSize, s = item.scale;
+      item.blob.scale.set(1, 1, 1);
+      item.blob.geometry.dispose();
+      item.blob.geometry = new THREE.PlaneGeometry(
+        Math.max(1.6, b.x * s * 1.5), Math.max(1.6, b.z * s * 1.5));
+    }
+
+    function relayoutMountedItems() {
+      placedItems.forEach(item => {
+        const spec = item.spec;
+        if (!spec.wallMount && !spec.ceiling) return;
+        const target = 0.1 + mountOffsetY(spec, item.baseBox, item.scale);
+        item.group.position.y = target;
+      });
+    }
+
     function spawnItem(type, xFt, zFt, rotDeg = 0, colorHex = null, animateIn = false, scaleVal = 1.0) {
       const spec = ALL_CATALOG_ITEMS.find(i => i.type === type);
       if (!spec) return null;
       const col = colorHex || spec.defaultColor;
       const group = createFurnitureGroup(type, col);
-      const baseSize = measureBaseDims(group);
+      const baseBox = new THREE.Box3().setFromObject(group);
+      const baseSize = new THREE.Vector3();
+      baseBox.getSize(baseSize);
 
-      group.position.set(xFt - CX, 0.1, zFt - CZ);
-      group.rotation.y = THREE.MathUtils.degToRad(rotDeg);
-      group.scale.set(scaleVal, scaleVal, scaleVal);
-      if (group.userData.lampLight) {
-        group.userData.lampLight.intensity = lightingMode === 'night' ? 2.4 : (lightingMode === 'sunset' ? 1.2 : 0);
+      let px = xFt, pz = zFt, rot = rotDeg;
+      if (spec.wallMount) {
+        // A wall item's x/z is where the desk wants it; the wall decides the
+        // rest. Snapping here (not only on hover) means a saved layout that
+        // stored a floating point still lands on the wall.
+        const mount = nearestWallMount(xFt, zFt, baseSize.x * scaleVal, baseSize.z * scaleVal);
+        if (mount) { px = mount.x; pz = mount.z; rot = mount.rotDeg; }
       }
 
-      const itemObj = { spec, group, rotDeg, color: col, scale: scaleVal, baseSize };
+      group.position.set(px - CX, 0.1 + mountOffsetY(spec, baseBox, scaleVal), pz - CZ);
+      group.rotation.y = THREE.MathUtils.degToRad(rot);
+      group.scale.set(scaleVal, scaleVal, scaleVal);
+
+      if (group.userData.lampLight) {
+        const power = spec.lightPower || 2.4;
+        group.userData.lampPower = power;
+        group.userData.lampColor = spec.lightColor || '#ffd9a0';
+        group.userData.lampLight.color.set(group.userData.lampColor);
+        group.userData.lampLight.intensity =
+          lightingMode === 'night' ? power : (lightingMode === 'sunset' ? power * 0.5 : 0);
+      }
+
+      const itemObj = {
+        spec, group, rotDeg: rot, color: col, scale: scaleVal,
+        baseSize, baseBox,
+        mountKind: spec.ceiling ? 'ceiling' : (spec.wallMount ? 'wall' : 'floor')
+      };
       group.traverse(ch => { ch.userData.itemRef = itemObj; });
       furnGroup.add(group);
       placedItems.push(itemObj);
+      if (!spec.ceiling && !spec.wallMount) itemObj.blob = makeBlob(itemObj);
 
       if (animateIn) {
         group.scale.set(scaleVal * 0.85, scaleVal * 0.85, scaleVal * 0.85);
@@ -1215,8 +1894,10 @@
         showToast(`Placed ${spec.name}`);
       }
       updateStats();
+      if (MODE.current === 'storage') refreshModeHud();
       return itemObj;
     }
+
 
     function selectItem(itemObj) {
       selectedItem = itemObj;
@@ -1261,7 +1942,10 @@
     }
 
     function clearAllItems(showMsg = false) {
-      placedItems.forEach(it => furnGroup.remove(it.group));
+      placedItems.forEach(it => {
+        furnGroup.remove(it.group);
+        if (it.blob) { scene.remove(it.blob); it.blob.geometry.dispose(); }
+      });
       placedItems = [];
       selectItem(null);
       updateStats();
@@ -1275,16 +1959,61 @@
       showToast(`${mode.charAt(0).toUpperCase() + mode.slice(1)} mode loaded`);
     }
 
+    //: The live "may I put it here" verdict, shared by the ghost and by drag,
+    //: so hovering and dragging can never disagree.
+    let ghostBox = null;
+    let ghostValid = true;
+
+    function paintGhost(ok) {
+      if (!ghostGroup) return;
+      ghostGroup.traverse(ch => {
+        if (!ch.material) return;
+        ch.material = ch.material.clone ? ch.material : ch.material;
+        if (ch.material.emissive) {
+          ch.material.emissive.set(ok ? '#16a34a' : '#dc2626');
+          ch.material.emissiveIntensity = ok ? 0.18 : 0.45;
+        }
+      });
+    }
+
+    /** Position the ghost for a plan point, refusing what the rules refuse. */
+    function moveGhostTo(planX, planZ) {
+      if (!ghostGroup || !ghostSpec) return;
+      const spec = ghostSpec;
+      const sx = ghostBox.x, sz = ghostBox.z;
+      let px = planX, pz = planZ, rot = 0;
+      if (spec.wallMount) {
+        const mount = nearestWallMount(planX, planZ, sx, sz);
+        if (mount) { px = mount.x; pz = mount.z; rot = mount.rotDeg; }
+      } else {
+        px = snap(planX); pz = snap(planZ);
+      }
+      const status = placementStatus(px, pz, sx, sz, rot, { wallMounted: spec.wallMount });
+      ghostValid = status.ok;
+      if (!status.ok && status.why) {
+        document.getElementById('placeBanner').classList.toggle('ring-2', true);
+      }
+      ghostGroup.rotation.y = THREE.MathUtils.degToRad(rot);
+      ghostGroup.position.set(px - CX, 0.1 + mountOffsetY(spec, ghostBox3, 1), pz - CZ);
+      ghostGroup.userData.plan = { x: px, z: pz, rot };
+      paintGhost(status.ok);
+    }
+
+    let ghostBox3 = null;
+
     function startPlacement(spec) {
       cancelPlacement();
       selectItem(null);
       ghostSpec = spec;
       ghostGroup = createFurnitureGroup(spec.type, spec.defaultColor);
+      ghostBox3 = new THREE.Box3().setFromObject(ghostGroup);
+      const size = new THREE.Vector3(); ghostBox3.getSize(size);
+      ghostBox = size;
       ghostGroup.traverse(ch => {
         if (ch.material) {
           ch.material = ch.material.clone();
           ch.material.transparent = true;
-          ch.material.opacity = 0.5;
+          ch.material.opacity = 0.55;
         }
       });
       ghostGroup.position.set(0, 0.1, 0);
@@ -1316,7 +2045,17 @@
 
       if (ghostSpec && ghostGroup) {
         if (raycaster.ray.intersectPlane(dragPlane, intersectPt)) {
-          const placed = spawnItem(ghostSpec.type, snap(intersectPt.x) + CX, snap(intersectPt.z) + CZ, 0, ghostSpec.defaultColor, true);
+          const plan = ghostGroup.userData.plan || { x: snap(intersectPt.x) + CX, z: snap(intersectPt.z) + CZ, rot: 0 };
+          const status = placementStatus(plan.x, plan.z, ghostBox.x, ghostBox.z, plan.rot,
+                                         { wallMounted: ghostSpec.wallMount });
+          if (!status.ok) {
+            showToast(status.why === 'wall' ? 'That would sit inside a wall'
+              : status.why === 'offfloor' ? 'That lands outside the flat'
+              : `Too tight — ${status.with || 'something'} is already there`);
+            return;
+          }
+          const placed = spawnItem(ghostSpec.type, plan.x, plan.z, plan.rot,
+                                   ghostSpec.defaultColor, true);
           cancelPlacement();
           selectItem(placed);
         }
@@ -1346,13 +2085,19 @@
       getPointerNDC(e);
       raycaster.setFromCamera(pointer, camera);
       if (ghostGroup && raycaster.ray.intersectPlane(dragPlane, intersectPt)) {
-        ghostGroup.position.set(snap(intersectPt.x), 0.1, snap(intersectPt.z));
+        moveGhostTo(intersectPt.x + CX, intersectPt.z + CZ);
         return;
       }
       if (draggingItem && raycaster.ray.intersectPlane(dragPlane, intersectPt)) {
-        const nx = snap(intersectPt.x), nz = snap(intersectPt.z);
-        draggingItem.group.position.set(nx, 0.1, nz);
-        selRing.position.set(nx, 0.15, nz);
+        const it = draggingItem;
+        const planX = snap(intersectPt.x) + CX, planZ = snap(intersectPt.z) + CZ;
+        const status = placementStatus(
+          planX, planZ, it.baseSize.x * it.scale, it.baseSize.z * it.scale, it.rotDeg,
+          { ignore: it, wallMounted: it.mountKind === 'wall' });
+        if (!status.ok) return;                 // leave it at the last legal spot
+        it.group.position.set(planX - CX, it.group.position.y, planZ - CZ);
+        selRing.position.set(planX - CX, 0.15, planZ - CZ);
+        syncBlob(it);
       }
     });
 
@@ -1376,6 +2121,10 @@
       if (!selectedItem) return;
       const name = selectedItem.spec.name;
       furnGroup.remove(selectedItem.group);
+      if (selectedItem.blob) {
+        scene.remove(selectedItem.blob);
+        selectedItem.blob.geometry.dispose();
+      }
       placedItems = placedItems.filter(it => it !== selectedItem);
       showToast(`Removed ${name}`);
       selectItem(null);
@@ -1525,6 +2274,1728 @@
       dimBadge.classList.remove('hidden');
     }
 
+    // =========================================================================
+    // 8. VIEWS — one scene, six ways of reading it
+    // =========================================================================
+    const VIEW_DEFS = {
+      design:  { label: 'Design · drag, place, restyle', cam: [-19, 30, 38], target: [-1, 0, 0.5] },
+      airflow: { label: 'AC & airflow · where the cold actually reaches', cam: [-24, 34, 30], target: [-1, 0, 2] },
+      cat:     { label: 'Cat · the white one has the run of the house', cam: [-14, 10, 16], target: [0, 1, 0] },
+      storage: { label: 'Storage · what fits, and what shelving would add', cam: [-22, 27, 33], target: [-1, 0, 0.5] },
+      walk:    { label: 'Walk · third person, Sea Link outside', cam: null, target: null },
+      play:    { label: 'Play · third person, press E to interact', cam: null, target: null }
+    };
+
+    const modeHud = document.getElementById('modeHud');
+    const modeBanner = document.getElementById('modeBanner');
+    const showerAlert = document.getElementById('showerAlert');
+    //: The operator's own wall height, touched only by the slider.
+    let userWallPct = 45;
+
+    function setBanner(text) {
+      if (!text) { modeBanner.classList.remove('show'); return; }
+      modeBanner.textContent = text;
+      modeBanner.classList.add('show');
+    }
+
+    // ---- floor contrast -----------------------------------------------------
+    // Rooms read as separate surfaces only if their edges are drawn and the
+    // slab underneath is darker than they are. Both are cheap and permanent.
+    (function contrastPass() {
+      baseSlab.material.color.set('#c8c1b4');
+      const borderGroup = new THREE.Group();
+      ROOMS.forEach(r => {
+        const box = new THREE.BoxGeometry(r.w - 0.06, 0.02, r.d - 0.06);
+        const line = new THREE.LineSegments(
+          new THREE.EdgesGeometry(box),
+          new THREE.LineBasicMaterial({ color: '#a89c86', transparent: true, opacity: 0.5 })
+        );
+        line.position.set(r.x + r.w / 2 - CX, (r.id === 'deck' ? 0.2 : 0.14), r.z + r.d / 2 - CZ);
+        borderGroup.add(line);
+      });
+      scene.add(borderGroup);
+    })();
+
+    // ---- ceiling -------------------------------------------------------------
+    // A very light plane at the current cut height. It is what a pendant or a
+    // chandelier hangs FROM: without it those pieces floated in mid-air in
+    // every cutaway, reading as floor furniture.
+    const ceilingGroup = new THREE.Group();
+    let ceilingMat = null;
+    (function buildCeiling() {
+      ceilingMat = new THREE.MeshBasicMaterial({
+        color: '#f7f5f1', transparent: true, opacity: 0,
+        side: THREE.DoubleSide, depthWrite: false
+      });
+      const mat = ceilingMat;
+      ROOMS.forEach(r => {
+        if (r.id === 'deck') return;
+        const plane = new THREE.Mesh(new THREE.PlaneGeometry(r.w - 0.1, r.d - 0.1), mat);
+        plane.rotation.x = Math.PI / 2;
+        plane.position.set(r.x + r.w / 2 - CX, 0, r.z + r.d / 2 - CZ);
+        ceilingGroup.add(plane);
+      });
+      ceilingGroup.renderOrder = 1;
+      scene.add(ceilingGroup);
+    })();
+
+    // ---- exterior: sky dome + Bandra–Worli Sea Link -------------------------
+    function makeSkyTex() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const x = c.getContext('2d');
+      // Same stops as the bridge billboard: anything else leaves a seam where
+      // one sky meets the other.
+      const g = x.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0.00, '#1d3f5e');
+      g.addColorStop(0.42, '#4b7691');
+      g.addColorStop(0.52, '#8ba7b4');
+      g.addColorStop(0.56, '#c8bda8');
+      g.addColorStop(0.62, '#5f7d8c');
+      g.addColorStop(1.00, '#263c49');
+      x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+      // A low warm sun sitting just above the horizon line.
+      const sun = x.createRadialGradient(384, 372, 2, 384, 372, 120);
+      sun.addColorStop(0, 'rgba(255,226,176,.95)');
+      sun.addColorStop(0.35, 'rgba(255,196,138,.35)');
+      sun.addColorStop(1, 'rgba(255,196,138,0)');
+      x.fillStyle = sun; x.fillRect(0, 0, 512, 512);
+      const t = new THREE.CanvasTexture(c);
+      t.mapping = THREE.EquirectangularReflectionMapping;
+      return t;
+    }
+
+    /**
+     * The Bandra–Worli Sea Link, painted once onto a wide canvas: two cable
+     * stayed pylons, a curving deck and the sea under it. A billboard rather
+     * than geometry because it is only ever seen through a window from 95 feet
+     * away — at that distance the silhouette is the whole of it.
+     */
+    function makeSealinkTex() {
+      const W = 2048, H = 640;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d');
+      // sky
+      const sky = x.createLinearGradient(0, 0, 0, H * 0.56);
+      sky.addColorStop(0, '#1d3f5e');
+      sky.addColorStop(0.55, '#5b8297');
+      sky.addColorStop(1, '#c8bda8');
+      x.fillStyle = sky; x.fillRect(0, 0, W, H * 0.56);
+      // distant city band
+      x.fillStyle = 'rgba(22,34,46,.55)';
+      for (let i = 0; i < 140; i++) {
+        const bw = 8 + Math.random() * 26;
+        const bh = 8 + Math.random() * 54;
+        x.fillRect(Math.random() * W, H * 0.56 - bh, bw, bh);
+      }
+      // sea
+      const sea = x.createLinearGradient(0, H * 0.56, 0, H);
+      sea.addColorStop(0, '#2f4b5c');
+      sea.addColorStop(0.45, '#1d3442');
+      sea.addColorStop(1, '#101d26');
+      x.fillStyle = sea; x.fillRect(0, H * 0.56, W, H * 0.44);
+      // shimmer
+      for (let i = 0; i < 420; i++) {
+        const y = H * 0.58 + Math.random() * H * 0.4;
+        const w = 10 + Math.random() * 90;
+        x.fillStyle = `rgba(255,214,168,${0.03 + Math.random() * 0.06})`;
+        x.fillRect(Math.random() * W, y, w, 1.4);
+      }
+
+      // deck: a shallow arc across the frame
+      const deckY = (u) => H * 0.545 - Math.sin(Math.PI * u) * 26;
+      x.strokeStyle = '#c9d3d8';
+      x.lineWidth = 5;
+      x.beginPath();
+      for (let i = 0; i <= 200; i++) {
+        const u = i / 200, px = u * W, py = deckY(u);
+        i ? x.lineTo(px, py) : x.moveTo(px, py);
+      }
+      x.stroke();
+      // deck edge shadow
+      x.strokeStyle = 'rgba(10,18,24,.6)';
+      x.lineWidth = 2;
+      x.beginPath();
+      for (let i = 0; i <= 200; i++) {
+        const u = i / 200;
+        i ? x.lineTo(u * W, deckY(u) + 5) : x.moveTo(0, deckY(0) + 5);
+      }
+      x.stroke();
+
+      // two pylons with cable fans
+      const towers = [0.30, 0.70];
+      towers.forEach((u, ti) => {
+        const baseX = u * W;
+        const topY = H * 0.20;
+        const baseY = H * 0.56;
+        x.fillStyle = '#d5dde0';
+        // pylon: two legs meeting at the top, like the real inverted-Y
+        x.beginPath();
+        x.moveTo(baseX - 26, baseY);
+        x.lineTo(baseX - 12, topY);
+        x.lineTo(baseX - 2, topY);
+        x.lineTo(baseX - 14, baseY);
+        x.closePath(); x.fill();
+        x.beginPath();
+        x.moveTo(baseX + 26, baseY);
+        x.lineTo(baseX + 12, topY);
+        x.lineTo(baseX + 2, topY);
+        x.lineTo(baseX + 14, baseY);
+        x.closePath(); x.fill();
+        // cross beam
+        x.fillRect(baseX - 18, topY + 34, 36, 10);
+        x.fillRect(baseX - 22, baseY - 46, 44, 8);
+
+        // cables: fan down to the deck on both sides
+        x.strokeStyle = 'rgba(226,236,240,.82)';
+        x.lineWidth = 1.6;
+        for (let i = 0; i < 16; i++) {
+          const t = i / 15;
+          const anchorX = baseX + (ti === 0 ? 1 : -1) * (40 + t * 330);
+          const anchorY = deckY((anchorX / W));
+          const topAnchorX = baseX + (ti === 0 ? 1 : -1) * (6 + t * 12);
+          x.beginPath();
+          x.moveTo(topAnchorX, topY + 12 + t * 26);
+          x.lineTo(anchorX, anchorY);
+          x.stroke();
+        }
+        // a few vertical hangers
+        x.strokeStyle = 'rgba(226,236,240,.4)';
+        x.lineWidth = 1;
+        for (let i = 0; i < 9; i++) {
+          const hx = baseX - 120 + i * 30;
+          x.beginPath();
+          x.moveTo(hx, deckY(hx / W) - 2);
+          x.lineTo(hx, deckY(hx / W) - 34 - Math.sin(Math.PI * (hx / W)) * 20);
+          x.stroke();
+        }
+      });
+
+      // a handful of deck lights
+      x.fillStyle = 'rgba(255,236,196,.9)';
+      for (let i = 0; i < 60; i++) {
+        const u = i / 60;
+        x.fillRect(u * W, deckY(u) - 2, 3, 3);
+      }
+
+      const t = new THREE.CanvasTexture(c);
+      t.anisotropy = 4;
+      return t;
+    }
+
+    const exteriorGroup = new THREE.Group();
+    (function buildExterior() {
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(240, 40, 24),
+        new THREE.MeshBasicMaterial({ map: makeSkyTex(), side: THREE.BackSide, depthWrite: false })
+      );
+      dome.position.set(0, 0, 0);
+      exteriorGroup.add(dome);
+
+      const board = new THREE.Mesh(
+        new THREE.PlaneGeometry(240, 100),
+        new THREE.MeshBasicMaterial({ map: makeSealinkTex(), transparent: true, depthWrite: false })
+      );
+      // West of the flat, facing back at it. Windows and the deck are all on
+      // that side, so every glazed opening looks at this.
+      board.position.set(-96, 16, 4);
+      board.rotation.y = Math.PI / 2;
+      exteriorGroup.add(board);
+
+      exteriorGroup.visible = false;
+      scene.add(exteriorGroup);
+    })();
+
+    function setExterior(on) {
+      exteriorGroup.visible = on;
+      scene.background = on ? new THREE.Color('#0b1a2e') : new THREE.Color('#f4f2ee');
+    }
+
+    // ---- HUD ---------------------------------------------------------------
+    function hudPanel(title, bodyHTML, footer = '') {
+      return `<div class="hud-panel p-3 pointer-events-auto">
+        <div class="hud-title">${title}</div>${bodyHTML}${footer}</div>`;
+    }
+
+    function refreshModeHud() {
+      if (!modeHud) return;
+      if (MODE.current === 'governor') return;
+      const builders = {
+        design: hudDesign, airflow: hudAirflow, cat: hudCat,
+        storage: hudStorage, walk: hudWalk, play: hudPlay
+      };
+      const fn = builders[MODE.current];
+      modeHud.innerHTML = fn ? fn() : '';
+    }
+
+    function hudDesign() {
+      const storageNow = placedItems.reduce((n, it) => n + (it.spec.storage || 0), 0);
+      return hudPanel('This flat', `
+        <div class="st-row"><span>Pieces placed</span><b>${placedItems.length}</b></div>
+        <div class="st-row"><span>Storage built in</span><b>${storageNow} cu ft</b></div>
+        <div class="st-row" style="margin-top:6px;color:#78716c;line-height:1.45;">
+          <span>Wall-mounted pieces snap to the nearest wall. Nothing can be
+          dropped through a wall or off the floor — the ghost turns red.</span>
+        </div>`);
+    }
+
+    // Switching views is deliberately one function: it owns the camera, the
+    // wall height, the exterior and which overlays exist, so no view can be
+    // half-on.
+    function setView(name) {
+      if (!VIEW_DEFS[name]) return;
+      const previous = MODE.current;
+      // Leave the modes that own the camera.
+      stopWalk();
+      stopPlay();
+      if (previous !== name) {
+        if (modeCleanup[previous]) modeCleanup[previous]();
+      }
+
+      MODE.current = name;
+      document.querySelectorAll('.view-btn').forEach(b =>
+        b.classList.toggle('active', b.dataset.view === name));
+
+      const walking = name === 'walk' || name === 'play';
+      document.body.classList.toggle('walk-mode', walking);
+
+      if (!walking) {
+        exteriorGroup.visible = false;
+        scene.background = new THREE.Color(lightingMode === 'day' ? '#f4f2ee'
+          : lightingMode === 'sunset' ? '#2b2927' : '#161618');
+        controls.enabled = name !== 'cat';
+        if (userWallPct !== currentWallPct) {
+          currentWallPct = userWallPct;
+          applyWallHeight(userWallPct);
+          relayoutMountedItems();
+        }
+        camera.up.set(0, 1, 0);
+        const def = VIEW_DEFS[name];
+        if (def.cam) {
+          camera.position.set(...def.cam);
+          controls.target.set(...def.target);
+          controls.minDistance = name === 'cat' ? 4 : 10;
+          controls.maxDistance = name === 'cat' ? 60 : 90;
+          controls.update();
+        }
+      } else {
+        currentWallPct = 100;
+        applyWallHeight(100);
+        relayoutMountedItems();
+        exteriorGroup.visible = true;
+        scene.background = new THREE.Color('#0b1a2e');
+        if (name === 'walk') startWalk(); else startPlay();
+      }
+
+      setBanner(VIEW_DEFS[name].label);
+      if (modeInit[name]) modeInit[name]();
+      refreshModeHud();
+    }
+
+    //: Per-view setup/teardown, filled in as each view is built below.
+    const modeInit = {};
+    const modeCleanup = {};
+
+    document.querySelectorAll('.view-btn').forEach(btn =>
+      btn.addEventListener('click', () => setView(btn.dataset.view)));
+
+    // The wall slider changes the visible ceiling, so anything hung off it
+    // has to move with it. A second listener runs after applyWallHeight's.
+    document.getElementById('wallSlider').addEventListener('input', e => {
+      userWallPct = Number(e.target.value);
+      currentWallPct = userWallPct;
+      relayoutMountedItems();
+    });
+
+    // Lamps carry their own wattage; the day/sunset/night control scales that
+    // rather than a single hard-coded number.
+    function applyLampLevels() {
+      placedItems.forEach(it => {
+        const light = it.group.userData.lampLight;
+        if (!light) return;
+        const power = it.group.userData.lampPower || 2.4;
+        light.intensity = lightingMode === 'night' ? power
+          : (lightingMode === 'sunset' ? power * 0.5 : 0);
+      });
+    }
+    document.querySelectorAll('.light-btn').forEach(btn =>
+      btn.addEventListener('click', () => setTimeout(applyLampLevels, 0)));
+
+    // =========================================================================
+    // 9. AIRFLOW — does the cold actually get where it is needed?
+    // =========================================================================
+    const airflowGroup = new THREE.Group();
+    airflowGroup.visible = false;
+    scene.add(airflowGroup);
+
+    /** Liang–Barsky: does the segment cross this wall rect? */
+    function segmentHitsRect(x1, z1, x2, z2, rect, pad = 0) {
+      let t0 = 0, t1 = 1;
+      const dx = x2 - x1, dz = z2 - z1;
+      const p = [-dx, dx, -dz, dz];
+      const q = [x1 - (rect.x1 - pad), (rect.x2 + pad) - x1,
+                 z1 - (rect.z1 - pad), (rect.z2 + pad) - z1];
+      for (let i = 0; i < 4; i++) {
+        if (Math.abs(p[i]) < 1e-9) { if (q[i] < 0) return false; }
+        else {
+          const r = q[i] / p[i];
+          if (p[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+          else { if (r < t0) return false; if (r < t1) t1 = r; }
+        }
+      }
+      return true;
+    }
+
+    function acUnits() {
+      return placedItems.filter(it => it.spec.airflow);
+    }
+
+    /** World-space outlet position and throw direction for one AC. */
+    function acThrow(item) {
+      const g = item.group;
+      const off = g.userData.acOutlet || new THREE.Vector3(0, 0, 0.5);
+      const rot = THREE.MathUtils.degToRad(item.rotDeg);
+      // world = position + Ry(rot) * local. matrixWorld is only refreshed by a
+      // render, so reading it here gave every fresh unit the world origin and
+      // the whole flat read 0% covered.
+      const pos = new THREE.Vector3(
+        g.position.x + CX + off.x * Math.cos(rot) + off.z * Math.sin(rot),
+        g.position.y + off.y,
+        g.position.z + CZ - off.x * Math.sin(rot) + off.z * Math.cos(rot)
+      );
+      const dir = new THREE.Vector3(Math.sin(rot), 0, Math.cos(rot)).normalize();
+      const omni = item.spec.type === 'ac_cassette';
+      return { pos, dir, omni, range: item.spec.airflow.range, half: item.spec.airflow.halfAngle };
+    }
+
+
+    /** How far the throw gets before a wall, so the drawn cone stops there. */
+    function freeThrow(ac, maxLen) {
+      const stepLen = 0.25;
+      for (let d = 0.5; d < maxLen; d += stepLen) {
+        for (const omniAng of (ac.omni ? [0, 1.57, 3.14, 4.71] : [0])) {
+          const tx = ac.pos.x + (ac.omni ? Math.cos(omniAng) : ac.dir.x) * d;
+          const tz = ac.pos.z + (ac.omni ? Math.sin(omniAng) : ac.dir.z) * d;
+          for (const w of WALL_COLLIDERS) {
+            if (tx > w.x1 - 0.1 && tx < w.x2 + 0.1 && tz > w.z1 - 0.1 && tz < w.z2 + 0.1) {
+              return Math.max(1.5, d - 0.3);
+            }
+          }
+        }
+      }
+      return maxLen;
+    }
+
+    function pointCooled(px, pz, ac) {
+      const o = ac.pos, dx = px - o.x, dz = pz - o.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > ac.range) return false;
+      if (!ac.omni) {
+        const along = dx * ac.dir.x + dz * ac.dir.z;
+        if (along < 0.4) return false;
+        const lateral = Math.abs(dx * ac.dir.z - dz * ac.dir.x);
+        if (lateral > Math.tan(THREE.MathUtils.degToRad(ac.half)) * along) return false;
+      }
+      // Walls stop air. Wall-mounted heads sit at the wall's face, so the
+      // first 0.5 ft is skipped or every unit would block itself.
+      // Exact wall rects: a 0.25 ft shrink inverted the 0.3 ft partitions and
+      // the test then never blocked, so one bedroom unit "cooled" the whole
+      // flat. The outlet sits ~0.4 ft off its own wall face, so it cannot
+      // block itself.
+      for (const w of WALL_COLLIDERS) {
+        if (segmentHitsRect(o.x, o.z, px, pz, w)) {
+          const dWall = Math.hypot(px - o.x, pz - o.z);
+          if (dWall > 0.6) return false;
+        }
+      }
+      return true;
+    }
+
+    function airflowStats() {
+      const acs = acUnits().map(acThrow);
+      const rows = ROOMS.map(r => {
+        let total = 0, cool = 0, hot = 0;
+        const step = 0.7;
+        for (let x = r.x + 0.6; x < r.x + r.w - 0.4; x += step) {
+          for (let z = r.z + 0.6; z < r.z + r.d - 0.4; z += step) {
+            total++;
+            if (acs.some(ac => pointCooled(x, z, ac))) cool++; else hot++;
+          }
+        }
+        return { id: r.id, name: r.name.split(' (')[0], cool, hot, total,
+                 pct: total ? Math.round(100 * cool / total) : 0 };
+      });
+      const cool = rows.reduce((n, r) => n + r.cool, 0);
+      const total = rows.reduce((n, r) => n + r.total, 0);
+      return { rows, pct: total ? Math.round(100 * cool / total) : 0, units: acs.length };
+    }
+
+    function buildAirflowVisuals() {
+      // Clear previous cones and particles.
+      while (airflowGroup.children.length) {
+        const c = airflowGroup.children.pop();
+        c.traverse(node => {
+          if (node.geometry) node.geometry.dispose();
+          if (node.material) node.material.dispose && node.material.dispose();
+        });
+      }
+      acUnits().forEach(item => {
+        const ac = acThrow(item);
+        // Physics covers `range`; the drawn cone is clipped to what the eye
+        // can usefully follow — a full-range volume simply floods the plate.
+        const h = freeThrow(ac, Math.min(ac.range, 13));
+        const rad = ac.omni ? Math.min(9, ac.range * 0.6)
+                             : Math.min(8.5, Math.tan(THREE.MathUtils.degToRad(ac.half)) * h);
+        // No cone mesh: a single cone cannot be cut by the walls it passes
+        // through, so a 17 ft base poked out of a 12.5 ft room and read as a
+        // floating blue disc. The floor heatmap is wall-accurate by
+        // construction and the motes give the throw its direction.
+
+        // Drifting motes so the cone has direction, not just volume.
+        const N = 90;
+        const pos = new Float32Array(N * 3);
+        const seed = [];
+        for (let i = 0; i < N; i++) {
+          seed.push({
+            t: Math.random(), spread: Math.random() * 2 - 1,
+            vert: Math.random() * 2 - 1, speed: 0.10 + Math.random() * 0.16
+          });
+        }
+        const pgeo = new THREE.BufferGeometry();
+        pgeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const pmat = new THREE.PointsMaterial({
+          color: '#e0f2fe', size: 0.3, transparent: true, opacity: 0.95,
+          depthWrite: false
+        });
+        const points = new THREE.Points(pgeo, pmat);
+        points.userData = { seed, ac, h, rad };
+        airflowGroup.add(points);
+      });
+
+      // ---- heatmap ------------------------------------------------------
+      const acs = acUnits().map(acThrow);
+      const verts = [], cols = [];
+      const step = 0.55;
+      const coolCol = new THREE.Color('#38bdf8');
+      const hotCol = new THREE.Color('#f59e0b');
+      ROOMS.forEach(r => {
+        for (let x = r.x + 0.25; x < r.x + r.w - 0.2; x += step) {
+          for (let z = r.z + 0.25; z < r.z + r.d - 0.2; z += step) {
+            const cx = x + step / 2, cz = z + step / 2;
+            const cooled = acs.some(ac => pointCooled(cx, cz, ac));
+            const c = cooled ? coolCol : hotCol;
+            // Slight alpha by depth of the cone: cooled cells read stronger.
+            const wx = x - CX, wz = z - CZ, w2 = x + step - CX, z2 = z + step - CZ;
+            verts.push(wx, 0.23, wz, wx, 0.23, z2, w2, 0.23, z2,
+                       wx, 0.23, wz, w2, 0.23, z2, w2, 0.23, wz);
+            for (let i = 0; i < 6; i++) cols.push(c.r, c.g, c.b);
+          }
+        }
+      });
+      if (verts.length) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+        g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+        const heat = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
+          vertexColors: true, transparent: true, opacity: 0.34,
+          depthWrite: false, side: THREE.DoubleSide
+        }));
+        heat.renderOrder = 3;
+        airflowGroup.add(heat);
+      }
+    }
+
+    function tickAirflow(dt) {
+      if (!airflowGroup.visible) return;
+      airflowGroup.children.forEach(child => {
+        if (!child.isPoints) return;
+        const { seed, ac, h, rad } = child.userData;
+        const arr = child.geometry.attributes.position.array;
+        seed.forEach((s, i) => {
+          s.t += dt * s.speed;
+          if (s.t > 1) { s.t -= 1; s.spread = Math.random() * 2 - 1; s.vert = Math.random() * 2 - 1; }
+          const along = s.t * h;
+          const lateral = s.spread * rad * s.t * 0.85;
+          const updown = s.vert * rad * s.t * 0.35;
+          const ox = ac.pos.x - CX, oz = ac.pos.z - CZ;
+          if (ac.omni) {
+            arr[i * 3] = ox + Math.cos(s.spread * Math.PI) * along * 0.7;
+            arr[i * 3 + 1] = ac.pos.y - along;
+            arr[i * 3 + 2] = oz + Math.sin(s.spread * Math.PI) * along * 0.7;
+          } else {
+            // perpendicular in plan is (-dir.z, dir.x)
+            arr[i * 3] = ox + ac.dir.x * along - ac.dir.z * lateral;
+            arr[i * 3 + 1] = ac.pos.y + updown * 0.4;
+            arr[i * 3 + 2] = oz + ac.dir.z * along + ac.dir.x * lateral;
+          }
+        });
+        child.geometry.attributes.position.needsUpdate = true;
+      });
+    }
+
+    function hudAirflow() {
+      const s = airflowStats();
+      const bars = s.rows.map(r => {
+        const cls = r.pct >= 70 ? '' : (r.pct >= 35 ? 'warn' : 'full');
+        return `<div style="margin-bottom:7px;">
+          <div class="st-row"><span>${r.name}</span><b>${r.pct}%</b></div>
+          <div class="st-bar"><div class="st-fill ${cls}" style="width:${r.pct}%"></div></div>
+        </div>`;
+      }).join('');
+      const worst = s.rows.slice().sort((a, b) => a.pct - b.pct).slice(0, 2)
+        .map(r => r.name).join(', ');
+      return hudPanel('Airflow coverage', `
+        <div class="sh-row" style="display:flex;align-items:baseline;gap:6px;margin-bottom:4px;">
+          <span class="sh-num ${s.pct >= 70 ? 'ok' : 'bad'}">${s.pct}%</span>
+          <span style="font-size:10px;color:#78716c;">of the flat reached</span>
+        </div>
+        <div class="st-row" style="margin-bottom:8px;"><span>Units placed</span><b>${s.units}</b></div>
+        ${s.units ? bars : `<div style="font-size:11px;color:#78716c;line-height:1.5;">
+          No AC yet. Add one from <b>Comfort / AC</b> — it snaps to the wall and
+          throws a cone you can see.</div>`}
+        ${s.units ? `<div style="font-size:10px;color:#78716c;margin-top:6px;line-height:1.45;">
+          <span class="legend-dot" style="background:#7dd3fc"></span>cold air ·
+          walls block the throw, so corners read hot. Weakest: ${worst}.</div>` : ''}`);
+    }
+
+    // =========================================================================
+    // 10. CAT — the white one, walking the flat
+    // =========================================================================
+    const catGroup = new THREE.Group();
+    catGroup.visible = false;
+    scene.add(catGroup);
+
+    const catRoute = [
+      // master bedroom → passage (door at x≈11.2, z=10)
+      [4.0, 3.6], [8.6, 4.2], [10.9, 7.4], [11.3, 11.0],
+      // passage → living
+      [11.2, 17.4], [10.4, 20.6], [7.4, 23.2],
+      // living → deck door
+      [2.2, 25.6], [-1.4, 26.0], [-2.6, 27.4],
+      // back in, across the living room
+      [1.6, 29.0], [6.4, 30.2], [9.6, 27.0],
+      // dining corridor → dining
+      [13.4, 23.0], [15.0, 26.2], [18.0, 28.4],
+      // dining → kitchen
+      [20.6, 24.6], [19.4, 20.6], [22.0, 17.8],
+      // kitchen → foyer → living
+      [16.2, 21.2], [13.2, 21.6], [11.4, 19.8],
+      // back up the passage → cat home
+      [11.2, 15.2], [10.6, 11.8], [7.6, 13.6], [4.2, 15.4], [2.6, 12.6]
+    ];
+
+    function buildCat() {
+      catGroup.clear();
+      const white = new THREE.MeshStandardMaterial({ color: '#fbfaf7', roughness: 0.86 });
+      const pink = new THREE.MeshStandardMaterial({ color: '#e9b7b7', roughness: 0.9 });
+      const dark = new THREE.MeshStandardMaterial({ color: '#2b2b2b', roughness: 0.5 });
+
+      const body = new THREE.Group();
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.26, 1.05, 16), white);
+      [-0.475, 0.475].forEach(cz => {
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 10), white);
+        cap.scale.setScalar(0.92); cap.position.set(0, cz, 0); cap.castShadow = true; body.add(cap);
+      });
+      torso.rotation.x = Math.PI / 2; torso.position.y = 0.62; torso.castShadow = true;
+      body.add(torso);
+
+      const head = new THREE.Group();
+      head.position.set(0, 0.86, 0.72);
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 14), white);
+      skull.scale.set(1, 0.92, 1.02); skull.castShadow = true; head.add(skull);
+      const snout = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), white);
+      snout.position.set(0, -0.06, 0.26); snout.scale.set(1, 0.8, 1); head.add(snout);
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), pink);
+      nose.position.set(0, -0.04, 0.38); head.add(nose);
+      [-1, 1].forEach(side => {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.26, 10), white);
+        ear.position.set(side * 0.17, 0.28, 0.02); ear.rotation.z = side * 0.22; head.add(ear);
+        const inner = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.17, 8), pink);
+        inner.position.set(side * 0.17, 0.27, 0.06); inner.rotation.z = side * 0.22;
+        head.add(inner);
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), dark);
+        eye.position.set(side * 0.13, 0.06, 0.29); head.add(eye);
+        // whiskers
+        for (let w = 0; w < 3; w++) {
+          const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.3, 4), dark);
+          wh.position.set(side * 0.2, -0.05 + w * 0.04, 0.3);
+          wh.rotation.z = Math.PI / 2; wh.rotation.y = side * (0.35 - w * 0.2);
+          head.add(wh);
+        }
+      });
+      body.add(head);
+
+      // legs, four of them, animated
+      const legs = [];
+      [[-0.19, 0.34], [0.19, 0.34], [-0.19, -0.34], [0.19, -0.34]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.42, 8), white);
+        leg.position.set(lx, 0.3, lz);
+        leg.castShadow = true;
+        leg.userData.baseY = 0.3;
+        body.add(leg);
+        legs.push(leg);
+      });
+
+      // tail, three segments for a sway
+      const tail = new THREE.Group();
+      tail.position.set(0, 0.72, -0.66);
+      const segs = [];
+      let parent = tail;
+      for (let i = 0; i < 3; i++) {
+        const seg = new THREE.Group();
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.26, 8), white);
+        m.position.set(0, 0.14, 0); m.rotation.x = 0.4; seg.add(m);
+        seg.position.set(0, i === 0 ? 0 : 0.24, 0);
+        parent.add(seg);
+        parent = seg;
+        segs.push(seg);
+      }
+      body.add(tail);
+
+      catGroup.add(body);
+      catGroup.userData = { body, head, legs, tailSegs: segs, t: 0 };
+      catGroup.scale.setScalar(0.62);
+      // Contact shadow so a white cat has an edge on a pale floor.
+      const shadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.5, 1.9),
+        new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: 0.9 })
+      );
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = 0.02;
+      shadow.renderOrder = 2;
+      catGroup.add(shadow);
+    }
+    buildCat();
+
+    const CAT_STATE = { index: 0, pos: new THREE.Vector3(), yaw: 0, speed: 3.1, stuck: 0 };
+    //: Camera orbit around the cat, in radians. Dragging in Cat view moves it.
+    const CAT_CAM = { yaw: 2.35, pitch: 0.40, dist: 5.4, dragging: false, held: 0 };
+
+    function catPlanToWorld(x, z) { return new THREE.Vector3(x - CX, 0.1, z - CZ); }
+
+    /** Would the cat be standing in a piece of furniture at this point? */
+    function catBlockedAt(x, z) {
+      for (const it of placedItems) {
+        if (it.spec.type === 'area_rug') continue;
+        if (['cat_bed', 'cat_perch', 'cat_tree', 'cat_bowls', 'scratching_post', 'litter_box']
+            .includes(it.spec.type)) continue;
+        const a = itemPlanAABB(it);
+        if (x > a.x1 - 0.25 && x < a.x2 + 0.25 && z > a.z1 - 0.25 && z < a.z2 + 0.25) return true;
+      }
+      return false;
+    }
+
+    /** Nearest spot she can stand, searching outward in rings. */
+    function nearestFree(px, pz) {
+      const free = (x, z) => pointOnFloor(x, z, -0.1) && !catBlockedAt(x, z);
+      if (free(px, pz)) return { x: px, z: pz };
+      for (let r = 0.5; r <= 7; r += 0.5) {
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
+          const x = px + Math.cos(a) * r, z = pz + Math.sin(a) * r;
+          if (free(x, z)) return { x, z };
+        }
+      }
+      return null;
+    }
+
+    function resetCat() {
+      // The route is authored against an empty flat; the user's furniture is
+      // where it is. Start on the nearest legal spot rather than inside a bed.
+      const spot = nearestFree(catRoute[0][0], catRoute[0][1])
+        || { x: catRoute[0][0], z: catRoute[0][1] };
+      const p = catPlanToWorld(spot.x, spot.z);
+      CAT_STATE.pos.copy(p);
+      CAT_STATE.index = 1;
+      CAT_STATE.yaw = 0;
+      catGroup.position.copy(p);
+    }
+
+    function tickCat(dt) {
+      if (!catGroup.visible) return;
+      {
+        const px = CAT_STATE.pos.x + CX, pz = CAT_STATE.pos.z + CZ;
+        if (catBlockedAt(px, pz)) {
+          const spot = nearestFree(px, pz);
+          if (spot) {
+            CAT_STATE.pos.set(spot.x - CX, 0.1, spot.z - CZ);
+            catGroup.position.copy(CAT_STATE.pos);
+          }
+        }
+      }
+      // Trail behind the cat unless a hand has grabbed the camera lately.
+      if (performance.now() - CAT_CAM.held > 2600) {
+        let want = CAT_STATE.yaw + Math.PI;
+        let d = want - CAT_CAM.yaw;
+        while (d > Math.PI) d -= Math.PI * 2;
+        while (d < -Math.PI) d += Math.PI * 2;
+        CAT_CAM.yaw += d * Math.min(1, dt * 1.6);
+      }
+      let target = catPlanToWorld(catRoute[CAT_STATE.index][0], catRoute[CAT_STATE.index][1]);
+      if (catBlockedAt(target.x + CX, target.z + CZ)) {
+        CAT_STATE.index = (CAT_STATE.index + 1) % catRoute.length;
+        target = catPlanToWorld(catRoute[CAT_STATE.index][0], catRoute[CAT_STATE.index][1]);
+      }
+      const to = target.clone().sub(CAT_STATE.pos);
+      const dist = to.length();
+      if (dist < 0.35) {
+        CAT_STATE.index = (CAT_STATE.index + 1) % catRoute.length;
+        return;
+      }
+      to.normalize();
+      // Wall safety: an authored route still should never walk through one.
+      const planHere = { x: CAT_STATE.pos.x + CX, z: CAT_STATE.pos.z + CZ };
+      const nextX = planHere.x + to.x * CAT_STATE.speed * dt;
+      const nextZ = planHere.z + to.z * CAT_STATE.speed * dt;
+      const inWall = WALL_COLLIDERS.some(w =>
+        nextX > w.x1 - 0.22 && nextX < w.x2 + 0.22 &&
+        nextZ > w.z1 - 0.22 && nextZ < w.z2 + 0.22);
+      if (inWall || catBlockedAt(nextX, nextZ)) {
+        // Slide around it: perpendicular first, and only then skip the leg.
+        const step = CAT_STATE.speed * dt;
+        const side = { x: -to.z, z: to.x };
+        let moved = false;
+        for (const dir of [1, -1]) {
+          const sx = planHere.x + side.x * step * dir * 1.6;
+          const sz = planHere.z + side.z * step * dir * 1.6;
+          if (!catBlockedAt(sx, sz) && !WALL_COLLIDERS.some(w =>
+              sx > w.x1 - 0.22 && sx < w.x2 + 0.22 && sz > w.z1 - 0.22 && sz < w.z2 + 0.22)) {
+            CAT_STATE.pos.set(sx - CX, 0.1, sz - CZ);
+            CAT_STATE.yaw += dir * dt * 2.4;
+            moved = true;
+            break;
+          }
+        }
+        if (!moved) CAT_STATE.index = (CAT_STATE.index + 1) % catRoute.length;
+        return;
+      }
+      CAT_STATE.pos.addScaledVector(to, CAT_STATE.speed * dt);
+      const desiredYaw = Math.atan2(to.x, to.z);
+      let d = desiredYaw - CAT_STATE.yaw;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      CAT_STATE.yaw += d * Math.min(1, dt * 6);
+      catGroup.position.copy(CAT_STATE.pos);
+      catGroup.rotation.y = CAT_STATE.yaw;
+
+      // Gait + tail
+      const ud = catGroup.userData;
+      ud.t += dt * 7.5;
+      ud.legs.forEach((leg, i) => {
+        leg.rotation.x = Math.sin(ud.t + (i % 2 ? Math.PI : 0) + (i > 1 ? 0.4 : 0)) * 0.5;
+      });
+      ud.head.rotation.x = Math.sin(ud.t * 0.5) * 0.05;
+      ud.tailSegs.forEach((seg, i) => {
+        seg.rotation.z = Math.sin(ud.t * 0.6 - i * 0.6) * 0.28;
+      });
+      // Follow-cam: OrbitControls keeps the camera FIXED when only the target
+      // moves, so the cat walked away and we ended up looking at it through
+      // three walls. Drive position and look-at directly instead.
+      const off = new THREE.Vector3(
+        Math.sin(CAT_CAM.yaw) * Math.cos(CAT_CAM.pitch),
+        Math.sin(CAT_CAM.pitch),
+        Math.cos(CAT_CAM.yaw) * Math.cos(CAT_CAM.pitch)
+      ).multiplyScalar(CAT_CAM.dist);
+      const want = new THREE.Vector3(
+        CAT_STATE.pos.x + off.x,
+        Math.max(1.6, 0.8 + off.y),
+        CAT_STATE.pos.z + off.z
+      );
+      camera.position.lerp(want, Math.min(1, dt * 3.2));
+      camera.lookAt(CAT_STATE.pos.x, 0.55, CAT_STATE.pos.z);
+    }
+
+    function hudCat() {
+      const room = floorAt(CAT_STATE.pos.x + CX, CAT_STATE.pos.z + CZ);
+      const names = new Set();
+      placedItems.filter(i => ['cat_bed', 'cat_tree', 'cat_perch', 'cat_bowls', 'scratching_post']
+        .includes(i.spec.type)).forEach(i => names.add(i.spec.name));
+      return hudPanel('The cat', `
+        <div class="st-row"><span>Now in</span><b>${room ? room.id.replace(/_/g, ' ') : '—'}</b></div>
+        <div class="st-row"><span>Route points</span><b>${catRoute.length}</b></div>
+        <div class="st-row" style="margin-top:6px;color:#78716c;line-height:1.45;">
+          <span>She walks a fixed loop through every room and out to the deck,
+          pausing at whatever cat furniture you place.</span></div>
+        <div style="margin-top:7px;font-size:10px;color:#78716c;">
+          ${names.size ? 'Cat furniture: ' + [...names].join(' · ') : 'No cat furniture placed yet.'}</div>`);
+    }
+
+    // ---- path ribbon so the route is visible -------------------------------
+    const catPathGroup = new THREE.Group();
+    catPathGroup.visible = false;
+    scene.add(catPathGroup);
+    (function drawCatPath() {
+      const pts = catRoute.map(([x, z]) => new THREE.Vector3(x - CX, 0.18, z - CZ));
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const line = new THREE.Line(geo, new THREE.LineDashedMaterial({
+        color: '#7c9c74', dashSize: 0.5, gapSize: 0.34, transparent: true, opacity: 0.8
+      }));
+      line.computeLineDistances();
+      catPathGroup.add(line);
+      catRoute.forEach(([x, z]) => {
+        const dot = new THREE.Mesh(new THREE.CircleGeometry(0.16, 10),
+          new THREE.MeshBasicMaterial({ color: '#8d9f87', transparent: true, opacity: 0.55 }));
+        dot.rotation.x = -Math.PI / 2;
+        dot.position.set(x - CX, 0.19, z - CZ);
+        catPathGroup.add(dot);
+      });
+    })();
+
+    // =========================================================================
+    // 11. STORAGE — what you have, and what shelving would add
+    // =========================================================================
+    const storageGroup = new THREE.Group();
+    storageGroup.visible = false;
+    scene.add(storageGroup);
+
+    function storageByRoom() {
+      const byRoom = {};
+      ROOMS.forEach(r => { byRoom[r.id] = { id: r.id, name: r.name.split(' (')[0], cap: 0, area: r.w * r.d }; });
+      placedItems.forEach(it => {
+        if (!it.spec.storage) return;
+        const p = it.group.position;
+        const room = floorAt(p.x + CX, p.z + CZ);
+        if (room) byRoom[room.id].cap += it.spec.storage;
+      });
+      return Object.values(byRoom);
+    }
+
+    function storageTotals() {
+      const rooms = storageByRoom();
+      const cap = rooms.reduce((n, r) => n + r.cap, 0);
+      const utensilSlots = placedItems.reduce((n, it) => n + (it.spec.utensilSlots || 0), 0);
+      const bathCap = placedItems.filter(it => ['bath_shelf', 'towel_ladder', 'vanity_sink']
+        .includes(it.spec.type)).reduce((n, it) => n + (it.spec.storage || 0), 0);
+      const kitchenCap = placedItems.filter(it => ['kitchen_wall_shelf', 'utensil_rack', 'kitchen_counter', 'prep_island', 'fridge']
+        .includes(it.spec.type)).reduce((n, it) => n + (it.spec.storage || 0), 0);
+      // Demand is a planning figure, not a measurement: ~1.6 cu ft per sq ft
+      // of floor is what a furnished Indian 2-bed actually stores.
+      const demand = Math.round(rooms.reduce((n, r) => n + r.area * 0.5, 0));
+      return { rooms, cap, demand, utensilSlots, bathCap, kitchenCap };
+    }
+
+    /** Free wall faces inside rooms, ranked, each with the capacity it adds. */
+    function shelfSuggestions() {
+      const out = [];
+      for (const w of WALL_COLLIDERS) {
+        const wide = (w.x2 - w.x1) >= (w.z2 - w.z1);
+        const faces = wide
+          ? [{ px: (w.x1 + w.x2) / 2, pz: w.z2, nx: 0, nz: 1 }, { px: (w.x1 + w.x2) / 2, pz: w.z1, nx: 0, nz: -1 }]
+          : [{ px: w.x2, pz: (w.z1 + w.z2) / 2, nx: 1, nz: 0 }, { px: w.x1, pz: (w.z1 + w.z2) / 2, nx: -1, nz: 0 }];
+        for (const f of faces) {
+          if (!pointOnFloor(f.px + f.nx * 0.7, f.pz + f.nz * 0.7)) continue;
+          const room = floorAt(f.px + f.nx * 0.7, f.pz + f.nz * 0.7);
+          if (!room) continue;
+          const x = f.px + f.nx * 0.55, z = f.pz + f.nz * 0.55;
+          const rotDeg = THREE.MathUtils.radToDeg(Math.atan2(f.nx, f.nz));
+          const busy = placedItems.some(it => {
+            if (it.mountKind !== 'wall') return false;
+            const d = Math.hypot(it.group.position.x - (x - CX), it.group.position.z - (z - CZ));
+            return d < 2.6;
+          });
+          if (busy) continue;
+          if (!pointOnFloor(x, z)) continue;
+          out.push({
+            x, z, rotDeg, room: room.id, roomName: room.id.replace(/_/g, ' '),
+            add: room.id === 'kitchen' ? 14 : (room.id.includes('toilet') ? 8 : 12)
+          });
+        }
+      }
+      // One per room, biggest capacity first.
+      const seen = new Set();
+      return out.filter(s => (seen.has(s.room) ? false : (seen.add(s.room), true))).slice(0, 4);
+    }
+
+    function makeLabelSprite(text, sub = '') {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 160;
+      const x = c.getContext('2d');
+      x.fillStyle = 'rgba(255,255,255,.94)';
+      if (x.roundRect) { x.beginPath(); x.roundRect(6, 6, 500, 148, 22); x.fill(); }
+      else x.fillRect(6, 6, 500, 148);
+      x.strokeStyle = 'rgba(28,25,23,.14)'; x.lineWidth = 3; x.stroke();
+      x.fillStyle = '#1c1917';
+      x.font = '700 40px ui-sans-serif, system-ui, sans-serif';
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(text, 256, sub ? 62 : 80);
+      if (sub) {
+        x.fillStyle = '#78716c';
+        x.font = '500 30px ui-sans-serif, system-ui, sans-serif';
+        x.fillText(sub, 256, 110);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sprite.scale.set(4.2, 1.31, 1);
+      return sprite;
+    }
+
+    function rebuildStorageOverlay() {
+      while (storageGroup.children.length) {
+        const c = storageGroup.children.pop();
+        c.traverse(n => {
+          if (n.geometry) n.geometry.dispose();
+          if (n.material) { if (n.material.map) n.material.map.dispose(); n.material.dispose(); }
+        });
+      }
+      if (MODE.current !== 'storage') return;
+      const rooms = storageByRoom();
+      rooms.forEach(r => {
+        const room = ROOMS.find(x => x.id === r.id);
+        if (!room) return;
+        const pct = Math.min(100, Math.round(100 * r.cap / Math.max(1, r.area * 0.5)));
+        // A painted band on the floor for each room's storage density.
+        const band = new THREE.Mesh(
+          new THREE.PlaneGeometry(room.w * 0.86, room.d * 0.86),
+          new THREE.MeshBasicMaterial({
+            color: pct > 85 ? '#6b8f63' : (pct > 45 ? '#c9a227' : '#c1614a'),
+            transparent: true, opacity: 0.16, depthWrite: false
+          })
+        );
+        band.rotation.x = -Math.PI / 2;
+        band.position.set(room.x + room.w / 2 - CX, 0.21, room.z + room.d / 2 - CZ);
+        storageGroup.add(band);
+        const label = makeLabelSprite(r.name, `${r.cap} cu ft · ${pct}% of need`);
+        label.position.set(room.x + room.w / 2 - CX, 4.6, room.z + room.d / 2 - CZ);
+        storageGroup.add(label);
+      });
+      // Highlight every storage piece so the number has a visible cause.
+      placedItems.forEach(it => {
+        if (!it.spec.storage) return;
+        it.group.traverse(n => {
+          if (n.isMesh && n.material && n.material.emissive) {
+            n.material = n.material.clone();
+            n.material.emissive = new THREE.Color('#0ea5e9');
+            n.material.emissiveIntensity = 0.22;
+          }
+        });
+      });
+      suggestions.forEach((s, i) => {
+        const ghost = createFurnitureGroup('wall_shelf', '#6d523e');
+        ghost.traverse(n => {
+          if (n.material) {
+            n.material = n.material.clone();
+            n.material.transparent = true; n.material.opacity = 0.42;
+            if (n.material.emissive) { n.material.emissive = new THREE.Color('#0284c7'); n.material.emissiveIntensity = 0.3; }
+          }
+        });
+        const box = new THREE.Box3().setFromObject(ghost);
+        ghost.position.set(s.x - CX,
+          0.1 + mountOffsetY({ wallMount: true, mountY: 5.2 }, box, 1), s.z - CZ);
+        ghost.rotation.y = THREE.MathUtils.degToRad(s.rotDeg);
+        storageGroup.add(ghost);
+        const badge = makeLabelSprite(`+ ${s.add} cu ft`, s.roomName);
+        badge.position.set(s.x - CX, 7.4, s.z - CZ);
+        badge.scale.set(3.2, 1.0, 1);
+        storageGroup.add(badge);
+      });
+    }
+
+    let suggestions = [];
+
+    function hudStorage() {
+      const t = storageTotals();
+      const pct = Math.min(100, Math.round(100 * t.cap / Math.max(1, t.demand)));
+      const cls = pct >= 85 ? '' : (pct >= 50 ? 'warn' : 'full');
+      const rooms = t.rooms.filter(r => r.cap > 0 || r.area > 20)
+        .sort((a, b) => b.cap - a.cap).slice(0, 6)
+        .map(r => {
+          const p = Math.min(100, Math.round(100 * r.cap / Math.max(1, r.area * 0.5)));
+          return `<div class="st-row"><span>${r.name}</span><b>${r.cap} ft³</b></div>
+            <div class="st-bar" style="height:5px;"><div class="st-fill ${p >= 85 ? '' : (p >= 45 ? 'warn' : 'full')}" style="width:${p}%"></div></div>`;
+        }).join('');
+      const sug = suggestions.map((s, i) => `
+        <button class="studio-btn-outline w-full text-left px-2 py-1.5 mb-1 rounded-md"
+                style="font-size:10.5px;" onclick="addSuggestedShelf(${i})">
+          <b>+${s.add} ft³</b> · shelf in ${s.roomName}
+        </button>`).join('');
+      return hudPanel('Storage', `
+        <div style="display:flex;align-items:baseline;gap:6px;">
+          <span class="sh-num ${pct >= 85 ? 'ok' : 'bad'}">${t.cap}</span>
+          <span style="font-size:10px;color:#78716c;">of ${t.demand} cu ft needed</span>
+        </div>
+        <div class="st-bar"><div class="st-fill ${cls}" style="width:${pct}%"></div></div>
+        <div class="st-row"><span>Kitchen</span><b>${t.kitchenCap} ft³ · ${t.utensilSlots} utensil slots</b></div>
+        <div class="st-row"><span>Bath</span><b>${t.bathCap} ft³</b></div>
+        <div style="margin:8px 0 4px;" class="hud-title">By room</div>
+        ${rooms || '<div style="font-size:10.5px;color:#78716c;">Nothing storage-bearing placed yet.</div>'}
+        <div style="margin-top:8px;" class="hud-title">Shelving would add</div>
+        ${sug || '<div style="font-size:10.5px;color:#78716c;">Every wall already has something on it.</div>'}`) +
+        `<div style="display:none">${t.rooms.length}</div>`;
+    }
+
+    // The suggestion buttons live in innerHTML, so the handler is global.
+    window.addSuggestedShelf = function (index) {
+      const s = suggestions[index];
+      if (!s) return;
+      spawnItem('wall_shelf', s.x, s.z, s.rotDeg, '#6d523e', true);
+      suggestions = shelfSuggestions();
+      rebuildStorageOverlay();
+      refreshModeHud();
+      showToast(`Shelf added · +${s.add} cu ft in ${s.roomName}`);
+    };
+
+
+    // =========================================================================
+    // 12. WALK & PLAY — you, in the flat
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const KEYS = new Set();
+    const canvasEl = renderer.domElement;
+
+    const PLAYER = {
+      pos: new THREE.Vector3(6 - CX, 0, 26 - CZ),
+      //: Body heading (what she faces).
+      yaw: Math.PI,
+      //: Camera heading (what you look along). Independent, or strafing would
+      //: spin the view and the pair read as jitter.
+      camYaw: Math.PI, camPitch: -0.10,
+      radius: 0.42,
+      moving: false,
+      bob: 0,
+      locked: false,
+      action: null,
+      actionT: 0,
+      interact: null
+    };
+
+    /** Circle against every wall rect, in plan coordinates. */
+    function circleHitsWall(px, pz, r) {
+      for (const w of WALL_COLLIDERS) {
+        const cx = Math.min(Math.max(px, w.x1), w.x2);
+        const cz = Math.min(Math.max(pz, w.z1), w.z2);
+        // Outside on both axes means the closest point is a corner.
+        if (Math.hypot(px - cx, pz - cz) < r) return true;
+      }
+      return false;
+    }
+
+    function movePlayer(dx, dz) {
+      const r = PLAYER.radius;
+      let px = PLAYER.pos.x + CX, pz = PLAYER.pos.z + CZ;
+      const nx = px + dx;
+      if (!circleHitsWall(nx, pz, r) && pointOnFloor(nx, pz, 0.05)) px = nx;
+      const nz = pz + dz;
+      if (!circleHitsWall(px, nz, r) && pointOnFloor(px, nz, 0.05)) pz = nz;
+      PLAYER.pos.set(px - CX, 0, pz - CZ);
+    }
+
+    // ---- avatar ------------------------------------------------------------
+    const avatar = new THREE.Group();
+    avatar.visible = false;
+    scene.add(avatar);
+
+    (function buildAvatar() {
+      const skin = new THREE.MeshStandardMaterial({ color: '#e8c7a6', roughness: 0.72 });
+      const shirt = new THREE.MeshStandardMaterial({ color: '#3f4a57', roughness: 0.92 });
+      const denim = new THREE.MeshStandardMaterial({ color: '#2b3442', roughness: 0.95 });
+      const shoe = new THREE.MeshStandardMaterial({ color: '#b9a58c', roughness: 0.7 });
+      const sole = new THREE.MeshStandardMaterial({ color: '#6f6255', roughness: 0.9 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: '#2a2320', roughness: 0.85 });
+
+      const limb = (len, radTop, radBot, mat) => {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(radTop, radBot, len, 10), mat);
+        m.position.y = -len / 2;
+        m.castShadow = true;
+        const pivot = new THREE.Group();
+        pivot.add(m);
+        return pivot;
+      };
+
+      // hips → torso → shoulders
+      const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.34, 0.5, 14), denim);
+      hips.position.y = 3.15; hips.castShadow = true; avatar.add(hips);
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 1.15, 14), shirt);
+      torso.position.y = 3.95; torso.castShadow = true; torso.scale.z = 0.78; avatar.add(torso);
+
+      const chest = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10), shirt);
+      chest.position.y = 4.45; chest.scale.set(1, 0.62, 0.78); chest.castShadow = true; avatar.add(chest);
+
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.16, 8), skin);
+      neck.position.y = 4.66; avatar.add(neck);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 16), skin);
+      head.position.y = 5.0; head.scale.set(1, 1.12, 0.95); head.castShadow = true; avatar.add(head);
+      // jaw / chin, so the head is not a ball
+      const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 10), skin);
+      jaw.position.set(0, 4.83, 0.06); jaw.scale.set(0.92, 0.7, 1.05); avatar.add(jaw);
+
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.355, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+      hair.position.y = 5.05; hair.scale.set(1.02, 1.0, 1.02); hair.castShadow = true; avatar.add(hair);
+      // a low bun at the back
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), hairMat);
+      bun.position.set(0, 5.02, -0.3); avatar.add(bun);
+
+      const ears = [-1, 1].map(side => {
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), skin);
+        ear.position.set(side * 0.33, 4.99, 0); ear.scale.set(0.6, 1, 0.9); avatar.add(ear);
+        return ear;
+      });
+
+      const armL = limb(1.0, 0.15, 0.13, shirt);
+      armL.position.set(-0.46, 4.42, 0); avatar.add(armL);
+      const foreL = limb(0.92, 0.125, 0.1, skin);
+      foreL.position.set(0, -1.0, 0); armL.add(foreL);
+      const handL = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 8), skin);
+      handL.position.y = -0.92; handL.scale.set(1, 1.15, 0.8); foreL.add(handL);
+
+      const armR = limb(1.0, 0.15, 0.13, shirt);
+      armR.position.set(0.46, 4.42, 0); avatar.add(armR);
+      const foreR = limb(0.92, 0.125, 0.1, skin);
+      foreR.position.set(0, -1.0, 0); armR.add(foreR);
+      const handR = handL.clone(); foreR.add(handR);
+
+      const legL = limb(1.55, 0.21, 0.17, denim);
+      legL.position.set(-0.17, 3.0, 0); avatar.add(legL);
+      const shinL = limb(1.38, 0.17, 0.12, denim);
+      shinL.position.set(0, -1.55, 0); legL.add(shinL);
+      const footL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.15, 0.50), shoe);
+      footL.position.set(0, -1.38, 0.08); footL.castShadow = true; shinL.add(footL);
+      const soleL = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.05, 0.52), sole);
+      soleL.position.set(0, -1.47, 0.08); shinL.add(soleL);
+
+      const legR = limb(1.55, 0.21, 0.17, denim);
+      legR.position.set(0.17, 3.0, 0); avatar.add(legR);
+      const shinR = limb(1.38, 0.17, 0.12, denim);
+      shinR.position.set(0, -1.55, 0); legR.add(shinR);
+      const footR = footL.clone(); shinR.add(footR);
+
+      avatar.userData = {
+        torso, chest, hips, head, jaw, hair, bun, neck,
+        armL, armR, foreL, foreR, legL, legR, shinL, shinR,
+        footL, footR, ears
+      };
+    })();
+
+    // ---- the cat follows you in play mode --------------------------------
+    function clearPose() {
+      const u = avatar.userData;
+      avatar.rotation.set(0, avatar.rotation.y, 0);
+      avatar.position.y = 0;
+      [u.armL, u.armR, u.legL, u.legR, u.foreL, u.foreR, u.shinL, u.shinR,
+       u.torso, u.chest, u.head].forEach(part => {
+        if (part) part.rotation.set(0, 0, 0);
+      });
+    }
+
+    /** Shortest signed angle from a to b. */
+    function angleTo(a, b) {
+      let d = b - a;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      return d;
+    }
+
+    const ACTIONS = {
+      sit:   { label: 'Sit down',   pose: 'sit' },
+      sleep: { label: 'Lie down',   pose: 'sleep' },
+      watch: { label: 'Watch TV',   pose: 'sit' },
+      cook:  { label: 'Cook',       pose: 'stand-reach' },
+      fridge:{ label: 'Open fridge',pose: 'stand-reach' },
+      toilet:{ label: 'Use toilet', pose: 'sit' },
+      sink:  { label: 'Use sink',   pose: 'stand-reach' },
+      shower:{ label: 'Shower',     pose: 'stand' },
+      eat:   { label: 'Sit at table', pose: 'sit' },
+      pet:   { label: 'Pet the cat', pose: 'crouch' },
+      lean:  { label: 'Lean on the railing', pose: 'lean' }
+    };
+
+    const INTERACT_MAP = {
+      king_bed: 'sleep', queen_bed: 'sleep', single_bed: 'sleep',
+      sofa3: 'sit', sofaL: 'sit', armchair: 'sit', recliner: 'sit', bean_bag: 'sit',
+      tv_wall: 'watch', tv_console: 'watch',
+      stove_hob: 'cook', fridge: 'fridge',
+      wc_toilet: 'toilet', vanity_sink: 'sink', kitchen_sink: 'sink',
+      shower_area: 'shower', dining_table: 'eat',
+      cat_bed: 'pet', cat_tree: 'pet', cat_perch: 'pet'
+    };
+
+    /** Where to stand and what to say for a given interaction. */
+    function interactionSpot(item, kind) {
+      const p = item.group.position;
+      const plan = { x: p.x + CX, z: p.z + CZ };
+      const rot = THREE.MathUtils.degToRad(item.rotDeg);
+      const b = item.baseSize, s = item.scale;
+      const forward = { x: Math.sin(rot), z: Math.cos(rot) };
+      const depth = (b.z * s) / 2;
+      if (kind === 'watch') {
+        // Stand back from the screen.
+        return { x: plan.x + forward.x * (depth + 4.2), z: plan.z + forward.z * (depth + 4.2), face: rot + Math.PI };
+      }
+      if (kind === 'cook' || kind === 'sink' || kind === 'fridge') {
+        return { x: plan.x + forward.x * (depth + 1.5), z: plan.z + forward.z * (depth + 1.5), face: rot + Math.PI };
+      }
+      if (kind === 'sit' || kind === 'sleep' || kind === 'eat' || kind === 'toilet') {
+        return { x: plan.x + forward.x * (depth * 0.15), z: plan.z + forward.z * (depth * 0.15), face: rot + Math.PI };
+      }
+      return { x: plan.x + forward.x * (depth + 2.0), z: plan.z + forward.z * (depth + 2.0), face: rot + Math.PI };
+    }
+
+    function applyPose(pose, item) {
+      const u = avatar.userData;
+      clearPose();
+      const s = item ? item.scale : 1;
+      if (pose === 'sit') {
+        // Thighs forward, shins down: knees, not a folded hinge.
+        const seat = Math.min(1.5, 0.95 * s);
+        u.legL.rotation.x = -Math.PI / 2.05;
+        u.legR.rotation.x = -Math.PI / 2.05;
+        u.shinL.rotation.x = Math.PI / 2.2;
+        u.shinR.rotation.x = Math.PI / 2.2;
+        avatar.position.y = seat - 1.15;
+        u.torso.rotation.x = 0.06;
+        u.armL.rotation.x = -0.5; u.armR.rotation.x = -0.5;
+        u.foreL.rotation.x = -0.3; u.foreR.rotation.x = -0.3;
+      } else if (pose === 'sleep') {
+        avatar.rotation.x = -Math.PI / 2;
+        avatar.position.y = 1.55 * s;
+        u.armL.rotation.z = 0.3; u.armR.rotation.z = -0.3;
+        u.legL.rotation.x = 0.12; u.legR.rotation.x = 0.06;
+      } else if (pose === 'crouch') {
+        avatar.position.y = -1.15;
+        u.legL.rotation.x = -1.25; u.legR.rotation.x = -1.15;
+        u.shinL.rotation.x = 1.5; u.shinR.rotation.x = 1.4;
+        u.armL.rotation.x = -0.85; u.armR.rotation.x = -0.85;
+        u.torso.rotation.x = 0.2;
+      } else if (pose === 'stand-reach') {
+        u.armR.rotation.x = -1.35;
+        u.foreR.rotation.x = -0.35;
+        u.torso.rotation.x = 0.1;
+      } else if (pose === 'lean') {
+        avatar.rotation.x = 0.24;
+        avatar.position.z += 0.35;
+        u.armL.rotation.x = -1.35; u.armR.rotation.x = -1.35;
+        u.foreL.rotation.x = -0.5; u.foreR.rotation.x = -0.5;
+      }
+    }
+
+    function startInteraction(item, kind) {
+      PLAYER.action = { kind, item };
+      PLAYER.actionT = 0;
+      const spot = interactionSpot(item, kind);
+      PLAYER.pos.set(spot.x - CX, 0, spot.z - CZ);
+      PLAYER.yaw = spot.face;
+      PLAYER.camYaw = spot.face;
+      applyPose(ACTIONS[kind].pose, item);
+      avatar.position.copy(PLAYER.pos);
+      avatar.rotation.y = PLAYER.yaw;
+      camera.position.copy(playCamTarget());
+    }
+
+    function stopInteraction() {
+      PLAYER.action = null;
+      clearPose();
+    }
+
+    // ---- shower clearance --------------------------------------------------
+    function showerSpace() {
+      const px = PLAYER.pos.x + CX, pz = PLAYER.pos.z + CZ;
+      for (const it of placedItems) {
+        if (it.spec.type !== 'shower_area') continue;
+        const a = itemPlanAABB(it);
+        if (px < a.x1 || px > a.x2 || pz < a.z1 || pz > a.z2) continue;
+        const w = a.x2 - a.x1, d = a.z2 - a.z1;
+        const toWall = Math.min(px - a.x1, a.x2 - px, pz - a.z1, a.z2 - pz);
+        // A person standing dead centre has 2×half the short side to work in.
+        const span = Math.min(w, d);
+        return {
+          inside: true, w, d, toWall,
+          free: span - 5.6,          // arm span is 5.6 ft
+          short: Math.max(0, 5.6 - span)
+        };
+      }
+      return { inside: false };
+    }
+
+    function tickShower() {
+      const s = showerSpace();
+      if (!s.inside || MODE.current === 'design' || MODE.current === 'storage' ||
+          MODE.current === 'airflow' || MODE.current === 'cat') {
+        showerAlert.classList.remove('show');
+        return;
+      }
+      showerAlert.classList.add('show');
+      const free = s.free;
+      const el = document.getElementById('shLeft');
+      el.textContent = free >= 0 ? `+${free.toFixed(1)} ft spare` : `${Math.abs(free).toFixed(1)} ft short`;
+      el.className = 'sh-num ' + (free >= 0 ? 'ok' : 'bad');
+      document.getElementById('shWall').textContent = `${s.toWall.toFixed(1)} ft`;
+      document.getElementById('shVerdict').textContent =
+        `${s.w.toFixed(1)} × ${s.d.toFixed(1)} ft enclosure · a 5.6 ft arm span ` +
+        (free >= 0 ? 'fits with room to turn.' : 'cannot open fully — you can wash, not stretch.');
+    }
+
+    // ---- camera / movement -------------------------------------------------
+    function startWalk() {
+      // Third person, same rig as Play but without the interaction layer:
+      // the walkthrough is for reading the flat, Play is for using it.
+      PLAYER.pos.set(6 - CX, 0, 24 - CZ);
+      PLAYER.yaw = Math.PI / 2;     // facing the deck, so the Sea Link is in shot
+      PLAYER.camYaw = Math.PI / 2; PLAYER.camPitch = -0.06;
+      PLAYER.locked = false;
+      avatar.visible = true;
+      clearPose();
+      avatar.position.copy(PLAYER.pos);
+      avatar.rotation.y = PLAYER.yaw;
+      camera.fov = 52;
+      camera.updateProjectionMatrix();
+      controls.enabled = false;
+      PLAYER.action = null;
+      camera.position.copy(playCamTarget());
+      camera.lookAt(PLAYER.pos.x, 3.4, PLAYER.pos.z);
+      document.getElementById('interactPrompt').classList.remove('show');
+    }
+
+    function stopWalk() {
+      if (MODE.current !== 'walk') return;
+      if (document.pointerLockElement === canvasEl) document.exitPointerLock();
+      avatar.visible = false;
+      clearPose();
+      camera.fov = 36; camera.updateProjectionMatrix();
+      showerAlert.classList.remove('show');
+      document.getElementById('interactPrompt').classList.remove('show');
+    }
+
+    function tickWalk(dt) {
+      // One movement and camera implementation, two modes: Play adds the
+      // interactions on top (gated inside tickPlay by MODE.current).
+      tickPlay(dt);
+    }
+
+    function startPlay() {
+      PLAYER.pos.set(6 - CX, 0, 26 - CZ);
+      PLAYER.yaw = Math.PI;
+      PLAYER.camYaw = Math.PI; PLAYER.camPitch = -0.10;
+      PLAYER.locked = false;
+      avatar.visible = true;
+      clearPose();
+      avatar.position.copy(PLAYER.pos);
+      avatar.rotation.y = PLAYER.yaw;
+      camera.fov = 52;
+      camera.updateProjectionMatrix();
+      controls.enabled = false;
+      PLAYER.action = null;
+      camera.position.copy(playCamTarget());
+      camera.lookAt(PLAYER.pos.x, 3.4, PLAYER.pos.z);
+    }
+
+    function stopPlay() {
+      if (MODE.current !== 'play') return;
+      if (document.pointerLockElement === canvasEl) document.exitPointerLock();
+      avatar.visible = false;
+      clearPose();
+      camera.fov = 36; camera.updateProjectionMatrix();
+      showerAlert.classList.remove('show');
+      document.getElementById('interactPrompt').classList.remove('show');
+    }
+
+    /**
+     * Where the third-person camera wants to be. Walks the boom in from 9.5 ft
+     * until it is on the floor and clear of walls — a fixed distance put the
+     * camera outside the south wall whenever the player stood near it, and the
+     * frame came back empty.
+     */
+    function playCamTarget() {
+      const baseY = 5.4 + Math.sin(PLAYER.camPitch) * 4.0;
+      const ok = (x, z) => pointOnFloor(x + CX, z + CZ) && !circleHitsWall(x + CX, z + CZ, 0.75);
+      // Prefer far and behind, then swing round the shoulder, then the front.
+      // A single bearing put the camera outside the flat the moment she sat
+      // with her back to a wall, and the nearest fallback framed her head.
+      const angles = [0, 0.6, -0.6, 1.25, -1.25, Math.PI];
+      for (const d of [9.5, 8, 6.5, 5, 4, 3]) {
+        for (const a of angles) {
+          const ang = PLAYER.camYaw + a;
+          const x = PLAYER.pos.x + Math.sin(ang) * d;
+          const z = PLAYER.pos.z + Math.cos(ang) * d;
+          if (ok(x, z)) return new THREE.Vector3(x, d >= 6 ? baseY : 4.6, z);
+        }
+      }
+      const room = floorAt(PLAYER.pos.x + CX, PLAYER.pos.z + CZ);
+      if (room) {
+        const cw = room.x + room.w / 2 - CX, cd = room.z + room.d / 2 - CZ;
+        const vx = cw - PLAYER.pos.x, vz = cd - PLAYER.pos.z;
+        const len = Math.hypot(vx, vz) || 1;
+        return new THREE.Vector3(PLAYER.pos.x + (vx / len) * 4.5, 6.0,
+                                 PLAYER.pos.z + (vz / len) * 4.5);
+      }
+      return new THREE.Vector3(PLAYER.pos.x, 6.0, PLAYER.pos.z);
+    }
+
+    function nearestInteraction() {
+      let best = null, bestDist = 4.2;
+      for (const it of placedItems) {
+        const kind = INTERACT_MAP[it.spec.type];
+        if (!kind) continue;
+        const p = it.group.position;
+        const d = Math.hypot(p.x - PLAYER.pos.x, p.z - PLAYER.pos.z);
+        if (d < bestDist) { bestDist = d; best = { item: it, kind }; }
+      }
+      // The balcony rail: lean if standing out on the deck near its edge.
+      if (!best) {
+        const px = PLAYER.pos.x + CX, pz = PLAYER.pos.z + CZ;
+        if (px < 0.4 && pz > 21 && pz < 31) {
+          best = { item: null, kind: 'lean' };
+        }
+      }
+      return best;
+    }
+
+    function tickPlay(dt) {
+      const speed = KEYS.has('shift') ? 8.6 : 4.2;
+      let f = 0, r = 0;
+      if (KEYS.has('w') || KEYS.has('arrowup')) f += 1;
+      if (KEYS.has('s') || KEYS.has('arrowdown')) f -= 1;
+      if (KEYS.has('d') || KEYS.has('arrowright')) r += 1;
+      if (KEYS.has('a') || KEYS.has('arrowleft')) r -= 1;
+
+      if (PLAYER.action && (f || r)) stopInteraction();
+
+      if (!PLAYER.action) {
+        const len = Math.hypot(f, r) || 1;
+        // Movement is relative to where the CAMERA looks; the body then turns
+        // to face the movement. Deriving both from one angle made every
+        // strafe a camera whip, which is what read as "glitchy".
+        const cy = PLAYER.camYaw;
+        const dx = (-Math.sin(cy) * f + Math.cos(cy) * r) / len * speed * dt;
+        const dz = (-Math.cos(cy) * f - Math.sin(cy) * r) / len * speed * dt;
+        PLAYER.moving = (f !== 0 || r !== 0);
+        const u = avatar.userData;
+
+        if (PLAYER.moving) {
+          movePlayer(dx, dz);
+          const want = Math.atan2(-dx, -dz);
+          PLAYER.yaw += angleTo(PLAYER.yaw, want) * Math.min(1, dt * 12);
+          PLAYER.bob += dt * speed * 2.4;
+          // Contra-lateral gait: hips and knees, arms counter-swinging.
+          const sw = Math.sin(PLAYER.bob), sw2 = Math.sin(PLAYER.bob + Math.PI);
+          u.legL.rotation.x = sw * 0.62;
+          u.legR.rotation.x = sw2 * 0.62;
+          u.shinL.rotation.x = Math.max(0, -sw) * 0.85;
+          u.shinR.rotation.x = Math.max(0, -sw2) * 0.85;
+          u.armL.rotation.x = -sw * 0.55;
+          u.armR.rotation.x = -sw2 * 0.55;
+          u.foreL.rotation.x = -0.18 - Math.max(0, -sw) * 0.4;
+          u.foreR.rotation.x = -0.18 - Math.max(0, -sw2) * 0.4;
+          u.torso.rotation.y = -sw * 0.06;
+          u.head.rotation.y = sw * 0.04;
+        } else {
+          // Settle to standing, with a breath so stillness is not a freeze.
+          const calm = (v) => v * Math.pow(0.02, dt);
+          ['legL', 'legR', 'shinL', 'shinR', 'armL', 'armR'].forEach(k => {
+            u[k].rotation.x = calm(u[k].rotation.x);
+          });
+          u.foreL.rotation.x = calm(u.foreL.rotation.x);
+          u.foreR.rotation.x = calm(u.foreR.rotation.x);
+          u.torso.rotation.y = calm(u.torso.rotation.y);
+          PLAYER.idleT = (PLAYER.idleT || 0) + dt;
+          const breath = Math.sin(PLAYER.idleT * 1.6) * 0.012;
+          u.chest.scale.set(1 + breath, 0.62 + breath * 2, 0.78 + breath);
+        }
+        // Small vertical step so the walk has weight.
+        const bounce = PLAYER.moving ? Math.abs(Math.sin(PLAYER.bob)) * 0.045 : 0;
+        avatar.position.set(PLAYER.pos.x, PLAYER.pos.y + bounce, PLAYER.pos.z);
+        avatar.rotation.y = PLAYER.yaw;
+      }
+
+      // Third-person camera: BEHIND the avatar. Facing is (-sin, -cos), so
+      // behind is (+sin, +cos) — getting that sign wrong parked the camera
+      // inside her head.
+      const want = playCamTarget();
+      // Keep the camera out of walls: pull it in toward the player.
+      const wp = { x: want.x + CX, z: want.z + CZ };
+      if (circleHitsWall(wp.x, wp.z, 0.7)) {
+        want.copy(PLAYER.pos).setY(PLAYER.pos.y + 4.6);
+      }
+      camera.position.lerp(want, Math.min(1, dt * 6));
+      camera.lookAt(PLAYER.pos.x, 3.4, PLAYER.pos.z);
+
+      // Interaction prompt — Play only; the Walk view is a walkthrough.
+      const near = MODE.current === 'play' ? nearestInteraction() : null;
+      PLAYER.interact = near;
+      const prompt = document.getElementById('interactPrompt');
+      if (near && !PLAYER.action) {
+        const name = near.item ? near.item.spec.name : 'the railing';
+        document.getElementById('interactLabel').textContent =
+          `${ACTIONS[near.kind].label} · ${name}`;
+        prompt.classList.add('show');
+      } else {
+        prompt.classList.remove('show');
+      }
+      tickShower();
+    }
+
+    // ---- input -------------------------------------------------------------
+    const KEYMAP = {
+      KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd',
+      ArrowUp: 'arrowup', ArrowDown: 'arrowdown', ArrowLeft: 'arrowleft', ArrowRight: 'arrowright',
+      ShiftLeft: 'shift', ShiftRight: 'shift'
+    };
+
+    window.addEventListener('keydown', e => {
+      const k = KEYMAP[e.code];
+      if (k) {
+        if (MODE.current === 'walk' || MODE.current === 'play') {
+          KEYS.add(k);
+          e.preventDefault();
+        }
+      }
+      if (e.code === 'KeyE' && MODE.current === 'play' && PLAYER.interact) {
+        if (PLAYER.action) stopInteraction();
+        else startInteraction(PLAYER.interact.item, PLAYER.interact.kind);
+        e.preventDefault();
+      }
+      if (e.code === 'Escape') {
+        if (MODE.current === 'walk' || MODE.current === 'play') {
+          setView('design');
+        }
+      }
+    });
+
+    window.addEventListener('keyup', e => {
+      const k = KEYMAP[e.code];
+      if (k) KEYS.delete(k);
+    });
+
+    // Pointer lock gives mouse-look without a drag, which is the whole point.
+    canvasEl.addEventListener('click', () => {
+      if (MODE.current !== 'walk' && MODE.current !== 'play') return;
+      if (document.pointerLockElement !== canvasEl) canvasEl.requestPointerLock();
+    });
+
+    canvasEl.addEventListener('pointerdown', e => {
+      if (MODE.current === 'cat' && e.button === 0) CAT_CAM.dragging = true;
+    });
+    window.addEventListener('pointerup', () => { CAT_CAM.dragging = false; });
+    window.addEventListener('pointermove', e => {
+      if (MODE.current !== 'cat' || !CAT_CAM.dragging) return;
+      CAT_CAM.yaw -= e.movementX * 0.006;
+      CAT_CAM.pitch = THREE.MathUtils.clamp(CAT_CAM.pitch + e.movementY * 0.004, 0.12, 1.25);
+      CAT_CAM.held = performance.now();
+    });
+    canvasEl.addEventListener('wheel', e => {
+      if (MODE.current !== 'cat') return;
+      CAT_CAM.dist = THREE.MathUtils.clamp(CAT_CAM.dist + e.deltaY * 0.02, 2.5, 24);
+      e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('pointerlockchange', () => {
+      PLAYER.locked = document.pointerLockElement === canvasEl;
+    });
+
+    document.addEventListener('mousemove', e => {
+      if (!PLAYER.locked) return;
+      if (MODE.current !== 'walk' && MODE.current !== 'play') return;
+      PLAYER.camYaw -= e.movementX * 0.0023;
+      PLAYER.camPitch = THREE.MathUtils.clamp(
+        PLAYER.camPitch - e.movementY * 0.0016, -0.5, 0.8);
+    });
+
+    function hudWalk() {
+      return hudPanel('Third person', `
+        <div class="st-row"><span>Move</span><b><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span></b></div>
+        <div class="st-row"><span>Run</span><b><span class="keycap">Shift</span></b></div>
+        <div class="st-row"><span>Orbit / look</span><b>mouse</b></div>
+        <div class="st-row"><span>Exit</span><b><span class="keycap">Esc</span></b></div>
+        <div style="margin-top:7px;font-size:10px;color:#78716c;line-height:1.45;">
+          Walk the flat behind her — walls are solid, the camera pulls in when
+          she backs against one. Outside every west window: the Bandra–Worli
+          Sea Link. Use <b>Play</b> when you want to sit, cook or open things.</div>`);
+    }
+
+    function hudPlay() {
+      return hudPanel('Play', `
+        <div class="st-row"><span>Move</span><b><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span></b></div>
+        <div class="st-row"><span>Interact</span><b><span class="keycap">E</span></b></div>
+        <div class="st-row"><span>Exit</span><b><span class="keycap">Esc</span></b></div>
+        <div style="margin-top:7px;font-size:10px;color:#78716c;line-height:1.45;">
+          Walk up to the bed, sofa, railing, TV, stove, fridge, toilet or sink
+          and press <b>E</b> — she sits, lies down, cooks and leans.</div>`);
+    }
+
+    // ---- mode registry -----------------------------------------------------
+    modeInit.airflow = () => {
+      buildAirflowVisuals();
+      airflowGroup.visible = true;
+      catGroup.visible = false; catPathGroup.visible = false;
+      storageGroup.visible = false;
+      refreshModeHud();
+    };
+    modeCleanup.airflow = () => { airflowGroup.visible = false; };
+
+    modeInit.cat = () => {
+      resetCat();
+      catGroup.visible = true;
+      catPathGroup.visible = true;
+      airflowGroup.visible = false;
+      storageGroup.visible = false;
+      // Hide ceiling-hung pieces: their ceiling is cut away here, and a
+      // pendant at 2.7 ft of headroom lands on the floor as a cone.
+      placedItems.forEach(it => { if (it.spec.ceiling) it.group.visible = false; });
+      CAT_CAM.yaw = 2.35; CAT_CAM.pitch = 0.40; CAT_CAM.dist = 5.4; CAT_CAM.held = 0;
+      // Cut the walls down: a cat is 1.2 ft tall and the room walls are not.
+      currentWallPct = 30;
+      applyWallHeight(30);
+      relayoutMountedItems();
+      refreshModeHud();
+    };
+    modeCleanup.cat = () => {
+      catGroup.visible = false;
+      catPathGroup.visible = false;
+      placedItems.forEach(it => { it.group.visible = true; });
+    };
+
+    modeInit.storage = () => {
+      suggestions = shelfSuggestions();
+      storageGroup.visible = true;
+      rebuildStorageOverlay();
+      airflowGroup.visible = false;
+      catGroup.visible = false; catPathGroup.visible = false;
+      refreshModeHud();
+    };
+    modeCleanup.storage = () => {
+      storageGroup.visible = false;
+      // Undo the storage highlight on every piece.
+      placedItems.forEach(it => {
+        it.group.traverse(n => {
+          if (n.isMesh && n.material && n.material.emissive && n.material.userData?.baseEmissive === undefined) {
+            n.material.emissiveIntensity = 0;
+          }
+        });
+      });
+    };
+
+    modeInit.design = () => { refreshModeHud(); };
+    modeInit.walk = () => { refreshModeHud(); };
+    modeInit.play = () => { refreshModeHud(); };
+
+    // ---- the single per-frame hook ----------------------------------------
+    function tickMode() {
+      const dt = Math.min(0.05, clock.getDelta());
+      // The ceiling is a real ceiling only when the walls are up. At cutaway
+      // heights it would haze the whole flat, so it fades out below ~65%.
+      ceilingGroup.position.y = ceilingY() + 0.02;
+      const ceilOp = currentWallPct >= 65
+        ? Math.min(0.95, 0.02 + 0.93 * ((currentWallPct - 65) / 35)) : 0;
+      if (ceilingMat && Math.abs(ceilingMat.opacity - ceilOp) > 0.005) {
+        ceilingMat.opacity = ceilOp;
+        ceilingGroup.visible = ceilOp > 0.02;
+      }
+      if (MODE.current === 'airflow') {
+        tickAirflow(dt);
+        controls.update();
+      } else if (MODE.current === 'cat') {
+        tickCat(dt);
+      } else if (MODE.current === 'walk') {
+        tickWalk(dt);
+      } else if (MODE.current === 'play') {
+        tickPlay(dt);
+      } else {
+        controls.update();
+      }
+    }
+
+
+    // Boot: design is the view the page opens in, so its HUD must exist
+    // before the first interaction.
+    setView('design');
+
     function animate() {
       requestAnimationFrame(animate);
       for (let i = settleAnims.length - 1; i >= 0; i--) {
@@ -1533,7 +4004,7 @@
         if (a.t >= 1) { a.obj.scale.set(a.target, a.target, a.target); settleAnims.splice(i, 1); }
         else { const s = a.target * (0.85 + (1 - Math.pow(1 - a.t, 3)) * 0.15); a.obj.scale.set(s, s, s); }
       }
-      controls.update();
+      tickMode();
       updateFloatingDimBadge();
       renderer.render(scene, camera);
     }
