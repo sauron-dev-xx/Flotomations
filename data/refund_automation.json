@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generated_at": "2026-12-17T07:23:14+05:30",
+  "generated_at": "2026-12-17T13:24:41+05:30",
   "window": {
     "days": 78,
     "start": "2026-10-01",
@@ -9,12 +9,12 @@
   "totals": {
     "refund_requests": 17184,
     "refund_amount": 133727361.27,
-    "cancellation_refunds": 7880,
-    "cancellation_amount": 60416325.76,
-    "cancellation_share_pct": 45.9,
-    "manual_after": 9304,
-    "reduction_pct": 45.9,
-    "cancellations": 28020
+    "cancellation_refunds": 7909,
+    "cancellation_amount": 60694867.7,
+    "cancellation_share_pct": 46.0,
+    "manual_after": 9275,
+    "reduction_pct": 46.0,
+    "cancellations": 28105
   },
   "queue": [
     {
@@ -51,22 +51,22 @@
     }
   ],
   "escalations": {
-    "total": 54765,
-    "refund_type": 11519,
-    "refund_share_pct": 21.0,
-    "linked_cancellation": 9570,
-    "removed": 5149,
-    "after": 49616,
-    "reduction_pct": 9.4,
-    "per_month": 21337.0
+    "total": 55559,
+    "refund_type": 11723,
+    "refund_share_pct": 21.1,
+    "linked_cancellation": 9636,
+    "removed": 5175,
+    "after": 50384,
+    "reduction_pct": 9.3,
+    "per_month": 21646.0
   },
   "categories": [
     {
       "key": "direct",
       "label": "Direct",
-      "cancellations": 19721,
-      "refund_requests": 4915,
-      "amount": 38428265.66,
+      "cancellations": 19745,
+      "refund_requests": 4933,
+      "amount": 38606893.87,
       "avg_days": 5.0,
       "request_lag_days": 0.1,
       "after_minutes": 4,
@@ -98,11 +98,11 @@
     {
       "key": "rts",
       "label": "RTS",
-      "cancellations": 770,
-      "refund_requests": 505,
-      "amount": 3893682.99,
+      "cancellations": 771,
+      "refund_requests": 506,
+      "amount": 3908141.08,
       "avg_days": 9.0,
-      "request_lag_days": 3.6,
+      "request_lag_days": 3.5,
       "after_minutes": 4,
       "steps": [
         "Delivery attempt fails",
@@ -115,9 +115,9 @@
     {
       "key": "rto",
       "label": "RTO",
-      "cancellations": 6354,
-      "refund_requests": 2218,
-      "amount": 16793193.95,
+      "cancellations": 6414,
+      "refund_requests": 2228,
+      "amount": 16878649.59,
       "avg_days": 6.0,
       "request_lag_days": 4.0,
       "after_minutes": 4,
