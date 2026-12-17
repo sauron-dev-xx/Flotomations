@@ -2370,113 +2370,92 @@
      * than geometry because it is only ever seen through a window from 95 feet
      * away — at that distance the silhouette is the whole of it.
      */
+    /**
+     * The Bandra–Worli Sea Link, drawn on a TRANSPARENT canvas: sea band,
+     * deck, two cable-stayed pylons, the far shore. Transparent because it
+     * has to sit on the sky dome without a rectangle of its own sky showing —
+     * the first version painted a whole sky and read as a seam.
+     *
+     * Scale is the point. At 96 ft a 240 ft wide canvas showed a 6 ft door
+     * frame a slice of cable fan, which looked like a wire grid; the bridge
+     * here is sized to subtend a believable angle through a window.
+     */
     function makeSealinkTex() {
-      const W = 2048, H = 640;
+      const W = 1024, H = 512;
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       const x = c.getContext('2d');
-      // sky
-      const sky = x.createLinearGradient(0, 0, 0, H * 0.56);
-      sky.addColorStop(0, '#1d3f5e');
-      sky.addColorStop(0.55, '#5b8297');
-      sky.addColorStop(1, '#c8bda8');
-      x.fillStyle = sky; x.fillRect(0, 0, W, H * 0.56);
-      // distant city band
-      x.fillStyle = 'rgba(22,34,46,.55)';
-      for (let i = 0; i < 140; i++) {
-        const bw = 8 + Math.random() * 26;
-        const bh = 8 + Math.random() * 54;
-        x.fillRect(Math.random() * W, H * 0.56 - bh, bw, bh);
-      }
+      x.clearRect(0, 0, W, H);
+
+      const horizon = H * 0.52;
       // sea
-      const sea = x.createLinearGradient(0, H * 0.56, 0, H);
-      sea.addColorStop(0, '#2f4b5c');
-      sea.addColorStop(0.45, '#1d3442');
-      sea.addColorStop(1, '#101d26');
-      x.fillStyle = sea; x.fillRect(0, H * 0.56, W, H * 0.44);
-      // shimmer
-      for (let i = 0; i < 420; i++) {
-        const y = H * 0.58 + Math.random() * H * 0.4;
-        const w = 10 + Math.random() * 90;
-        x.fillStyle = `rgba(255,214,168,${0.03 + Math.random() * 0.06})`;
-        x.fillRect(Math.random() * W, y, w, 1.4);
+      const sea = x.createLinearGradient(0, horizon, 0, H);
+      sea.addColorStop(0, 'rgba(58,92,110,.95)');
+      sea.addColorStop(0.35, 'rgba(34,62,80,.95)');
+      sea.addColorStop(1, 'rgba(16,30,40,.9)');
+      x.fillStyle = sea; x.fillRect(0, horizon, W, H - horizon);
+      // horizon glow
+      const glow = x.createLinearGradient(0, horizon - 26, 0, horizon + 8);
+      glow.addColorStop(0, 'rgba(255,214,168,0)');
+      glow.addColorStop(1, 'rgba(255,214,168,.34)');
+      x.fillStyle = glow; x.fillRect(0, horizon - 26, W, 34);
+      // far shore: a low band of towers
+      x.fillStyle = 'rgba(26,42,56,.75)';
+      for (let i = 0; i < 90; i++) {
+        const bw = 6 + Math.random() * 16;
+        const bh = 3 + Math.random() * 22;
+        x.fillRect(Math.random() * W, horizon - bh, bw, bh);
+      }
+      // water shimmer
+      for (let i = 0; i < 260; i++) {
+        const y = horizon + 6 + Math.random() * (H - horizon - 8);
+        x.fillStyle = `rgba(255,222,180,${0.03 + Math.random() * 0.07})`;
+        x.fillRect(Math.random() * W, y, 6 + Math.random() * 46, 1.3);
       }
 
-      // deck: a shallow arc across the frame
-      const deckY = (u) => H * 0.545 - Math.sin(Math.PI * u) * 26;
-      x.strokeStyle = '#c9d3d8';
-      x.lineWidth = 5;
+      // deck: shallow arc, roughly the middle third of the frame
+      const deckY = (u) => horizon + 6 - Math.sin(Math.PI * u) * 20;
+      x.strokeStyle = 'rgba(232,239,242,.95)'; x.lineWidth = 3;
       x.beginPath();
-      for (let i = 0; i <= 200; i++) {
-        const u = i / 200, px = u * W, py = deckY(u);
+      for (let i = 0; i <= 240; i++) {
+        const u = i / 240, px = u * W, py = deckY(u);
         i ? x.lineTo(px, py) : x.moveTo(px, py);
       }
       x.stroke();
-      // deck edge shadow
-      x.strokeStyle = 'rgba(10,18,24,.6)';
-      x.lineWidth = 2;
-      x.beginPath();
-      for (let i = 0; i <= 200; i++) {
-        const u = i / 200;
-        i ? x.lineTo(u * W, deckY(u) + 5) : x.moveTo(0, deckY(0) + 5);
-      }
-      x.stroke();
 
-      // two pylons with cable fans
-      const towers = [0.30, 0.70];
-      towers.forEach((u, ti) => {
-        const baseX = u * W;
-        const topY = H * 0.20;
-        const baseY = H * 0.56;
-        x.fillStyle = '#d5dde0';
-        // pylon: two legs meeting at the top, like the real inverted-Y
-        x.beginPath();
-        x.moveTo(baseX - 26, baseY);
-        x.lineTo(baseX - 12, topY);
-        x.lineTo(baseX - 2, topY);
-        x.lineTo(baseX - 14, baseY);
-        x.closePath(); x.fill();
-        x.beginPath();
-        x.moveTo(baseX + 26, baseY);
-        x.lineTo(baseX + 12, topY);
-        x.lineTo(baseX + 2, topY);
-        x.lineTo(baseX + 14, baseY);
-        x.closePath(); x.fill();
-        // cross beam
-        x.fillRect(baseX - 18, topY + 34, 36, 10);
-        x.fillRect(baseX - 22, baseY - 46, 44, 8);
-
-        // cables: fan down to the deck on both sides
-        x.strokeStyle = 'rgba(226,236,240,.82)';
-        x.lineWidth = 1.6;
-        for (let i = 0; i < 16; i++) {
-          const t = i / 15;
-          const anchorX = baseX + (ti === 0 ? 1 : -1) * (40 + t * 330);
-          const anchorY = deckY((anchorX / W));
-          const topAnchorX = baseX + (ti === 0 ? 1 : -1) * (6 + t * 12);
+      // two pylons at 0.38 / 0.62 of the frame
+      [0.38, 0.62].forEach(u => {
+        const bx = u * W;
+        const topY = horizon - 150;
+        x.fillStyle = 'rgba(226,236,240,.96)';
+        [-1, 1].forEach(side => {
           x.beginPath();
-          x.moveTo(topAnchorX, topY + 12 + t * 26);
-          x.lineTo(anchorX, anchorY);
-          x.stroke();
-        }
-        // a few vertical hangers
-        x.strokeStyle = 'rgba(226,236,240,.4)';
-        x.lineWidth = 1;
-        for (let i = 0; i < 9; i++) {
-          const hx = baseX - 120 + i * 30;
-          x.beginPath();
-          x.moveTo(hx, deckY(hx / W) - 2);
-          x.lineTo(hx, deckY(hx / W) - 34 - Math.sin(Math.PI * (hx / W)) * 20);
-          x.stroke();
+          x.moveTo(bx + side * 16, horizon + 4);
+          x.lineTo(bx + side * 5, topY);
+          x.lineTo(bx + side * 1.5, topY);
+          x.lineTo(bx + side * 8, horizon + 4);
+          x.closePath(); x.fill();
+        });
+        x.fillRect(bx - 11, topY + 22, 22, 6);
+        // cable fan
+        x.strokeStyle = 'rgba(226,236,240,.72)'; x.lineWidth = 1.1;
+        for (let i = 0; i < 12; i++) {
+          const t = i / 11;
+          [-1, 1].forEach(side => {
+            const ax = bx + side * (12 + t * 150);
+            const ay = deckY(ax / W);
+            x.beginPath();
+            x.moveTo(bx + side * 2, topY + 10 + t * 26);
+            x.lineTo(ax, ay);
+            x.stroke();
+          });
         }
       });
-
-      // a handful of deck lights
-      x.fillStyle = 'rgba(255,236,196,.9)';
-      for (let i = 0; i < 60; i++) {
-        const u = i / 60;
-        x.fillRect(u * W, deckY(u) - 2, 3, 3);
+      // deck lights
+      x.fillStyle = 'rgba(255,240,208,.95)';
+      for (let i = 0; i < 46; i++) {
+        const u = i / 46;
+        x.fillRect(u * W, deckY(u) - 1.5, 2, 2);
       }
-
       const t = new THREE.CanvasTexture(c);
       t.anisotropy = 4;
       return t;
@@ -2491,13 +2470,16 @@
       dome.position.set(0, 0, 0);
       exteriorGroup.add(dome);
 
-      const board = new THREE.Mesh(
-        new THREE.PlaneGeometry(240, 100),
-        new THREE.MeshBasicMaterial({ map: makeSealinkTex(), transparent: true, depthWrite: false })
-      );
-      // West of the flat, facing back at it. Windows and the deck are all on
-      // that side, so every glazed opening looks at this.
-      board.position.set(-96, 16, 4);
+      // ONE flat board, centred between the bedroom window and the deck door.
+      // A curved arc was the prettier idea but its UV mapping put the bridge
+      // somewhere other than the sight line, and a plane's UVs are simply
+      // 0..1 — so what you see is what the canvas drew, centred.
+      const tex = makeSealinkTex();
+      const boardMat = new THREE.MeshBasicMaterial({
+        map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide
+      });
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(46, 17), boardMat);
+      board.position.set(-54, 5.0, 24);
       board.rotation.y = Math.PI / 2;
       exteriorGroup.add(board);
 
@@ -3694,7 +3676,14 @@
      */
     function playCamTarget() {
       const baseY = 5.4 + Math.sin(PLAYER.camPitch) * 4.0;
-      const ok = (x, z) => pointOnFloor(x + CX, z + CZ) && !circleHitsWall(x + CX, z + CZ, 0.75);
+      // The camera must SEE her, not merely stand somewhere legal: the boom
+      // put it in the next room and we got a frame full of wall.
+      const clearLine = (x, z) => {
+        const px = PLAYER.pos.x + CX, pz = PLAYER.pos.z + CZ;
+        return !WALL_COLLIDERS.some(w => segmentHitsRect(px, pz, x + CX, z + CZ, w, -0.05));
+      };
+      const ok = (x, z) => pointOnFloor(x + CX, z + CZ)
+        && !circleHitsWall(x + CX, z + CZ, 0.75) && clearLine(x, z);
       // Prefer far and behind, then swing round the shoulder, then the front.
       // A single bearing put the camera outside the flat the moment she sat
       // with her back to a wall, and the nearest fallback framed her head.
