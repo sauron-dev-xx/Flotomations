@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-17T14:01:46+05:30",
-  "as_of": "2026-12-17T14:01:45",
+  "updated_at": "2026-12-17T14:33:28+05:30",
+  "as_of": "2026-12-17T14:33:27",
   "ok": true,
   "tabs": [
     {
@@ -8735,16 +8735,16 @@
       "ok": true,
       "title": "Vasai — custom clean-up check",
       "rule": "Dispatched in the last 24h, custom size, and 6+ days old when it shipped.",
-      "total": 99,
+      "total": 95,
       "categories": {
         "Standard": 0,
         "Longtail": 0,
-        "Custom": 99
+        "Custom": 95
       },
       "age_buckets": [
         {
           "label": "5-7 days",
-          "count": 16
+          "count": 15
         },
         {
           "label": "8-14 days",
@@ -8752,7 +8752,7 @@
         },
         {
           "label": "15+ days",
-          "count": 43
+          "count": 40
         }
       ],
       "age_bucket_order": [
@@ -8764,24 +8764,12 @@
       ],
       "escalations": {},
       "by_facility": {
-        "FLO VASAI": 99
+        "FLO VASAI": 95
       },
       "stages": [
         {
           "label": "SHIPPED",
           "count": 95
-        },
-        {
-          "label": "DELIVERED",
-          "count": 2
-        },
-        {
-          "label": "RETURN_EXPECTED",
-          "count": 1
-        },
-        {
-          "label": "DISPATCHED",
-          "count": 1
         }
       ],
       "oldest_days": 28,
@@ -8796,7 +8784,6 @@
         "18174077665442-0",
         "18175356010658-0",
         "18175356010658-1",
-        "FSO0113325-1",
         "18173118906530",
         "18174137401506",
         "18174486904994",
@@ -8852,7 +8839,6 @@
         "18135648796834",
         "18135981293730",
         "FSO0111551-1",
-        "FSO0111556-1",
         "18120285028514",
         "18121977790626",
         "18122548019362",
@@ -8865,7 +8851,6 @@
         "18116206330018",
         "18116407722146",
         "18116510875810",
-        "FSO0111355-1",
         "18092694339746",
         "18092923617442",
         "18094012072098",
@@ -8877,7 +8862,6 @@
         "18079876219042",
         "18081051443362",
         "18081154662562",
-        "FSO0110340-1",
         "18075278770338",
         "18076774564002",
         "18071009689762",
@@ -9034,23 +9018,6 @@
           "age_days": 7,
           "status": "SHIPPED",
           "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-16",
-          "category3": "Custom",
-          "age_bucket": "5-7 days",
-          "escalation": ""
-        },
-        {
-          "item_code": "FSO0113325-1",
-          "order_id": "918699",
-          "sku": "CUS_AGK7272-5",
-          "sku_name": "Flo Antigravity Mattress King 72x72x5 [AGK7272-5]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-09",
-          "age_days": 7,
-          "status": "RETURN_EXPECTED",
-          "shipping_status": "RETURN_EXPECTED",
           "sale_order_status": "COMPLETE",
           "sale_order_item_status": "DISPATCHED",
           "dispatch_date": "2026-12-16",
@@ -9994,23 +9961,6 @@
           "escalation": ""
         },
         {
-          "item_code": "FSO0111556-1",
-          "order_id": "874959",
-          "sku": "CUS_G_OQ7860",
-          "sku_name": "Flo Ortho Mattress Queen 78x60x6 [G OQ7860] (Grey)",
-          "facility": "FLO VASAI",
-          "order_date": "2026-11-30",
-          "age_days": 16,
-          "status": "DELIVERED",
-          "shipping_status": "DELIVERED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DELIVERED",
-          "dispatch_date": "2026-12-16",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
-        },
-        {
           "item_code": "18120285028514",
           "order_id": "975392",
           "sku": "CUS_G_OQ7560",
@@ -10215,23 +10165,6 @@
           "escalation": ""
         },
         {
-          "item_code": "FSO0111355-1",
-          "order_id": "904638",
-          "sku": "CUS_AGQ7560",
-          "sku_name": "Flo Anti-Gravity Mattress Queen 75x60x6 [AGQ7560]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-11-28",
-          "age_days": 18,
-          "status": "DELIVERED",
-          "shipping_status": "DELIVERED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DELIVERED",
-          "dispatch_date": "2026-12-16",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
-        },
-        {
           "item_code": "18092694339746",
           "order_id": "970623",
           "sku": "CUS_G_OK7872",
@@ -10419,23 +10352,6 @@
           "escalation": ""
         },
         {
-          "item_code": "FSO0110340-1",
-          "order_id": "825719",
-          "sku": "CUS_AGQ7566",
-          "sku_name": "Flo Anti-Gravity Mattress Queen 75x66x6 [AGQ7566]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-11-24",
-          "age_days": 22,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-16",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
-        },
-        {
           "item_code": "18075278770338",
           "order_id": "966488",
           "sku": "CUS_G_OQ7560-10",
@@ -10573,7 +10489,7 @@
         }
       ],
       "window_hours": 24,
-      "dispatched": 99
+      "dispatched": 95
     },
     "planned": {
       "ok": true,
