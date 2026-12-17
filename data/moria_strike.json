@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-17T16:22:49+05:30",
-  "as_of": "2026-12-17T16:22:48",
+  "updated_at": "2026-12-17T17:26:33+05:30",
+  "as_of": "2026-12-17T17:26:31",
   "ok": true,
   "tabs": [
     {
@@ -78,31 +78,31 @@
         "Consumer Forum": 7
       },
       "by_facility": {
-        "FLO VASAI": 57,
-        "FLO MEDCHAL": 263,
+        "FLO VASAI": 56,
+        "FLO MEDCHAL": 265,
         "FLO TALEGAON": 200,
-        "FLO GURGAON 2": 25,
+        "FLO GURGAON 2": 26,
         "FLO LUCKNOW": 5,
         "FLO TALEGAON WH": 5,
-        "FLO SAKINAKA": 6,
+        "FLO SAKINAKA": 4,
         "FLO BANGALORE": 1
       },
       "stages": [
         {
           "label": "CREATED",
-          "count": 241
+          "count": 238
+        },
+        {
+          "label": "READY_TO_SHIP",
+          "count": 124
         },
         {
           "label": "SHIPPED",
           "count": 124
         },
         {
-          "label": "READY_TO_SHIP",
-          "count": 120
-        },
-        {
           "label": "UNFULFILLABLE",
-          "count": 41
+          "count": 40
         },
         {
           "label": "CANCELLED",
@@ -7893,11 +7893,11 @@
           "order_id": "962195",
           "sku": "AGK7872-8",
           "sku_name": "Flo Anti-Gravity Mattress King 78x72x8 [AGK7872-8]",
-          "facility": "FLO MEDCHAL",
+          "facility": "FLO GURGAON 2",
           "order_date": "2026-12-14",
           "age_days": 3,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -19286,22 +19286,22 @@
   "pendency": {
     "ok": true,
     "rule": "Next-day dispatch — open past 2 days is overdue. Saki naka lines are excluded (own 4-day clock).",
-    "on_time": 160,
-    "overdue": 184,
-    "total": 344,
+    "on_time": 163,
+    "overdue": 183,
+    "total": 346,
     "by_band": {
-      "2-4 days": 174,
+      "2-4 days": 173,
       "4-6 days": 3,
       "6+ days": 7
     },
     "by_category": {
       "Custom": 147,
       "Longtail": 25,
-      "Standard": 12
+      "Standard": 11
     },
     "by_facility": {
       "FLO TALEGAON": 98,
-      "FLO MEDCHAL": 86
+      "FLO MEDCHAL": 85
     },
     "stages": {
       "READY_TO_SHIP": 129,
