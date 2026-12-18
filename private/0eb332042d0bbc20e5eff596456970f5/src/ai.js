@@ -37,16 +37,10 @@ export function aiThink(bike, ctx, dt) {
   let bestDist = Infinity;
   for (const b of ctx.bikes) {
     if (b === bike || !b.alive) continue;
-    if (b.isPlayer) { target = b; bestDist = (b.pos.x - bike.pos.x) ** 2 + (b.pos.y - bike.pos.y) ** 2; break; }
-  }
-  if (!target) {
-    for (const b of ctx.bikes) {
-      if (b === bike || !b.alive) continue;
-      const d = (b.pos.x - bike.pos.x) ** 2 + (b.pos.y - bike.pos.y) ** 2;
-      if (d < bestDist) { bestDist = d; target = b; }
-    }
-  } else {
-    bestDist = (target.pos.x - bike.pos.x) ** 2 + (target.pos.y - bike.pos.y) ** 2;
+    const d = (b.pos.x - bike.pos.x) ** 2 + (b.pos.y - bike.pos.y) ** 2;
+    // Prefer human riders, then the nearest body.
+    const score = d * (b.isPlayer ? 0.55 : 1);
+    if (score < bestDist) { bestDist = score; target = b; }
   }
   const dist = Math.sqrt(bestDist);
 

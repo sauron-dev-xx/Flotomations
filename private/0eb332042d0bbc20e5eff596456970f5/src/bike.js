@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 const TRAIL_SPACING = 1.0;
 const MAX_POINTS = 62;          // ~60 m of live trail
-const TRAIL_HALF_WIDTH = 0.42;
+const TRAIL_HALF_WIDTH = 0.32;
 const TRAIL_HEIGHT = 0.07;
 
 function distToSegmentSq(px, pz, ax, az, bx, bz) {
@@ -83,7 +83,7 @@ export class Trail {
     if (n < 2) { this.mesh.visible = false; return; }
 
     const pos = this.positions, col = this.colors;
-    const r = this.color.r * 0.25, g = this.color.g * 0.25, b = this.color.b * 0.25;
+    const r = this.color.r * 0.55, g = this.color.g * 0.55, b = this.color.b * 0.55;
     const fadeSpan = Math.max(2, Math.floor(n * 0.35));
 
     for (let i = 0; i < n; i++) {
@@ -163,238 +163,213 @@ function makeBikeMesh(colorHex, isPlayer) {
   const chassis = new THREE.Group();
   group.add(chassis);
 
-  const dark = new THREE.MeshStandardMaterial({
-    color: 0x0e1827, metalness: 0.9, roughness: 0.32,
-    emissive: 0x071826, emissiveIntensity: 0.55,
+  // Minimal light-cycle: dark hull + single neon edge language.
+  const hull = new THREE.MeshStandardMaterial({
+    color: 0x0a1018, metalness: 0.95, roughness: 0.28,
+    emissive: 0x050a12, emissiveIntensity: 0.35,
   });
-  const darker = new THREE.MeshStandardMaterial({ color: 0x04070d, metalness: 0.7, roughness: 0.5 });
-  const glow = new THREE.MeshStandardMaterial({
-    color: 0x04060c, emissive: colorHex, emissiveIntensity: 1.15, metalness: 0.5, roughness: 0.35,
+  const black = new THREE.MeshStandardMaterial({
+    color: 0x030508, metalness: 0.85, roughness: 0.4,
   });
-  const glowSoft = new THREE.MeshBasicMaterial({ color: colorHex, toneMapped: false });
-  const rimMat = new THREE.MeshBasicMaterial({
-    color: colorHex, transparent: true, opacity: 0.4,
+  const neon = new THREE.MeshBasicMaterial({
+    color: colorHex, toneMapped: false,
+  });
+  const neonSoft = new THREE.MeshBasicMaterial({
+    color: colorHex, transparent: true, opacity: 0.55,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
   });
+  const neonEdge = new THREE.LineBasicMaterial({
+    color: colorHex, transparent: true, opacity: 0.95, toneMapped: false,
+  });
 
-  // chassis core
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.44, 2.75), dark);
-  body.position.y = 0.80;
+  // Main wedge body (long, low, sharp)
+  const bodyGeo = new THREE.BoxGeometry(0.48, 0.32, 2.85);
+  const body = new THREE.Mesh(bodyGeo, hull);
+  body.position.set(0, 0.72, 0.05);
   chassis.add(body);
+  const bodyEdges = new THREE.LineSegments(new THREE.EdgesGeometry(bodyGeo, 28), neonEdge);
+  bodyEdges.position.copy(body.position);
+  chassis.add(bodyEdges);
 
-  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 1.0), dark);
-  nose.position.set(0, 0.94, 1.58);
-  nose.rotation.x = -0.1;
+  // Nose spike
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.95), hull);
+  nose.position.set(0, 0.78, 1.72);
+  nose.rotation.x = -0.18;
   chassis.add(nose);
+  const noseEdges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(0.28, 0.22, 0.95), 28), neonEdge);
+  noseEdges.position.copy(nose.position);
+  noseEdges.rotation.copy(nose.rotation);
+  chassis.add(noseEdges);
 
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.3, 0.8), darker);
-  tail.position.set(0, 0.70, -1.55);
-  chassis.add(tail);
+  // Canopy / cockpit blister
+  const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hull);
+  canopy.scale.set(1.1, 0.7, 1.6);
+  canopy.position.set(0, 0.98, 0.15);
+  chassis.add(canopy);
 
-  // glowing flank strips
+  // Single continuous neon rail left/right + spine
   for (const sx of [-1, 1]) {
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.09, 2.3), glow);
-    strip.position.set(sx * 0.31, 0.80, 0.05);
-    chassis.add(strip);
-
-    const bellyStrip = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.05, 2.0), glowSoft);
-    bellyStrip.position.set(sx * 0.35, 0.52, 0);
-    chassis.add(bellyStrip);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.06, 2.9), neon);
+    rail.position.set(sx * 0.26, 0.72, 0.05);
+    chassis.add(rail);
+    const outer = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.04, 2.7), neonSoft);
+    outer.position.set(sx * 0.32, 0.58, 0.05);
+    chassis.add(outer);
   }
-
-  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 2.2), glow);
-  spine.position.set(0, 1.04, 0.08);
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.035, 2.6), neon);
+  spine.position.set(0, 0.90, 0.08);
   chassis.add(spine);
 
-  // rear light bar
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.07, 0.05), glow);
-  bar.position.set(0, 0.88, -1.98);
+  // Rear light bar
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.04), neon);
+  bar.position.set(0, 0.78, -1.42);
   chassis.add(bar);
 
-  // afterburner flame, visible while boosting
+  // Afterburner flames
   const flames = new THREE.Group();
-  flames.position.set(0, 0.80, -2.04);
+  flames.position.set(0, 0.72, -1.55);
   const flameOuter = new THREE.MeshBasicMaterial({
-    color: 0xff5a12, transparent: true, opacity: 0.7,
-    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
-    side: THREE.DoubleSide,
+    color: 0xff6a18, transparent: true, opacity: 0.7,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
   });
   const flameCore = new THREE.MeshBasicMaterial({
-    color: 0xffc46a, transparent: true, opacity: 0.75,
-    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
-    side: THREE.DoubleSide,
+    color: 0xffe0a8, transparent: true, opacity: 0.85,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
   });
   for (let i = 0; i < 3; i++) {
     const cone = new THREE.Mesh(
-      new THREE.ConeGeometry(0.20 + i * 0.06, 1.7 + i * 0.4, 8, 1, true),
+      new THREE.ConeGeometry(0.14 + i * 0.05, 1.35 + i * 0.35, 7, 1, true),
       i === 0 ? flameCore : flameOuter
     );
     cone.rotation.x = -Math.PI / 2;
-    cone.position.set((i - 1) * 0.16, (i - 1) * 0.04, -0.2);
+    cone.position.set((i - 1) * 0.12, 0, -0.15);
     flames.add(cone);
   }
-  const nozzle = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10), flameOuter);
-  nozzle.position.set(0, 0, 0.05);
-  flames.add(nozzle);
   flames.visible = false;
   chassis.add(flames);
 
   const flameSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: flameTexture(), color: 0xffd2a0, transparent: true, opacity: 0.85,
+    map: flameTexture(), color: 0xffc080, transparent: true, opacity: 0.8,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
   }));
-  flameSprite.position.set(0, 0.58, -2.35);
-  flameSprite.scale.set(1.6, 2.3, 1);
+  flameSprite.position.set(0, 0.55, -1.9);
+  flameSprite.scale.set(1.35, 1.9, 1);
   flameSprite.visible = false;
   chassis.add(flameSprite);
 
   let flameLight = null;
   if (isPlayer) {
-    flameLight = new THREE.PointLight(0xff8a2e, 0, 12, 2);
-    flameLight.position.set(0, 0.9, -2.4);
+    flameLight = new THREE.PointLight(0xff8a2e, 0, 14, 2);
+    flameLight.position.set(0, 0.85, -2.0);
     group.add(flameLight);
   }
 
-  // headlight
-  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.09, 0.05), glowSoft);
-  lamp.position.set(0, 0.96, 2.1);
+  // Headlight strip
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.04), neon);
+  lamp.position.set(0, 0.82, 2.18);
   chassis.add(lamp);
 
-  // wheels
+  // Wheels — thin, bright discs (Tron-style)
   const wheels = [];
-  for (const z of [1.3, -1.3]) {
+  for (const z of [1.15, -1.15]) {
     const pivot = new THREE.Group();
-    pivot.position.set(0, 0.70, z);
+    pivot.position.set(0, 0.58, z);
     pivot.rotation.y = Math.PI / 2;
     chassis.add(pivot);
-
     const spin = new THREE.Group();
     pivot.add(spin);
 
-    const tire = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.15, 10, 30), darker);
+    const tire = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.08, 8, 36), black);
     spin.add(tire);
-
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.05, 6, 34), glow);
-    rim.position.z = 0.02;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.035, 6, 40), neon);
     spin.add(rim);
-
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.70, 0.03, 4, 40), rimMat);
-    spin.add(halo);
-
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(0.44, 28),
+      new THREE.CircleGeometry(0.40, 32),
       new THREE.MeshBasicMaterial({
-        color: colorHex, transparent: true, opacity: 0.26,
+        color: colorHex, transparent: true, opacity: 0.32,
         blending: THREE.AdditiveBlending, depthWrite: false,
         side: THREE.DoubleSide, toneMapped: false,
       })
     );
     spin.add(disc);
-
-    for (let i = 0; i < 3; i++) {
-      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.72, 0.05), dark);
-      spoke.rotation.z = (i / 3) * Math.PI;
-      spin.add(spoke);
-    }
-
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.55, 0.018, 4, 48), neonSoft
+    );
+    spin.add(halo);
     wheels.push(spin);
   }
 
-  // rider
+  // Rider — low silhouette, helmet glow only
   const rider = new THREE.Group();
-  rider.position.set(0, 0.30, -0.05);
+  rider.position.set(0, 0.22, -0.12);
   chassis.add(rider);
-
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.42, 4, 10), dark);
-  torso.position.set(0, 1.02, -0.10);
-  torso.rotation.x = 1.0;
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.34, 4, 8), black);
+  torso.position.set(0, 0.95, 0.05);
+  torso.rotation.x = 1.15;
   rider.add(torso);
-
-  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.215, 18, 14), dark);
-  helmet.position.set(0, 1.30, 0.40);
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), black);
+  helmet.position.set(0, 1.18, 0.42);
   rider.add(helmet);
-
   const visor = new THREE.Mesh(
-    new THREE.SphereGeometry(0.223, 18, 14, Math.PI * 0.15, Math.PI * 0.7, Math.PI * 0.35, Math.PI * 0.35),
-    new THREE.MeshBasicMaterial({ color: colorHex, toneMapped: false })
+    new THREE.SphereGeometry(0.185, 16, 12, Math.PI * 0.2, Math.PI * 0.6, Math.PI * 0.35, Math.PI * 0.35),
+    neon
   );
   visor.position.copy(helmet.position);
   rider.add(visor);
 
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.025, 5, 20), glow);
-  collar.position.set(0, 1.18, 0.26);
-  collar.rotation.x = Math.PI / 2;
-  rider.add(collar);
-
-  // arms
-  for (const sx of [-1, 1]) {
-    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.36, 3, 6), dark);
-    arm.position.set(sx * 0.25, 1.06, 0.48);
-    arm.rotation.set(1.15, 0, sx * 0.35);
-    rider.add(arm);
-  }
-
-  // underglow pool
+  // Underglow — tight, sharp
   const pool = new THREE.Mesh(
-    new THREE.CircleGeometry(1.6, 24),
+    new THREE.CircleGeometry(1.15, 28),
     new THREE.MeshBasicMaterial({
-      color: colorHex, transparent: true, opacity: 0.07,
+      color: colorHex, transparent: true, opacity: 0.10,
       blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
     })
   );
   pool.rotation.x = -Math.PI / 2;
-  pool.position.y = 0.04;
+  pool.position.y = 0.03;
   chassis.add(pool);
 
-  // soft headlight cone
+  // Headlight cone — subtler
   const cone = new THREE.Mesh(
-    new THREE.ConeGeometry(0.9, 5.4, 18, 1, true),
+    new THREE.ConeGeometry(0.7, 4.8, 16, 1, true),
     new THREE.MeshBasicMaterial({
-      color: colorHex, transparent: true, opacity: 0.035,
+      color: colorHex, transparent: true, opacity: 0.04,
       blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
     })
   );
   cone.rotation.x = Math.PI / 2;
-  cone.position.set(0, 0.95, 4.4);
+  cone.position.set(0, 0.85, 4.0);
   chassis.add(cone);
-
-  // wireframe accents
-  const edges = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(0.56, 0.52, 2.32)),
-    new THREE.LineBasicMaterial({ color: 0xbfefff, transparent: true, opacity: 0.45, toneMapped: false })
-  );
-  edges.position.y = 0.82;
-  chassis.add(edges);
 
   let shield = null;
   if (isPlayer) {
-    const light = new THREE.PointLight(0x9df8ff, 16, 24, 2);
-    light.position.set(0, 2.2, 0);
+    const light = new THREE.PointLight(colorHex, 12, 22, 2);
+    light.position.set(0, 1.8, 0.4);
     group.add(light);
 
     shield = new THREE.Group();
     const bubble = new THREE.Mesh(
-      new THREE.SphereGeometry(2.0, 20, 14),
+      new THREE.SphereGeometry(1.85, 24, 16),
       new THREE.MeshBasicMaterial({
-        color: 0x9df8ff, transparent: true, opacity: 0.16,
+        color: 0x9df8ff, transparent: true, opacity: 0.12,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
       })
     );
-    const rim = new THREE.Mesh(
-      new THREE.TorusGeometry(1.95, 0.05, 6, 48),
+    const rimS = new THREE.Mesh(
+      new THREE.TorusGeometry(1.82, 0.035, 6, 56),
       new THREE.MeshBasicMaterial({
-        color: 0xbdf9ff, transparent: true, opacity: 0.9,
+        color: 0xbdf9ff, transparent: true, opacity: 0.85,
         blending: THREE.AdditiveBlending, depthWrite: false,
       })
     );
-    rim.rotation.x = Math.PI / 2;
-    shield.add(bubble, rim);
+    rimS.rotation.x = Math.PI / 2;
+    shield.add(bubble, rimS);
     shield.visible = false;
     group.add(shield);
   }
 
-  return { group, chassis, rider, wheels, shield, flames, flameLight,
-    flameSprite };
+  return { group, chassis, rider, wheels, shield, flames, flameLight, flameSprite };
 }
 
 // ---------------------------------------------------------------------------
@@ -414,7 +389,7 @@ export class Bike {
     this.flames = m.flames;
     this.flameLight = m.flameLight;
     this.flameSprite = m.flameSprite;
-    this.group.scale.setScalar(1.18);
+    this.group.scale.setScalar(1.22);
     scene.add(this.group);
 
     this.trail = new Trail(scene, color);

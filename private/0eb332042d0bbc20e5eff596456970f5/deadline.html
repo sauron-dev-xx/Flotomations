@@ -177,6 +177,47 @@
   #vignette { position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .55) 100%); }
   #flash { position: absolute; inset: 0; pointer-events: none; background: #eafcff; opacity: 0; mix-blend-mode: screen; }
+
+  .modes {
+    display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+    margin: 18px 0 8px; pointer-events: auto;
+  }
+  .mode {
+    border: 1px solid rgba(70,242,255,.28); background: rgba(4,12,22,.55);
+    color: rgba(200,235,255,.75); font: inherit; font-size: 11px;
+    letter-spacing: .18em; padding: 8px 14px; cursor: pointer; border-radius: 2px;
+  }
+  .mode:hover { border-color: rgba(70,242,255,.55); color: #eafcff; }
+  .mode.active {
+    border-color: rgba(70,242,255,.85); color: #eafcff;
+    box-shadow: 0 0 18px rgba(70,242,255,.18); background: rgba(20,40,60,.65);
+  }
+  #modeNote {
+    font-size: 10px; letter-spacing: .16em; color: rgba(170,210,230,.55);
+    margin-bottom: 10px;
+  }
+  #netBox {
+    display: none; pointer-events: auto; margin: 10px auto 4px; max-width: 420px;
+    text-align: center;
+  }
+  #netBox.show { display: block; }
+  #netBox .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  #netBox input {
+    background: rgba(4,12,22,.7); border: 1px solid rgba(70,242,255,.3);
+    color: #dff6ff; font: inherit; letter-spacing: .2em; padding: 8px 10px;
+    width: 140px; text-transform: uppercase; text-align: center;
+  }
+  #netBox button {
+    border: 1px solid rgba(70,242,255,.35); background: rgba(8,20,36,.7);
+    color: #cfefff; font: inherit; font-size: 11px; letter-spacing: .16em;
+    padding: 8px 12px; cursor: pointer;
+  }
+  #netBox button:hover { border-color: #46f2ff; color: #fff; }
+  #roomCode {
+    font-size: 22px; letter-spacing: .35em; color: #46f2ff;
+    text-shadow: 0 0 16px rgba(70,242,255,.5); min-height: 28px; margin-top: 6px;
+  }
+  #netStatus { font-size: 10px; letter-spacing: .14em; color: rgba(180,220,240,.55); margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -213,13 +254,26 @@
     <div class="kicker">TRON CITY // ADVERSARY MODE</div>
     <h1>DEAD<em>LINE</em></h1>
     <div class="sub">LIGHT CYCLE DUEL &mdash; RIDE FAST. LEAVE LIGHT. SURVIVE.</div>
+    <div class="modes" id="modes">
+      <button class="mode active" data-mode="solo" type="button">SOLO</button>
+      <button class="mode" data-mode="local2" type="button">LOCAL 2P</button>
+      <button class="mode" data-mode="online" type="button">ONLINE</button>
+    </div>
+    <div id="modeNote">SOLO — 3 AI RIVALS. WASD / ARROWS.</div>
+    <div id="netBox">
+      <div class="row">
+        <button type="button" id="hostBtn">HOST ROOM</button>
+        <input id="joinCode" maxlength="8" placeholder="CODE" autocomplete="off" />
+        <button type="button" id="joinBtn">JOIN</button>
+      </div>
+      <div id="roomCode"></div>
+      <div id="netStatus">Idle</div>
+    </div>
     <div class="ctrls">
-      <div class="key"><kbd>A</kbd><kbd>D</kbd> STEER</div>
-      <div class="key"><kbd>S</kbd> BRAKE</div>
-      <div class="key"><kbd>SHIFT</kbd> BOOST</div>
-      <div class="key"><kbd>Q</kbd> AEGIS</div>
-      <div class="key"><kbd>E</kbd> SURGE</div>
-      <div class="key"><kbd>F</kbd> WARP</div>
+      <div class="key"><kbd>A</kbd><kbd>D</kbd> P1 STEER</div>
+      <div class="key"><kbd>←</kbd><kbd>→</kbd> P2 STEER</div>
+      <div class="key"><kbd>W</kbd>/<kbd>↑</kbd> BOOST</div>
+      <div class="key"><kbd>Q</kbd><kbd>E</kbd><kbd>F</kbd> POWERS</div>
       <div class="key"><kbd>ESC</kbd> PAUSE</div>
     </div>
     <div class="themes" id="themes">
@@ -229,7 +283,7 @@
       <button class="th" data-theme="dust"><i></i>DUST</button>
     </div>
     <div class="cta" id="startBtn">PRESS ENTER TO RIDE</div>
-    <div class="note">RIDE THE RAMPS. USE THE TUNNELS FOR COVER. 60M OF LIGHT, 3 RIVALS.</div>
+    <div class="note">SHARP GRID. CLEAN CYCLES. RAMPS + TUNNELS. 60M OF LIGHT.</div>
   </div>
 
   <div class="screen hidden" id="over">

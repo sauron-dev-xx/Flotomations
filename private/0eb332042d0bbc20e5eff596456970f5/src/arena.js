@@ -121,53 +121,44 @@ const FLOOR_FRAG = /* glsl */ `
     float r = length(p);
 
     vec3 col = uBase;
-    col *= 0.94 + 0.10 * hash21(floor(p * 0.5));
+    // Crisp dark plate — almost no noise so grid edges stay razor-sharp
+    col *= 0.97 + 0.03 * hash21(floor(p * 0.25));
 
-    // dust patches and faint tyre scars, only on the dirt theme
-    float blot = smoothstep(0.45, 0.80, hash21(floor(p * 0.08)));
-    col = mix(col, uBase * 1.7 + uDot * 0.15, blot * uDirt * 0.55);
-    float scar = lineAA(abs(fract(p.y * 0.35 + sin(p.x * 0.07)) - 0.5) * 2.0, 0.28);
-    col = mix(col, uBase * 0.55, scar * uDirt * 0.20);
+    // dirt theme only
+    float blot = smoothstep(0.5, 0.85, hash21(floor(p * 0.07)));
+    col = mix(col, uBase * 1.5 + uDot * 0.12, blot * uDirt * 0.4);
 
-    // grids: a fine engineering lattice and a bolder structural one
-    col = mix(col, uGrid, grid(p, 6.0, 0.035) * 0.45);
-    col = mix(col, uMajor, grid(p, 30.0, 0.07) * 0.85);
+    // grids: thin, high-contrast engineering lines
+    col = mix(col, uGrid, grid(p, 8.0, 0.022) * 0.55);
+    col = mix(col, uMajor, grid(p, 32.0, 0.045) * 0.95);
 
-    // perimeter racing lane (amber, dashed flow)
+    // perimeter racing lane — thin double rail
     float m = max(abs(p.x), abs(p.y));
-    float lane = lineAA(abs(m - 90.0), 3.4);
-    float dash = step(0.42, fract((p.x + p.y) * 0.045 - uTime * 0.18));
-    col = mix(col, uLane, lane * (0.14 + 0.86 * dash) * 0.68);
-    col = mix(col, uLane * 1.35,
-              lineAA(abs(abs(m - 90.0) - 4.6), 0.08) * 0.22);
+    float lane = lineAA(abs(m - 92.0), 1.6);
+    float dash = step(0.38, fract((p.x + p.y) * 0.05 - uTime * 0.22));
+    col = mix(col, uLane, lane * (0.2 + 0.8 * dash) * 0.75);
+    col = mix(col, uLane * 1.4, lineAA(abs(abs(m - 92.0) - 2.4), 0.05) * 0.35);
 
-    // conduits from the hub to the four spawn pads
+    // diagonal conduits — thinner
     float d1 = abs(p.x - p.y) * 0.7071;
     float d2 = abs(p.x + p.y) * 0.7071;
-    float span = step(22.0, r) * (1.0 - step(86.0, r));
-    float flow = step(0.32, fract((p.x + p.y + uTime * 32.0) * 0.045));
-    col = mix(col, uDiagA, lineAA(d1, 0.9) * span * (0.25 + 0.75 * flow) * 0.55);
-    col = mix(col, uDiagB,
-              lineAA(d2, 0.9) * span * (0.25 + 0.75 * (1.0 - flow)) * 0.45);
+    float span = step(24.0, r) * (1.0 - step(88.0, r));
+    float flow = step(0.35, fract((p.x + p.y + uTime * 28.0) * 0.05));
+    col = mix(col, uDiagA, lineAA(d1, 0.45) * span * (0.3 + 0.7 * flow) * 0.5);
+    col = mix(col, uDiagB, lineAA(d2, 0.45) * span * (0.3 + 0.7 * (1.0 - flow)) * 0.4);
 
-    // central hub
-    col = mix(col, uHub, ring(r, 25.0, 0.16) * 0.9
-                        + ring(r, 20.5, 0.06) * 0.55);
-    float sweep = step(0.5, fract(atan(p.y, p.x) / 6.2831853 - uTime * 0.05));
-    col = mix(col, uHub, ring(r, 11.0, 0.24) * (0.35 + 0.65 * sweep));
+    // central hub rings — clean
+    col = mix(col, uHub, ring(r, 26.0, 0.10) * 0.95 + ring(r, 21.0, 0.04) * 0.6);
+    float sweep = step(0.5, fract(atan(p.y, p.x) / 6.2831853 - uTime * 0.04));
+    col = mix(col, uHub, ring(r, 12.0, 0.12) * (0.4 + 0.6 * sweep));
 
-    // faint hexagonal data lattice
-    col = mix(col, uDot, hexDots(p) * 0.22);
+    // sparse dots only
+    col = mix(col, uDot, hexDots(p) * 0.12);
 
-    // slow energy bands rolling out of the hub
-    float band = smoothstep(0.35, 0.9, sin(r * 0.075 - uTime * 1.25));
-    col = mix(col, uHub, band * 0.06);
-
-    // distance fade toward the walls, then camera fog
-    col = mix(col, uFog, smoothstep(88.0, 132.0, m) * 0.55);
+    // soft distance falloff
+    col = mix(col, uFog, smoothstep(95.0, 140.0, m) * 0.5);
     float camDist = distance(vWorld.xz, cameraPosition.xz);
-    col = mix(col, uFog, smoothstep(85.0, 210.0, camDist));
-    col *= 0.97 + 0.03 * sin(uTime * 7.0 + r * 0.3);
+    col = mix(col, uFog, smoothstep(100.0, 240.0, camDist) * 0.7);
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -365,7 +356,7 @@ export function buildArena(scene) {
   });
   const edgeMat = new THREE.MeshStandardMaterial({
     color: 0x0a1420, metalness: 0.7, roughness: 0.4,
-    emissive: 0x2fe6ff, emissiveIntensity: 2.6,
+    emissive: 0x5ef0ff, emissiveIntensity: 3.2,
   });
   const wallLen = ARENA_HALF * 2 + 2;
   const sides = [
@@ -491,12 +482,12 @@ export function buildArena(scene) {
   // ---------- distant city ----------
   const cityMat = new THREE.MeshStandardMaterial({ color: 0x070a14, metalness: 0.55, roughness: 0.9 });
   const cityGlow = new THREE.MeshBasicMaterial({ color: 0x2a8fb8, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending });
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < 36; i++) {
     const a = (i / 64) * Math.PI * 2 + Math.random() * 0.07;
-    const radius = 190 + Math.random() * 90;
+    const radius = 210 + Math.random() * 70;
     const w = 10 + Math.random() * 22;
     const d = 10 + Math.random() * 22;
-    const h = 24 + Math.random() * 130;
+    const h = 18 + Math.random() * 90;
     const x = Math.cos(a) * radius, z = Math.sin(a) * radius;
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), cityMat);
     b.position.set(x, h / 2 - 4, z);

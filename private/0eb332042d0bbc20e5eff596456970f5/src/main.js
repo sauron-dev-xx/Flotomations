@@ -9,6 +9,7 @@ import { Bike } from './bike.js';
 import { aiThink } from './ai.js';
 import { Hud } from './hud.js';
 import { Sfx } from './audio.js';
+import { NetPlay } from './net.js';
 
 const RIDER_DEFS = [
   { name: 'SYNTH', color: 0x46f2ff, isPlayer: true },
@@ -19,12 +20,17 @@ const RIDER_DEFS = [
 
 // ---------------------------------------------------------------- renderer
 const canvas = document.getElementById('gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
+const renderer = new THREE.WebGLRenderer({
+  canvas, antialias: true, powerPreference: 'high-performance',
+  alpha: false, stencil: false, depth: true,
+});
+// Cap DPR high enough for retina sharpness without thrashing mobile GPUs.
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
+renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.sortObjects = true;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x03040a);
@@ -41,24 +47,27 @@ composer.renderTarget2.samples = 4;
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.62,  // strength
-  0.5,   // radius
-  0.38   // threshold (each floor theme overrides this)
+  0.48,  // strength — lower so edges stay crisp
+  0.42,  // radius
+  0.48   // threshold (themes still override)
 );
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 // ---------------------------------------------------------------- lighting
-scene.add(new THREE.AmbientLight(0x6d90b8, 1.15));
-const keyLight = new THREE.DirectionalLight(0xd8f2ff, 2.4);
-keyLight.position.set(45, 95, 25);
+scene.add(new THREE.AmbientLight(0x5a7a98, 0.85));
+const keyLight = new THREE.DirectionalLight(0xe8f6ff, 2.1);
+keyLight.position.set(40, 110, 30);
 scene.add(keyLight);
+const fill = new THREE.DirectionalLight(0x2a4060, 0.55);
+fill.position.set(-30, 40, -50);
+scene.add(fill);
 
-const rimA = new THREE.PointLight(0xff3cd8, 420, 260, 2);
-rimA.position.set(-95, 22, -70);
+const rimA = new THREE.PointLight(0xff3cd8, 280, 220, 2);
+rimA.position.set(-90, 18, -65);
 scene.add(rimA);
-const rimB = new THREE.PointLight(0x46f2ff, 420, 260, 2);
-rimB.position.set(95, 22, 70);
+const rimB = new THREE.PointLight(0x46f2ff, 280, 220, 2);
+rimB.position.set(90, 18, 65);
 scene.add(rimB);
 
 // ---------------------------------------------------------------- world
@@ -112,7 +121,89 @@ const state = {
   wasBoosting: false,
   winner: false,
   events: [],
+  // solo | local2 | online
+  mode: 'solo',
+  netRole: null, // host | guest
 };
+
+const net = new NetPlay();
+const humans = () => bikes.filter((b) => b.isPlayer);
+const localPlayer = () => {
+  if (state.mode === 'online' && state.netRole === 'guest') return bikes[1];
+  return bikes[0];
+};
+
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.mode').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+  const netBox = document.getElementById('netBox');
+  if (netBox) netBox.classList.toggle('show', mode === 'online');
+  // Mark who is human vs AI for the next round.
+  bikes.forEach((b, i) => {
+    if (mode === 'solo') b.isPlayer = i === 0;
+    else if (mode === 'local2') b.isPlayer = i < 2;
+    else if (mode === 'online') b.isPlayer = i < 2; // host=0 guest=1
+  });
+  updateModeNote();
+}
+
+function updateModeNote() {
+  const note = document.getElementById('modeNote');
+  if (!note) return;
+  if (state.mode === 'solo') {
+    note.textContent = 'SOLO — 3 AI RIVALS. WASD / ARROWS.';
+  } else if (state.mode === 'local2') {
+    note.textContent = 'LOCAL 2P — P1: WASD · P2: ARROWS. 2 AI FILL.';
+  } else {
+    note.textContent = 'ONLINE — HOST A ROOM OR JOIN WITH A CODE (P2P).';
+  }
+}
+
+document.querySelectorAll('.mode').forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setMode(btn.dataset.mode);
+  });
+});
+setMode('solo');
+
+const netStatus = document.getElementById('netStatus');
+const roomCodeEl = document.getElementById('roomCode');
+const joinCodeEl = document.getElementById('joinCode');
+net.onStatus = (s) => {
+  if (!netStatus) return;
+  const map = {
+    idle: 'Idle',
+    connecting: 'Connecting…',
+    waiting: 'Room ready — share the code',
+    linked: 'Guest linked',
+    joined: 'Joined host',
+    disconnected: 'Peer disconnected',
+    error: 'Connection failed',
+  };
+  netStatus.textContent = map[s] || s;
+  if (s === 'waiting' || s === 'linked') {
+    if (roomCodeEl) roomCodeEl.textContent = net.code.toUpperCase();
+  }
+};
+document.getElementById('hostBtn')?.addEventListener('click', async (e) => {
+  e.stopPropagation();
+  setMode('online');
+  state.netRole = 'host';
+  const res = await net.host();
+  if (!res.ok) hud.announce(res.error || 'HOST FAILED', 0xff3c6e);
+  else if (roomCodeEl) roomCodeEl.textContent = res.code.toUpperCase();
+});
+document.getElementById('joinBtn')?.addEventListener('click', async (e) => {
+  e.stopPropagation();
+  setMode('online');
+  state.netRole = 'guest';
+  const code = (joinCodeEl && joinCodeEl.value) || '';
+  const res = await net.join(code);
+  if (!res.ok) hud.announce(res.error || 'JOIN FAILED', 0xff3c6e);
+});
 
 const keys = new Set();
 const clock = new THREE.Clock();
@@ -180,6 +271,7 @@ function updateWaves(dt) {
 }
 
 function tryPower(id) {
+  const player = localPlayer();
   if (state.phase !== 'playing' || state.paused || !player.alive) return;
   const p = powers[id];
   if (!p || p.cd > 0) return;
@@ -255,11 +347,29 @@ window.addEventListener('blur', () => {
 document.getElementById('startBtn').addEventListener('click', () => { if (state.phase === 'menu') startGame(); });
 document.getElementById('againBtn').addEventListener('click', () => { if (state.phase === 'over') startGame(); });
 
-function readPlayerInput() {
-  const left = keys.has('KeyA') || keys.has('ArrowLeft');
-  const right = keys.has('KeyD') || keys.has('ArrowRight');
-  const brake = keys.has('KeyS') || keys.has('ArrowDown');
-  const boost = keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('KeyW') || keys.has('ArrowUp') || keys.has('Space');
+function readPlayerInput(slot = 0) {
+  // slot 0 = P1 (WASD), slot 1 = P2 (arrows) for local 2P
+  let left, right, brake, boost;
+  if (slot === 1 && state.mode === 'local2') {
+    left = keys.has('ArrowLeft');
+    right = keys.has('ArrowRight');
+    brake = keys.has('ArrowDown');
+    boost = keys.has('ArrowUp') || keys.has('ShiftRight');
+  } else {
+    left = keys.has('KeyA');
+    right = keys.has('KeyD');
+    brake = keys.has('KeyS');
+    // In local 2P, arrows belong to P2 — keep P1 on WASD/shift/space only.
+    if (state.mode === 'local2') {
+      boost = keys.has('ShiftLeft') || keys.has('KeyW') || keys.has('Space');
+    } else {
+      left = left || keys.has('ArrowLeft');
+      right = right || keys.has('ArrowRight');
+      brake = brake || keys.has('ArrowDown');
+      boost = keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('KeyW')
+        || keys.has('ArrowUp') || keys.has('Space');
+    }
+  }
   // Screen-right is world −x when the camera looks along +z, and heading
   // grows toward +x. So pressing right has to *decrease* the heading.
   return { steer: (left ? 1 : 0) - (right ? 1 : 0), brake, boost };
@@ -268,7 +378,23 @@ function readPlayerInput() {
 // ---------------------------------------------------------------- game flow
 function startGame() {
   sfx.ensure();
-  bikes.forEach((b, i) => { b.reset(SPAWNS[i]); b.aiSide = i % 2 === 0 ? 1 : -1; });
+  // Re-apply human flags for the chosen mode
+  bikes.forEach((b, i) => {
+    if (state.mode === 'solo') b.isPlayer = i === 0;
+    else b.isPlayer = i < 2;
+    b.reset(SPAWNS[i]);
+    b.aiSide = i % 2 === 0 ? 1 : -1;
+    b.speedScale = b.isPlayer ? 1 : 0.92;
+  });
+  // Online guest waits for host state; still boot local pad.
+  if (state.mode === 'online' && state.netRole === 'guest' && !net.ready) {
+    hud.announce('JOIN A ROOM FIRST', 0xff9a2e);
+    return;
+  }
+  if (state.mode === 'online' && state.netRole === 'host' && !net.ready) {
+    hud.announce('HOST A ROOM FIRST', 0xff9a2e);
+    return;
+  }
   hud.clearFeed();
   state.phase = 'countdown';
   state.paused = false;
@@ -286,6 +412,9 @@ function startGame() {
   hud.setCenter('3', true);
   flashEl.style.opacity = '0';
   sfx.silence();
+  if (state.mode === 'online' && state.netRole === 'host') {
+    net.sendEvent('start');
+  }
 }
 
 function togglePause() {
@@ -300,14 +429,19 @@ function endRound(win) {
   state.phase = 'over';
   state.winner = win;
   hud.setCenter('', false);
-  const aiDown = bikes.filter((b) => b !== player && b.eliminated).length;
+  const me = localPlayer();
+  const foes = bikes.filter((b) => !b.isPlayer || b !== me);
+  const foesDown = foes.filter((b) => b.eliminated).length;
   hud.showOver(win, [
-    { value: String(player.frags), label: 'DERESOLVES' },
+    { value: String(me.frags), label: 'DERESOLVES' },
     { value: state.elapsed.toFixed(1) + 's', label: 'SURVIVED' },
-    { value: aiDown + '/3', label: 'RIDERS DOWN' },
+    { value: foesDown + '/' + foes.length, label: 'RIVALS DOWN' },
   ]);
   sfx.silence();
   if (win) sfx.win(); else sfx.lose();
+  if (state.mode === 'online' && state.netRole === 'host') {
+    net.sendEvent('over', { win });
+  }
 }
 
 // ---------------------------------------------------------------- combat
@@ -354,7 +488,8 @@ function killBike(victim, attacker, reason = 'trail') {
 
   if (attacker && attacker !== victim) attacker.frags++;
 
-  if (victim === player) {
+  const me = localPlayer();
+  if (victim.isPlayer) {
     state.shake = 1;
     state.flash = 0.45;
   }
@@ -371,22 +506,25 @@ function killBike(victim, attacker, reason = 'trail') {
   } else if (selfKill) {
     text = `${victim.name} ${word}`;
     color = victim.color;
-  } else if (victim === player) {
+  } else if (victim === me) {
     text = `${attacker.name} ${word} YOU`;
     color = attacker.color;
     announcement = 'YOU GOT DERESOLVED';
-  } else if (attacker === player) {
+  } else if (attacker === me) {
     text = `YOU ${word} ${victim.name}`;
-    color = player.color;
+    color = me.color;
     announcement = text;
+  } else if (victim.isPlayer && attacker) {
+    text = `${attacker.name} ${word} ${victim.name}`;
+    color = attacker.color;
   } else {
     text = `${attacker.name} ${word} ${victim.name}`;
     color = attacker.color;
   }
   hud.feed(text, color);
   if (announcement) {
-    hud.announce(announcement, victim === player ? attacker.color : player.color);
-    if (victim === player) state.shake = Math.max(state.shake, 0.6);
+    hud.announce(announcement, victim === me ? attacker.color : me.color);
+    if (victim === me) state.shake = Math.max(state.shake, 0.6);
   }
 
   if (victim.lives <= 0) {
@@ -444,17 +582,30 @@ function handleRespawns(dt) {
 
 function updateRiding(dt) {
   const ctx = { bikes, wall: ARENA_HALF - 3.5, blocked: blockedAt };
+  const guest = state.mode === 'online' && state.netRole === 'guest';
 
+  // Guest does not simulate — it renders host snapshots.
+  if (guest) {
+    for (const b of bikes) if (b.alive) b.trail.rebuild();
+    return;
+  }
+
+  let humanSlot = 0;
   for (const b of bikes) {
     if (!b.alive) continue;
     if (b.isPlayer) {
-      const input = readPlayerInput();
+      let input;
+      if (state.mode === 'online' && state.netRole === 'host' && b === bikes[1]) {
+        input = net.remoteInput();
+      } else {
+        input = readPlayerInput(humanSlot);
+        humanSlot += 1;
+      }
       const boosting = input.boost && b.boostMeter > 0.03;
-      if (boosting && !state.wasBoosting) sfx.boostWhoosh();
-      state.wasBoosting = boosting;
+      if (b === bikes[0] && boosting && !state.wasBoosting) sfx.boostWhoosh();
+      if (b === bikes[0]) state.wasBoosting = boosting;
       b.update(dt, input, arena.groundAt);
     } else if (state.elapsed < 1.2) {
-      // brief boot-up so the player can get moving
       b.update(dt, { steer: 0, brake: false, boost: false }, arena.groundAt);
     } else {
       const want = aiThink(b, ctx, dt);
@@ -469,9 +620,26 @@ function updateRiding(dt) {
   checkCollisions();
   handleRespawns(dt);
 
+  if (state.mode === 'online' && state.netRole === 'host') {
+    net.sendState({
+      t: 'state',
+      elapsed: state.elapsed,
+      phase: state.phase,
+      bikes: bikes.map((b) => ({
+        x: b.pos.x, z: b.pos.y, y: b.y || 0,
+        h: b.heading, sp: b.speed, alive: b.alive,
+        lives: b.lives, frags: b.frags, elim: b.eliminated,
+        boost: b.boostVisual, inv: b.invuln,
+        trail: b.trail.points.map((p) => [p.x, p.z, p.dx, p.dz]),
+      })),
+    });
+  }
+
   if (state.phase !== 'playing') return;
-  if (player.eliminated) endRound(false);
-  else if (bikes.slice(1).every((b) => b.eliminated)) endRound(true);
+  const livingHumans = humans().filter((b) => !b.eliminated);
+  const livingFoes = bikes.filter((b) => !b.isPlayer && !b.eliminated);
+  if (livingHumans.length === 0) endRound(false);
+  else if (livingFoes.length === 0 && humans().length > 0) endRound(true);
 }
 
 // ---------------------------------------------------------------- explosions
@@ -562,7 +730,26 @@ function updateCamera(dt) {
     return;
   }
 
-  const p = player;
+  // Follow the local human; in local 2P blend toward midpoint of both.
+  let p = localPlayer();
+  if (state.mode === 'local2') {
+    const alive = humans().filter((b) => b.alive);
+    if (alive.length === 2) {
+      // Synthetic chase target between the two riders.
+      p = {
+        alive: true,
+        pos: { x: (alive[0].pos.x + alive[1].pos.x) * 0.5, y: (alive[0].pos.y + alive[1].pos.y) * 0.5 },
+        dir: alive[0].dir.clone().add(alive[1].dir).normalize(),
+        speed: (alive[0].speed + alive[1].speed) * 0.5,
+        y: (alive[0].y + alive[1].y) * 0.5,
+        boostVisual: Math.max(alive[0].boostVisual, alive[1].boostVisual),
+        airborne: alive[0].airborne || alive[1].airborne,
+        steer: (alive[0].steer + alive[1].steer) * 0.5,
+      };
+    } else if (alive.length === 1) {
+      p = alive[0];
+    }
+  }
   if (p.alive) {
     const speedNorm = Math.min(1, p.speed / 39);
     const back = 6.4 + speedNorm * 1.6 + (p.airborne ? 1.4 : 0);
@@ -641,17 +828,58 @@ function update(dt) {
       break;
   }
 
-  if (state.phase === 'playing' && player.alive) {
-    sfx.setEngine(Math.min(1, player.speed / 39), player.boostVisual > 0.55, true);
-  } else {
-    sfx.setEngine(0, false, false);
+  {
+    const me = localPlayer();
+    if (state.phase === 'playing' && me.alive) {
+      sfx.setEngine(Math.min(1, me.speed / 39), me.boostVisual > 0.55, true);
+    } else {
+      sfx.setEngine(0, false, false);
+    }
   }
 }
+
+function applyNetState(msg) {
+  if (!msg || !Array.isArray(msg.bikes)) return;
+  if (msg.phase && state.phase !== 'over') state.phase = msg.phase;
+  if (typeof msg.elapsed === 'number') state.elapsed = msg.elapsed;
+  msg.bikes.forEach((snap, i) => {
+    const b = bikes[i];
+    if (!b || !snap) return;
+    b.pos.set(snap.x, snap.z);
+    b.y = snap.y || 0;
+    b.heading = snap.h || 0;
+    b.dir.set(Math.sin(b.heading), Math.cos(b.heading));
+    b.speed = snap.sp || 0;
+    b.alive = !!snap.alive;
+    b.lives = snap.lives;
+    b.frags = snap.frags;
+    b.eliminated = !!snap.elim;
+    b.boostVisual = snap.boost || 0;
+    b.invuln = snap.inv || 0;
+    b.group.visible = b.alive;
+    b.syncTransform();
+    if (Array.isArray(snap.trail)) {
+      b.trail.points = snap.trail.map((t) => ({ x: t[0], z: t[1], dx: t[2], dz: t[3] }));
+      b.trail.dirty = true;
+      b.trail.rebuild();
+    }
+  });
+}
+
+net.onState = applyNetState;
+net.onPeerEvent = (e, msg) => {
+  if (e === 'start' && state.netRole === 'guest') startGame();
+  if (e === 'over' && state.netRole === 'guest') endRound(!!(msg && msg.win));
+};
 
 function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(clock.getDelta(), 0.05);
   state.time += dt;
+
+  if (state.mode === 'online' && state.netRole === 'guest' && state.phase === 'playing') {
+    net.sendInput(readPlayerInput(0));
+  }
 
   if (!state.paused) update(dt);
   updateFx(state.paused ? 0 : dt);
@@ -660,7 +888,7 @@ function frame() {
 
   arena.tick(state.time);
   hud.updatePowers(powers);
-  hud.update(bikes, player, null);
+  hud.update(bikes, localPlayer(), null);
   composer.render();
 }
 
@@ -668,12 +896,13 @@ window.addEventListener('resize', () => {
   const w = window.innerWidth, h = window.innerHeight;
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setSize(w, h);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
+  renderer.setSize(w, h, false);
   composer.setSize(w, h);
 });
 
 frame();
 
 // debug/test handle (harmless in normal play)
-window.__dl = { state, bikes, player, startGame, togglePause, SPAWNS, ARENA_HALF,
-  powers, tryPower, arena, hud, killBike, applyTheme };
+window.__dl = { state, bikes, player, localPlayer, startGame, togglePause, SPAWNS, ARENA_HALF,
+  powers, tryPower, arena, hud, killBike, applyTheme, net, setMode };
