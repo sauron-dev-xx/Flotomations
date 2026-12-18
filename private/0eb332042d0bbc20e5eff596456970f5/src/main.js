@@ -4,7 +4,6 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { AfterimagePass } from 'three/addons/postprocessing/AfterimagePass.js';
 import { buildArena, ARENA_HALF, SPAWNS, LAYOUT_DEFS } from './arena.js';
 import { Bike } from './bike.js';
 import { aiThink } from './ai.js';
@@ -54,10 +53,6 @@ const bloom = new UnrealBloomPass(
   0.52
 );
 composer.addPass(bloom);
-// Speed smear — damp eases with velocity so standing still stays sharp
-const afterimage = new AfterimagePass(0.78);
-afterimage.enabled = true;
-composer.addPass(afterimage);
 composer.addPass(new OutputPass());
 
 // ---------------------------------------------------------------- lighting
@@ -242,9 +237,9 @@ const clock = new THREE.Clock();
 
 // ---------------------------------------------------------------- superpowers
 const powers = {
-  shield: { cd: 0, max: 13, name: 'AEGIS' },
-  pulse: { cd: 0, max: 10, name: 'SURGE' },
-  warp: { cd: 0, max: 12, name: 'WARP' },
+  shield: { cd: 0, max: 9, name: 'AEGIS' },
+  pulse: { cd: 0, max: 7, name: 'SURGE' },
+  warp: { cd: 0, max: 8, name: 'WARP' },
 };
 
 const KILL_WORDS = {
@@ -309,43 +304,83 @@ function tryPower(id) {
   if (!p || p.cd > 0) return;
 
   if (id === 'shield') {
+    // AEGIS — hard shell: long invuln, clears nearby enemy ribbon, visible dome pulse
     p.cd = p.max;
-    player.activateShield(2.8);
-    spawnWave(player.pos.x, player.pos.y, 0x9df8ff, 5, 0.55);
-    sfx.tone(520, 0.4, 0.14, 'sine', 1040);
-    state.shake = Math.max(state.shake, 0.12);
+    player.activateShield(4.2);
+    player.invuln = Math.max(player.invuln, 4.2);
+    // scrub trails under you so you can punch out of a box
+    let scrub = 0;
+    for (const bike of bikes) scrub += bike.trail.carve(player.pos.x, player.pos.y, 8);
+    spawnWave(player.pos.x, player.pos.y, 0xbdf9ff, 9, 0.7);
+    spawnWave(player.pos.x, player.pos.y, 0x46f2ff, 4, 0.35);
+    sfx.tone(620, 0.45, 0.16, 'sine', 1240);
+    sfx.tone(310, 0.5, 0.12, 'triangle', 620);
+    state.shake = Math.max(state.shake, 0.18);
+    state.flash = Math.max(state.flash, 0.12);
+    hud.feed(`AEGIS ONLINE` + (scrub ? ` · ${scrub} SEGS CLEARED` : ''), 0x9df8ff);
+    hud.announce('AEGIS', 0x9df8ff);
     return;
   }
 
   if (id === 'pulse') {
+    // SURGE — wide detonation: erase trails, shove + deresolve close riders
     p.cd = p.max;
     const x = player.pos.x, z = player.pos.y;
     let carved = 0;
     for (const bike of bikes) {
-      if (bike === player || !bike.alive) continue;
-      carved += bike.trail.carve(x, z, 20);
+      if (bike === player) continue;
+      carved += bike.trail.carve(x, z, 32);
+      if (!bike.alive || bike.invuln > 0) continue;
+      const d2 = (bike.pos.x - x) ** 2 + (bike.pos.y - z) ** 2;
+      if (d2 < 14 * 14) {
+        // blast knockback
+        const d = Math.sqrt(d2) || 1;
+        bike.pos.x += ((bike.pos.x - x) / d) * 6;
+        bike.pos.y += ((bike.pos.y - z) / d) * 6;
+        bike.speed *= 0.35;
+        bike.syncTransform();
+      }
+      if (d2 < 7 * 7) killBike(bike, player, 'trail');
     }
-    spawnWave(x, z, 0x46f2ff, 22, 0.85);
-    sfx.noise(0.55, 320, 0.32, 'bandpass', 2400);
-    sfx.tone(150, 0.5, 0.28, 'sawtooth', 55);
-    state.shake = Math.max(state.shake, 0.3);
-    hud.feed(`SURGE · ${carved} LIGHT SEGMENTS BURNED`, 0x46f2ff);
+    player.trail.carve(x, z, 6); // clean your own feet
+    spawnWave(x, z, 0xff3cd8, 34, 1.0);
+    spawnWave(x, z, 0x46f2ff, 18, 0.7);
+    spawnWave(x, z, 0xffffff, 8, 0.35);
+    sfx.noise(0.7, 280, 0.4, 'bandpass', 2800);
+    sfx.tone(90, 0.65, 0.35, 'sawtooth', 40);
+    state.shake = Math.max(state.shake, 0.55);
+    state.flash = Math.max(state.flash, 0.35);
+    hud.feed(`SURGE · ${carved} LIGHT SEGMENTS BURNED`, 0xff3cd8);
+    hud.announce('SURGE', 0xff3cd8);
     return;
   }
 
   if (id === 'warp') {
+    // WARP — long blink with boost fill + ghost burst + brief overspeed
     p.cd = p.max;
-    const limit = ARENA_HALF - 8;
-    const tx = Math.max(-limit, Math.min(limit, player.pos.x + player.dir.x * 22));
-    const tz = Math.max(-limit, Math.min(limit, player.pos.y + player.dir.y * 22));
-    spawnWave(player.pos.x, player.pos.y, 0x9df8ff, 4, 0.4);
+    const limit = ARENA_HALF - 6;
+    const dist = 38;
+    const tx = Math.max(-limit, Math.min(limit, player.pos.x + player.dir.x * dist));
+    const tz = Math.max(-limit, Math.min(limit, player.pos.y + player.dir.y * dist));
+    // departure blast
+    spawnWave(player.pos.x, player.pos.y, 0xff9a2e, 6, 0.45);
+    if (player.spawnSpeedGhosts) player.spawnSpeedGhosts(1.0);
     player.pos.set(tx, tz);
     player.trail.reset();
-    player.invuln = Math.max(player.invuln, 0.7);
+    player.invuln = Math.max(player.invuln, 1.15);
+    player.boostMeter = 1;
+    player.boostVisual = 1;
+    player.speed = Math.max(player.speed, 42);
     player.syncTransform();
-    spawnWave(tx, tz, 0x46f2ff, 7, 0.5);
-    sfx.noise(0.4, 900, 0.26, 'bandpass', 3600);
-    state.shake = Math.max(state.shake, 0.35);
+    if (player.spawnSpeedGhosts) player.spawnSpeedGhosts(1.0);
+    spawnWave(tx, tz, 0x46f2ff, 10, 0.55);
+    spawnWave(tx, tz, 0xffffff, 4, 0.25);
+    sfx.noise(0.55, 1100, 0.3, 'bandpass', 4200);
+    sfx.tone(880, 0.25, 0.12, 'sine', 220);
+    state.shake = Math.max(state.shake, 0.4);
+    state.flash = Math.max(state.flash, 0.2);
+    hud.feed('WARP DASH', 0xff9a2e);
+    hud.announce('WARP', 0xff9a2e);
   }
 }
 
@@ -804,8 +839,6 @@ function updateCamera(dt) {
     const targetFov = 48;
     camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5);
     camera.updateProjectionMatrix();
-    // motion blur damp by speed
-    if (afterimage) afterimage.uniforms.damp.value = 0.7 + Math.min(0.22, (p.speed || 0) / 39 * 0.22);
     return;
   }
 
@@ -827,15 +860,10 @@ function updateCamera(dt) {
       1.3 + (p.y || 0) * 0.9 + speedNorm * 0.25,
       p.pos.y + p.dir.y * ahead
     );
-    if (afterimage) {
-      // faster = longer smear; idle snaps crisp
-      afterimage.uniforms.damp.value = 0.62 + speedNorm * 0.28 + p.boostVisual * 0.08;
-    }
   } else {
     const a = state.time * 0.4;
     camPosGoal.set(p.pos.x + Math.cos(a) * 15, 8.5, p.pos.y + Math.sin(a) * 15);
     camLookGoal.set(p.pos.x, 1.2, p.pos.y);
-    if (afterimage) afterimage.uniforms.damp.value = 0.72;
   }
 
   camera.position.lerp(camPosGoal, 1 - Math.exp(-dt * (p.alive ? 12 : 3)));
@@ -970,4 +998,4 @@ frame();
 
 // debug/test handle (harmless in normal play)
 window.__dl = { state, bikes, player, localPlayer, startGame, togglePause, SPAWNS, ARENA_HALF,
-  powers, tryPower, arena, hud, killBike, applyTheme, applyLayout, net, setMode, camera, scene, renderer, afterimage };
+  powers, tryPower, arena, hud, killBike, applyTheme, applyLayout, net, setMode, camera, scene, renderer };

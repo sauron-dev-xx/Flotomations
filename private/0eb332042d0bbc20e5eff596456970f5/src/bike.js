@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 const TRAIL_SPACING = 1.0;
 const MAX_POINTS = 48;          // ~60 m of live trail
-const TRAIL_HALF_WIDTH = 0.16;
+const TRAIL_HALF_WIDTH = 0.12;
 const TRAIL_HEIGHT = 0.05;
 
 function distToSegmentSq(px, pz, ax, az, bx, bz) {
@@ -436,33 +436,9 @@ function makeBikeMesh(colorHex, isPlayer) {
     group.add(flameLight);
   }
 
-  // Rider — tucked, suit with neon seams
+  // No visible rider — sealed light-cycle canopy only (Tron silhouette).
   const rider = new THREE.Group();
-  rider.position.set(0, WR * 0.55, 0.12);
-  chassis.add(rider);
-  const suit = new THREE.MeshStandardMaterial({
-    color: 0x07090e, metalness: 0.8, roughness: 0.4,
-    emissive: col.clone().multiplyScalar(0.1), emissiveIntensity: 0.4,
-  });
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.26, 4, 8), suit);
-  torso.position.set(0, 0.58, 0.0);
-  torso.rotation.x = 1.1;
-  rider.add(torso);
-  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), suit);
-  helm.position.set(0, 0.75, 0.28);
-  rider.add(helm);
-  const visor = new THREE.Mesh(
-    new THREE.SphereGeometry(0.145, 16, 12, Math.PI * 0.28, Math.PI * 0.5, Math.PI * 0.3, Math.PI * 0.4),
-    neonAdd
-  );
-  visor.position.copy(helm.position);
-  rider.add(visor);
-  for (const sx of [-1, 1]) {
-    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.015, 0.3), neon);
-    seam.position.set(sx * 0.11, 0.55, 0.02);
-    seam.rotation.x = 1.1;
-    rider.add(seam);
-  }
+  rider.visible = false;
 
   // Soft underglow ellipse
   const pool = new THREE.Mesh(
@@ -526,6 +502,33 @@ export class Bike {
     this.flameSprite = m.flameSprite;
     this.group.scale.setScalar(0.95);
     scene.add(this.group);
+
+    // High-speed ghosts — bike-only motion smear (not full-screen blur)
+    this._ghosts = [];
+    this._ghostCD = 0;
+    const gMat = new THREE.MeshBasicMaterial({
+      color: color, transparent: true, opacity: 0.0,
+      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+    });
+    for (let i = 0; i < 6; i++) {
+      const gg = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.9, 4, 8), gMat.clone());
+      body.rotation.x = Math.PI / 2;
+      gg.add(body);
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.48, 0.04, 6, 24),
+        gMat.clone()
+      );
+      ring.rotation.y = Math.PI / 2;
+      ring.position.z = 0.55;
+      gg.add(ring);
+      const ring2 = ring.clone();
+      ring2.position.z = -0.55;
+      gg.add(ring2);
+      gg.visible = false;
+      scene.add(gg);
+      this._ghosts.push({ mesh: gg, life: 0, mats: gg.children.map((c) => c.material) });
+    }
 
     this.trail = new Trail(scene, color);
 
@@ -621,9 +624,18 @@ export class Bike {
       this.y = ground.h;
       this.vy = 0;
       this.airborne = false;
-      this.grade = ground.ramp
-        ? ground.slope * (ground.ramp.dir > 0 ? this.dir.y : -this.dir.y)
-        : 0;
+      if (ground.ramp) {
+        this.grade = ground.slope * (ground.ramp.dir > 0 ? this.dir.y : -this.dir.y);
+      } else if (ground.bank) {
+        // climbing toward outer wall raises pitch when moving outward
+        const bnk = ground.bank;
+        const outward = bnk.side === 'x'
+          ? this.dir.x * bnk.sign
+          : this.dir.y * bnk.sign;
+        this.grade = ground.slope * Math.max(0, outward);
+      } else {
+        this.grade = 0;
+      }
     } else {
       if (!this.airborne) {
         this.airborne = true;
@@ -645,7 +657,7 @@ export class Bike {
     const leanTarget = -this.steer * 0.42 * Math.min(1, this.speed / 26);
     this.lean += (leanTarget - this.lean) * Math.min(1, dt * 8);
     this.chassis.rotation.z = this.lean;
-    this.rider.rotation.z = this.lean * 0.4;
+    if (this.rider) this.rider.rotation.z = this.lean * 0.4;
     this.boostVisual += ((wantBoost ? 1 : 0) - this.boostVisual) * Math.min(1, dt * 6);
     const wheelie = this.boostVisual * 0.17;
     const pitchTarget = this.airborne
@@ -685,6 +697,26 @@ export class Bike {
       }
     }
 
+    // Bike-only speed ghosts — only at near-max / boost blastoff
+    this._ghostCD = Math.max(0, (this._ghostCD || 0) - dt);
+    const blastoff = this.boostVisual > 0.55 || this.speed > 36;
+    if (blastoff && this._ghostCD <= 0) {
+      this._ghostCD = 0.028;
+      this.spawnSpeedGhosts(this.boostVisual > 0.7 ? 0.85 : 0.55);
+    }
+    if (this._ghosts) {
+      for (const g of this._ghosts) {
+        if (g.life <= 0) { g.mesh.visible = false; continue; }
+        g.life -= dt;
+        const k = Math.max(0, g.life / g.maxLife);
+        g.mesh.visible = k > 0.02;
+        for (const mat of g.mats) mat.opacity = k * g.peak;
+        // drift slightly backward in heading
+        g.mesh.position.x -= Math.sin(g.heading) * dt * 2.5;
+        g.mesh.position.z -= Math.cos(g.heading) * dt * 2.5;
+      }
+    }
+
     this.wheelSpin += (this.speed * dt) / 0.52;
     for (const w of this.wheels) w.rotation.x = -this.wheelSpin;
 
@@ -711,6 +743,18 @@ export class Bike {
 
     const r = this.rearPoint();
     this.trail.addPoint(r.x, r.z, this.dir.x, this.dir.y);
+  }
+
+  spawnSpeedGhosts(peak = 0.6) {
+    if (!this._ghosts) return;
+    const g = this._ghosts.find((x) => x.life <= 0) || this._ghosts[0];
+    g.life = g.maxLife = 0.22 + peak * 0.12;
+    g.peak = peak;
+    g.heading = this.heading;
+    g.mesh.position.set(this.pos.x, (this.y || 0) + 0.55, this.pos.y);
+    g.mesh.rotation.y = this.heading;
+    g.mesh.visible = true;
+    for (const mat of g.mats) mat.opacity = peak;
   }
 
   activateShield(dur = 2.6) {

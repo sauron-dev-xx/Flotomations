@@ -131,44 +131,26 @@ const FLOOR_FRAG = /* glsl */ `
     float r = length(p);
 
     vec3 col = uBase;
-    // Crisp dark plate — almost no noise so grid edges stay razor-sharp
-    col *= 0.97 + 0.03 * hash21(floor(p * 0.25));
 
-    // dirt theme only
-    float blot = smoothstep(0.5, 0.85, hash21(floor(p * 0.07)));
-    col = mix(col, uBase * 1.5 + uDot * 0.12, blot * uDirt * 0.4);
+    // dirt theme only — subtle
+    float blot = smoothstep(0.55, 0.9, hash21(floor(p * 0.06)));
+    col = mix(col, uBase * 1.35, blot * uDirt * 0.3);
 
-    // grids: thin, high-contrast engineering lines
-    col = mix(col, uGrid, grid(p, 8.0, 0.022) * 0.55);
-    col = mix(col, uMajor, grid(p, 32.0, 0.045) * 0.95);
+    // ONE clean grid only (major) — no fine lattice / hex / diagonals clutter
+    col = mix(col, uGrid, grid(p, 16.0, 0.028) * 0.4);
+    col = mix(col, uMajor, grid(p, 40.0, 0.05) * 0.85);
 
-    // perimeter racing lane — thin double rail
+    // single soft perimeter guide (no double rail, no dash noise)
     float m = max(abs(p.x), abs(p.y));
-    float lane = lineAA(abs(m - 92.0), 1.6);
-    float dash = step(0.38, fract((p.x + p.y) * 0.05 - uTime * 0.22));
-    col = mix(col, uLane, lane * (0.2 + 0.8 * dash) * 0.75);
-    col = mix(col, uLane * 1.4, lineAA(abs(abs(m - 92.0) - 2.4), 0.05) * 0.35);
+    col = mix(col, uLane, lineAA(abs(m - 94.0), 0.9) * 0.55);
 
-    // diagonal conduits — thinner
-    float d1 = abs(p.x - p.y) * 0.7071;
-    float d2 = abs(p.x + p.y) * 0.7071;
-    float span = step(24.0, r) * (1.0 - step(88.0, r));
-    float flow = step(0.35, fract((p.x + p.y + uTime * 28.0) * 0.05));
-    col = mix(col, uDiagA, lineAA(d1, 0.45) * span * (0.3 + 0.7 * flow) * 0.5);
-    col = mix(col, uDiagB, lineAA(d2, 0.45) * span * (0.3 + 0.7 * (1.0 - flow)) * 0.4);
-
-    // central hub rings — clean
-    col = mix(col, uHub, ring(r, 26.0, 0.10) * 0.95 + ring(r, 21.0, 0.04) * 0.6);
-    float sweep = step(0.5, fract(atan(p.y, p.x) / 6.2831853 - uTime * 0.04));
-    col = mix(col, uHub, ring(r, 12.0, 0.12) * (0.4 + 0.6 * sweep));
-
-    // sparse dots only
-    col = mix(col, uDot, hexDots(p) * 0.12);
+    // one calm center ring
+    col = mix(col, uHub, ring(r, 24.0, 0.08) * 0.55);
 
     // soft distance falloff
-    col = mix(col, uFog, smoothstep(95.0, 140.0, m) * 0.5);
+    col = mix(col, uFog, smoothstep(98.0, 145.0, m) * 0.45);
     float camDist = distance(vWorld.xz, cameraPosition.xz);
-    col = mix(col, uFog, smoothstep(100.0, 240.0, camDist) * 0.7);
+    col = mix(col, uFog, smoothstep(110.0, 250.0, camDist) * 0.65);
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -179,6 +161,18 @@ const FLOOR_FRAG = /* glsl */ `
 const RAMPS = [
   { x: -42, z: 4, w: 13, len: 20, h: 2.9, dir: 1 },
   { x: 42, z: -4, w: 13, len: 20, h: 2.9, dir: -1 },
+];
+
+// Climbable banked walls — quarter-pipe strips along the perimeter.
+// side: 'x'|'z', sign: which wall, along0/along1: range on the other axis,
+// depth: how far the bank extends inward, height: lip height.
+const BANKS = [
+  { side: 'x', sign: -1, along0: -55, along1: -10, depth: 14, height: 5.5 },
+  { side: 'x', sign: -1, along0: 10, along1: 55, depth: 14, height: 5.5 },
+  { side: 'x', sign: 1, along0: -55, along1: -10, depth: 14, height: 5.5 },
+  { side: 'x', sign: 1, along0: 10, along1: 55, depth: 14, height: 5.5 },
+  { side: 'z', sign: -1, along0: -40, along1: 40, depth: 16, height: 6.0 },
+  { side: 'z', sign: 1, along0: -40, along1: 40, depth: 16, height: 6.0 },
 ];
 
 function makeRampBody(w, len, h) {
@@ -573,6 +567,61 @@ export function buildArena(scene) {
     group.add(tunnelB);
   }
 
+  // ---------- climbable banked walls (visual) ----------
+  {
+    const bankMat = new THREE.MeshStandardMaterial({
+      color: 0x0a121c, metalness: 0.9, roughness: 0.35,
+      emissive: 0x123040, emissiveIntensity: 0.45,
+    });
+    const lipMat = new THREE.MeshBasicMaterial({
+      color: 0x46f2ff, transparent: true, opacity: 0.7,
+      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+    });
+    for (const bank of BANKS) {
+      // Approximate bank as a rotated slab (ramp toward the wall)
+      const len = bank.along1 - bank.along0;
+      const mid = (bank.along0 + bank.along1) * 0.5;
+      const slab = new THREE.Mesh(
+        new THREE.BoxGeometry(
+          bank.side === 'x' ? bank.depth : len,
+          0.35,
+          bank.side === 'x' ? len : bank.depth
+        ),
+        bankMat
+      );
+      // tilt up toward wall
+      const angle = Math.atan2(bank.height, bank.depth);
+      if (bank.side === 'x') {
+        const wallX = bank.sign * ARENA_HALF;
+        const inward = wallX - bank.sign * bank.depth * 0.5;
+        slab.position.set(inward, bank.height * 0.35, mid);
+        slab.rotation.z = -bank.sign * angle;
+      } else {
+        const wallZ = bank.sign * ARENA_HALF;
+        const inward = wallZ - bank.sign * bank.depth * 0.5;
+        slab.position.set(mid, bank.height * 0.35, inward);
+        slab.rotation.x = bank.sign * angle;
+      }
+      group.add(slab);
+      // neon lip at top of bank near wall
+      const lip = new THREE.Mesh(
+        new THREE.BoxGeometry(
+          bank.side === 'x' ? 0.2 : len * 0.98,
+          0.12,
+          bank.side === 'x' ? len * 0.98 : 0.2
+        ),
+        lipMat
+      );
+      if (bank.side === 'x') {
+        lip.position.set(bank.sign * (ARENA_HALF - 0.8), bank.height + 0.2, mid);
+      } else {
+        lip.position.set(mid, bank.height + 0.2, bank.sign * (ARENA_HALF - 0.8));
+      }
+      group.add(lip);
+    }
+  }
+
+
   // ---------- distant city ----------
   const cityMat = new THREE.MeshStandardMaterial({ color: 0x070a14, metalness: 0.55, roughness: 0.9 });
   const cityGlow = new THREE.MeshBasicMaterial({ color: 0x2a8fb8, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending });
@@ -663,6 +712,8 @@ export function buildArena(scene) {
   }
 
   function groundAt(x, z) {
+    let best = { h: 0, slope: 0, ramp: null, bank: null };
+
     for (const ramp of RAMPS) {
       if (Math.abs(x - ramp.x) > ramp.w / 2) continue;
       let t;
@@ -673,9 +724,33 @@ export function buildArena(scene) {
         if (z < ramp.z - ramp.len || z > ramp.z) continue;
         t = (ramp.z - z) / ramp.len;
       }
-      return { h: Math.max(0, Math.min(1, t)) * ramp.h, slope: ramp.h / ramp.len, ramp };
+      const h = Math.max(0, Math.min(1, t)) * ramp.h;
+      if (h >= best.h) best = { h, slope: ramp.h / ramp.len, ramp, bank: null };
     }
-    return { h: 0, slope: 0, ramp: null };
+
+    // Climbable banks: height rises as you ride toward the outer wall.
+    for (const bank of BANKS) {
+      let along, distIn;
+      if (bank.side === 'x') {
+        along = z;
+        // distance from inner edge of bank toward the wall (0 at inner, depth at wall)
+        if (bank.sign < 0) distIn = ( -ARENA_HALF + bank.depth) - x;
+        else distIn = x - (ARENA_HALF - bank.depth);
+      } else {
+        along = x;
+        if (bank.sign < 0) distIn = (-ARENA_HALF + bank.depth) - z;
+        else distIn = z - (ARENA_HALF - bank.depth);
+      }
+      if (along < bank.along0 || along > bank.along1) continue;
+      if (distIn < 0 || distIn > bank.depth) continue;
+      const t = distIn / bank.depth;
+      // smooth ease-in bank (quarter-pipe feel)
+      const h = t * t * bank.height;
+      const slope = (2 * t * bank.height) / bank.depth;
+      if (h >= best.h) best = { h, slope, ramp: null, bank };
+    }
+
+    return best;
   }
 
   // layout props root (swapped by setLayout)
