@@ -4,7 +4,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildArena, ARENA_HALF, SPAWNS } from './arena.js';
+import { AfterimagePass } from 'three/addons/postprocessing/AfterimagePass.js';
+import { buildArena, ARENA_HALF, SPAWNS, LAYOUT_DEFS } from './arena.js';
 import { Bike } from './bike.js';
 import { aiThink } from './ai.js';
 import { Hud } from './hud.js';
@@ -20,12 +21,13 @@ const RIDER_DEFS = [
 
 // ---------------------------------------------------------------- renderer
 const canvas = document.getElementById('gl');
+const IS_MOBILE = /Mobi|Android/i.test(navigator.userAgent) || window.innerWidth < 900;
+const DPR_CAP = IS_MOBILE ? 1.5 : 2;
 const renderer = new THREE.WebGLRenderer({
-  canvas, antialias: true, powerPreference: 'high-performance',
+  canvas, antialias: !IS_MOBILE, powerPreference: 'high-performance',
   alpha: false, stencil: false, depth: true,
 });
-// Cap DPR high enough for retina sharpness without thrashing mobile GPUs.
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_CAP));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -42,16 +44,20 @@ const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerH
 // how high the pixel ratio went. Give both ping-pong targets 4× MSAA — they
 // are sized by the composer itself, so the drawing-buffer ratio stays right.
 const composer = new EffectComposer(renderer);
-composer.renderTarget1.samples = 4;
-composer.renderTarget2.samples = 4;
+composer.renderTarget1.samples = IS_MOBILE ? 0 : 2;
+composer.renderTarget2.samples = IS_MOBILE ? 0 : 2;
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.40,  // strength — keep neon readable, not white-out
-  0.38,  // radius
-  0.52   // threshold (themes still override)
+  IS_MOBILE ? 0.32 : 0.40,
+  0.35,
+  0.52
 );
 composer.addPass(bloom);
+// Speed smear — damp eases with velocity so standing still stays sharp
+const afterimage = new AfterimagePass(0.78);
+afterimage.enabled = true;
+composer.addPass(afterimage);
 composer.addPass(new OutputPass());
 
 // ---------------------------------------------------------------- lighting
@@ -109,6 +115,26 @@ let savedTheme = 'void';
 try { savedTheme = localStorage.getItem(THEME_KEY) || 'void'; } catch (e) { /* ignore */ }
 applyTheme(savedTheme);
 
+// ---------------------------------------------------------------- arena layouts
+const LAYOUT_ORDER = Object.keys(arena.layouts || LAYOUT_DEFS || { classic: 1 });
+function applyLayout(name, announce = false) {
+  if (!arena.layouts?.[name] && !LAYOUT_DEFS?.[name]) name = 'classic';
+  const info = arena.setLayout(name);
+  if (typeof state !== 'undefined' && state) state.layout = name;
+  try { localStorage.setItem('deadline.layout', name); } catch (e) {}
+  document.querySelectorAll('.ly').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.layout === name);
+  });
+  if (announce && info) hud.announce(`ARENA // ${info.label}`, 0x46f2ff);
+  return info;
+}
+document.querySelectorAll('.ly').forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    applyLayout(btn.dataset.layout, true);
+  });
+});
+
 const state = {
   phase: 'menu',       // menu | countdown | playing | over
   paused: false,
@@ -124,6 +150,8 @@ const state = {
   // solo | local2 | online
   mode: 'solo',
   netRole: null, // host | guest
+  camMode: 'chase', // chase | top | cinema
+  layout: 'classic',
 };
 
 const net = new NetPlay();
@@ -168,6 +196,10 @@ document.querySelectorAll('.mode').forEach((btn) => {
   });
 });
 setMode('solo');
+
+let savedLayout = 'classic';
+try { savedLayout = localStorage.getItem('deadline.layout') || 'classic'; } catch (e) {}
+applyLayout(savedLayout);
 
 const netStatus = document.getElementById('netStatus');
 const roomCodeEl = document.getElementById('roomCode');
@@ -336,6 +368,16 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyT') {
     const at = THEME_ORDER.indexOf(arena.getTheme());
     applyTheme(THEME_ORDER[(at + 1) % THEME_ORDER.length], true);
+  }
+  if (e.code === 'KeyV') {
+    const order = ['chase', 'top', 'cinema'];
+    const i = order.indexOf(state.camMode);
+    state.camMode = order[(i + 1) % order.length];
+    hud.announce(`CAM // ${state.camMode.toUpperCase()}`, 0xb6ff3c);
+  }
+  if (e.code === 'KeyL') {
+    const at = LAYOUT_ORDER.indexOf(state.layout);
+    applyLayout(LAYOUT_ORDER[(at + 1) % LAYOUT_ORDER.length], true);
   }
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
 });
@@ -656,7 +698,7 @@ function spawnExplosion(x, z, color) {
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
   });
   const parts = [];
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 16; i++) {
     const m = new THREE.Mesh(particleGeo, mat);
     m.scale.setScalar(0.35 + Math.random() * 1.5);
     group.add(m);
@@ -735,7 +777,6 @@ function updateCamera(dt) {
   if (state.mode === 'local2') {
     const alive = humans().filter((b) => b.alive);
     if (alive.length === 2) {
-      // Synthetic chase target between the two riders.
       p = {
         alive: true,
         pos: { x: (alive[0].pos.x + alive[1].pos.x) * 0.5, y: (alive[0].pos.y + alive[1].pos.y) * 0.5 },
@@ -750,27 +791,51 @@ function updateCamera(dt) {
       p = alive[0];
     }
   }
+
+  // TOP-DOWN tactical cam
+  if (state.camMode === 'top' && p) {
+    const h = 78 + Math.min(1, (p.speed || 0) / 39) * 18;
+    camPosGoal.set(p.pos.x - p.dir.x * 6, h, p.pos.y - p.dir.y * 6);
+    camLookGoal.set(p.pos.x + p.dir.x * 8, 0.5, p.pos.y + p.dir.y * 8);
+    camera.position.lerp(camPosGoal, 1 - Math.exp(-dt * 8));
+    camLook.lerp(camLookGoal, 1 - Math.exp(-dt * 10));
+    camera.lookAt(camLook);
+    camera.up.set(0, 1, 0);
+    const targetFov = 48;
+    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5);
+    camera.updateProjectionMatrix();
+    // motion blur damp by speed
+    if (afterimage) afterimage.uniforms.damp.value = 0.7 + Math.min(0.22, (p.speed || 0) / 39 * 0.22);
+    return;
+  }
+
   if (p.alive) {
     const speedNorm = Math.min(1, p.speed / 39);
-    const back = 5.6 + speedNorm * 1.4 + (p.airborne ? 1.2 : 0);
-    const height = 2.15 + speedNorm * 0.35 + (p.y || 0) * 0.85
-      + p.boostVisual * 0.3;
-    const side = 1.3 + p.steer * (0.8 + speedNorm * 0.8);
+    const cinema = state.camMode === 'cinema';
+    const back = (cinema ? 8.5 : 5.6) + speedNorm * (cinema ? 2.2 : 1.4) + (p.airborne ? 1.2 : 0);
+    const height = (cinema ? 3.2 : 2.15) + speedNorm * 0.35 + (p.y || 0) * 0.85
+      + p.boostVisual * 0.35;
+    const side = (cinema ? 2.8 : 1.3) + p.steer * (0.8 + speedNorm * 0.8);
     camPosGoal.set(
       p.pos.x - p.dir.x * back - p.dir.y * side,
       height,
       p.pos.y - p.dir.y * back + p.dir.x * side
     );
-    const ahead = 8.5 + speedNorm * 5.0;
+    const ahead = (cinema ? 12 : 8.5) + speedNorm * 5.0;
     camLookGoal.set(
       p.pos.x + p.dir.x * ahead,
       1.3 + (p.y || 0) * 0.9 + speedNorm * 0.25,
       p.pos.y + p.dir.y * ahead
     );
+    if (afterimage) {
+      // faster = longer smear; idle snaps crisp
+      afterimage.uniforms.damp.value = 0.62 + speedNorm * 0.28 + p.boostVisual * 0.08;
+    }
   } else {
     const a = state.time * 0.4;
     camPosGoal.set(p.pos.x + Math.cos(a) * 15, 8.5, p.pos.y + Math.sin(a) * 15);
     camLookGoal.set(p.pos.x, 1.2, p.pos.y);
+    if (afterimage) afterimage.uniforms.damp.value = 0.72;
   }
 
   camera.position.lerp(camPosGoal, 1 - Math.exp(-dt * (p.alive ? 12 : 3)));
@@ -896,7 +961,7 @@ window.addEventListener('resize', () => {
   const w = window.innerWidth, h = window.innerHeight;
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_CAP));
   renderer.setSize(w, h, false);
   composer.setSize(w, h);
 });
@@ -905,4 +970,4 @@ frame();
 
 // debug/test handle (harmless in normal play)
 window.__dl = { state, bikes, player, localPlayer, startGame, togglePause, SPAWNS, ARENA_HALF,
-  powers, tryPower, arena, hud, killBike, applyTheme, net, setMode, camera, scene, renderer };
+  powers, tryPower, arena, hud, killBike, applyTheme, applyLayout, net, setMode, camera, scene, renderer, afterimage };

@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 
 const TRAIL_SPACING = 1.0;
-const MAX_POINTS = 62;          // ~60 m of live trail
-const TRAIL_HALF_WIDTH = 0.28;
-const TRAIL_HEIGHT = 0.07;
+const MAX_POINTS = 48;          // ~60 m of live trail
+const TRAIL_HALF_WIDTH = 0.16;
+const TRAIL_HEIGHT = 0.05;
 
 function distToSegmentSq(px, pz, ax, az, bx, bz) {
   const abx = bx - ax, abz = bz - az;
@@ -200,9 +200,9 @@ function makeBikeMesh(colorHex, isPlayer) {
   });
 
   // Wheel geometry constants — large discs like the film cycle
-  const WR = 0.82;
-  const WZ = 1.15;   // half wheelbase (tighter = more motorcycle)
-  const WW = 0.14;   // thickness
+  const WR = 0.52;
+  const WZ = 1.05;   // half wheelbase (tighter = more motorcycle)
+  const WW = 0.18;   // thickness
 
   function makeWheel(z, isFront) {
     const pivot = new THREE.Group();
@@ -212,7 +212,7 @@ function makeBikeMesh(colorHex, isPlayer) {
 
     // Dark disc core
     const plate = new THREE.Mesh(
-      new THREE.CylinderGeometry(WR * 0.90, WR * 0.90, WW * 0.55, 64),
+      new THREE.CylinderGeometry(WR * 0.88, WR * 0.88, WW * 0.6, 28),
       discMat
     );
     plate.rotation.z = Math.PI / 2;
@@ -220,7 +220,7 @@ function makeBikeMesh(colorHex, isPlayer) {
 
     // Slightly inset second plate for depth
     const plate2 = new THREE.Mesh(
-      new THREE.CylinderGeometry(WR * 0.72, WR * 0.72, WW * 0.7, 48),
+      new THREE.CylinderGeometry(WR * 0.70, WR * 0.70, WW * 0.75, 20),
       hullMatte
     );
     plate2.rotation.z = Math.PI / 2;
@@ -236,7 +236,7 @@ function makeBikeMesh(colorHex, isPlayer) {
 
     // PRIMARY neon tire — thick bright torus
     const tire = new THREE.Mesh(
-      new THREE.TorusGeometry(WR * 0.97, isFront ? 0.085 : 0.08, 14, 80),
+      new THREE.TorusGeometry(WR * 0.96, isFront ? 0.11 : 0.105, 12, 48),
       neon
     );
     tire.rotation.y = Math.PI / 2;
@@ -244,7 +244,7 @@ function makeBikeMesh(colorHex, isPlayer) {
 
     // Outer additive ring for bloom catch
     const outer = new THREE.Mesh(
-      new THREE.TorusGeometry(WR * 1.03, 0.022, 10, 80),
+      new THREE.TorusGeometry(WR * 1.05, 0.035, 8, 48),
       neonAdd
     );
     outer.rotation.y = Math.PI / 2;
@@ -259,12 +259,12 @@ function makeBikeMesh(colorHex, isPlayer) {
     spin.add(inner);
 
     // 5 thin radial spokes
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 3; i++) {
       const sp = new THREE.Mesh(
-        new THREE.BoxGeometry(WW * 0.35, WR * 1.55, 0.018),
+        new THREE.BoxGeometry(WW * 0.4, WR * 1.5, 0.022),
         neon
       );
-      sp.rotation.x = (i / 5) * Math.PI * 2;
+      sp.rotation.x = (i / 3) * Math.PI;
       spin.add(sp);
     }
 
@@ -384,39 +384,55 @@ function makeBikeMesh(colorHex, isPlayer) {
   chassis.add(exRing);
 
   // Boost jet — small, rear-only
+  // Afterburner stack — bright, layered, only at the rear exhaust
   const flames = new THREE.Group();
-  flames.position.set(0, WR * 0.88, -1.6);
+  flames.position.set(0, WR * 0.82, -1.58);
   const fCore = new THREE.MeshBasicMaterial({
-    color: 0xffe0a0, transparent: true, opacity: 0.9,
+    color: 0xfff0c8, transparent: true, opacity: 0.95,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
+  });
+  const fMid = new THREE.MeshBasicMaterial({
+    color: 0xff9a2e, transparent: true, opacity: 0.85,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
   });
   const fOut = new THREE.MeshBasicMaterial({
-    color: 0xff5a14, transparent: true, opacity: 0.7,
+    color: 0xff3a08, transparent: true, opacity: 0.65,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
   });
-  const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.7, 10, 1, true), fCore);
-  c1.rotation.x = -Math.PI / 2;
-  flames.add(c1);
-  const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.95, 10, 1, true), fOut);
-  c2.rotation.x = -Math.PI / 2;
-  c2.position.z = -0.08;
-  flames.add(c2);
+  const jetCore = new THREE.Mesh(new THREE.ConeGeometry(0.09, 1.1, 8, 1, true), fCore);
+  jetCore.rotation.x = -Math.PI / 2;
+  flames.add(jetCore);
+  const jetMid = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.45, 8, 1, true), fMid);
+  jetMid.rotation.x = -Math.PI / 2;
+  jetMid.position.z = -0.12;
+  flames.add(jetMid);
+  const jetOut = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.9, 8, 1, true), fOut);
+  jetOut.rotation.x = -Math.PI / 2;
+  jetOut.position.z = -0.28;
+  flames.add(jetOut);
+  // twin side vents
+  for (const sx of [-1, 1]) {
+    const v = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.9, 6, 1, true), fMid);
+    v.rotation.x = -Math.PI / 2;
+    v.position.set(sx * 0.12, -0.02, -0.05);
+    flames.add(v);
+  }
   flames.visible = false;
   chassis.add(flames);
 
   const flameSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: flameTexture(), color: 0xffa060, transparent: true, opacity: 0.65,
+    map: flameTexture(), color: 0xffb060, transparent: true, opacity: 0.85,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
   }));
-  flameSprite.position.set(0, WR * 0.88, -1.95);
-  flameSprite.scale.set(0.7, 0.95, 1);
+  flameSprite.position.set(0, WR * 0.82, -2.35);
+  flameSprite.scale.set(1.4, 1.9, 1);
   flameSprite.visible = false;
   chassis.add(flameSprite);
 
   let flameLight = null;
   if (isPlayer) {
-    flameLight = new THREE.PointLight(0xff6a20, 0, 9, 2);
-    flameLight.position.set(0, WR * 0.9, -1.85);
+    flameLight = new THREE.PointLight(0xff6a18, 0, 16, 2);
+    flameLight.position.set(0, WR * 0.85, -2.1);
     group.add(flameLight);
   }
 
@@ -508,7 +524,7 @@ export class Bike {
     this.flames = m.flames;
     this.flameLight = m.flameLight;
     this.flameSprite = m.flameSprite;
-    this.group.scale.setScalar(1.05);
+    this.group.scale.setScalar(0.95);
     scene.add(this.group);
 
     this.trail = new Trail(scene, color);
@@ -639,34 +655,37 @@ export class Bike {
     this.chassis.position.y = 0.02 * this.boostVisual + 0.05 * this.boostVisual;
 
     if (this.flames) {
-      const lit = this.boostVisual > 0.06;
+      const lit = this.boostVisual > 0.04;
       this.flames.visible = lit;
       if (lit) {
-        const flick = 0.75 + Math.random() * 0.5;
-        this.flames.scale.set(
-          1 + this.boostVisual * 0.3,
-          1,
-          (0.3 + this.boostVisual * 0.9) * flick
-        );
-        for (const c of this.flames.children) {
-          c.scale.y = 0.7 + Math.random() * 0.5 + this.boostVisual * 0.35;
+        const tnow = performance.now();
+        const flick = 0.85 + Math.sin(tnow * 0.05) * 0.15 + Math.random() * 0.2;
+        const power = 0.55 + this.boostVisual * 1.1;
+        this.flames.scale.set(power * 0.9, power, power * flick * 1.35);
+        this.flames.rotation.z = Math.sin(tnow * 0.06) * 0.08;
+        for (let i = 0; i < this.flames.children.length; i++) {
+          const c = this.flames.children[i];
+          c.scale.y = 0.8 + Math.random() * 0.55 + this.boostVisual * 0.5;
         }
-        this.flames.rotation.z = Math.sin(performance.now() * 0.04) * 0.06;
       }
-      if (this.flameLight) this.flameLight.intensity = this.boostVisual * 9;
+      if (this.flameLight) this.flameLight.intensity = this.boostVisual * 22;
     }
     if (this.flameSprite) {
-      const lit = this.boostVisual > 0.06;
+      const lit = this.boostVisual > 0.04;
       this.flameSprite.visible = lit;
       if (lit) {
-        const flick = 0.75 + Math.random() * 0.5;
-        this.flameSprite.scale.set(0.9 + flick * 0.5, 1.3 + flick * 0.7, 1);
-        this.flameSprite.material.opacity = 0.3 + flick * 0.3;
-        this.flameSprite.material.rotation = Math.sin(performance.now() * 0.02) * 0.15;
+        const flick = 0.8 + Math.random() * 0.45;
+        this.flameSprite.scale.set(
+          (1.1 + this.boostVisual * 0.9) * flick,
+          (1.5 + this.boostVisual * 1.3) * flick,
+          1
+        );
+        this.flameSprite.material.opacity = 0.45 + this.boostVisual * 0.5 * flick;
+        this.flameSprite.material.rotation = Math.sin(performance.now() * 0.025) * 0.2;
       }
     }
 
-    this.wheelSpin += (this.speed * dt) / 0.70;
+    this.wheelSpin += (this.speed * dt) / 0.52;
     for (const w of this.wheels) w.rotation.x = -this.wheelSpin;
 
     if (this.shieldTime > 0) {

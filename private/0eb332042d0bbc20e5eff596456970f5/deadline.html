@@ -218,6 +218,23 @@
     text-shadow: 0 0 16px rgba(70,242,255,.5); min-height: 28px; margin-top: 6px;
   }
   #netStatus { font-size: 10px; letter-spacing: .14em; color: rgba(180,220,240,.55); margin-top: 6px; }
+
+  .layouts {
+    display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+    margin: 10px 0 6px; pointer-events: auto;
+  }
+  .ly {
+    border: 1px solid rgba(70,242,255,.22); background: rgba(4,12,22,.5);
+    color: rgba(190,225,245,.7); font: inherit; font-size: 10px;
+    letter-spacing: .14em; padding: 6px 10px; cursor: pointer; border-radius: 2px;
+  }
+  .ly:hover { border-color: rgba(70,242,255,.5); color: #eafcff; }
+  .ly.active {
+    border-color: rgba(255,154,46,.75); color: #ffe0b0;
+    box-shadow: 0 0 14px rgba(255,154,46,.15);
+  }
+  .lylabel { font-size: 10px; letter-spacing: .28em; color: rgba(170,210,230,.45);
+    width: 100%; text-align: center; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -282,8 +299,21 @@
       <button class="th" data-theme="bone"><i></i>BONE</button>
       <button class="th" data-theme="dust"><i></i>DUST</button>
     </div>
+    <div class="lylabel">ARENA</div>
+    <div class="layouts" id="layouts">
+      <button class="ly active" data-layout="classic" type="button">CLASSIC</button>
+      <button class="ly" data-layout="fortress" type="button">FORTRESS</button>
+      <button class="ly" data-layout="spiral" type="button">SPIRAL</button>
+      <button class="ly" data-layout="dunes" type="button">DUNES</button>
+      <button class="ly" data-layout="stadium" type="button">STADIUM</button>
+    </div>
+    <div class="ctrls" style="margin-top:10px">
+      <div class="key"><kbd>V</kbd> CAM CHASE/TOP/CINE</div>
+      <div class="key"><kbd>L</kbd> NEXT ARENA</div>
+      <div class="key"><kbd>T</kbd> FLOOR</div>
+    </div>
     <div class="cta" id="startBtn">PRESS ENTER TO RIDE</div>
-    <div class="note">SHARP GRID. CLEAN CYCLES. RAMPS + TUNNELS. 60M OF LIGHT.</div>
+    <div class="note">THINNER TRAIL · MOTION BLUR · BOOST JETS · TOP-DOWN CAM.</div>
   </div>
 
   <div class="screen hidden" id="over">

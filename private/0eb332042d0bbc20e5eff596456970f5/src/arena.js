@@ -67,6 +67,16 @@ const THEMES = {
 };
 const THEME_KEYS = ['void', 'bone', 'dust'];
 
+// Arena geometry packs — toggled at match start (props only; floor shader stays).
+export const LAYOUT_DEFS = {
+  classic: { label: 'CLASSIC', desc: 'Open grid · ramps · tunnels' },
+  fortress: { label: 'FORTRESS', desc: 'Central citadel · choke points' },
+  spiral: { label: 'SPIRAL', desc: 'Ring barriers · tight lanes' },
+  dunes: { label: 'DUNES', desc: 'Scatter blocks · open skirmish' },
+  stadium: { label: 'STADIUM', desc: 'Oval track · grand rings' },
+};
+
+
 // ---------------------------------------------------------------- floor shader
 
 const FLOOR_VERT = /* glsl */ `
@@ -311,6 +321,90 @@ function buildTunnel(len = 28, radius = 7.4) {
 
 // ----------------------------------------------------------------
 
+
+function makeBarrierMat(emissive = 0x46f2ff) {
+  return new THREE.MeshStandardMaterial({
+    color: 0x070c16, metalness: 0.92, roughness: 0.32,
+    emissive, emissiveIntensity: 1.4,
+  });
+}
+
+function buildLayoutProps(name) {
+  const g = new THREE.Group();
+  g.name = 'layoutProps';
+  const matA = makeBarrierMat(0x46f2ff);
+  const matB = makeBarrierMat(0xff3cd8);
+  const matC = makeBarrierMat(0xff9a2e);
+  const glow = (emissive) => new THREE.MeshBasicMaterial({
+    color: emissive, transparent: true, opacity: 0.55,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+  });
+
+  const box = (w, h, d, x, y, z, mat) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    g.add(m);
+    // top neon edge
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(w * 1.02, 0.08, d * 1.02), glow(mat.emissive?.getHex?.() || 0x46f2ff));
+    edge.position.set(x, y + h / 2, z);
+    g.add(edge);
+    return m;
+  };
+
+  if (name === 'fortress') {
+    // central square citadel with gates
+    const s = 22, h = 4.2;
+    box(s * 2, h, 2.2, 0, h / 2, -s, matA);
+    box(s * 2, h, 2.2, 0, h / 2, s, matA);
+    box(2.2, h, s * 2 - 8, -s, h / 2, 0, matB);
+    box(2.2, h, s * 2 - 8, s, h / 2, 0, matB);
+    // inner pillars
+    for (const [x, z] of [[-12, -12], [12, -12], [-12, 12], [12, 12]]) {
+      box(2.4, 7, 2.4, x, 3.5, z, matC);
+    }
+  } else if (name === 'spiral') {
+    // concentric broken rings of barriers
+    for (let ring = 0; ring < 3; ring++) {
+      const R = 28 + ring * 22;
+      const segs = 6 + ring * 2;
+      for (let i = 0; i < segs; i++) {
+        if (i % 3 === ring % 2) continue; // gaps
+        const a0 = (i / segs) * Math.PI * 2;
+        const x = Math.cos(a0) * R, z = Math.sin(a0) * R;
+        const m = box(14 - ring * 2, 3.2, 2.0, x, 1.6, z, ring % 2 ? matA : matB);
+        m.rotation.y = -a0;
+      }
+    }
+  } else if (name === 'dunes') {
+    // scatter low blocks
+    const spots = [
+      [-40, -20], [-25, 35], [30, -40], [45, 15], [-50, 50],
+      [20, 45], [-15, -45], [55, -25], [-35, 10], [10, -15],
+      [-60, -5], [5, 60], [38, 38], [-42, -42],
+    ];
+    spots.forEach(([x, z], i) => {
+      const h = 2.2 + (i % 4) * 1.1;
+      box(4 + (i % 3) * 2, h, 4 + ((i + 1) % 3) * 2, x, h / 2, z, i % 2 ? matA : matC);
+    });
+  } else if (name === 'stadium') {
+    // oval inner rail
+    for (let i = 0; i < 16; i++) {
+      const a0 = (i / 16) * Math.PI * 2;
+      const rx = 48, rz = 62;
+      const x = Math.cos(a0) * rx, z = Math.sin(a0) * rz;
+      if (i % 4 === 0) continue; // gate gaps at cardinals
+      const m = box(10, 2.8, 1.8, x, 1.4, z, matA);
+      m.rotation.y = -a0;
+    }
+    // center podium
+    box(10, 1.2, 10, 0, 0.6, 0, matB);
+    box(4, 5, 4, 0, 2.5, 0, matC);
+  }
+  // classic: no extra props (ramps/tunnels already in base)
+  return g;
+}
+
+
 export function buildArena(scene) {
   const group = new THREE.Group();
   scene.add(group);
@@ -386,7 +480,7 @@ export function buildArena(scene) {
   const pylonBody = new THREE.MeshStandardMaterial({ color: 0x0b1220, metalness: 0.9, roughness: 0.35 });
   const pylonGlowA = new THREE.MeshStandardMaterial({ color: 0x050a12, emissive: 0x46f2ff, emissiveIntensity: 3 });
   const pylonGlowB = new THREE.MeshStandardMaterial({ color: 0x050a12, emissive: 0xff3cd8, emissiveIntensity: 3 });
-  const pylonCount = 18;
+  const pylonCount = 10;
   for (let i = 0; i < pylonCount; i++) {
     const t = (i / pylonCount) * Math.PI * 2;
     const c = Math.cos(t), sn = Math.sin(t);
@@ -441,7 +535,7 @@ export function buildArena(scene) {
       color: 0x040810, metalness: 0.6, roughness: 0.4,
       emissive: s.color, emissiveIntensity: 2.1,
     });
-    const hoop = new THREE.Mesh(new THREE.TorusGeometry(s.r, 0.16, 8, 64), mat);
+    const hoop = new THREE.Mesh(new THREE.TorusGeometry(s.r, 0.14, 6, 32), mat);
     hoop.position.set(s.x, 17 + s.r * 0.2, s.z);
     hoop.rotation.y = Math.random() * Math.PI;
     group.add(hoop);
@@ -482,7 +576,7 @@ export function buildArena(scene) {
   // ---------- distant city ----------
   const cityMat = new THREE.MeshStandardMaterial({ color: 0x070a14, metalness: 0.55, roughness: 0.9 });
   const cityGlow = new THREE.MeshBasicMaterial({ color: 0x2a8fb8, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending });
-  for (let i = 0; i < 36; i++) {
+  for (let i = 0; i < 18; i++) {
     const a = (i / 64) * Math.PI * 2 + Math.random() * 0.07;
     const radius = 210 + Math.random() * 70;
     const w = 10 + Math.random() * 22;
@@ -584,14 +678,41 @@ export function buildArena(scene) {
     return { h: 0, slope: 0, ramp: null };
   }
 
+  // layout props root (swapped by setLayout)
+  let layoutName = 'classic';
+  let layoutGroup = buildLayoutProps('classic');
+  group.add(layoutGroup);
+
+  function setLayout(name) {
+    if (!LAYOUT_DEFS[name]) name = 'classic';
+    if (layoutGroup) {
+      group.remove(layoutGroup);
+      layoutGroup.traverse((o) => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) {
+          if (Array.isArray(o.material)) o.material.forEach((m) => m.dispose?.());
+          else o.material.dispose?.();
+        }
+      });
+    }
+    layoutName = name;
+    layoutGroup = buildLayoutProps(name);
+    group.add(layoutGroup);
+    return LAYOUT_DEFS[name];
+  }
+
   return {
     group,
     groundAt,
     setTheme,
     getTheme: () => themeName,
     themes: THEMES,
+    setLayout,
+    getLayout: () => layoutName,
+    layouts: LAYOUT_DEFS,
     tick(t) {
       shaderUniforms.uTime.value = t;
+      // cheap hoop spin — no sin allocation thrash
       for (const h of hoops) {
         h.mesh.rotation.y += h.speed * 0.016;
         h.mesh.position.y = h.baseY + Math.sin(t * 0.6 + h.phase) * 1.2;
