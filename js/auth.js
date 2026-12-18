@@ -112,8 +112,17 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
+      let data = null;
+      try { data = await res.json(); } catch (_) { data = null; }
+      if (data && typeof data === 'object') {
+        // Keep the real message/code from 403/500 bodies. Dropping them used
+        // to hide "Managers and admins only" / "Credentials rejected".
+        if (!res.ok && data.ok == null) data.ok = false;
+        if (!res.ok && !data.message) data.message = 'Anduril auth HTTP ' + res.status;
+        return data;
+      }
       if (!res.ok) return { ok: false, message: 'Anduril auth HTTP ' + res.status };
-      return await res.json();
+      return { ok: false, message: 'Anduril auth returned non-JSON.' };
     } catch (e) {
       return { ok: false, networkError: true, message: String(e.message || e) };
     }
@@ -336,9 +345,13 @@
     const me = await currentUser();
     if (!me || !isManagerOrAdmin(me)) return null;
     const store = loadStore();
-    const u = store.users[normalizeEmail(me.email)];
-    if (!u || !u.passwordHash) return null;
-    return { adminEmail: u.email, adminPasswordHash: u.passwordHash };
+    const e = normalizeEmail(me.email);
+    const u = store.users[e] || me;
+    // Session user sometimes holds the hash when the directory row was
+    // overwritten by a snapshot that strips secrets.
+    const hash = (u && u.passwordHash) || me.passwordHash || '';
+    if (!hash) return null;
+    return { adminEmail: e, adminPasswordHash: hash };
   }
 
   async function signIn(email, password) {
@@ -582,15 +595,25 @@
     if (!meIsAdmin) {
       opts = { ...opts, canViewRefunds: false };
       if (String(opts.role || '').toLowerCase() === 'admin') opts.role = 'agent';
+      if (String(opts.role || '').toLowerCase() === 'manager') opts.role = 'agent';
     }
     const e = normalizeEmail(opts.email);
     if (!e) return { ok: false, error: 'Email required.' };
+    if (!e.endsWith('@flomattress.com')) {
+      return { ok: false, error: 'Use a @flomattress.com work email.' };
+    }
     if (!opts.password || String(opts.password).length < 8) {
       return { ok: false, error: 'Password must be at least 8 characters.' };
     }
     const agent = await findAgent(e);
     const hash = await sha256(String(opts.password));
     const creds = await adminCreds();
+    if (!creds) {
+      return {
+        ok: false,
+        error: 'Your session is missing a password proof. Sign out, sign in again, then create the account.',
+      };
+    }
     const payload = {
       action: 'authUpsert',
       email: e,
@@ -607,20 +630,19 @@
       plainPassword: String(opts.password || ''),
       teamId: opts.teamId || '',
       teamName: opts.teamName || '',
-      managerEmail: opts.managerEmail || '',
+      managerEmail: opts.managerEmail || me.email || '',
       dept: opts.dept || (agent && agent.dept) || '',
-      ...(creds || {}),
+      ...creds,
     };
-    // No approval step here. The account is created by someone signed in with
-    // manager or admin rights — that IS the authorisation. The approval gate
-    // exists to stop a stranger self-signing up with a colleague's address,
-    // and it still covers that path (signUp). Parking manager-created logins
-    // in "Pending approval" meant the new person could not sign in at all.
+    // Shared write only. A local-only "success" left managers thinking the
+    // person could sign in anywhere, while the password lived on one browser.
     const up = await postGas(payload);
     if (up && up.ok && up.user) {
-      cacheUser({ ...up.user, photoDataUrl: opts.photoDataUrl || '' }, hash);
-      // The new person gets their own name, address and password from
-      // Anuradha, with CX in copy — nobody has to relay it by hand.
+      cacheUser({
+        ...up.user,
+        photoDataUrl: opts.photoDataUrl || '',
+        lastIssuedPassword: String(opts.password || ''),
+      }, hash);
       const mailed = await notifyAccountCreated(
         up.user.email, up.user.name, String(opts.password || ''));
       return {
@@ -631,40 +653,10 @@
         mailWarning: mailed.ok ? '' : (mailed.error || 'welcome mail not sent'),
       };
     }
-    // local fallback
-    const store = loadStore();
-    if (store.users[e]) return { ok: false, error: 'User already exists.' };
-    const r = (opts.role || 'agent').toLowerCase();
-    const isAdmin = r === 'admin';
-    const isManager = r === 'manager';
-    store.users[e] = {
-      email: e,
-      name: (opts.name || (agent && agent.name) || e.split('@')[0]).trim(),
-      role: isAdmin ? 'admin' : isManager ? 'manager' : 'agent',
-      canRefund: isAdmin || isManager ? true : opts.canRefund !== false,
-      canDispatch: isAdmin || isManager ? true : opts.canDispatch !== false,
-      // Running a team never implies the refund desk — that stays an explicit
-      // grant, otherwise every manager silently became an admin.
-      canViewRefunds: isAdmin ? true : !!opts.canViewRefunds,
-      canViewMoria: isAdmin || isManager ? true : !!opts.canViewMoria,
-      canManageAccounts: isAdmin || isManager ? true : !!opts.canManageAccounts,
-      canLounge: isAdmin || isManager ? true : opts.canLounge !== false,
-      lastIssuedPassword: String(opts.password || ''),
-      teamId: opts.teamId || '',
-      teamName: opts.teamName || '',
-      managerEmail: normalizeEmail(opts.managerEmail || ''),
-      passwordHash: hash,
-      photoDataUrl: opts.photoDataUrl || '',
-      dept: opts.dept || (agent && agent.dept) || '',
-      createdAt: new Date().toISOString(),
-      localOnly: true,
-    };
-    saveStore(store);
     return {
-      ok: true,
-      user: store.users[e],
-      shared: false,
-      warning: (up && up.message) || 'Saved locally only — redeploy Apps Script for shared passwords.',
+      ok: false,
+      error: (up && (up.message || up.error)) ||
+        'Could not save the account to shared AuthUsers. Check Anduril is up and try again.',
     };
   }
 
@@ -778,6 +770,12 @@
     const hash = await sha256(String(newPassword));
     const agent = await findAgent(e);
     const creds = await adminCreds();
+    if (!creds) {
+      return {
+        ok: false,
+        error: 'Your session is missing a password proof. Sign out, sign in again, then reset.',
+      };
+    }
     const remote = await postGas({
       action: 'authReset',
       email: e,
@@ -788,10 +786,20 @@
       role: 'agent',
       dept: (agent && agent.dept) || '',
       canLounge: true,
-      ...(creds || {}),
+      ...creds,
     });
 
-    // Always update local cache so this browser works immediately
+    if (!(remote && remote.ok)) {
+      return {
+        ok: false,
+        email: e,
+        shared: false,
+        message: (remote && (remote.message || remote.error)) ||
+          'Could not update the shared password. Nothing was changed for other devices.',
+      };
+    }
+
+    // Shared write succeeded — mirror the hash on this browser.
     const store = loadStore();
     let u = store.users[e];
     let created = false;
@@ -821,26 +829,13 @@
     store.users[e] = u;
     saveStore(store);
 
-    if (remote && remote.ok) {
-      return {
-        ok: true,
-        email: e,
-        created: !!remote.created || created,
-        shared: true,
-        message:
-          'Password updated in shared AuthUsers — works on every device after hard-refresh. New password: (see dialog)',
-      };
-    }
     return {
       ok: true,
       email: e,
-      created,
-      shared: false,
+      created: !!remote.created || created,
+      shared: true,
       message:
-        (remote && remote.message
-          ? remote.message + ' — '
-          : '') +
-        'Password saved on THIS browser only. Redeploy Apps Script (AuthUsers) so the same password works everywhere.',
+        'Password updated in shared AuthUsers — works on every device after hard-refresh.',
     };
   }
 

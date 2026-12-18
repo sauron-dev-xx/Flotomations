@@ -2889,7 +2889,14 @@
       const itemCode = String(code || '').trim().replace(/\s+/g, '');
       if (!itemCode) { setCheckResult(targetEl, 'muted', ''); return { ok: false, reason: 'empty' }; }
       const known = (dispatchKnown && dispatchKnown.codes) || {};
-      const where = known[knownCodeKey(itemCode)];
+      const base = knownCodeKey(itemCode);
+      let where = known[base] || known[itemCode] || known[String(itemCode).toUpperCase()];
+      if (!where && base) {
+        // Older snapshots keyed the raw cell; still match on base.
+        for (const [k, v] of Object.entries(known)) {
+          if (knownCodeKey(k) === base) { where = v; break; }
+        }
+      }
       if (where) {
         setCheckResult(
           targetEl,
@@ -3879,7 +3886,6 @@ function renderRefunds() {
       const amount = Number(document.getElementById('refundAmount').value);
       const note = document.getElementById('refundNote').value.trim();
       const checkEl = document.getElementById('refundCheckResult');
-      const checked = checkRefundOrder(orderId, checkEl, amount);
       if (!/^\d{6}$/.test(orderId)) {
         alert.textContent = 'Order ID must be 6 digits.';
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
@@ -3895,6 +3901,42 @@ function renderRefunds() {
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
         return;
       }
+      // Pull the live sheet before the local duplicate check. A stale
+      // browser cache is how an order already on the sheet got re-added.
+      try {
+        const live = await postGas({ action: 'listRefunds' });
+        if (live && live.ok && Array.isArray(live.rows)) {
+          const seen = new Set();
+          const fromSheet = [];
+          live.rows.forEach((row) => {
+            const id = normalizeOrderId(row.orderId);
+            if (!id) return;
+            const amt = Number(row.amount) || 0;
+            const key = id + '|' + Math.round(amt * 100);
+            if (seen.has(key)) return;
+            seen.add(key);
+            fromSheet.push({
+              timestamp: row.timestamp || '',
+              orderId: id,
+              email: String(row.email || '').toLowerCase(),
+              agentName: row.agentName || '',
+              amount: amt,
+              stage: row.stage || 'Verified',
+              status: row.status || 'Pending',
+              note: row.note || '',
+              synced: true,
+            });
+          });
+          const localOnly = (refunds || []).filter((x) => {
+            if (x.synced !== false) return false;
+            const key = normalizeOrderId(x.orderId) + '|' + Math.round((Number(x.amount) || 0) * 100);
+            return !seen.has(key);
+          });
+          refunds = fromSheet.concat(localOnly);
+          saveLS(LS_REFUND, refunds);
+        }
+      } catch (err) { /* local check still runs */ }
+      const checked = checkRefundOrder(orderId, checkEl, amount);
       if (checked.reason === 'exists') {
         alert.innerHTML =
           'Blocked — Order <strong>#' + esc(checked.hit.orderId) + '</strong> for ₹' +
@@ -3920,28 +3962,29 @@ function renderRefunds() {
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
         return;
       }
+      if (sheet.localOnly) {
+        // Never pretend a shared entry was written when only this browser has it.
+        alert.innerHTML =
+          'Not written to the Google Sheet — the sheet bridge is offline. ' +
+          'Nothing was saved for the team. Fix the Apps Script bridge and retry. ' +
+          '<a class="underline" target="_blank" rel="noopener" href="' + REFUND_SHEET_URL + '">Open sheet</a>';
+        alert.className = 'text-sm font-semibold mt-2 text-rose-600';
+        return;
+      }
       // A row that reached the sheet is owned by the sheet from here on:
       // hydration replaces it from the sheet, so deleting it there deletes
-      // it here too. Only a local-only row (no sheet) stays local.
-      rec.synced = !sheet.localOnly;
+      // it here too.
+      rec.synced = true;
       refunds.unshift(rec);
       saveLS(LS_REFUND, refunds);
       pushUpdate(`Refund #${orderId} submitted by ${user.email}`);
       document.getElementById('refundForm').reset();
       document.getElementById('refundAgentLabel').textContent = user.name + ' · ' + user.email;
-      if (sheet.localOnly) {
-        alert.innerHTML =
-          'Accepted Order <strong>#' + esc(orderId) + '</strong> locally. ' +
-          '<strong>Google Sheet is not linked yet</strong> — Admin must deploy Apps Script and save the bridge URL. ' +
-          '<a class="underline" target="_blank" rel="noopener" href="' + REFUND_SHEET_URL + '">Open sheet</a>';
-        alert.className = 'text-sm font-semibold mt-2 text-amber-700';
-      } else {
-        alert.innerHTML =
-          'Accepted Order <strong>#' + esc(orderId) + '</strong> — written to ' +
-          '<a class="underline" target="_blank" rel="noopener" href="' + REFUND_SHEET_URL + '">Refund Automation sheet</a>' +
-          (sheet.row ? (' (row ' + esc(sheet.row) + ')') : '') + '.';
-        alert.className = 'text-sm font-semibold mt-2 text-emerald-600';
-      }
+      alert.innerHTML =
+        'Accepted Order <strong>#' + esc(orderId) + '</strong> — written to ' +
+        '<a class="underline" target="_blank" rel="noopener" href="' + REFUND_SHEET_URL + '">Refund Automation sheet</a>' +
+        (sheet.row ? (' (row ' + esc(sheet.row) + ')') : '') + '.';
+      alert.className = 'text-sm font-semibold mt-2 text-emerald-600';
       setCheckResult(checkEl, 'muted', '');
       renderAll();
       loadRefundSheetEnrichment();
@@ -3992,7 +4035,15 @@ function renderRefunds() {
         strikeStatus: '', // sheet/ops own status — agent does not set
       };
       let sheet = await postGas({ action: 'submitDispatch', ...rec, spreadsheetId: DISPATCH_SHEET });
-      // Fallback: Anduril direct Sheets write when GAS fails / localOnly
+      // An explicit refuse (duplicate / validation) must not be retried on
+      // Anduril — that path used to write the same SOIC a second time when
+      // GAS had already said no.
+      if (sheet && (sheet.duplicate || /already on|duplicate/i.test(String(sheet.message || '')))) {
+        alert.textContent = sheet.message || 'Already on the sheet. Nothing was written.';
+        alert.className = 'text-sm font-semibold mt-2 text-rose-600';
+        return;
+      }
+      // Fallback: Anduril direct Sheets write when GAS is unreachable / localOnly
       if (!sheet.ok || sheet.localOnly) {
         try {
           const ar = await fetch('http://127.0.0.1:8000/api/flotomations/dispatch', {
@@ -4004,7 +4055,7 @@ function renderRefunds() {
           if (aj && aj.ok) {
             sheet = { ok: true, ...aj, via: 'anduril' };
           } else if (!sheet.ok) {
-            alert.textContent = (aj && aj.error) || sheet.message || 'Sheet write failed';
+            alert.textContent = (aj && (aj.error || aj.message)) || sheet.message || 'Sheet write failed';
             alert.className = 'text-sm font-semibold mt-2 text-rose-600';
             return;
           }
@@ -5095,22 +5146,31 @@ function renderRefunds() {
           const seen = new Set();
           r.rows.forEach((row) => {
             const id = norm(row.orderId);
-            if (!id || seen.has(id)) return;
-            seen.add(id);
+            if (!id) return;
+            const amount = Number(row.amount) || 0;
+            // One order can hold several legitimate refunds at different
+            // amounts. Keying only on order id used to drop the second row,
+            // so the form thought a true duplicate was free.
+            const key = id + '|' + Math.round(amount * 100);
+            if (seen.has(key)) return;
+            seen.add(key);
             fromSheet.push({
               timestamp: row.timestamp || '',
               orderId: id,
               email: String(row.email || '').toLowerCase(),
               agentName: row.agentName || '',
-              amount: Number(row.amount) || 0,
+              amount,
               stage: row.stage || 'Verified',
               status: row.status || 'Pending',
               note: row.note || '',
               synced: true,
             });
           });
-          const localOnly = (refunds || []).filter(
-            (x) => x.synced === false && !seen.has(norm(x.orderId)));
+          const localOnly = (refunds || []).filter((x) => {
+            if (x.synced !== false) return false;
+            const key = norm(x.orderId) + '|' + Math.round((Number(x.amount) || 0) * 100);
+            return !seen.has(key);
+          });
           const next = fromSheet.concat(localOnly);
           // A timestamp repaired in the sheet (or a status edited there) has
           // to reach the card even when the row count is unchanged — the old
