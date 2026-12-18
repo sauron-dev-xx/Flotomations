@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-18T13:01:08",
+  "generated_at": "2026-12-18T16:01:36",
   "source": "refund_sheet",
   "counts": {
-    "total": 65,
+    "total": 68,
     "with_refund_id": 24
   },
   "rows": [
@@ -857,6 +857,31 @@
       "status": "Pending",
       "flobridgeStatus": "Verified",
       "amount": 13451.4,
+      "agentEmail": "returns.refunds@flomattress.com",
+      "agentName": "Sarthak (Returns)"
+    },
+    {
+      "orderId": "937068",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 11390.94,
+      "agentEmail": "returns.refunds@flomattress.com",
+      "agentName": "Sarthak (Returns)"
+    },
+    {
+      "orderId": "937068",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 929.38,
+      "agentEmail": "returns.refunds@flomattress.com",
+      "agentName": "Sarthak (Returns)"
+    },
+    {
+      "orderId": "937068",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "agentNote": "Total amount for 2 pillows",
+      "amount": 1858.76,
       "agentEmail": "returns.refunds@flomattress.com",
       "agentName": "Sarthak (Returns)"
     }

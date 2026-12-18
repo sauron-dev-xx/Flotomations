@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-18T13:01:28+05:30",
-  "as_of": "2026-12-18T13:01:24",
+  "updated_at": "2026-12-18T16:01:42+05:30",
+  "as_of": "2026-12-18T16:01:41",
   "ok": true,
   "tabs": [
     {
@@ -8739,11 +8739,11 @@
       "ok": true,
       "title": "Vasai — custom clean-up check",
       "rule": "Dispatched in the last 24h, custom size, and 6+ days old when it shipped.",
-      "total": 59,
+      "total": 55,
       "categories": {
         "Standard": 0,
         "Longtail": 0,
-        "Custom": 59
+        "Custom": 55
       },
       "age_buckets": [
         {
@@ -8752,11 +8752,11 @@
         },
         {
           "label": "8-14 days",
-          "count": 28
+          "count": 25
         },
         {
           "label": "15+ days",
-          "count": 23
+          "count": 22
         }
       ],
       "age_bucket_order": [
@@ -8768,16 +8768,16 @@
       ],
       "escalations": {},
       "by_facility": {
-        "FLO VASAI": 59
+        "FLO VASAI": 55
       },
       "stages": [
         {
           "label": "SHIPPED",
-          "count": 59
+          "count": 55
         }
       ],
       "oldest_days": 35,
-      "avg_days": 14.5,
+      "avg_days": 14.3,
       "codes": [
         "18185547153570",
         "18186073538722",
@@ -8800,7 +8800,6 @@
         "18165413642402",
         "18165728739490",
         "18166068478114",
-        "18159108325538",
         "18159243198626",
         "18160342007970",
         "18160958767266",
@@ -8809,10 +8808,8 @@
         "18149783863458",
         "18150742425762",
         "18143602573474",
-        "18144370262178",
         "18144501104802",
         "18145095057570",
-        "18145125957794",
         "18145261617314",
         "18146246951074",
         "18140093841570",
@@ -8833,7 +8830,6 @@
         "FSO0110282-1",
         "18071295918242",
         "18062579368098",
-        "18049035600034",
         "18044079702178",
         "18031643426978",
         "18015243894946",
@@ -9198,23 +9194,6 @@
           "escalation": ""
         },
         {
-          "item_code": "18159108325538",
-          "order_id": "985699",
-          "sku": "CUS_G_OS7248-5",
-          "sku_name": "Flo Ortho Mattress Double 72x48x5 [G OS7248-5] (Grey)",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-06",
-          "age_days": 11,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-17",
-          "category3": "Custom",
-          "age_bucket": "8-14 days",
-          "escalation": ""
-        },
-        {
           "item_code": "18159243198626",
           "order_id": "985791",
           "sku": "CUS_AGK8472",
@@ -9351,23 +9330,6 @@
           "escalation": ""
         },
         {
-          "item_code": "18144370262178",
-          "order_id": "980719",
-          "sku": "CUS_G_OK8484-8",
-          "sku_name": "Flo Ortho Mattress King 84x84x8 [G OK8484-8] (Grey)",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-03",
-          "age_days": 14,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-17",
-          "category3": "Custom",
-          "age_bucket": "8-14 days",
-          "escalation": ""
-        },
-        {
           "item_code": "18144501104802",
           "order_id": "980786",
           "sku": "CUS_AGQ7860-9",
@@ -9389,23 +9351,6 @@
           "order_id": "981113",
           "sku": "CUS_G_OQ7266-5",
           "sku_name": "Flo Ortho Mattress Queen 72x66x5 [G OQ7266-5] (Grey)",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-03",
-          "age_days": 14,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-17",
-          "category3": "Custom",
-          "age_bucket": "8-14 days",
-          "escalation": ""
-        },
-        {
-          "item_code": "18145125957794",
-          "order_id": "981124",
-          "sku": "CUS_WK7872-3",
-          "sku_name": "Flo Wave Mattress King 78x72x3 [WK7872-3]",
           "facility": "FLO VASAI",
           "order_date": "2026-12-03",
           "age_days": 14,
@@ -9759,23 +9704,6 @@
           "escalation": ""
         },
         {
-          "item_code": "18049035600034",
-          "order_id": "957966",
-          "sku": "CUS_G_EK7570",
-          "sku_name": "Flo Ergo Mattress King 75x70x6 [G EK7570] (Grey)",
-          "facility": "FLO VASAI",
-          "order_date": "2026-11-19",
-          "age_days": 28,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-17",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
-        },
-        {
           "item_code": "18044079702178",
           "order_id": "956427",
           "sku": "CUS_AGK7572-8",
@@ -9845,7 +9773,7 @@
         }
       ],
       "window_hours": 24,
-      "dispatched": 59
+      "dispatched": 55
     },
     "planned": {
       "ok": true,
