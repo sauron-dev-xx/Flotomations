@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+<title>DEADLINE // Light Cycle Arena</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2303040a'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2346f2ff' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --p1: #46f2ff;
+    --p2: #b6ff3c;
+    --p3: #ff3cd8;
+    --p4: #ff9a2e;
+    --ink: #dff6ff;
+    --dim: rgba(190, 225, 245, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #03040a; }
+  body {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .hud { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+  .hud.live { opacity: 1; }
+
+  .brand {
+    position: absolute; top: 22px; left: 26px;
+    letter-spacing: .42em; font-size: 11px; color: rgba(160, 235, 255, .55);
+  }
+  .brand b { color: #eafcff; font-weight: 700; text-shadow: 0 0 14px var(--p1); }
+
+  /* rider board */
+  #riders { position: absolute; top: 48px; left: 26px; display: flex; flex-direction: column; gap: 9px; }
+  .rider { display: flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .14em; }
+  .rider .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+  .rider .nm { width: 86px; color: rgba(225, 250, 255, .82); }
+  .rider .lives { display: flex; gap: 4px; }
+  .rider .life {
+    width: 16px; height: 4px; border-radius: 1px; background: currentColor;
+    box-shadow: 0 0 8px currentColor; opacity: .95;
+  }
+  .rider .life.gone { opacity: .14; box-shadow: none; }
+  .rider.dead .nm { color: rgba(120, 140, 155, .45); text-decoration: line-through; }
+  .rider .frags { color: rgba(225, 250, 255, .5); margin-left: auto; font-size: 11px; }
+
+  /* speed + boost */
+  #speedbox { position: absolute; left: 26px; bottom: 26px; }
+  #speedbox .lbl { font-size: 10px; letter-spacing: .34em; color: var(--dim); }
+  #speed { font-size: 54px; line-height: .95; font-weight: 700; letter-spacing: -.03em; color: #f2fdff; text-shadow: 0 0 24px rgba(70, 242, 255, .65); }
+  #speed small { font-size: 13px; letter-spacing: .2em; color: var(--dim); font-weight: 400; margin-left: 6px; }
+  .meter { width: 220px; height: 5px; margin-top: 12px; background: rgba(70, 242, 255, .14); border-radius: 3px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, rgba(70,242,255,.55), #bdf9ff); box-shadow: 0 0 14px #46f2ff; transform-origin: left; }
+
+  /* minimap */
+  #mapwrap { position: absolute; top: 24px; right: 24px; width: 190px; text-align: right; }
+  #map { width: 190px; height: 190px; display: block; opacity: .9;
+         filter: drop-shadow(0 0 12px rgba(70, 242, 255, .25)); }
+  #mapwrap .cap { font-size: 9px; letter-spacing: .3em; color: var(--dim); margin-top: 6px; }
+
+  /* kill feed */
+  #feed { position: absolute; top: 70px; right: 236px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .feedline { font-size: 11px; letter-spacing: .16em; color: rgba(230, 250, 255, .8);
+              background: rgba(6, 12, 22, .55); padding: 5px 9px; border-right: 2px solid currentColor;
+              animation: feedIn .25s ease both; }
+  @keyframes feedIn { from { opacity: 0; transform: translateX(10px); } }
+
+  /* center messages */
+  #center {
+    position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
+    pointer-events: none;
+  }
+  #centerMsg {
+    font-size: 118px; font-weight: 800; letter-spacing: .1em; color: #f4feff;
+    text-shadow: 0 0 40px rgba(70, 242, 255, .8), 0 0 110px rgba(70, 242, 255, .35);
+    opacity: 0; transition: opacity .18s ease; transform: scale(1);
+  }
+
+  /* kill announcement */
+  #announce {
+    position: absolute; top: 56%; left: 50%;
+    transform: translate(-50%, 0) scale(.96);
+    font-size: clamp(22px, 3vw, 40px); font-weight: 800; letter-spacing: .07em;
+    color: #f4feff; opacity: 0; pointer-events: none; white-space: nowrap;
+    text-shadow: 0 0 30px currentColor, 0 0 80px currentColor;
+  }
+  #announce.show { animation: annIn 1.7s ease both; }
+  @keyframes annIn {
+    0% { opacity: 0; transform: translate(-50%, 10px) scale(.92); }
+    12% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    76% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -12px) scale(1.02); }
+  }
+
+  /* superpowers */
+  #powers {
+    position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
+    display: flex; gap: 10px;
+  }
+  .power {
+    position: relative; overflow: hidden; width: 104px;
+    padding: 8px 10px 9px; border: 1px solid rgba(70, 242, 255, .28);
+    background: rgba(4, 10, 20, .62); border-radius: 3px;
+  }
+  .power i {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(70, 242, 255, .30), rgba(70, 242, 255, .04));
+    transform-origin: bottom; opacity: .85;
+  }
+  .power b {
+    display: block; position: relative; font-size: 11px;
+    letter-spacing: .24em; color: #bdf7ff;
+  }
+  .power span {
+    display: block; position: relative; font-size: 8px;
+    letter-spacing: .22em; color: rgba(190, 225, 245, .55); margin-top: 2px;
+  }
+  .power.ready { border-color: rgba(182, 255, 60, .5); box-shadow: 0 0 20px rgba(182, 255, 60, .14); }
+  .power.ready b { color: #eaffd2; }
+
+  /* menu / gameover */
+  .screen {
+    position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
+    background: radial-gradient(ellipse at 50% 55%, rgba(5, 10, 20, .25), rgba(2, 4, 9, .88));
+    transition: opacity .4s ease;
+  }
+  .screen.hidden { opacity: 0; pointer-events: none; }
+  .screen .kicker { font-size: 10px; letter-spacing: .55em; color: var(--dim); margin-bottom: 18px; }
+  .screen h1 {
+    margin: 0; font-size: clamp(48px, 8.4vw, 108px); letter-spacing: .12em; font-weight: 800;
+    line-height: .98;
+    color: #f6feff; text-shadow: 0 0 34px rgba(70, 242, 255, .75), 0 0 120px rgba(70, 242, 255, .3);
+  }
+  .screen h1 em { font-style: normal; color: var(--p1); }
+  .screen .sub { margin: 16px 0 30px; font-size: 12px; letter-spacing: .24em; color: var(--dim); }
+  .ctrls { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+  .themes { display: flex; gap: 10px; justify-content: center; align-items: center; margin-bottom: 28px; }
+  .themes .thlabel { font-size: 9px; letter-spacing: .35em; color: var(--dim); margin-right: 4px; }
+  .th {
+    font: inherit; font-size: 10px; letter-spacing: .22em; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 10px; border-radius: 3px;
+    border: 1px solid rgba(70, 242, 255, .22);
+    background: rgba(4, 10, 20, .55); color: rgba(225, 250, 255, .75);
+    transition: border-color .15s ease, box-shadow .15s ease, color .15s ease;
+  }
+  .th i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 9px currentColor; }
+  .th.active { border-color: #bdf7ff; color: #f2feff; box-shadow: 0 0 18px rgba(70, 242, 255, .28); }
+  .th[data-theme="void"] { color: #46f2ff; }
+  .th[data-theme="bone"] { color: #dfe4ea; }
+  .th[data-theme="dust"] { color: #d99a4e; }
+  .key { display: flex; align-items: center; gap: 9px; font-size: 11px; letter-spacing: .12em; color: rgba(220, 245, 255, .75); }
+  .key kbd {
+    font: inherit; min-width: 26px; padding: 5px 7px; border: 1px solid rgba(70, 242, 255, .35);
+    border-radius: 4px; color: #eafeff; background: rgba(70, 242, 255, .07);
+    box-shadow: inset 0 0 12px rgba(70, 242, 255, .12);
+  }
+  .cta {
+    display: inline-block; font-size: 12px; letter-spacing: .36em; color: #03121a;
+    background: linear-gradient(90deg, #46f2ff, #b6fcff); padding: 13px 26px; border-radius: 2px;
+    box-shadow: 0 0 34px rgba(70, 242, 255, .45); animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { box-shadow: 0 0 54px rgba(70, 242, 255, .7); } }
+  .screen .note { margin-top: 22px; font-size: 10px; letter-spacing: .2em; color: rgba(160, 200, 220, .4); }
+
+  #over h1.win { color: #eaffd2; text-shadow: 0 0 40px rgba(182, 255, 60, .8); }
+  #over h1.lose { color: #ffe3e3; text-shadow: 0 0 40px rgba(255, 60, 90, .8); }
+  #over h1 { font-size: clamp(40px, 6.6vw, 84px); }
+  #over .stats { display: flex; gap: 46px; justify-content: center; margin: 22px 0 44px; font-size: 10px; letter-spacing: .2em; color: var(--dim); }
+  #over .stats b { display: block; font-size: 26px; line-height: 1.2; letter-spacing: 0; color: #f2feff; margin-bottom: 6px; }
+
+  .hidden { opacity: 0 !important; pointer-events: none !important; }
+  #vignette { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .55) 100%); }
+  #flash { position: absolute; inset: 0; pointer-events: none; background: #eafcff; opacity: 0; mix-blend-mode: screen; }
+</style>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+
+  <div class="hud" id="hud">
+    <div class="brand">DEADLINE <b>ARENA 07</b></div>
+    <div id="riders"></div>
+
+    <div id="speedbox">
+      <div class="lbl">VELOCITY</div>
+      <div id="speed">0<small>KM/H</small></div>
+      <div class="meter"><i id="boost"></i></div>
+    </div>
+
+    <div id="mapwrap">
+      <canvas id="map" width="380" height="380"></canvas>
+      <div class="cap">SECTOR SCAN</div>
+    </div>
+
+    <div id="feed"></div>
+    <div id="announce"></div>
+    <div id="center"><div id="centerMsg">3</div></div>
+    <div id="powers">
+      <div class="power" id="pw-shield"><i></i><b>Q</b><span>AEGIS · SHIELD</span></div>
+      <div class="power" id="pw-pulse"><i></i><b>E</b><span>SURGE · TRAILBURN</span></div>
+      <div class="power" id="pw-warp"><i></i><b>F</b><span>WARP · DASH</span></div>
+    </div>
+  </div>
+
+  <div class="screen" id="menu">
+    <div class="kicker">TRON CITY // ADVERSARY MODE</div>
+    <h1>DEAD<em>LINE</em></h1>
+    <div class="sub">LIGHT CYCLE DUEL &mdash; RIDE FAST. LEAVE LIGHT. SURVIVE.</div>
+    <div class="ctrls">
+      <div class="key"><kbd>A</kbd><kbd>D</kbd> STEER</div>
+      <div class="key"><kbd>S</kbd> BRAKE</div>
+      <div class="key"><kbd>SHIFT</kbd> BOOST</div>
+      <div class="key"><kbd>Q</kbd> AEGIS</div>
+      <div class="key"><kbd>E</kbd> SURGE</div>
+      <div class="key"><kbd>F</kbd> WARP</div>
+      <div class="key"><kbd>ESC</kbd> PAUSE</div>
+    </div>
+    <div class="themes" id="themes">
+      <span class="thlabel">FLOOR</span>
+      <button class="th active" data-theme="void"><i></i>VOID</button>
+      <button class="th" data-theme="bone"><i></i>BONE</button>
+      <button class="th" data-theme="dust"><i></i>DUST</button>
+    </div>
+    <div class="cta" id="startBtn">PRESS ENTER TO RIDE</div>
+    <div class="note">RIDE THE RAMPS. USE THE TUNNELS FOR COVER. 60M OF LIGHT, 3 RIVALS.</div>
+  </div>
+
+  <div class="screen hidden" id="over">
+    <div class="kicker" id="overKicker">SECTOR CLEARED</div>
+    <h1 id="overTitle" class="win">VICTORY</h1>
+    <div class="stats" id="overStats"></div>
+    <div class="cta" id="againBtn">PRESS ENTER TO RIDE AGAIN</div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js",
+      "three/addons/": "./vendor/addons/"
+    }
+  }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

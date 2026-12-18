@@ -1,0 +1,679 @@
+// DEADLINE — light cycle adversary arena. Three.js + bloom, everything procedural.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { buildArena, ARENA_HALF, SPAWNS } from './arena.js';
+import { Bike } from './bike.js';
+import { aiThink } from './ai.js';
+import { Hud } from './hud.js';
+import { Sfx } from './audio.js';
+
+const RIDER_DEFS = [
+  { name: 'SYNTH', color: 0x46f2ff, isPlayer: true },
+  { name: 'VEX', color: 0xb6ff3c },
+  { name: 'NULL', color: 0xff3cd8 },
+  { name: 'RAZR', color: 0xff9a2e },
+];
+
+// ---------------------------------------------------------------- renderer
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x03040a);
+
+const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+// The composer renders into its own target; without samples the whole scene
+// was drawn with no anti-aliasing, which read as a pixelated image no matter
+// how high the pixel ratio went. Give both ping-pong targets 4× MSAA — they
+// are sized by the composer itself, so the drawing-buffer ratio stays right.
+const composer = new EffectComposer(renderer);
+composer.renderTarget1.samples = 4;
+composer.renderTarget2.samples = 4;
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.62,  // strength
+  0.5,   // radius
+  0.38   // threshold (each floor theme overrides this)
+);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ---------------------------------------------------------------- lighting
+scene.add(new THREE.AmbientLight(0x6d90b8, 1.15));
+const keyLight = new THREE.DirectionalLight(0xd8f2ff, 2.4);
+keyLight.position.set(45, 95, 25);
+scene.add(keyLight);
+
+const rimA = new THREE.PointLight(0xff3cd8, 420, 260, 2);
+rimA.position.set(-95, 22, -70);
+scene.add(rimA);
+const rimB = new THREE.PointLight(0x46f2ff, 420, 260, 2);
+rimB.position.set(95, 22, 70);
+scene.add(rimB);
+
+// ---------------------------------------------------------------- world
+const arena = buildArena(scene);
+const bikes = RIDER_DEFS.map((def) => {
+  const bike = new Bike(scene, def);
+  bike.aiSide = bike.isPlayer ? 1 : (Math.random() < 0.5 ? 1 : -1);
+  if (!bike.isPlayer) bike.speedScale = 0.92;
+  return bike;
+});
+const player = bikes[0];
+
+const hud = new Hud(bikes);
+const sfx = new Sfx();
+const flashEl = document.getElementById('flash');
+
+// ---------------------------------------------------------------- floor themes
+const THEME_KEY = 'deadline.floor';
+const THEME_ORDER = Object.keys(arena.themes);
+
+function applyTheme(name, announce = false) {
+  if (!arena.themes[name]) name = 'void';
+  const info = arena.setTheme(name);
+  bloom.threshold = info.bloom;
+  try { localStorage.setItem(THEME_KEY, name); } catch (e) { /* private mode */ }
+  document.querySelectorAll('.th').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.theme === name);
+  });
+  if (announce) hud.announce(`FLOOR // ${info.label}`, 0x46f2ff);
+}
+
+document.querySelectorAll('.th').forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    applyTheme(btn.dataset.theme);
+  });
+});
+let savedTheme = 'void';
+try { savedTheme = localStorage.getItem(THEME_KEY) || 'void'; } catch (e) { /* ignore */ }
+applyTheme(savedTheme);
+
+const state = {
+  phase: 'menu',       // menu | countdown | playing | over
+  paused: false,
+  countdown: 0,
+  countText: '',
+  elapsed: 0,
+  time: 0,
+  shake: 0,
+  flash: 0,
+  wasBoosting: false,
+  winner: false,
+  events: [],
+};
+
+const keys = new Set();
+const clock = new THREE.Clock();
+
+// ---------------------------------------------------------------- superpowers
+const powers = {
+  shield: { cd: 0, max: 13, name: 'AEGIS' },
+  pulse: { cd: 0, max: 10, name: 'SURGE' },
+  warp: { cd: 0, max: 12, name: 'WARP' },
+};
+
+const KILL_WORDS = {
+  trail: ['SHORT-CIRCUITED', 'CUT THE FEED', 'LIT THE LINE', 'WIPED THE GRID',
+          'CLOSED THE LOOP', 'BURNED THE WIRE', 'PULLED THE PLUG'],
+  wall: ['KISSED THE WALL', 'BRICKED IT', 'ATE THE BARRIER', 'SMOKED THE EDGE',
+         'FOUND THE WALL'],
+  bike: ['TRADED PAINT', 'WENT HEAD-ON', 'MERGED BADLY', 'FOLDED METAL',
+         'BUMPED LIGHTS'],
+  self: ['CROSSED THEIR OWN WIRE', 'ATE THEIR OWN LIGHT', 'LOOPED OUT',
+         'SHORTED THEMSELVES'],
+};
+
+function killWord(reason, selfKill) {
+  const pool = selfKill ? KILL_WORDS.self : (KILL_WORDS[reason] || KILL_WORDS.trail);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+const waves = [];
+
+function spawnWave(x, z, color, radius = 18, dur = 0.85) {
+  const mat = new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity: 0.9,
+    blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    depthWrite: false, toneMapped: false,
+  });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.05, 64), mat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(x, 0.16, z);
+  scene.add(ring);
+
+  const light = new THREE.PointLight(color, 220, radius * 2.2, 2);
+  light.position.set(x, 2.2, z);
+  scene.add(light);
+
+  waves.push({ ring, mat, light, radius, dur, t: 0 });
+}
+
+function updateWaves(dt) {
+  for (let i = waves.length - 1; i >= 0; i--) {
+    const w = waves[i];
+    w.t += dt;
+    const k = w.t / w.dur;
+    if (k >= 1) {
+      scene.remove(w.ring);
+      scene.remove(w.light);
+      w.ring.geometry.dispose();
+      w.mat.dispose();
+      waves.splice(i, 1);
+      continue;
+    }
+    w.ring.scale.setScalar(1 + k * w.radius);
+    w.mat.opacity = 0.9 * (1 - k) * (1 - k);
+    w.light.intensity = 220 * (1 - k) * (1 - k);
+  }
+}
+
+function tryPower(id) {
+  if (state.phase !== 'playing' || state.paused || !player.alive) return;
+  const p = powers[id];
+  if (!p || p.cd > 0) return;
+
+  if (id === 'shield') {
+    p.cd = p.max;
+    player.activateShield(2.8);
+    spawnWave(player.pos.x, player.pos.y, 0x9df8ff, 5, 0.55);
+    sfx.tone(520, 0.4, 0.14, 'sine', 1040);
+    state.shake = Math.max(state.shake, 0.12);
+    return;
+  }
+
+  if (id === 'pulse') {
+    p.cd = p.max;
+    const x = player.pos.x, z = player.pos.y;
+    let carved = 0;
+    for (const bike of bikes) {
+      if (bike === player || !bike.alive) continue;
+      carved += bike.trail.carve(x, z, 20);
+    }
+    spawnWave(x, z, 0x46f2ff, 22, 0.85);
+    sfx.noise(0.55, 320, 0.32, 'bandpass', 2400);
+    sfx.tone(150, 0.5, 0.28, 'sawtooth', 55);
+    state.shake = Math.max(state.shake, 0.3);
+    hud.feed(`SURGE · ${carved} LIGHT SEGMENTS BURNED`, 0x46f2ff);
+    return;
+  }
+
+  if (id === 'warp') {
+    p.cd = p.max;
+    const limit = ARENA_HALF - 8;
+    const tx = Math.max(-limit, Math.min(limit, player.pos.x + player.dir.x * 22));
+    const tz = Math.max(-limit, Math.min(limit, player.pos.y + player.dir.y * 22));
+    spawnWave(player.pos.x, player.pos.y, 0x9df8ff, 4, 0.4);
+    player.pos.set(tx, tz);
+    player.trail.reset();
+    player.invuln = Math.max(player.invuln, 0.7);
+    player.syncTransform();
+    spawnWave(tx, tz, 0x46f2ff, 7, 0.5);
+    sfx.noise(0.4, 900, 0.26, 'bandpass', 3600);
+    state.shake = Math.max(state.shake, 0.35);
+  }
+}
+
+// place riders on their pads for the menu backdrop
+bikes.forEach((b, i) => b.spawnAt(SPAWNS[i], 0));
+
+// ---------------------------------------------------------------- input
+window.addEventListener('keydown', (e) => {
+  if (e.repeat) { keys.add(e.code); return; }
+  keys.add(e.code);
+  if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+    if (state.phase === 'menu' || state.phase === 'over') startGame();
+  }
+  if (e.code === 'Escape') {
+    if (state.phase === 'playing' || state.phase === 'countdown') togglePause();
+  }
+  if (e.code === 'KeyQ') tryPower('shield');
+  if (e.code === 'KeyE') tryPower('pulse');
+  if (e.code === 'KeyF') tryPower('warp');
+  if (e.code === 'KeyT') {
+    const at = THEME_ORDER.indexOf(arena.getTheme());
+    applyTheme(THEME_ORDER[(at + 1) % THEME_ORDER.length], true);
+  }
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+});
+window.addEventListener('keyup', (e) => keys.delete(e.code));
+window.addEventListener('blur', () => {
+  keys.clear();
+  if (!state.paused && (state.phase === 'playing' || state.phase === 'countdown')) togglePause();
+});
+document.getElementById('startBtn').addEventListener('click', () => { if (state.phase === 'menu') startGame(); });
+document.getElementById('againBtn').addEventListener('click', () => { if (state.phase === 'over') startGame(); });
+
+function readPlayerInput() {
+  const left = keys.has('KeyA') || keys.has('ArrowLeft');
+  const right = keys.has('KeyD') || keys.has('ArrowRight');
+  const brake = keys.has('KeyS') || keys.has('ArrowDown');
+  const boost = keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('KeyW') || keys.has('ArrowUp') || keys.has('Space');
+  // Screen-right is world −x when the camera looks along +z, and heading
+  // grows toward +x. So pressing right has to *decrease* the heading.
+  return { steer: (left ? 1 : 0) - (right ? 1 : 0), brake, boost };
+}
+
+// ---------------------------------------------------------------- game flow
+function startGame() {
+  sfx.ensure();
+  bikes.forEach((b, i) => { b.reset(SPAWNS[i]); b.aiSide = i % 2 === 0 ? 1 : -1; });
+  hud.clearFeed();
+  state.phase = 'countdown';
+  state.paused = false;
+  state.countdown = 3.6;
+  state.countText = '';
+  state.elapsed = 0;
+  state.shake = 0;
+  state.flash = 0;
+  state.wasBoosting = false;
+  state.winner = false;
+  state.events.length = 0;
+  for (const p of Object.values(powers)) p.cd = 0;
+  hud.updatePowers(powers);
+  hud.show();
+  hud.setCenter('3', true);
+  flashEl.style.opacity = '0';
+  sfx.silence();
+}
+
+function togglePause() {
+  if (state.phase !== 'playing' && state.phase !== 'countdown') return;
+  state.paused = !state.paused;
+  hud.setCenter('PAUSED', state.paused);
+  if (state.paused) sfx.silence();
+}
+
+function endRound(win) {
+  if (state.phase === 'over') return;
+  state.phase = 'over';
+  state.winner = win;
+  hud.setCenter('', false);
+  const aiDown = bikes.filter((b) => b !== player && b.eliminated).length;
+  hud.showOver(win, [
+    { value: String(player.frags), label: 'DERESOLVES' },
+    { value: state.elapsed.toFixed(1) + 's', label: 'SURVIVED' },
+    { value: aiDown + '/3', label: 'RIDERS DOWN' },
+  ]);
+  sfx.silence();
+  if (win) sfx.win(); else sfx.lose();
+}
+
+// ---------------------------------------------------------------- combat
+function blockedAt(x, z, self) {
+  for (const b of bikes) {
+    const pts = b.trail.points;
+    if (pts.length < 2) continue;
+    const skip = b === self ? 5 : 0;
+    if (b.trail.hitTest(x, z, skip, 0.85)) return true;
+  }
+  return false;
+}
+
+function pickSpawn(bike) {
+  let best = SPAWNS[0];
+  let bestDist = -1;
+  for (const s of SPAWNS) {
+    let nearest = Infinity;
+    for (const o of bikes) {
+      if (o === bike || !o.alive) continue;
+      const d = (o.pos.x - s.x) ** 2 + (o.pos.y - s.z) ** 2;
+      if (d < nearest) nearest = d;
+    }
+    if (nearest > bestDist) { bestDist = nearest; best = s; }
+  }
+  return best;
+}
+
+function killBike(victim, attacker, reason = 'trail') {
+  if (!victim.alive) return;
+  state.events.push({
+    t: +state.elapsed.toFixed(1),
+    victim: victim.name,
+    by: attacker ? attacker.name : null,
+    reason,
+    x: +victim.pos.x.toFixed(1),
+    z: +victim.pos.y.toFixed(1),
+  });
+  const x = victim.pos.x;
+  const z = victim.pos.y;
+  victim.crash();
+  victim.lives = Math.max(0, victim.lives - 1);
+  spawnExplosion(x, z, victim.color);
+
+  if (attacker && attacker !== victim) attacker.frags++;
+
+  if (victim === player) {
+    state.shake = 1;
+    state.flash = 0.45;
+  }
+  sfx.crash();
+
+  const selfKill = attacker === victim;
+  const word = killWord(reason, selfKill);
+  let text;
+  let color;
+  let announcement = '';
+  if (!attacker) {
+    text = `${victim.name} ${word}`;
+    color = victim.color;
+  } else if (selfKill) {
+    text = `${victim.name} ${word}`;
+    color = victim.color;
+  } else if (victim === player) {
+    text = `${attacker.name} ${word} YOU`;
+    color = attacker.color;
+    announcement = 'YOU GOT DERESOLVED';
+  } else if (attacker === player) {
+    text = `YOU ${word} ${victim.name}`;
+    color = player.color;
+    announcement = text;
+  } else {
+    text = `${attacker.name} ${word} ${victim.name}`;
+    color = attacker.color;
+  }
+  hud.feed(text, color);
+  if (announcement) {
+    hud.announce(announcement, victim === player ? attacker.color : player.color);
+    if (victim === player) state.shake = Math.max(state.shake, 0.6);
+  }
+
+  if (victim.lives <= 0) {
+    victim.eliminated = true;
+    victim.hide();
+    hud.feed(`${victim.name} OFFLINE`, victim.color);
+  } else {
+    victim.respawnTimer = 2.2;
+  }
+}
+
+function checkCollisions() {
+  for (const b of bikes) {
+    if (!b.alive || b.invuln > 0) continue;
+    if (Math.abs(b.pos.x) > ARENA_HALF - 0.9 || Math.abs(b.pos.y) > ARENA_HALF - 0.9) {
+      killBike(b, null, 'wall');
+      continue;
+    }
+    if (b.y > 1.1) continue; // jumping clears the light ribbons
+    for (const owner of bikes) {
+      if (owner.trail.points.length < 2) continue;
+      const skip = owner === b ? 5 : 0;
+      if (owner.trail.hitTest(b.pos.x, b.pos.y, skip, 0.9)) {
+        killBike(b, owner);
+        break;
+      }
+    }
+  }
+
+  // bike-on-bike: both cycles come apart
+  for (let i = 0; i < bikes.length; i++) {
+    const a = bikes[i];
+    if (!a.alive || a.invuln > 0) continue;
+    for (let j = i + 1; j < bikes.length; j++) {
+      const b = bikes[j];
+      if (!b.alive || b.invuln > 0) continue;
+      if (Math.abs(a.y - b.y) > 1.4) continue;
+      const d = (a.pos.x - b.pos.x) ** 2 + (a.pos.y - b.pos.y) ** 2;
+      if (d < 1.7 * 1.7) {
+        killBike(a, b, 'bike');
+        killBike(b, a, 'bike');
+        break;
+      }
+    }
+  }
+}
+
+function handleRespawns(dt) {
+  for (const b of bikes) {
+    if (b.alive || b.eliminated) continue;
+    b.respawnTimer -= dt;
+    if (b.respawnTimer <= 0) b.spawnAt(pickSpawn(b), 2);
+  }
+}
+
+function updateRiding(dt) {
+  const ctx = { bikes, wall: ARENA_HALF - 3.5, blocked: blockedAt };
+
+  for (const b of bikes) {
+    if (!b.alive) continue;
+    if (b.isPlayer) {
+      const input = readPlayerInput();
+      const boosting = input.boost && b.boostMeter > 0.03;
+      if (boosting && !state.wasBoosting) sfx.boostWhoosh();
+      state.wasBoosting = boosting;
+      b.update(dt, input, arena.groundAt);
+    } else if (state.elapsed < 1.2) {
+      // brief boot-up so the player can get moving
+      b.update(dt, { steer: 0, brake: false, boost: false }, arena.groundAt);
+    } else {
+      const want = aiThink(b, ctx, dt);
+      b.aiSteer += (want.steer - b.aiSteer) * Math.min(1, dt * 9);
+      b.update(dt, { steer: b.aiSteer, brake: want.brake, boost: want.boost },
+        arena.groundAt);
+    }
+  }
+
+  for (const b of bikes) if (b.alive) b.trail.rebuild();
+
+  checkCollisions();
+  handleRespawns(dt);
+
+  if (state.phase !== 'playing') return;
+  if (player.eliminated) endRound(false);
+  else if (bikes.slice(1).every((b) => b.eliminated)) endRound(true);
+}
+
+// ---------------------------------------------------------------- explosions
+const fxList = [];
+const particleGeo = new THREE.SphereGeometry(0.16, 6, 6);
+
+function spawnExplosion(x, z, color) {
+  const group = new THREE.Group();
+  group.position.set(x, 0.6, z);
+  scene.add(group);
+
+  const mat = new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity: 0.95,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+  });
+  const parts = [];
+  for (let i = 0; i < 30; i++) {
+    const m = new THREE.Mesh(particleGeo, mat);
+    m.scale.setScalar(0.35 + Math.random() * 1.5);
+    group.add(m);
+    const v = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.95 + 0.15, Math.random() - 0.5)
+      .normalize()
+      .multiplyScalar(5 + Math.random() * 18);
+    parts.push({ mesh: m, vel: v });
+  }
+
+  const ringMat = new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity: 0.85,
+    blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, toneMapped: false,
+  });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.92, 1.06, 48), ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.15;
+  group.add(ring);
+
+  const light = new THREE.PointLight(color, 260, 44, 2);
+  light.position.set(x, 3.4, z);
+  scene.add(light);
+
+  fxList.push({ group, parts, ring, mat, ringMat, light, t: 0, dur: 1.25 });
+}
+
+function updateFx(dt) {
+  for (let i = fxList.length - 1; i >= 0; i--) {
+    const fx = fxList[i];
+    fx.t += dt;
+    const k = fx.t / fx.dur;
+    if (k >= 1) {
+      scene.remove(fx.group);
+      scene.remove(fx.light);
+      fx.mat.dispose();
+      fx.ringMat.dispose();
+      fx.ring.geometry.dispose();
+      fxList.splice(i, 1);
+      continue;
+    }
+    for (const p of fx.parts) {
+      p.vel.y -= 26 * dt;
+      p.mesh.position.addScaledVector(p.vel, dt);
+    }
+    fx.ring.scale.setScalar(1 + k * 6);
+    fx.mat.opacity = 0.95 * (1 - k);
+    fx.ringMat.opacity = 0.85 * (1 - k) * (1 - k);
+    fx.light.intensity = 260 * (1 - k) * (1 - k);
+  }
+
+  if (state.flash > 0) {
+    state.flash = Math.max(0, state.flash - dt * 1.6);
+    flashEl.style.opacity = String(state.flash);
+  }
+}
+
+// ---------------------------------------------------------------- camera
+const camPosGoal = new THREE.Vector3();
+const camLookGoal = new THREE.Vector3();
+const camLook = new THREE.Vector3(0, 1.4, 0);
+
+function updateCamera(dt) {
+  if (state.phase === 'menu' || state.phase === 'over') {
+    const a = state.time * 0.075;
+    camPosGoal.set(Math.cos(a) * 108, 54, Math.sin(a) * 108);
+    camLookGoal.set(0, 4, 0);
+    camera.position.lerp(camPosGoal, 1 - Math.exp(-dt * 2));
+    camLook.lerp(camLookGoal, 1 - Math.exp(-dt * 3));
+    camera.lookAt(camLook);
+    camera.fov += (64 - camera.fov) * Math.min(1, dt * 4);
+    camera.updateProjectionMatrix();
+    return;
+  }
+
+  const p = player;
+  if (p.alive) {
+    const speedNorm = Math.min(1, p.speed / 39);
+    const back = 6.4 + speedNorm * 1.6 + (p.airborne ? 1.4 : 0);
+    const height = 2.55 + speedNorm * 0.4 + (p.y || 0) * 0.85
+      + p.boostVisual * 0.3;
+    const side = 1.3 + p.steer * (0.8 + speedNorm * 0.8);
+    camPosGoal.set(
+      p.pos.x - p.dir.x * back - p.dir.y * side,
+      height,
+      p.pos.y - p.dir.y * back + p.dir.x * side
+    );
+    const ahead = 8.5 + speedNorm * 5.0;
+    camLookGoal.set(
+      p.pos.x + p.dir.x * ahead,
+      1.3 + (p.y || 0) * 0.9 + speedNorm * 0.25,
+      p.pos.y + p.dir.y * ahead
+    );
+  } else {
+    const a = state.time * 0.4;
+    camPosGoal.set(p.pos.x + Math.cos(a) * 15, 8.5, p.pos.y + Math.sin(a) * 15);
+    camLookGoal.set(p.pos.x, 1.2, p.pos.y);
+  }
+
+  camera.position.lerp(camPosGoal, 1 - Math.exp(-dt * (p.alive ? 12 : 3)));
+  camLook.lerp(camLookGoal, 1 - Math.exp(-dt * 11));
+
+  if (state.shake > 0) {
+    state.shake = Math.max(0, state.shake - dt * 1.8);
+    const s = state.shake * state.shake * 1.1;
+    camera.position.x += (Math.random() - 0.5) * s;
+    camera.position.y += (Math.random() - 0.5) * s;
+  }
+  if (p.alive && p.boostVisual > 0.15) {
+    const t = performance.now();
+    const amp = 0.03 * p.boostVisual;
+    camera.position.x += Math.sin(t * 0.06) * amp;
+    camera.position.y += Math.cos(t * 0.075) * amp;
+  }
+  camera.position.y = Math.max(1.0, camera.position.y);
+  camera.lookAt(camLook);
+  if (p.alive) camera.rotateZ(-p.steer * 0.05 * Math.min(1, p.speed / 27));
+
+  const targetFov = 60 + (p.alive
+    ? p.boostVisual * 9 + Math.min(1, p.speed / 39) * 4
+    : 0);
+  camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5);
+  camera.updateProjectionMatrix();
+}
+
+// ---------------------------------------------------------------- main loop
+function update(dt) {
+  switch (state.phase) {
+    case 'countdown': {
+      state.countdown -= dt;
+      if (state.countdown <= 0) {
+        state.phase = 'playing';
+        hud.setCenter('', false);
+      } else {
+        const txt = state.countdown > 0.65 ? String(Math.ceil(state.countdown - 0.65)) : 'DERESE';
+        if (txt !== state.countText) {
+          state.countText = txt;
+          hud.setCenter(txt, true);
+          sfx.countBeep(txt === 'DERESE');
+        }
+      }
+      break;
+    }
+    case 'playing':
+      state.elapsed += dt;
+      for (const p of Object.values(powers)) {
+        if (p.cd > 0) p.cd = Math.max(0, p.cd - dt);
+      }
+      updateRiding(dt);
+      break;
+    default:
+      break;
+  }
+
+  if (state.phase === 'playing' && player.alive) {
+    sfx.setEngine(Math.min(1, player.speed / 39), player.boostVisual > 0.55, true);
+  } else {
+    sfx.setEngine(0, false, false);
+  }
+}
+
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  state.time += dt;
+
+  if (!state.paused) update(dt);
+  updateFx(state.paused ? 0 : dt);
+  updateWaves(state.paused ? 0 : dt);
+  updateCamera(dt);
+
+  arena.tick(state.time);
+  hud.updatePowers(powers);
+  hud.update(bikes, player, null);
+  composer.render();
+}
+
+window.addEventListener('resize', () => {
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+});
+
+frame();
+
+// debug/test handle (harmless in normal play)
+window.__dl = { state, bikes, player, startGame, togglePause, SPAWNS, ARENA_HALF,
+  powers, tryPower, arena, hud, killBike, applyTheme };
