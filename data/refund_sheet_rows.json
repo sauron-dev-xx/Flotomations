@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-18T10:33:44",
+  "generated_at": "2026-12-18T13:01:08",
   "source": "refund_sheet",
   "counts": {
-    "total": 59,
+    "total": 65,
     "with_refund_id": 24
   },
   "rows": [
@@ -811,6 +811,54 @@
       "amount": 16407.3,
       "agentEmail": "tanmay.mane@flomattress.com",
       "agentName": "Tanmay Mane"
+    },
+    {
+      "orderId": "770286",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Pending",
+      "amount": 14721.0,
+      "agentEmail": "asmita.pathkala@flomattress.com",
+      "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "927156",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 12732.94,
+      "agentEmail": "returns.refunds@flomattress.com",
+      "agentName": "Sarthak (Returns)"
+    },
+    {
+      "orderId": "985160",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 1662.28,
+      "agentEmail": "returns.refunds@flomattress.com",
+      "agentName": "Sarthak (Returns)"
+    },
+    {
+      "orderId": "928330",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 4615.9,
+      "agentEmail": "returns.refunds@flomattress.com",
+      "agentName": "Sarthak (Returns)"
+    },
+    {
+      "orderId": "783065",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 1620.93,
+      "agentEmail": "returns.refunds@flomattress.com",
+      "agentName": "Sarthak (Returns)"
+    },
+    {
+      "orderId": "952404",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 13451.4,
+      "agentEmail": "returns.refunds@flomattress.com",
+      "agentName": "Sarthak (Returns)"
     }
   ]
 }
