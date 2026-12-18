@@ -47,9 +47,9 @@ composer.renderTarget2.samples = 4;
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.48,  // strength — lower so edges stay crisp
-  0.42,  // radius
-  0.48   // threshold (themes still override)
+  0.40,  // strength — keep neon readable, not white-out
+  0.38,  // radius
+  0.52   // threshold (themes still override)
 );
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
@@ -752,8 +752,8 @@ function updateCamera(dt) {
   }
   if (p.alive) {
     const speedNorm = Math.min(1, p.speed / 39);
-    const back = 6.4 + speedNorm * 1.6 + (p.airborne ? 1.4 : 0);
-    const height = 2.55 + speedNorm * 0.4 + (p.y || 0) * 0.85
+    const back = 5.6 + speedNorm * 1.4 + (p.airborne ? 1.2 : 0);
+    const height = 2.15 + speedNorm * 0.35 + (p.y || 0) * 0.85
       + p.boostVisual * 0.3;
     const side = 1.3 + p.steer * (0.8 + speedNorm * 0.8);
     camPosGoal.set(
@@ -905,4 +905,4 @@ frame();
 
 // debug/test handle (harmless in normal play)
 window.__dl = { state, bikes, player, localPlayer, startGame, togglePause, SPAWNS, ARENA_HALF,
-  powers, tryPower, arena, hud, killBike, applyTheme, net, setMode };
+  powers, tryPower, arena, hud, killBike, applyTheme, net, setMode, camera, scene, renderer };
