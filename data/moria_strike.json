@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-19T17:27:46+05:30",
-  "as_of": "2026-12-19T17:27:41",
+  "updated_at": "2026-12-19T20:11:45+05:30",
+  "as_of": "2026-12-19T20:11:42",
   "ok": true,
   "tabs": [
     {
@@ -8607,11 +8607,11 @@
       "ok": true,
       "title": "Vasai — custom clean-up check",
       "rule": "Dispatched in the last 24h, custom size, and 6+ days old when it shipped.",
-      "total": 38,
+      "total": 36,
       "categories": {
         "Standard": 0,
         "Longtail": 0,
-        "Custom": 38
+        "Custom": 36
       },
       "age_buckets": [
         {
@@ -8624,7 +8624,7 @@
         },
         {
           "label": "15+ days",
-          "count": 14
+          "count": 12
         }
       ],
       "age_bucket_order": [
@@ -8636,20 +8636,16 @@
       ],
       "escalations": {},
       "by_facility": {
-        "FLO VASAI": 38
+        "FLO VASAI": 36
       },
       "stages": [
         {
           "label": "SHIPPED",
           "count": 36
-        },
-        {
-          "label": "DISPATCHED",
-          "count": 2
         }
       ],
       "oldest_days": 38,
-      "avg_days": 14.7,
+      "avg_days": 14.4,
       "codes": [
         "FSO0113965-1",
         "18185863266466",
@@ -8683,8 +8679,6 @@
         "18134294331554",
         "18135664885922",
         "FSO0111589-1",
-        "FSO0111218-1",
-        "FSO0111218-2",
         "18079901286562",
         "18064246603938-0",
         "18047900844194",
@@ -9236,40 +9230,6 @@
           "escalation": ""
         },
         {
-          "item_code": "FSO0111218-1",
-          "order_id": "FSO0111218",
-          "sku": "CUS_AGQ7260",
-          "sku_name": "Flo Anti-Gravity Mattress Queen 72x60x6 [AGQ7260]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-11-27",
-          "age_days": 21,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-18",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
-        },
-        {
-          "item_code": "FSO0111218-2",
-          "order_id": "FSO0111218",
-          "sku": "CUS_AGQ7860-8",
-          "sku_name": "Flo Anti-Gravity Mattress Queen 78x60x8 [AGQ7860-8]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-11-27",
-          "age_days": 21,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-18",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
-        },
-        {
           "item_code": "18079901286562",
           "order_id": "967650",
           "sku": "CUS_G_OK8478",
@@ -9339,7 +9299,7 @@
         }
       ],
       "window_hours": 24,
-      "dispatched": 38
+      "dispatched": 36
     },
     "planned": {
       "ok": true,

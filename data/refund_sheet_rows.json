@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-19T17:27:26",
+  "generated_at": "2026-12-19T20:11:37",
   "source": "refund_sheet",
   "counts": {
-    "total": 82,
+    "total": 83,
     "with_refund_id": 31
   },
   "rows": [
@@ -1122,6 +1122,14 @@
       "amount": 11908.71,
       "agentEmail": "diana.dsouza@flomattress.com",
       "agentName": "Diana John Dsouza"
+    },
+    {
+      "orderId": "968841",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 9318.4,
+      "agentEmail": "returns.refunds@flomattress.com",
+      "agentName": "Sarthak (Returns)"
     }
   ]
 }
