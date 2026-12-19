@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-19T10:16:03",
+  "generated_at": "2026-12-19T12:23:23",
   "source": "refund_sheet",
   "counts": {
-    "total": 71,
+    "total": 74,
     "with_refund_id": 31
   },
   "rows": [
@@ -1029,6 +1029,32 @@
       "amount": 15831.48,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "947160",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "agentNote": "Refund for Back support Pillow",
+      "amount": 1239.38,
+      "agentEmail": "sarah.zamindar@flomattress.com",
+      "agentName": "Sarah Zameendar"
+    },
+    {
+      "orderId": "947160",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "agentNote": "Refund for Mattress",
+      "amount": 12447.21,
+      "agentEmail": "sarah.zamindar@flomattress.com",
+      "agentName": "Sarah Zameendar"
+    },
+    {
+      "orderId": "979063",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 16064.44,
+      "agentEmail": "reena.rodrigues1@flomattress.com",
+      "agentName": "Reena Rodrigues"
     }
   ]
 }
