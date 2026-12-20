@@ -5,12 +5,12 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildArena, ARENA_HALF, SPAWNS, LAYOUT_DEFS } from './arena.js?v=20261220e';
-import { Bike } from './bike.js?v=20261220e';
-import { aiThink } from './ai.js?v=20261220e';
-import { Hud } from './hud.js?v=20261220e';
-import { Sfx } from './audio.js?v=20261220e';
-import { NetPlay } from './net.js?v=20261220e';
+import { buildArena, ARENA_HALF, SPAWNS, LAYOUT_DEFS } from './arena.js?v=20261220f';
+import { Bike } from './bike.js?v=20261220f';
+import { aiThink } from './ai.js?v=20261220f';
+import { Hud } from './hud.js?v=20261220f';
+import { Sfx } from './audio.js?v=20261220f';
+import { NetPlay } from './net.js?v=20261220f';
 
 const RIDER_DEFS = [
   { name: 'SYNTH', color: 0x46f2ff, isPlayer: true },

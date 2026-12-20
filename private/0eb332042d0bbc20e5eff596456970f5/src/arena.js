@@ -178,16 +178,17 @@ const FLOOR_FRAG = /* glsl */ `
 
 // ---------------------------------------------------------------- ramps / tunnels
 
-// Eight symmetric ridge ramps — launchable from either approach direction.
+// Eight symmetric ridge ramps kept in the central zone, clear of the wall
+// banks and off the eight spawn lanes — launchable from either direction.
 const RAMPS = [
-  { x: -58, z: 0, w: 15, len: 30, h: 4.6, axis: 'z' },
-  { x: 58, z: 0, w: 15, len: 30, h: 4.6, axis: 'z' },
-  { x: 0, z: -58, w: 15, len: 30, h: 4.6, axis: 'x' },
-  { x: 0, z: 58, w: 15, len: 30, h: 4.6, axis: 'x' },
-  { x: -88, z: -70, w: 13, len: 26, h: 4.0, axis: 'z' },
-  { x: 88, z: 70, w: 13, len: 26, h: 4.0, axis: 'z' },
-  { x: -70, z: 82, w: 13, len: 26, h: 4.0, axis: 'x' },
-  { x: 70, z: -82, w: 13, len: 26, h: 4.0, axis: 'x' },
+  { x: 52, z: 26, w: 13, len: 28, h: 4.6, axis: 'x' },
+  { x: -52, z: 26, w: 13, len: 28, h: 4.6, axis: 'x' },
+  { x: 52, z: -26, w: 13, len: 28, h: 4.6, axis: 'x' },
+  { x: -52, z: -26, w: 13, len: 28, h: 4.6, axis: 'x' },
+  { x: 26, z: 52, w: 13, len: 28, h: 4.6, axis: 'z' },
+  { x: -26, z: 52, w: 13, len: 28, h: 4.6, axis: 'z' },
+  { x: 26, z: -52, w: 13, len: 28, h: 4.6, axis: 'z' },
+  { x: -26, z: -52, w: 13, len: 28, h: 4.6, axis: 'z' },
 ];
 
 // Climbable banked walls — continuous quarter-pipes around all four walls.
