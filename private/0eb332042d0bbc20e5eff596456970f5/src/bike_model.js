@@ -247,6 +247,10 @@ export function makeBikeMesh(colorHex, isPlayer) {
       color: 0x030508, emissive: colorHex, emissiveIntensity: 1.9,
       metalness: 0.2, roughness: 0.35,
     }),
+    wheelGlow: new THREE.MeshStandardMaterial({
+      color: 0x030508, emissive: colorHex, emissiveIntensity: 3.4,
+      metalness: 0.15, roughness: 0.28,
+    }),
     headlight: new THREE.MeshStandardMaterial({
       color: 0xe6f3ff, emissive: 0xd3efff, emissiveIntensity: 2.3,
       metalness: 0.1, roughness: 0.2,
@@ -338,7 +342,7 @@ export function makeBikeMesh(colorHex, isPlayer) {
     hubDrum.rotation.z = Math.PI / 2;
     spin.add(hubDrum);
 
-    // Rim lips + neon pinstripe.
+    // Rim lips + bright Tron light rings on the tyre sidewalls.
     for (const sx of [-1, 1]) {
       const lip = new THREE.Mesh(
         new THREE.TorusGeometry(rimR + 0.004, 0.011, 8, 48),
@@ -348,13 +352,23 @@ export function makeBikeMesh(colorHex, isPlayer) {
       lip.position.x = sx * tireWidth * 0.34;
       spin.add(lip);
 
-      const neonRing = new THREE.Mesh(
-        new THREE.TorusGeometry(rimR - 0.012, 0.0045, 6, 48),
-        mats.neon
+      // Large glowing ring on the tyre sidewall (classic Tron wheel).
+      const tireGlow = new THREE.Mesh(
+        new THREE.TorusGeometry(ringR + TIRE_RADIAL * 0.12, 0.020, 8, 56),
+        mats.wheelGlow
       );
-      neonRing.rotation.y = Math.PI / 2;
-      neonRing.position.x = sx * tireWidth * 0.42;
-      spin.add(neonRing);
+      tireGlow.rotation.y = Math.PI / 2;
+      tireGlow.position.x = sx * tireWidth * 0.455;
+      spin.add(tireGlow);
+
+      // Inner concentric rim glow.
+      const rimGlow = new THREE.Mesh(
+        new THREE.TorusGeometry(rimR * 0.55, 0.011, 8, 40),
+        mats.wheelGlow
+      );
+      rimGlow.rotation.y = Math.PI / 2;
+      rimGlow.position.x = sx * tireWidth * 0.43;
+      spin.add(rimGlow);
     }
 
     // Five split spokes per side — instanced (3 draw calls per wheel).
@@ -433,8 +447,8 @@ export function makeBikeMesh(colorHex, isPlayer) {
       cap.position.x = sx * tireWidth * 0.45;
       spin.add(cap);
       const dot = new THREE.Mesh(
-        new THREE.TorusGeometry(0.030, 0.006, 6, 20),
-        mats.neon
+        new THREE.TorusGeometry(0.034, 0.009, 6, 20),
+        mats.wheelGlow
       );
       dot.rotation.y = Math.PI / 2;
       dot.position.x = sx * (tireWidth * 0.45 + 0.009);

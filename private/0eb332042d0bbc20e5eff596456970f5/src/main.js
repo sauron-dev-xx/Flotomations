@@ -5,12 +5,12 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildArena, ARENA_HALF, SPAWNS, LAYOUT_DEFS } from './arena.js?v=20261220d';
-import { Bike } from './bike.js?v=20261220d';
-import { aiThink } from './ai.js?v=20261220d';
-import { Hud } from './hud.js?v=20261220d';
-import { Sfx } from './audio.js?v=20261220d';
-import { NetPlay } from './net.js?v=20261220d';
+import { buildArena, ARENA_HALF, SPAWNS, LAYOUT_DEFS } from './arena.js?v=20261220e';
+import { Bike } from './bike.js?v=20261220e';
+import { aiThink } from './ai.js?v=20261220e';
+import { Hud } from './hud.js?v=20261220e';
+import { Sfx } from './audio.js?v=20261220e';
+import { NetPlay } from './net.js?v=20261220e';
 
 const RIDER_DEFS = [
   { name: 'SYNTH', color: 0x46f2ff, isPlayer: true },
@@ -842,7 +842,23 @@ function killBike(victim, attacker, reason = 'trail') {
   }
 }
 
-function bounceBike(b, nx, nz, depth) {
+// Wall impacts slow you down instead of instantly deresolving. If the resulting
+// speed is too low, the bike overheats and blows up.
+const WALL_SPEED_DROP = 0.45;
+const WALL_BLOW_SPEED = 8.5;
+
+function applyWallSlow(b, safe) {
+  b.speed *= WALL_SPEED_DROP;
+  if (!safe && b.speed < WALL_BLOW_SPEED) {
+    killBike(b, null, 'wall');
+    return true;
+  }
+  b.syncTransform();
+  state.shake = Math.max(state.shake, 0.3);
+  return false;
+}
+
+function bounceBike(b, nx, nz, depth, safe = false) {
   b.pos.x += nx * (depth + 0.05);
   b.pos.y += nz * (depth + 0.05);
   const dot = b.dir.x * nx + b.dir.y * nz;
@@ -853,12 +869,10 @@ function bounceBike(b, nx, nz, depth) {
     b.dir.set(b.dir.x / len, b.dir.y / len);
     b.heading = Math.atan2(b.dir.x, b.dir.y);
   }
-  b.speed *= 0.55;
-  b.syncTransform();
-  state.shake = Math.max(state.shake, 0.28);
+  applyWallSlow(b, safe);
 }
 
-function resolveOuterWall(b, lim) {
+function resolveOuterWall(b, lim, safe = false) {
   let nx = 0, nz = 0, hit = false;
   if (Math.abs(b.pos.x) > lim) {
     nx = -Math.sign(b.pos.x);
@@ -879,9 +893,7 @@ function resolveOuterWall(b, lim) {
     b.dir.set(b.dir.x / len, b.dir.y / len);
     b.heading = Math.atan2(b.dir.x, b.dir.y);
   }
-  b.speed *= 0.55;
-  b.syncTransform();
-  state.shake = Math.max(state.shake, 0.28);
+  applyWallSlow(b, safe);
 }
 
 function checkCollisions() {
@@ -889,31 +901,29 @@ function checkCollisions() {
   for (const b of bikes) {
     if (!b.alive) continue;
 
-    // Outer wall is ALWAYS solid — shield/invuln/sonic bounce instead of tunnelling.
+    const safeWall = b.invuln > 0 || b.shieldTime > 0 || b.sonicTime > 0;
+
+    // Outer wall is always solid: bounce + slow; too slow => blow up.
     if (Math.abs(b.pos.x) > lim || Math.abs(b.pos.y) > lim) {
-      if (b.invuln > 0 || b.shieldTime > 0 || b.sonicTime > 0) {
-        resolveOuterWall(b, lim);
-      } else {
-        killBike(b, null, 'wall');
-        continue;
-      }
+      resolveOuterWall(b, lim, safeWall);
+      if (!b.alive) continue;
     }
 
     // Solid layout barrier blocks (fortress/spiral/dunes/stadium).
     if (arena.barrierAt) {
       const hit = arena.barrierAt(b.pos.x, b.pos.y, 0.78);
       if (hit) {
-        if (b.invuln > 0 || b.shieldTime > 0 || b.sonicTime > 0) {
-          bounceBike(b, hit.nx, hit.nz, hit.depth);
-        } else {
-          killBike(b, null, 'wall');
-          continue;
-        }
+        bounceBike(b, hit.nx, hit.nz, hit.depth, safeWall);
+        if (!b.alive) continue;
       }
     }
 
     if (b.invuln > 0) continue;
     if (b.sonicTime > 0) continue;   // Super Sonic blasts through ribbons
+    if ((b._slowT || 0) > 0.55 && b.speed < 4) {
+      killBike(b, null, 'wall');     // crawled to a stop too long — engine blows
+      continue;
+    }
     if (b.y > 1.1) continue; // jumping clears the light ribbons
     for (const owner of bikes) {
       if (owner.trail.points.length < 2) continue;

@@ -178,23 +178,26 @@ const FLOOR_FRAG = /* glsl */ `
 
 // ---------------------------------------------------------------- ramps / tunnels
 
+// Eight symmetric ridge ramps — launchable from either approach direction.
 const RAMPS = [
-  { x: -58, z: 6, w: 15, len: 27, h: 4.6, dir: 1 },
-  { x: 58, z: -6, w: 15, len: 27, h: 4.6, dir: -1 },
+  { x: -58, z: 0, w: 15, len: 30, h: 4.6, axis: 'z' },
+  { x: 58, z: 0, w: 15, len: 30, h: 4.6, axis: 'z' },
+  { x: 0, z: -58, w: 15, len: 30, h: 4.6, axis: 'x' },
+  { x: 0, z: 58, w: 15, len: 30, h: 4.6, axis: 'x' },
+  { x: -88, z: -70, w: 13, len: 26, h: 4.0, axis: 'z' },
+  { x: 88, z: 70, w: 13, len: 26, h: 4.0, axis: 'z' },
+  { x: -70, z: 82, w: 13, len: 26, h: 4.0, axis: 'x' },
+  { x: 70, z: -82, w: 13, len: 26, h: 4.0, axis: 'x' },
 ];
 
-// Climbable banked walls — quarter-pipe strips along the perimeter.
+// Climbable banked walls — continuous quarter-pipes around all four walls.
 // side: 'x'|'z', sign: which wall, along0/along1: range on the other axis,
 // depth: how far the bank extends inward, height: lip height.
 const BANKS = [
-  { side: 'x', sign: -1, along0: -88, along1: -18, depth: 16, height: 6.2 },
-  { side: 'x', sign: -1, along0: 18, along1: 88, depth: 16, height: 6.2 },
-  { side: 'x', sign: 1, along0: -88, along1: -18, depth: 16, height: 6.2 },
-  { side: 'x', sign: 1, along0: 18, along1: 88, depth: 16, height: 6.2 },
-  { side: 'z', sign: -1, along0: -90, along1: -22, depth: 18, height: 6.8 },
-  { side: 'z', sign: -1, along0: 22, along1: 90, depth: 18, height: 6.8 },
-  { side: 'z', sign: 1, along0: -90, along1: -22, depth: 18, height: 6.8 },
-  { side: 'z', sign: 1, along0: 22, along1: 90, depth: 18, height: 6.8 },
+  { side: 'x', sign: -1, along0: -96, along1: 96, depth: 16, height: 6.2 },
+  { side: 'x', sign: 1, along0: -96, along1: 96, depth: 16, height: 6.2 },
+  { side: 'z', sign: -1, along0: -96, along1: 96, depth: 18, height: 6.8 },
+  { side: 'z', sign: 1, along0: -96, along1: 96, depth: 18, height: 6.8 },
 ];
 
 function makeRampBody(w, len, h) {
@@ -221,57 +224,70 @@ function makeRampBody(w, len, h) {
   return geo;
 }
 
-function buildRamp(ramp) {
+function buildRampHalf(w, len, h) {
   const group = new THREE.Group();
-  group.position.set(ramp.x, 0, ramp.z);
-  if (ramp.dir < 0) group.rotation.y = Math.PI;
-
   const bodyMat = new THREE.MeshStandardMaterial({
-    color: 0x0a1322, metalness: 0.85, roughness: 0.32,
-    emissive: 0x081a26, emissiveIntensity: 0.8, side: THREE.DoubleSide,
+    color: 0x16283c, metalness: 0.45, roughness: 0.46,
+    envMapIntensity: 1.0, emissive: 0x081a26, emissiveIntensity: 0.45,
+    side: THREE.DoubleSide,
   });
-  const body = new THREE.Mesh(makeRampBody(ramp.w, ramp.len, ramp.h), bodyMat);
-  group.add(body);
+  group.add(new THREE.Mesh(makeRampBody(w, len, h), bodyMat));
 
   const railMat = new THREE.MeshStandardMaterial({
-    color: 0x04070d, emissive: 0xffb347, emissiveIntensity: 2.6,
-    metalness: 0.5, roughness: 0.3,
+    color: 0x0a1624, emissive: 0x9fe8ff, emissiveIntensity: 1.9,
+    metalness: 0.35, roughness: 0.35,
   });
-  const slope = Math.atan2(ramp.h, ramp.len);
-  const railLen = Math.hypot(ramp.len, ramp.h) * 0.98;
+  const warmMat = new THREE.MeshStandardMaterial({
+    color: 0x141008, emissive: 0xffb454, emissiveIntensity: 1.4,
+    metalness: 0.3, roughness: 0.35,
+  });
+
+  const slope = Math.atan2(h, len);
+  const railLen = Math.hypot(len, h) * 0.98;
   for (const sx of [-1, 1]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, railLen), railMat);
-    rail.position.set(sx * (ramp.w / 2 - 0.12), ramp.h / 2 + 0.08, ramp.len / 2);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, railLen), railMat);
+    rail.position.set(sx * (w / 2 - 0.12), h / 2 + 0.08, len / 2);
     rail.rotation.x = -slope;
     group.add(rail);
   }
 
-  // chevrons on the slope
+  // V-chevrons pointing up the slope (amber hazard accents).
   for (let i = 1; i <= 4; i++) {
     const t = i / 5;
-    const chev = new THREE.Mesh(new THREE.BoxGeometry(ramp.w * 0.55, 0.03, 0.55), railMat);
-    chev.position.set(0, t * ramp.h + 0.04, t * ramp.len);
-    chev.rotation.x = -slope;
-    group.add(chev);
+    for (const sx of [-1, 1]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(w * 0.20, 0.025, 0.10), warmMat);
+      bar.position.set(sx * w * 0.14, t * h + 0.05, t * len);
+      bar.rotation.y = sx * 0.5;
+      bar.rotation.x = -slope;
+      group.add(bar);
+    }
   }
+  return group;
+}
 
-  // lip at the take-off edge
-  const lip = new THREE.Mesh(new THREE.BoxGeometry(ramp.w, 0.16, 0.22), railMat);
-  lip.position.set(0, ramp.h + 0.02, ramp.len);
-  group.add(lip);
+function buildRamp(ramp) {
+  const group = new THREE.Group();
+  group.position.set(ramp.x, 0, ramp.z);
+  if (ramp.axis === 'x') group.rotation.y = Math.PI / 2;
+  const half = ramp.len / 2;
 
-  // outline the side triangles so the wedge never reads as a floating slab
-  for (const sx of [-1, 1]) {
-    const foot = new THREE.Mesh(
-      new THREE.BoxGeometry(0.07, 0.07, ramp.len), railMat);
-    foot.position.set(sx * (ramp.w / 2 + 0.02), 0.04, ramp.len / 2);
-    group.add(foot);
-    const back = new THREE.Mesh(
-      new THREE.BoxGeometry(0.07, ramp.h, 0.07), railMat);
-    back.position.set(sx * (ramp.w / 2 + 0.02), ramp.h / 2, ramp.len);
-    group.add(back);
-  }
+  const first = buildRampHalf(ramp.w, half, ramp.h);
+  first.position.z = -half;
+  group.add(first);
 
+  const second = buildRampHalf(ramp.w, half, ramp.h);
+  second.rotation.y = Math.PI;
+  second.position.z = half;
+  group.add(second);
+
+  // Glowing crest seam across the peak.
+  const crestMat = new THREE.MeshStandardMaterial({
+    color: 0x0a1624, emissive: 0x9fe8ff, emissiveIntensity: 2.1,
+    metalness: 0.3, roughness: 0.35,
+  });
+  const crest = new THREE.Mesh(new THREE.BoxGeometry(ramp.w * 0.94, 0.07, 0.14), crestMat);
+  crest.position.set(0, ramp.h + 0.04, 0);
+  group.add(crest);
   return group;
 }
 
@@ -764,7 +780,7 @@ export function buildArena(scene) {
     for (const ramp of RAMPS) group.add(buildRamp(ramp));
 
     // ---------- tunnels on the perimeter lane ----------
-    const tunnelZ = ARENA_HALF - 24;
+    const tunnelZ = ARENA_HALF - 34;
     const tunnelA = buildTunnel(28, 7.4);
     tunnelA.rotation.y = Math.PI / 2;
     tunnelA.position.set(0, 0, tunnelZ);
@@ -1009,20 +1025,27 @@ export function buildArena(scene) {
   }
 
   function groundAt(x, z) {
-    let best = { h: 0, slope: 0, ramp: null, bank: null };
+    let best = { h: 0, slope: 0, signedSlope: 0, ramp: null, bank: null };
 
     for (const ramp of RAMPS) {
-      if (Math.abs(x - ramp.x) > ramp.w / 2) continue;
-      let t;
-      if (ramp.dir > 0) {
-        if (z < ramp.z || z > ramp.z + ramp.len) continue;
-        t = (z - ramp.z) / ramp.len;
+      const half = ramp.len / 2;
+      if (ramp.axis === 'x') {
+        if (Math.abs(z - ramp.z) > ramp.w / 2) continue;
+        const dx = x - ramp.x;
+        if (Math.abs(dx) > half) continue;
+        const t = 1 - Math.abs(dx) / half;
+        const h = Math.max(0, Math.min(1, t)) * ramp.h;
+        const signedSlope = (dx < 0 ? 1 : -1) * (ramp.h / half);
+        if (h >= best.h) best = { h, slope: ramp.h / half, signedSlope, ramp, bank: null };
       } else {
-        if (z < ramp.z - ramp.len || z > ramp.z) continue;
-        t = (ramp.z - z) / ramp.len;
+        if (Math.abs(x - ramp.x) > ramp.w / 2) continue;
+        const dz = z - ramp.z;
+        if (Math.abs(dz) > half) continue;
+        const t = 1 - Math.abs(dz) / half;
+        const h = Math.max(0, Math.min(1, t)) * ramp.h;
+        const signedSlope = (dz < 0 ? 1 : -1) * (ramp.h / half);
+        if (h >= best.h) best = { h, slope: ramp.h / half, signedSlope, ramp, bank: null };
       }
-      const h = Math.max(0, Math.min(1, t)) * ramp.h;
-      if (h >= best.h) best = { h, slope: ramp.h / ramp.len, ramp, bank: null };
     }
 
     // Climbable banks: height rises as you ride toward the outer wall.

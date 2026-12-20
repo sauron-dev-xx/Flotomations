@@ -1,11 +1,11 @@
 // Sportbike + light ribbon trail.
 import * as THREE from 'three';
-import { makeBikeMesh } from './bike_model.js?v=20261220d';
+import { makeBikeMesh } from './bike_model.js?v=20261220e';
 
 const TRAIL_SPACING = 1.0;
 const MAX_POINTS = 48;          // ~60 m of live trail
-const TRAIL_HALF_WIDTH = 0.10;
-const TRAIL_GLOW_HALF_WIDTH = 0.32;
+const TRAIL_HALF_WIDTH = 0.13;
+const TRAIL_GLOW_HALF_WIDTH = 0.62;
 const TRAIL_HEIGHT = 0.05;
 
 function distToSegmentSq(px, pz, ax, az, bx, bz) {
@@ -118,7 +118,7 @@ export class Trail {
 
     const pos = this.positions, col = this.colors;
     const gpos = this.glowPositions, gcol = this.glowColors;
-    const r = this.color.r * 1.12, g = this.color.g * 1.12, b = this.color.b * 1.12;
+    const r = this.color.r * 1.55 + 0.10, g = this.color.g * 1.55 + 0.10, b = this.color.b * 1.55 + 0.10;
     const fadeSpan = Math.max(2, Math.floor(n * 0.35));
 
     for (let i = 0; i < n; i++) {
@@ -140,7 +140,7 @@ export class Trail {
       const c = i * 8;
       col[c] = r; col[c + 1] = g; col[c + 2] = b; col[c + 3] = fade;
       col[c + 4] = r; col[c + 5] = g; col[c + 6] = b; col[c + 7] = fade;
-      const ga = 0.17 * fade;
+      const ga = 0.32 * fade;
       gcol[c] = this.color.r; gcol[c + 1] = this.color.g; gcol[c + 2] = this.color.b; gcol[c + 3] = ga;
       gcol[c + 4] = this.color.r; gcol[c + 5] = this.color.g; gcol[c + 6] = this.color.b; gcol[c + 7] = ga;
     }
@@ -293,6 +293,7 @@ export class Bike {
     this.stuntCd = 0;
     this.stuntStart = null;
     this.sonicTime = 0;
+    this._slowT = 0;
     this.trail.reset();
     this.group.visible = true;
     this.syncTransform();
@@ -341,7 +342,9 @@ export class Bike {
     }
     this._wasBoost = wantBoost;
 
-    const targetSpeed = (input.brake ? 16 : sonic ? 52 : wantBoost ? 39 : 27) * this.speedScale;
+    const streakBoost = 1 + Math.min(0.35, (this.streak || 0) * 0.05);
+    const targetSpeed = (input.brake ? 16 : sonic ? 52 : wantBoost ? 39 : 27)
+      * this.speedScale * (input.brake ? 1 : streakBoost);
     const accel = sonic ? 3.4 : targetSpeed > this.speed ? 2.6 : 4.2;
     this.speed += (targetSpeed - this.speed) * Math.min(1, dt * accel);
     if (this.stunt && this.stunt.type === 'stoppie') {
@@ -368,7 +371,11 @@ export class Bike {
       this.vy = 0;
       this.airborne = false;
       if (ground.ramp) {
-        this.grade = ground.slope * (ground.ramp.dir > 0 ? this.dir.y : -this.dir.y);
+        if (ground.signedSlope !== undefined) {
+          this.grade = ground.signedSlope * (ground.ramp.axis === 'x' ? this.dir.x : this.dir.y);
+        } else {
+          this.grade = ground.slope * (ground.ramp.dir > 0 ? this.dir.y : -this.dir.y);
+        }
       } else if (ground.bank) {
         // climbing toward outer wall raises pitch when moving outward
         const bnk = ground.bank;
@@ -395,6 +402,14 @@ export class Bike {
     }
 
     this.syncTransform();
+
+    // Low-speed stall fuse: if the bike is crawling/stopped too long, it
+    // overheats and blows (mostly triggered after chained wall hits).
+    if (!this.airborne && this.speed < 4 && this.alive) {
+      this._slowT = (this._slowT || 0) + dt;
+    } else {
+      this._slowT = 0;
+    }
 
     // body english
     const leanTarget = -this.steer * 0.40 * Math.min(1, this.speed / 26);
