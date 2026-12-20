@@ -534,47 +534,42 @@ export function makeBikeMesh(colorHex, isPlayer) {
 
   // Riderless sci-fi cockpit: no clip-on bars or grips.
 
-  // Exhaust headers + right-side muffler.
-  const headerA = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.055, 0.56, 0.24),
-    new THREE.Vector3(-0.085, 0.36, 0.27),
-    new THREE.Vector3(-0.03, 0.26, 0.10),
-    new THREE.Vector3(0.12, 0.27, -0.10),
-  ]);
-  chassis.add(new THREE.Mesh(new THREE.TubeGeometry(headerA, 26, 0.023, 8), mats.titanium));
-  const headerB = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.055, 0.56, 0.22),
-    new THREE.Vector3(0.095, 0.34, 0.23),
-    new THREE.Vector3(0.06, 0.25, 0.06),
-    new THREE.Vector3(0.15, 0.30, -0.14),
-  ]);
-  chassis.add(new THREE.Mesh(new THREE.TubeGeometry(headerB, 24, 0.021, 8), mats.titanium));
+  // Twin exhaust headers + left/right mufflers.
+  const mufflerStarts = [];
+  const mufflerEnds = [];
+  const mufflerDirs = [];
+  for (const sx of [-1, 1]) {
+    const headerCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(sx * 0.055, 0.56, 0.23),
+      new THREE.Vector3(sx * 0.095, 0.34, 0.24),
+      new THREE.Vector3(sx * 0.065, 0.25, 0.06),
+      new THREE.Vector3(sx * 0.16, 0.30, -0.14),
+    ]);
+    chassis.add(new THREE.Mesh(new THREE.TubeGeometry(headerCurve, 26, 0.022, 8), mats.titanium));
 
-  const mufflerStart = new THREE.Vector3(0.17, 0.32, -0.26);
-  const mufflerEnd = new THREE.Vector3(0.225, 0.50, -0.68);
-  const mufflerDir = new THREE.Vector3().subVectors(mufflerEnd, mufflerStart);
-  const mufflerLen = mufflerDir.length();
-  const muffler = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.055, 0.070, mufflerLen * 0.86, 18),
-    mats.titanium
-  );
-  muffler.position.copy(mufflerStart).lerp(mufflerEnd, 0.5);
-  muffler.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), mufflerDir.clone().normalize());
-  chassis.add(muffler);
-  const mufflerTip = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.058, 0.058, 0.055, 18),
-    mats.carbon
-  );
-  mufflerTip.position.copy(mufflerEnd);
-  mufflerTip.quaternion.copy(muffler.quaternion);
-  chassis.add(mufflerTip);
-  const tipGlow = new THREE.Mesh(
-    new THREE.TorusGeometry(0.051, 0.007, 6, 20),
-    mats.neon
-  );
-  tipGlow.position.copy(mufflerEnd).addScaledVector(mufflerDir.clone().normalize(), 0.03);
-  tipGlow.quaternion.copy(muffler.quaternion);
-  chassis.add(tipGlow);
+    const start = new THREE.Vector3(sx * 0.17, 0.32, -0.26);
+    const end = new THREE.Vector3(sx * 0.225, 0.50, -0.68);
+    const dir = new THREE.Vector3().subVectors(end, start);
+    const len = dir.length();
+    const m = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.070, len * 0.86, 18),
+      mats.titanium
+    );
+    m.position.copy(start).lerp(end, 0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    chassis.add(m);
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.055, 18), mats.carbon);
+    tip.position.copy(end);
+    tip.quaternion.copy(m.quaternion);
+    chassis.add(tip);
+    const glow = new THREE.Mesh(new THREE.TorusGeometry(0.051, 0.007, 6, 20), mats.neon);
+    glow.position.copy(end).addScaledVector(dir.clone().normalize(), 0.03);
+    glow.quaternion.copy(m.quaternion);
+    chassis.add(glow);
+    mufflerStarts.push(start);
+    mufflerEnds.push(end);
+    mufflerDirs.push(dir);
+  }
 
   // ---------------------------------------------------------------- fairings
   // Full sculpted side fairing — smooth gloss shell over the power unit.
@@ -740,10 +735,10 @@ export function makeBikeMesh(colorHex, isPlayer) {
   rider.visible = false;
   chassis.add(rider);
 
-  // ---------------------------------------------------------------- afterburner
+  // ---------------------------------------------------------------- afterburner (twin)
   const flames = new THREE.Group();
-  const flameTip = mufflerEnd.clone().addScaledVector(mufflerDir.clone().normalize(), 0.02);
-  flames.position.copy(flameTip);
+  const flameTips = mufflerEnds.map((end, i) =>
+    end.clone().addScaledVector(mufflerDirs[i].clone().normalize(), 0.02));
 
   const flameCoreMat = new THREE.MeshBasicMaterial({
     color: 0xffffff, transparent: true, opacity: 0.82,
@@ -758,33 +753,40 @@ export function makeBikeMesh(colorHex, isPlayer) {
     color: colorHex, transparent: true, opacity: 0.26,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
   });
-  const jetCore = new THREE.Mesh(new THREE.ConeGeometry(0.040, 0.45, 10, 1, true), flameCoreMat);
-  jetCore.rotation.x = -Math.PI / 2;
-  flames.add(jetCore);
-  const jetMid = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.62, 10, 1, true), flameMidMat);
-  jetMid.rotation.x = -Math.PI / 2;
-  jetMid.position.z = -0.05;
-  flames.add(jetMid);
-  const jetOut = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.78, 10, 1, true), flameOutMat);
-  jetOut.rotation.x = -Math.PI / 2;
-  jetOut.position.z = -0.10;
-  flames.add(jetOut);
+  for (const tip of flameTips) {
+    const jetCore = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.42, 10, 1, true), flameCoreMat);
+    jetCore.rotation.x = -Math.PI / 2;
+    jetCore.position.copy(tip);
+    flames.add(jetCore);
+    const jetMid = new THREE.Mesh(new THREE.ConeGeometry(0.066, 0.56, 10, 1, true), flameMidMat);
+    jetMid.rotation.x = -Math.PI / 2;
+    jetMid.position.copy(tip).add(new THREE.Vector3(0, 0, -0.05));
+    flames.add(jetMid);
+    const jetOut = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.70, 10, 1, true), flameOutMat);
+    jetOut.rotation.x = -Math.PI / 2;
+    jetOut.position.copy(tip).add(new THREE.Vector3(0, 0, -0.10));
+    flames.add(jetOut);
+  }
   flames.visible = false;
   chassis.add(flames);
 
-  const flameSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: flameTexture(), color: colorHex, transparent: true, opacity: 0.32,
-    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
-  }));
-  flameSprite.position.copy(flameTip).addScaledVector(mufflerDir.clone().normalize(), 0.30);
-  flameSprite.scale.set(0.52, 0.72, 1);
-  flameSprite.visible = false;
-  chassis.add(flameSprite);
+  const flameSprites = [];
+  for (let i = 0; i < 2; i++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: flameTexture(), color: colorHex, transparent: true, opacity: 0.32,
+      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+    }));
+    sp.position.copy(flameTips[i]).addScaledVector(mufflerDirs[i].clone().normalize(), 0.30);
+    sp.scale.set(0.50, 0.68, 1);
+    sp.visible = false;
+    chassis.add(sp);
+    flameSprites.push(sp);
+  }
 
   let flameLight = null;
   if (isPlayer) {
     flameLight = new THREE.PointLight(colorHex, 0, 9, 2);
-    flameLight.position.copy(flameTip);
+    flameLight.position.set(0, 0.52, -0.95);
     group.add(flameLight);
   }
 
@@ -860,5 +862,5 @@ export function makeBikeMesh(colorHex, isPlayer) {
 
   mergeStaticChildren(chassis);
 
-  return { group, chassis, rider, wheels, shield, flames, flameLight, flameSprite, pool, shadow, sonicAura };
+  return { group, chassis, rider, wheels, shield, flames, flameLight, flameSprites, pool, shadow, sonicAura };
 }

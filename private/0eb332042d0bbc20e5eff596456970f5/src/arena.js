@@ -179,8 +179,8 @@ const FLOOR_FRAG = /* glsl */ `
 // ---------------------------------------------------------------- ramps / tunnels
 
 const RAMPS = [
-  { x: -58, z: 6, w: 15, len: 24, h: 3.4, dir: 1 },
-  { x: 58, z: -6, w: 15, len: 24, h: 3.4, dir: -1 },
+  { x: -58, z: 6, w: 15, len: 27, h: 4.6, dir: 1 },
+  { x: 58, z: -6, w: 15, len: 27, h: 4.6, dir: -1 },
 ];
 
 // Climbable banked walls — quarter-pipe strips along the perimeter.
@@ -308,9 +308,9 @@ function buildBank(bank) {
   geo.computeVertexNormals();
 
   const bodyMat = new THREE.MeshPhysicalMaterial({
-    color: 0x223a52, metalness: 0.45, roughness: 0.42,
-    clearcoat: 0.4, clearcoatRoughness: 0.28, envMapIntensity: 1.1,
-    emissive: 0x081a28, emissiveIntensity: 0.55, side: THREE.DoubleSide,
+    color: 0x182c43, metalness: 0.35, roughness: 0.5,
+    clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.9,
+    emissive: 0x081a28, emissiveIntensity: 0.45, side: THREE.DoubleSide,
   });
   group.add(new THREE.Mesh(geo, bodyMat));
 
@@ -575,12 +575,20 @@ export function buildArena(scene) {
 
   // ---------- perimeter wall ----------
   const wallMat = new THREE.MeshStandardMaterial({
-    color: 0x070c18, metalness: 0.95, roughness: 0.3,
-    emissive: 0x0a4f66, emissiveIntensity: 0.5,
+    color: 0x24384f, metalness: 0.35, roughness: 0.56,
+    envMapIntensity: 1.1, emissive: 0x0c2233, emissiveIntensity: 0.55,
   });
-  const edgeMat = new THREE.MeshStandardMaterial({
-    color: 0x0a1420, metalness: 0.7, roughness: 0.4,
-    emissive: 0x5ef0ff, emissiveIntensity: 3.2,
+  const wallTrimMat = new THREE.MeshStandardMaterial({
+    color: 0x4a6685, metalness: 0.75, roughness: 0.34, envMapIntensity: 1.2,
+    emissive: 0x0a1a28, emissiveIntensity: 0.35,
+  });
+  const wallLightMat = new THREE.MeshStandardMaterial({
+    color: 0x0a1624, emissive: 0xbfe9ff, emissiveIntensity: 1.5,
+    metalness: 0.3, roughness: 0.35,
+  });
+  const wallAccentMat = new THREE.MeshStandardMaterial({
+    color: 0x0a1624, emissive: 0x46f2ff, emissiveIntensity: 1.7,
+    metalness: 0.3, roughness: 0.35,
   });
   const wallLen = ARENA_HALF * 2 + 2;
   const sides = [
@@ -589,48 +597,72 @@ export function buildArena(scene) {
     { x: -ARENA_HALF, z: 0, rot: Math.PI / 2 },
     { x: ARENA_HALF, z: 0, rot: Math.PI / 2 },
   ];
+  const wallRibGeo = new THREE.BoxGeometry(0.55, WALL_HEIGHT * 0.82, 0.28);
+  const ribMesh = new THREE.InstancedMesh(wallRibGeo, wallTrimMat, 8 * 4);
+  const ribDummy = new THREE.Object3D();
+  let ribI = 0;
   for (const s of sides) {
+    const inward = s.rot === 0
+      ? { x: 0, z: s.z > 0 ? -1 : 1 }
+      : { x: s.x > 0 ? -1 : 1, z: 0 };
+
+    // Body.
     const w = new THREE.Mesh(new THREE.BoxGeometry(wallLen, WALL_HEIGHT, 1.2), wallMat);
     w.position.set(s.x, WALL_HEIGHT / 2, s.z);
     w.rotation.y = s.rot;
     group.add(w);
 
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(wallLen, 0.14, 1.3), edgeMat);
-    rail.position.set(s.x, WALL_HEIGHT, s.z);
-    rail.rotation.y = s.rot;
-    group.add(rail);
+    // Top cap — exact same length as the wall body, symmetric overhang.
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(wallLen + 0.24, 0.36, 1.52), wallTrimMat);
+    cap.position.set(s.x, WALL_HEIGHT + 0.18, s.z);
+    cap.rotation.y = s.rot;
+    group.add(cap);
 
-    const floorRail = new THREE.Mesh(new THREE.BoxGeometry(wallLen, 0.05, 1.4), edgeMat);
-    floorRail.position.set(s.x, 0.06, s.z);
-    floorRail.rotation.y = s.rot;
-    group.add(floorRail);
+    // Slim top light strip seated on the cap centreline.
+    const topLight = new THREE.Mesh(new THREE.BoxGeometry(wallLen - 0.6, 0.04, 0.16), wallLightMat);
+    topLight.position.set(s.x, WALL_HEIGHT + 0.375, s.z);
+    topLight.rotation.y = s.rot;
+    group.add(topLight);
+    // Secondary inner lip strip for a crisp double-line cap.
+    const topInset = new THREE.Mesh(new THREE.BoxGeometry(wallLen - 1.4, 0.035, 0.06), wallAccentMat);
+    topInset.position.set(s.x + inward.x * 0.62, WALL_HEIGHT + 0.06, s.z + inward.z * 0.62);
+    topInset.rotation.y = s.rot;
+    group.add(topInset);
+
+    // Continuous mid-height seam along the inner face.
+    const midSeam = new THREE.Mesh(new THREE.BoxGeometry(wallLen - 2, 0.05, 0.06), wallAccentMat);
+    midSeam.position.set(s.x + inward.x * 0.61, 4.15, s.z + inward.z * 0.61);
+    midSeam.rotation.y = s.rot;
+    group.add(midSeam);
+
+    // Base trim + low light line sitting on it.
+    const base = new THREE.Mesh(new THREE.BoxGeometry(wallLen, 0.30, 1.48), wallTrimMat);
+    base.position.set(s.x, 0.15, s.z);
+    base.rotation.y = s.rot;
+    group.add(base);
+
+    const floorLine = new THREE.Mesh(new THREE.BoxGeometry(wallLen - 1.2, 0.05, 0.08), wallAccentMat);
+    floorLine.position.set(s.x + inward.x * 0.72, 0.325, s.z + inward.z * 0.72);
+    floorLine.rotation.y = s.rot;
+    group.add(floorLine);
+
+    // Structural ribs every ~12.5% of the wall length.
+    for (let k = 0; k < 8; k++) {
+      const along = (-0.78 + (k / 7) * 1.56) * ARENA_HALF;
+      if (s.rot === 0) {
+        ribDummy.position.set(along, WALL_HEIGHT * 0.48, s.z + inward.z * 0.72);
+        ribDummy.rotation.set(0, 0, 0);
+      } else {
+        ribDummy.position.set(s.x + inward.x * 0.72, WALL_HEIGHT * 0.48, along);
+        ribDummy.rotation.set(0, Math.PI / 2, 0);
+      }
+      ribDummy.scale.set(1, 1, 1);
+      ribDummy.updateMatrix();
+      ribMesh.setMatrixAt(ribI++, ribDummy.matrix);
+    }
   }
-
-  // ---------- pylons ----------
-  const pylonBody = new THREE.MeshStandardMaterial({ color: 0x0b1220, metalness: 0.9, roughness: 0.35 });
-  const pylonGlowA = new THREE.MeshStandardMaterial({ color: 0x050a12, emissive: 0x46f2ff, emissiveIntensity: 3 });
-  const pylonGlowB = new THREE.MeshStandardMaterial({ color: 0x050a12, emissive: 0xff3cd8, emissiveIntensity: 3 });
-  const pylonCount = 16;
-  for (let i = 0; i < pylonCount; i++) {
-    const t = (i / pylonCount) * Math.PI * 2;
-    const c = Math.cos(t), sn = Math.sin(t);
-    const m = Math.max(Math.abs(c), Math.abs(sn));
-    const px = (c / m) * (ARENA_HALF - 4);
-    const pz = (sn / m) * (ARENA_HALF - 4);
-    if (Math.hypot(px, pz) < 20) continue;
-    const h = 7 + (i % 3) * 2.4;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, h, 1.2), pylonBody);
-    body.position.set(px, h / 2, pz);
-    group.add(body);
-
-    const glowMat = i % 2 ? pylonGlowA : pylonGlowB;
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.16, h * 0.86, 1.28), glowMat);
-    strip.position.set(px, h / 2, pz);
-    group.add(strip);
-    const strip2 = new THREE.Mesh(new THREE.BoxGeometry(1.28, h * 0.86, 0.16), glowMat);
-    strip2.position.set(px, h / 2, pz);
-    group.add(strip2);
-  }
+  ribMesh.instanceMatrix.needsUpdate = true;
+  group.add(ribMesh);
 
   // ---------- corner monoliths ----------
   for (let i = 0; i < 4; i++) {
@@ -640,16 +672,19 @@ export function buildArena(scene) {
     const h = 34;
     const mono = new THREE.Mesh(
       new THREE.BoxGeometry(9, h, 9),
-      new THREE.MeshStandardMaterial({ color: 0x070b14, metalness: 0.9, roughness: 0.5 })
+      new THREE.MeshStandardMaterial({ color: 0x0c1624, metalness: 0.75, roughness: 0.45 })
     );
     mono.position.set(x, h / 2, z);
     group.add(mono);
-    const glow = new THREE.Mesh(
-      new THREE.BoxGeometry(9.2, 0.35, 9.2),
-      new THREE.MeshBasicMaterial({ color: 0x6ff2ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
+    const seam = new THREE.Mesh(
+      new THREE.BoxGeometry(0.35, h * 0.62, 0.35),
+      new THREE.MeshStandardMaterial({
+        color: 0x040810, emissive: 0x9fe8ff, emissiveIntensity: 1.8,
+        metalness: 0.3, roughness: 0.35,
+      })
     );
-    glow.position.set(x, h - 3, z);
-    group.add(glow);
+    seam.position.set(x - sx * 4.45, h * 0.52, z - sz * 4.45);
+    group.add(seam);
   }
 
   // ---------- ramps ----------
@@ -801,26 +836,6 @@ export function buildArena(scene) {
         cityNeonMats[(i + 1) % 4]);
       mast.position.set(x, h + 3, z);
       group.add(mast);
-    }
-  }
-
-  // Perimeter wall light bars (vertical neon slits).
-  const wallBarMats = [0x46f2ff, 0xff3cd8].map((c) =>
-    new THREE.MeshStandardMaterial({
-      color: 0x040810, emissive: c, emissiveIntensity: 2.0,
-      metalness: 0.3, roughness: 0.35,
-    })
-  );
-  const wallBarCount = 8;
-  for (let i = 0; i < wallBarCount; i++) {
-    const pos = (-0.76 + (i / (wallBarCount - 1)) * 1.52) * ARENA_HALF;
-    for (const s of [-1, 1]) {
-      const barX = new THREE.Mesh(new THREE.BoxGeometry(0.24, 4.1, 0.12), wallBarMats[i % 2]);
-      barX.position.set(pos, 2.35, s * (ARENA_HALF - 0.66));
-      group.add(barX);
-      const barZ = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.1, 0.24), wallBarMats[(i + 1) % 2]);
-      barZ.position.set(s * (ARENA_HALF - 0.66), 2.35, pos);
-      group.add(barZ);
     }
   }
 

@@ -2933,29 +2933,147 @@
     document.getElementById('btnCancelPlace').addEventListener('click', cancelPlacement);
 
     const catalogStrip = document.getElementById('catalogStrip');
+    // Furniture families: the strip shows grouped tiles first; clicking a family
+    // drills into its variants (Sofas → 3-Seater, L-Shape, Chesterfield …).
+    const CATEGORY_FAMILIES = {
+      living: [
+        { id: 'seating', label: 'Sofas & Seating', icon: '🛋️', types: ['sofa3','sofaL','sofa_chesterfield','sofa_loveseat','sofa_curved','sofa_futon','armchair','recliner','bean_bag'] },
+        { id: 'tables', label: 'Coffee & Side Tables', icon: '☕', types: ['coffee_table','coffee_round','coffee_nested','coffee_travertine','coffee_glass','side_table_round'] },
+        { id: 'media', label: 'TV & Media', icon: '📺', types: ['tv_console','tv_wall','tv_wall_media','console_table','wall_bookshelf'] },
+        { id: 'decor', label: 'Lamps & Rugs', icon: '💡', types: ['floor_lamp','area_rug'] }
+      ],
+      bedroom: [
+        { id: 'beds', label: 'Beds', icon: '🛏️', types: ['king_bed','queen_bed','single_bed','trundle_bed','daybed','loft_bed','murphy_bed'] },
+        { id: 'wardrobes', label: 'Wardrobes & Wall Cabinets', icon: '🚪', types: ['wardrobe','wardrobe_sliding','wall_cabinet_bed'] },
+        { id: 'desks', label: 'Desks', icon: '💻', types: ['wall_desk','study_desk'] },
+        { id: 'bedside', label: 'Nightstands & Decor', icon: '🪞', types: ['side_table','side_table_round','reading_lamp','wall_mirror','pegboard'] }
+      ],
+      cat: [
+        { id: 'cat-floor', label: 'Cat Furniture', icon: '🐾', types: ['cat_tree','cat_condo','cat_bed','litter_box','scratching_post','cat_bowls','cat_perch'] },
+        { id: 'cat-wall', label: 'Cat Wall & Play', icon: '🐈', types: ['cat_wall_shelf','cat_wall_bridge','cat_hammock','cat_tunnel','cat_net'] }
+      ],
+      dining: [
+        { id: 'dining-tables', label: 'Dining Tables', icon: '🍽️', types: ['dining_table','dining_round','dining_bar','dining_fold'] },
+        { id: 'kitchen-units', label: 'Kitchen Units', icon: '🍳', types: ['kitchen_counter','stove_hob','kitchen_sink','prep_island','fridge','tall_pantry','washing_machine'] },
+        { id: 'kitchen-wall', label: 'Kitchen Wall Storage', icon: '🗄️', types: ['utensil_rack','kitchen_wall_shelf','wall_cabinet','kitchen_plate_rack','spice_rack','wall_drying_rack'] }
+      ],
+      bath: [
+        { id: 'wc', label: 'Toilets', icon: '🚽', types: ['wc_toilet'] },
+        { id: 'vanity', label: 'Vanities', icon: '🪞', types: ['vanity_sink'] },
+        { id: 'shower', label: 'Showers', icon: '🚿', types: ['shower_area'] },
+        { id: 'bath-storage', label: 'Bath Storage', icon: '🧴', types: ['bath_shelf','towel_ladder','bath_wall_cabinet'] }
+      ],
+      outdoor: [
+        { id: 'deck-seating', label: 'Deck Seating & Tables', icon: '🪑', types: ['bistro_chair','deck_table'] },
+        { id: 'planters', label: 'Planters', icon: '🌿', types: ['planter_box','hanging_planter','wall_planter'] },
+        { id: 'deck-light', label: 'Deck Lighting', icon: '🏮', types: ['lantern'] }
+      ],
+      decor: [
+        { id: 'plants', label: 'Plants', icon: '🌿', types: ['monstera','palm'] },
+        { id: 'wall-art', label: 'Wall Art & Clocks', icon: '🖼️', types: ['wall_art','wall_clock'] },
+        { id: 'shelving', label: 'Shelving', icon: '📚', types: ['bookshelf','shelf_unit','tall_shelf','wall_shelf','floating_shelves','corner_shelf'] },
+        { id: 'green-entry', label: 'Green Walls & Entry', icon: '🧥', types: ['vertical_garden','coat_rack'] }
+      ],
+      lighting: [
+        { id: 'ceiling-lights', label: 'Ceiling Lights', icon: '💡', types: ['pendant_light','pendant_cluster','chandelier','track_light'] },
+        { id: 'wall-lights', label: 'Wall Lights', icon: '➖', types: ['wall_sconce','wall_linear_light','led_strip'] },
+        { id: 'lamps', label: 'Lamps', icon: '🕯️', types: ['table_lamp'] }
+      ],
+      comfort: [
+        { id: 'ac', label: 'Air Conditioners', icon: '❄️', types: ['ac_split','ac_cassette'] },
+        { id: 'fans', label: 'Fans', icon: '🌀', types: ['ceiling_fan'] },
+        { id: 'purifiers', label: 'Air Purifiers', icon: '🌬️', types: ['air_purifier'] }
+      ]
+    };
+    let openFamily = null;
+    function variantCard(item) {
+      const card = document.createElement('button');
+      card.className = 'catalog-card px-3.5 py-2.5 flex flex-col items-center justify-center min-w-[124px] shrink-0 relative';
+      const tag = item.wallMount ? '<span class="cat-tag wall">WALL</span>'
+        : (item.ceiling ? '<span class="cat-tag ceil">CEILING</span>' : '');
+      card.innerHTML = `
+        ${tag}
+        <div class="text-lg leading-none mb-1.5 opacity-90">${item.icon}</div>
+        <div class="text-[11px] font-medium text-[#1c1917] leading-tight text-center">${item.name}</div>
+        <div class="text-[10px] text-[#78716c] mt-0.5 tabular-nums">₹${(item.cost / 1000).toFixed(1)}k</div>
+      `;
+      card.addEventListener('click', () => startPlacement(item));
+      return card;
+    }
     function renderCatalog(catKey) {
       catalogStrip.innerHTML = '';
-      CATALOG[catKey].forEach(item => {
+      const items = CATALOG[catKey] || [];
+      const families = CATEGORY_FAMILIES[catKey] || [];
+      const assigned = new Set(families.flatMap(f => f.types));
+      const leftovers = items.filter(i => !assigned.has(i.type));
+
+      if (openFamily) {
+        const fam = families.find(f => f.id === openFamily);
+        if (fam) {
+          const back = document.createElement('button');
+          back.className = 'catalog-card px-3 py-2.5 flex flex-col items-center justify-center min-w-[108px] shrink-0 bg-[#f4f2ee]';
+          back.innerHTML = `
+            <div class="text-base leading-none mb-1 opacity-70">←</div>
+            <div class="text-[10px] uppercase tracking-[0.08em] text-[#78716c]">All groups</div>
+            <div class="text-[11px] font-semibold text-[#1c1917] mt-0.5">${currentCatalogLabel}</div>
+          `;
+          back.addEventListener('click', () => { openFamily = null; renderCatalog(catKey); });
+          catalogStrip.appendChild(back);
+
+          const divider = document.createElement('div');
+          divider.className = 'w-px self-stretch bg-[#e0dcd4] mx-1 shrink-0';
+          catalogStrip.appendChild(divider);
+
+          const heading = document.createElement('div');
+          heading.className = 'flex flex-col justify-center pr-2 shrink-0 min-w-[136px]';
+          heading.innerHTML = `
+            <div class="text-[9px] uppercase tracking-[0.14em] text-[#78716c]">Group</div>
+            <div class="text-[12px] font-semibold text-[#1c1917] leading-tight">${fam.icon} ${fam.label}</div>
+            <div class="text-[10px] text-[#78716c] mt-0.5">${fam.types.length} variant${fam.types.length === 1 ? '' : 's'}</div>
+          `;
+          catalogStrip.appendChild(heading);
+
+          fam.types.forEach(type => {
+            const item = items.find(i => i.type === type);
+            if (item) catalogStrip.appendChild(variantCard(item));
+          });
+          return;
+        }
+        openFamily = null;
+      }
+
+      const groups = families.map(f => ({
+        ...f,
+        items: items.filter(i => f.types.includes(i.type))
+      })).filter(g => g.items.length);
+      if (leftovers.length) {
+        groups.push({ id: 'other', label: 'More', icon: '➕', items: leftovers, types: leftovers.map(i => i.type) });
+      }
+
+      groups.forEach(grp => {
         const card = document.createElement('button');
-        card.className = 'catalog-card px-3.5 py-2.5 flex flex-col items-center justify-center min-w-[124px] shrink-0 relative';
-        const tag = item.wallMount ? '<span class="cat-tag wall">WALL</span>'
-          : (item.ceiling ? '<span class="cat-tag ceil">CEILING</span>' : '');
+        card.className = 'catalog-card px-3.5 py-2.5 flex flex-col items-center justify-center min-w-[152px] shrink-0 relative';
         card.innerHTML = `
-          ${tag}
-          <div class="text-lg leading-none mb-1.5 opacity-90">${item.icon}</div>
-          <div class="text-[11px] font-medium text-[#1c1917] leading-tight text-center">${item.name}</div>
-          <div class="text-[10px] text-[#78716c] mt-0.5 tabular-nums">₹${(item.cost / 1000).toFixed(1)}k</div>
+          <div class="text-lg leading-none mb-1.5 opacity-90">${grp.icon}</div>
+          <div class="text-[11px] font-semibold text-[#1c1917] leading-tight text-center">${grp.label}</div>
+          <div class="text-[10px] text-[#78716c] mt-0.5 tabular-nums">${grp.items.length} option${grp.items.length === 1 ? '' : 's'} →</div>
         `;
-        card.addEventListener('click', () => startPlacement(item));
+        card.addEventListener('click', () => { openFamily = grp.id; renderCatalog(catKey); });
         catalogStrip.appendChild(card);
       });
     }
-    renderCatalog('living');
+    let currentCatalogLabel = 'Living';
+    function setCatalogCategory(catKey, btn) {
+      openFamily = null;
+      currentCatalogLabel = btn ? btn.textContent.trim() : (catKey || 'Catalog');
+      renderCatalog(catKey);
+    }
+    setCatalogCategory('living', document.querySelector('.cat-btn[data-cat="living"]'));
 
     document.querySelectorAll('.cat-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b === btn));
-        renderCatalog(btn.dataset.cat);
+        setCatalogCategory(btn.dataset.cat, btn);
       });
     });
 

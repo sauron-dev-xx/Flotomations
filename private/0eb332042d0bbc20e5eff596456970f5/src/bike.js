@@ -1,6 +1,6 @@
 // Sportbike + light ribbon trail.
 import * as THREE from 'three';
-import { makeBikeMesh } from './bike_model.js?v=20261220b';
+import { makeBikeMesh } from './bike_model.js?v=20261220c';
 
 const TRAIL_SPACING = 1.0;
 const MAX_POINTS = 48;          // ~60 m of live trail
@@ -220,7 +220,7 @@ export class Bike {
     this.shield = m.shield;
     this.flames = m.flames;
     this.flameLight = m.flameLight;
-    this.flameSprite = m.flameSprite;
+    this.flameSprites = m.flameSprites || [];
     this.pool = m.pool;
     this.shadow = m.shadow;
     this.sonicAura = m.sonicAura;
@@ -331,6 +331,7 @@ export class Bike {
 
     const sonic = this.sonicTime > 0;
     const wantBoost = !!input.boost && this.boostMeter > 0.03 && !input.brake;
+    const highSpeed = this.speed > 26;
     if (wantBoost) {
       // ignition kick: a punch of acceleration the instant boost engages
       if (!this._wasBoost) this.speed = Math.min((this.isPlayer ? 41 : 39), this.speed + 2.8);
@@ -381,9 +382,9 @@ export class Bike {
     } else {
       if (!this.airborne) {
         this.airborne = true;
-        this.vy = this.speed * 0.16 + Math.max(0, this.grade) * this.speed * 0.45;
+        this.vy = this.speed * 0.38 + Math.max(0, this.grade) * this.speed * 0.90;
       }
-      this.vy -= 34 * dt;
+      this.vy -= 30 * dt;
       this.y += this.vy * dt;
       this.grade = 0;
       if (this.y <= ground.h) {
@@ -399,7 +400,7 @@ export class Bike {
     const leanTarget = -this.steer * 0.40 * Math.min(1, this.speed / 26);
     this.lean += (leanTarget - this.lean) * Math.min(1, dt * 8);
     this.chassis.rotation.z = this.lean;
-    this.boostVisual += (((wantBoost || sonic) ? 1 : 0) - this.boostVisual) * Math.min(1, dt * 6);
+    this.boostVisual += (((wantBoost || sonic || highSpeed) ? 1 : 0) - this.boostVisual) * Math.min(1, dt * 6);
     if (this.pool) {
       const pv = this.boostVisual;
       this.pool.material.opacity = 0.06 + pv * 0.14 + (sonic ? 0.10 : 0) + Math.min(0.03, this.speed / 900);
@@ -435,35 +436,36 @@ export class Bike {
     this.chassis.position.y = 0.02 * this.boostVisual + 0.03 * this.boostVisual + pivotLift;
 
     if (this.flames) {
-      const lit = this.boostVisual > 0.04;
+      const lit = this.boostVisual > 0.04 || this.speed > 26;
       this.flames.visible = lit;
       if (lit) {
         const tnow = performance.now();
-        const flick = 0.88 + Math.sin(tnow * 0.05) * 0.12 + Math.random() * 0.14;
-        const power = 0.42 + this.boostVisual * 0.42;
-        this.flames.scale.setScalar(power);
-        this.flames.rotation.z = Math.sin(tnow * 0.06) * 0.06;
+        const heat = Math.min(1, Math.max(0, (this.speed - 24) / 18));
+        const power = 0.34 + this.boostVisual * 0.36 + heat * 0.22;
         for (let i = 0; i < this.flames.children.length; i++) {
           const c = this.flames.children[i];
-          c.scale.y = 0.55 + Math.random() * 0.35 + this.boostVisual * 0.35;
-          c.scale.x = 0.85 + Math.random() * 0.18;
-          c.scale.z = c.scale.x;
+          const len = 0.55 + Math.random() * 0.35 + this.boostVisual * 0.35 + heat * 0.20;
+          const width = (0.85 + Math.random() * 0.18) * power;
+          c.scale.set(width, power * len, width);
         }
       }
       if (this.flameLight) this.flameLight.intensity = this.boostVisual * 1.1;
     }
-    if (this.flameSprite) {
-      const lit = this.boostVisual > 0.04;
-      this.flameSprite.visible = lit;
-      if (lit) {
-        const flick = 0.8 + Math.random() * 0.4;
-        this.flameSprite.scale.set(
-          (0.50 + this.boostVisual * 0.35) * flick,
-          (0.65 + this.boostVisual * 0.50) * flick,
-          1
-        );
-        this.flameSprite.material.opacity = 0.24 + this.boostVisual * 0.24 * flick;
-        this.flameSprite.material.rotation = Math.sin(performance.now() * 0.025) * 0.2;
+    if (this.flameSprites && this.flameSprites.length) {
+      const lit = this.boostVisual > 0.04 || this.speed > 26;
+      for (const sp of this.flameSprites) {
+        sp.visible = lit;
+        if (lit) {
+          const flick = 0.8 + Math.random() * 0.4;
+          const heat = Math.min(1, Math.max(0, (this.speed - 24) / 18));
+          sp.scale.set(
+            (0.44 + this.boostVisual * 0.30 + heat * 0.16) * flick,
+            (0.58 + this.boostVisual * 0.42 + heat * 0.22) * flick,
+            1
+          );
+          sp.material.opacity = 0.22 + this.boostVisual * 0.22 * flick + heat * 0.10;
+          sp.material.rotation = Math.sin(performance.now() * 0.025) * 0.2;
+        }
       }
     }
 
