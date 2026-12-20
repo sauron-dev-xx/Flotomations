@@ -2193,6 +2193,7 @@
                 <thead><tr>
                   <th>When</th><th>Order</th><th>Agent</th><th>Rail</th>
                   <th>Payment ID</th><th>Refund ID</th><th class="ta-r">Amount</th><th>Status</th>
+                  <th>Shared to Sonia</th>
                 </tr></thead>
                 <tbody id="refundTableBody"></tbody>
               </table>
@@ -2846,6 +2847,17 @@
     // and a cancellation in December are two real entries. Only the same
     // order at the same amount is a duplicate; the rest is worth saying out
     // loud, not blocking.
+    function soniaShareBadge(orderId) {
+      const oid = normalizeOrderId(orderId);
+      const enr = refundSheetIndex[oid] || {};
+      const shared = enr.sharedWithSoniaOn || '';
+      if (shared) {
+        const last = enr.sharedWithSoniaLastOn || '';
+        const re = last && last !== shared ? ' (last ' + esc(last) + ')' : '';
+        return ' · shared with Sonia <strong>' + esc(shared) + '</strong>' + re;
+      }
+      return ' · <span style="color:#b45309">not shared with Sonia yet</span>';
+    }
     function checkRefundOrder(orderId, targetEl, amount) {
       const oid = normalizeOrderId(orderId);
       if (!oid) { setCheckResult(targetEl, 'muted', ''); return { ok: false, reason: 'empty' }; }
@@ -2865,6 +2877,7 @@
           'Already on the list — Order <strong>#' + esc(exact.orderId) + '</strong> for <strong>' +
             money(exact.amount) + '</strong> · status <strong>' + esc(statusLabel(exact.status)) +
             '</strong>' + (exact.timestamp ? ' · ' + esc(exact.timestamp) : '') +
+            soniaShareBadge(exact.orderId) +
             '. The same order at the same amount will be blocked.'
         );
         return { ok: false, reason: 'exists', hit: exact };
@@ -2876,6 +2889,7 @@
           'Order <strong>#' + esc(oid) + '</strong> already has ' + rows.length +
             ' entr' + (rows.length === 1 ? 'y' : 'ies') + ' (' +
             rows.map(r => money(r.amount)).join(', ') + ')' +
+            soniaShareBadge(oid) +
             (Number(amount) > 0
               ? '. ' + money(amount) + ' is new — it can be submitted.'
               : '. Enter the amount to check this one.')
@@ -3333,6 +3347,8 @@
             let amount = r.amount || 0;
             let refundMarkedOn = r.refundMarkedOn || '';
             const agentNote = r.agentNote || r.agent_note || '';
+            const sharedWithSoniaOn = r.sharedWithSoniaOn || r.shared_with_sonia_on || '';
+            const sharedWithSoniaLastOn = r.sharedWithSoniaLastOn || '';
 
             if (from === 'listRefunds') {
               // remap old 8-col export
@@ -3375,6 +3391,8 @@
               note,
               refundMarkedOn,
               agentNote,
+              sharedWithSoniaOn,
+              sharedWithSoniaLastOn,
               email: r.email || '',
               agentName: r.agentName || '',
               timestamp: r.timestamp || '',
@@ -3454,6 +3472,8 @@
                 appId: cur.appId || row.appId || '',
                 refundMarkedOn: cur.refundMarkedOn || row.refundMarkedOn || '',
                 agentNote: cur.agentNote || row.agentNote || '',
+                sharedWithSoniaOn: cur.sharedWithSoniaOn || row.sharedWithSoniaOn || '',
+                sharedWithSoniaLastOn: cur.sharedWithSoniaLastOn || row.sharedWithSoniaLastOn || '',
               };
             });
           }
@@ -3534,6 +3554,12 @@ function renderRefunds() {
         // Note is rebuilt from FloBridge on every sync.
         if (enr.agentNote) subBits.push('Agent: ' + enr.agentNote);
         if (refStatus) subBits.push('gateway · ' + refStatus);
+        const soniaShared = enr.sharedWithSoniaOn || '';
+        const soniaReShared = enr.sharedWithSoniaLastOn && enr.sharedWithSoniaLastOn !== soniaShared
+          ? `<div class="text-[10px] muted mt-0.5">last shared ${esc(enr.sharedWithSoniaLastOn)}</div>` : '';
+        const soniaCell = soniaShared
+          ? `<span style="color:#b45309;font-weight:700">${esc(soniaShared)}</span>${soniaReShared}`
+          : '<span style="color:#b45309;font-weight:700">Not yet</span>';
         return `<tr>
           <td class="td-when">${esc(fmtWhen(r.timestamp))}</td>
           <td class="td-order">#${esc(r.orderId)}</td>
@@ -3546,8 +3572,9 @@ function renderRefunds() {
             <span class="pill ${pill}">${esc(st)}</span>
             <div class="status-sub">${subBits.join(' · ')}</div>
           </td>
+          <td class="text-xs whitespace-nowrap">${soniaCell}</td>
         </tr>`;
-      }).join('') : `<tr><td colspan="8" class="empty-row">No refund rows yet</td></tr>`;
+      }).join('') : `<tr><td colspan="9" class="empty-row">No refund rows yet</td></tr>`;
     }
 
     
