@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generated_at": "2026-12-20T07:30:53",
+  "generated_at": "2026-12-20T08:08:57",
   "source": "refund_sheet",
   "counts": {
     "total": 87,
@@ -475,6 +475,7 @@
       "refundStatus": "processed",
       "refundDate": "2026-12-17",
       "refundMarkedOn": "17-Dec-2026",
+      "arn": "74110756352039844691890",
       "amount": 1628.74,
       "agentEmail": "tejal.keni@flomattress.com",
       "agentName": "Tejal Keni"
@@ -487,6 +488,7 @@
       "palantirStage": "Snapmint · App ID mapped",
       "rail": "Snapmint",
       "appId": "86906817",
+      "refundStatus": "initiated",
       "amount": 1208.0,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
