@@ -31,6 +31,7 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    #threeRoot canvas { width: 100% !important; height: 100% !important; display: block; }
 
     body {
       font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
@@ -227,12 +228,40 @@
     }
     body.walk-mode #catalogSection,
     body.walk-mode #topHeader,
+    body.walk-mode #designHint,
     body.walk-mode #theaterHint { display: none; }
     body.walk-mode #mainStage { background: #0b1220; }
     #theaterHint {
       position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
       z-index: 20; pointer-events: none;
     }
+    #colorSwatches { flex-wrap: wrap; max-width: 330px; justify-content: center; }
+    .cat-tag {
+      position: absolute; top: 5px; right: 6px; font-size: 7px; font-weight: 800;
+      letter-spacing: .1em; padding: 1px 4px; border-radius: 3px; line-height: 1.3;
+    }
+    .cat-tag.wall { color: #0369a1; background: #e0f2fe; border: 1px solid #7dd3fc; }
+    .cat-tag.ceil { color: #7c2d12; background: #ffedd5; border: 1px solid #fdba74; }
+    /* Photos modal */
+    #photosModal { position: fixed; inset: 0; z-index: 120; display: none; padding: 22px; overflow-y: auto;
+      background: rgba(20,18,16,.78); backdrop-filter: blur(6px); }
+    #photosModal.open { display: block; }
+    .ph-shell { max-width: 1180px; margin: 0 auto; background: #f4f2ee; border: 1px solid #e0dcd4;
+      border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.4); padding: 20px 22px 26px; }
+    .ph-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+    .ph-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; font-weight: 600; color: #1c1917; line-height: 1.05; }
+    .ph-sub { font-size: 11px; color: #78716c; margin-top: 3px; }
+    .ph-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .ph-card { background: #fff; border: 1px solid #e0dcd4; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 8px 24px -16px rgba(28,25,23,.35); }
+    .ph-card img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; background: #e7e2d8; }
+    .ph-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; }
+    .ph-cap { font-size: 11px; font-weight: 600; color: #1c1917; }
+    .ph-cap span { display: block; font-weight: 400; font-size: 10px; color: #78716c; margin-top: 2px; }
+    .ph-dl { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; padding: 5px 9px;
+      border: 1px solid #d6d2c9; border-radius: 6px; color: #1c1917; text-decoration: none; white-space: nowrap; }
+    .ph-dl:hover { background: #f4f2ee; }
+    .ph-note { font-size: 11px; color: #78716c; margin-top: 12px; line-height: 1.5; }
     .keycap {
       display: inline-block; min-width: 20px; text-align: center;
       padding: 2px 5px; margin: 0 1px; border-radius: 4px;
@@ -284,6 +313,7 @@
         <button id="btnTop" class="studio-btn px-2.5 py-1.5 uppercase">Top-Down</button>
         <button id="btnCutaway" class="studio-btn px-2.5 py-1.5 uppercase">Cutaway</button>
       </div>
+      <button id="btnPhotos" class="studio-btn-outline px-3 py-1.5 uppercase text-[#78716c] hover:text-[#1c1917]" title="Photo tour of the house">Photos</button>
       <button id="btnClearAll" class="studio-btn-outline px-3 py-1.5 uppercase text-[#78716c] hover:text-[#1c1917]" title="Remove All Furniture">Clear</button>
     </div>
   </header>
@@ -409,7 +439,7 @@
     </div>
 
     <!-- Subtle Hint Pill -->
-    <div class="hidden md:block absolute bottom-4 left-4 z-10 pointer-events-none">
+    <div id="designHint" class="hidden md:block absolute bottom-4 left-4 z-10 pointer-events-none">
       <div class="studio-panel rounded-full px-3 py-1 text-[10px] font-medium text-[#78716c] tracking-wide">
         Drag to move &bull; +/- resize &bull; R rotate &bull; Del remove &bull; Click floor to select room
       </div>
@@ -438,6 +468,26 @@
     <div id="catalogStrip" class="px-4 sm:px-6 py-3 flex items-stretch gap-2.5 overflow-x-auto studio-scroll bg-white min-h-[84px]"></div>
   </section>
 
+  <!-- PHOTO TOUR MODAL -->
+  <div id="photosModal" aria-hidden="true">
+    <div class="ph-shell">
+      <div class="ph-head">
+        <div>
+          <div class="ph-title">Wing A &middot; Flat 02 — Photo tour</div>
+          <div class="ph-sub" id="photosSub">Balanced layout &middot; guest second bedroom &middot; cat balcony &middot; wall-first storage</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnPhotosCapture" class="studio-btn-outline px-3 py-1.5 uppercase text-[10px]">Capture current layout</button>
+          <button id="btnPhotosClose" class="studio-btn-outline px-3 py-1.5 uppercase text-[10px]">Close</button>
+        </div>
+      </div>
+      <div id="photosGrid" class="ph-grid"></div>
+      <div class="ph-note" id="photosNote">Static renders show the <b>Balanced</b> preset. Use
+        <b>Capture current layout</b> to re-render these seven views from whatever you have placed right now,
+        then download any image you like.</div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. EXACT 1:1 FOOT-SCALE FLOOR PLAN (Wing A · Flat 02)
@@ -450,7 +500,7 @@
     const ROOMS = [
       { id: 'master_bed', name: 'Master Bedroom (12.5\'×10\')', x: 0, z: 0, w: 12.5, d: 10.0, floor: 'wood' },
       { id: 'master_toilet', name: 'Master Toilet (4.5\'×7.5\')', x: 12.5, z: 0, w: 4.5, d: 7.5, floor: 'tile' },
-      { id: 'bed2', name: 'Cat Home (10\'×9.25\')', x: 0, z: 10.0, w: 10.0, d: 9.25, floor: 'wood' },
+      { id: 'bed2', name: "Second Bedroom · Guest (10'×9.25')", x: 0, z: 10.0, w: 10.0, d: 9.25, floor: 'wood' },
       { id: 'passage', name: 'Passage', x: 10.0, z: 10.0, w: 2.5, d: 9.25, floor: 'marble' },
       { id: 'common_toilet', name: 'Common Toilet (4.5\'×7.5\')', x: 12.5, z: 11.75, w: 4.5, d: 7.5, floor: 'tile' },
       { id: 'utility', name: 'Utility (7\'×3\')', x: 17.0, z: 13.0, w: 7.0, d: 3.0, floor: 'tile' },
@@ -458,7 +508,7 @@
       { id: 'living', name: 'Living (12\'×13.25\')', x: 0, z: 19.25, w: 12.0, d: 13.25, floor: 'marble' },
       { id: 'foyer', name: 'Dining Corridor', x: 12.0, z: 19.25, w: 5.0, d: 4.75, floor: 'marble' },
       { id: 'dining', name: 'Dining (12\'×8.5\')', x: 12.0, z: 24.0, w: 12.0, d: 8.5, floor: 'marble' },
-      { id: 'deck', name: 'Deck Balcony (4\'×10\')', x: -4.0, z: 21.0, w: 4.0, d: 10.0, floor: 'deck' }
+      { id: 'deck', name: "Cat Balcony (4'×10')", x: -4.0, z: 21.0, w: 4.0, d: 10.0, floor: 'deck' }
     ];
 
     const SHAFT = { x: 12.5, z: 7.5, w: 4.5, d: 4.25 };
@@ -466,10 +516,24 @@
     const SWATCHES = [
       { name: 'Warm Ivory', hex: '#f2efe9' },
       { name: 'Linen Sand', hex: '#dfd8cc' },
+      { name: 'Pearl White', hex: '#faf9f6' },
+      { name: 'Stone', hex: '#cfc8bc' },
+      { name: 'Mist Grey', hex: '#b9b3a8' },
       { name: 'Sage', hex: '#8d9f87' },
+      { name: 'Olive', hex: '#6b7a4f' },
+      { name: 'Forest', hex: '#3f5a45' },
       { name: 'Terracotta', hex: '#b87c65' },
+      { name: 'Dusty Rose', hex: '#b77e83' },
+      { name: 'Blush', hex: '#d9a7a0' },
+      { name: 'Ochre', hex: '#c99a4b' },
       { name: 'Slate Blue', hex: '#748696' },
-      { name: 'Walnut', hex: '#6d523e' }
+      { name: 'Powder Blue', hex: '#a9c0cf' },
+      { name: 'Teal', hex: '#4f7c78' },
+      { name: 'Deep Navy', hex: '#2f4055' },
+      { name: 'Walnut', hex: '#6d523e' },
+      { name: 'Cocoa', hex: '#7c5a43' },
+      { name: 'Espresso', hex: '#4a3528' },
+      { name: 'Charcoal', hex: '#3b3733' }
     ];
 
     // `storage` is cubic feet of usable storage the piece provides — the unit
@@ -478,71 +542,124 @@
     // `airflow` describes what an AC throws: cone range in ft and half-angle.
     const CATALOG = {
       living: [
+        // 7 sofa options
         { type: 'sofa3', name: '3-Seater Sofa', icon: '🛋️', cost: 28000, defaultColor: '#dfd8cc' },
-        { type: 'sofaL', name: 'L-Shape Sofa', icon: '🛋️', cost: 42000, defaultColor: '#f2efe9' },
+        { type: 'sofaL', name: 'L-Shape Sectional', icon: '🛋️', cost: 42000, defaultColor: '#f2efe9' },
+        { type: 'sofa_chesterfield', name: 'Chesterfield Sofa', icon: '🛋️', cost: 52000, defaultColor: '#6d523e' },
+        { type: 'sofa_loveseat', name: '2-Seat Loveseat', icon: '🛋️', cost: 22000, defaultColor: '#748696' },
+        { type: 'sofa_curved', name: 'Curved Bouclé Sofa', icon: '🛋️', cost: 58000, defaultColor: '#f2efe9' },
+        { type: 'sofa_futon', name: 'Low Futon Sofa', icon: '🛋️', cost: 26000, defaultColor: '#8d9f87' },
         { type: 'armchair', name: 'Armchair', icon: '💺', cost: 11000, defaultColor: '#b87c65' },
         { type: 'recliner', name: 'Recliner Chair', icon: '🛋️', cost: 34000, defaultColor: '#6d523e' },
-        { type: 'coffee_table', name: 'Coffee Table', icon: '☕', cost: 8500, defaultColor: '#6d523e' },
+        { type: 'bean_bag', name: 'Pouf Chair', icon: '⚪', cost: 3500, defaultColor: '#dfd8cc' },
+        // 5+ coffee table options
+        { type: 'coffee_table', name: 'Rect Coffee Table', icon: '☕', cost: 8500, defaultColor: '#6d523e' },
+        { type: 'coffee_round', name: 'Round Coffee Table', icon: '☕', cost: 7200, defaultColor: '#6d523e' },
+        { type: 'coffee_nested', name: 'Nested Tables', icon: '☕', cost: 11000, defaultColor: '#dfd8cc' },
+        { type: 'coffee_travertine', name: 'Travertine Table', icon: '🪨', cost: 16500, defaultColor: '#cfc8bc' },
+        { type: 'coffee_glass', name: 'Glass & Brass Table', icon: '☕', cost: 12500, defaultColor: '#c9b393' },
+        { type: 'side_table_round', name: 'Round Side Table', icon: '🪞', cost: 4200, defaultColor: '#6d523e' },
+        // Media — wall-mounted where possible
         { type: 'tv_console', name: 'TV Console', icon: '📺', cost: 19500, defaultColor: '#6d523e', storage: 12 },
-        { type: 'tv_wall', name: 'Wall-Mount TV', icon: '📺', cost: 26000, defaultColor: '#1c1917', wallMount: true, mountY: 5.2 },
+        { type: 'tv_wall', name: 'Wall-Mount TV', icon: '📺', cost: 26000, defaultColor: '#1c1917', wallMount: true, mountY: 5.4 },
+        { type: 'tv_wall_media', name: 'Wall TV + Floating Shelf', icon: '📺', cost: 31000, defaultColor: '#1c1917', wallMount: true, mountY: 5.2, storage: 5 },
+        { type: 'console_table', name: 'Wall Console', icon: '🗄️', cost: 13500, defaultColor: '#6d523e', wallMount: true, mountY: 3.0, storage: 6 },
+        { type: 'wall_bookshelf', name: 'Wall Bookshelf', icon: '📚', cost: 9800, defaultColor: '#6d523e', wallMount: true, mountY: 5.2, storage: 14 },
         { type: 'floor_lamp', name: 'Floor Lamp', icon: '💡', cost: 4500, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffd9a0', lightPower: 2.4 },
         { type: 'area_rug', name: 'Woven Rug', icon: '🧶', cost: 6500, defaultColor: '#dfd8cc' }
       ],
       bedroom: [
+        // 6+ bed options incl. loft and wall-fold (height + wall use)
         { type: 'king_bed', name: 'King Bed (6×6.5)', icon: '🛏️', cost: 44000, defaultColor: '#f2efe9' },
         { type: 'queen_bed', name: 'Queen Bed', icon: '🛏️', cost: 34000, defaultColor: '#f2efe9' },
         { type: 'single_bed', name: 'Single Bed', icon: '🛏️', cost: 18000, defaultColor: '#748696' },
+        { type: 'trundle_bed', name: 'Storage Single Bed', icon: '🛏️', cost: 24000, defaultColor: '#dfd8cc', storage: 10 },
+        { type: 'daybed', name: 'Daybed with Back', icon: '🛏️', cost: 26000, defaultColor: '#c9b393' },
+        { type: 'loft_bed', name: 'Loft Bed + Desk', icon: '🛏️', cost: 48000, defaultColor: '#dfd8cc', storage: 8 },
+        { type: 'murphy_bed', name: 'Wall-Fold Murphy Bed', icon: '🚪', cost: 42000, defaultColor: '#f2efe9', wallMount: true, mountY: 4.2 },
         { type: 'wardrobe', name: 'Wardrobe', icon: '🚪', cost: 29000, defaultColor: '#dfd8cc', storage: 42 },
-        { type: 'side_table', name: 'Nightstand', icon: '🗄️', cost: 4200, defaultColor: '#6d523e', storage: 3 },
+        { type: 'wardrobe_sliding', name: 'Sliding-Door Wardrobe', icon: '🚪', cost: 36000, defaultColor: '#dfd8cc', storage: 38 },
+        { type: 'wall_cabinet_bed', name: 'Overhead Wall Cabinet', icon: '🗄️', cost: 12000, defaultColor: '#f2efe9', wallMount: true, mountY: 6.9, storage: 14 },
+        { type: 'wall_desk', name: 'Floating Wall Desk + Shelf', icon: '💻', cost: 15000, defaultColor: '#6d523e', wallMount: true, mountY: 3.0, storage: 6 },
         { type: 'study_desk', name: 'Study Desk', icon: '💻', cost: 14500, defaultColor: '#6d523e', storage: 4 },
-        { type: 'reading_lamp', name: 'Bedside Lamp', icon: '🕯️', cost: 2600, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffd7a8', lightPower: 1.5 }
+        { type: 'side_table', name: 'Nightstand', icon: '🗄️', cost: 4200, defaultColor: '#6d523e', storage: 3 },
+        { type: 'side_table_round', name: 'Round Nightstand', icon: '🗄️', cost: 4800, defaultColor: '#6d523e', storage: 2 },
+        { type: 'reading_lamp', name: 'Bedside Lamp', icon: '🕯️', cost: 2600, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffd7a8', lightPower: 1.5 },
+        { type: 'wall_mirror', name: 'Arched Wall Mirror', icon: '🪞', cost: 3600, defaultColor: '#c9b393', wallMount: true, mountY: 5.0 },
+        { type: 'pegboard', name: 'Wall Pegboard', icon: '📌', cost: 3200, defaultColor: '#c9b393', wallMount: true, mountY: 4.8, storage: 5 }
       ],
       cat: [
         { type: 'cat_tree', name: 'Cat Tree Tower', icon: '🐾', cost: 6800, defaultColor: '#dfd8cc' },
+        { type: 'cat_condo', name: 'Tall Cat Condo', icon: '🏰', cost: 11500, defaultColor: '#dfd8cc' },
         { type: 'cat_bed', name: 'Cozy Cat Bed', icon: '🛏️', cost: 2400, defaultColor: '#8d9f87' },
         { type: 'litter_box', name: 'Litter Enclosure', icon: '📦', cost: 4200, defaultColor: '#f2efe9' },
         { type: 'scratching_post', name: 'Scratching Post', icon: '🪵', cost: 1800, defaultColor: '#c9b393' },
         { type: 'cat_bowls', name: 'Food & Water Bowls', icon: '🥣', cost: 1200, defaultColor: '#e5e2dc' },
-        { type: 'cat_perch', name: 'Window Perch', icon: '🪟', cost: 2900, defaultColor: '#dfd8cc' }
+        { type: 'cat_perch', name: 'Floor Perch', icon: '🪟', cost: 2900, defaultColor: '#dfd8cc' },
+        { type: 'cat_wall_shelf', name: 'Wall Cat Shelf', icon: '🐈', cost: 4200, defaultColor: '#dfd8cc', wallMount: true, mountY: 4.4 },
+        { type: 'cat_wall_bridge', name: 'Wall Cat Bridge', icon: '🌉', cost: 6400, defaultColor: '#c9b393', wallMount: true, mountY: 6.0 },
+        { type: 'cat_hammock', name: 'Wall Cat Hammock', icon: '🪢', cost: 3200, defaultColor: '#dfd8cc', wallMount: true, mountY: 3.4 },
+        { type: 'cat_tunnel', name: 'Play Tunnel', icon: '🕳️', cost: 1800, defaultColor: '#8d9f87' },
+        { type: 'cat_net', name: 'Balcony Cat Net', icon: '🕸️', cost: 4800, defaultColor: '#57534e', wallMount: true, mountY: 3.6 }
       ],
       dining: [
-        { type: 'dining_table', name: 'Dining Table', icon: '🍽️', cost: 24000, defaultColor: '#6d523e' },
+        // Tables — 4 dining + 5 kitchen options
+        { type: 'dining_table', name: 'Dining Table (4)', icon: '🍽️', cost: 24000, defaultColor: '#6d523e' },
+        { type: 'dining_round', name: 'Round Dining Table', icon: '🍽️', cost: 21000, defaultColor: '#6d523e' },
+        { type: 'dining_bar', name: 'Bar High Table', icon: '🍸', cost: 18500, defaultColor: '#6d523e' },
+        { type: 'dining_fold', name: 'Wall Fold-Down Table', icon: '🍽️', cost: 12000, defaultColor: '#6d523e', wallMount: true, mountY: 3.0 },
         { type: 'kitchen_counter', name: 'Kitchen Counter', icon: '🍳', cost: 16000, defaultColor: '#44403c', storage: 10 },
         { type: 'stove_hob', name: 'Stove & Range Hood', icon: '🔥', cost: 18500, defaultColor: '#3b3733' },
         { type: 'kitchen_sink', name: 'Kitchen Sink', icon: '🚰', cost: 9200, defaultColor: '#d1d5db' },
         { type: 'prep_island', name: 'Prep Island', icon: '🪑', cost: 21000, defaultColor: '#f2efe9', storage: 8 },
         { type: 'fridge', name: 'Fridge', icon: '🧊', cost: 32000, defaultColor: '#e5e2dc', storage: 16 },
+        { type: 'tall_pantry', name: 'Slim Tall Pantry', icon: '🗄️', cost: 18000, defaultColor: '#f2efe9', storage: 20 },
         { type: 'washing_machine', name: 'Washing Machine', icon: '🧺', cost: 22000, defaultColor: '#f2efe9' },
-        { type: 'utensil_rack', name: 'Utensil Rail', icon: '🥄', cost: 2400, defaultColor: '#cbd5e1', storage: 6, wallMount: true, mountY: 4.4, utensilSlots: 18 },
-        { type: 'kitchen_wall_shelf', name: 'Kitchen Wall Shelf', icon: '🫙', cost: 7600, defaultColor: '#6d523e', storage: 14, wallMount: true, mountY: 5.6, utensilSlots: 24 }
+        // Wall-mounted / height-used kitchen storage
+        { type: 'utensil_rack', name: 'Utensil Rail', icon: '🥄', cost: 2400, defaultColor: '#cbd5e1', storage: 6, wallMount: true, mountY: 4.6, utensilSlots: 18 },
+        { type: 'kitchen_wall_shelf', name: 'Kitchen Wall Shelf', icon: '🫙', cost: 7600, defaultColor: '#6d523e', storage: 14, wallMount: true, mountY: 6.2, utensilSlots: 24 },
+        { type: 'wall_cabinet', name: 'Upper Wall Cabinet', icon: '🗄️', cost: 14000, defaultColor: '#f2efe9', storage: 16, wallMount: true, mountY: 7.2 },
+        { type: 'kitchen_plate_rack', name: 'Wall Plate Rack', icon: '🍽️', cost: 3800, defaultColor: '#c9b393', storage: 4, wallMount: true, mountY: 5.2 },
+        { type: 'spice_rack', name: 'Wall Spice Rack', icon: '🌶️', cost: 2600, defaultColor: '#6d523e', storage: 2, wallMount: true, mountY: 4.6 },
+        { type: 'wall_drying_rack', name: 'Wall Drying Rack', icon: '🧺', cost: 3400, defaultColor: '#57534e', wallMount: true, mountY: 5.8 }
       ],
       bath: [
         { type: 'wc_toilet', name: 'WC Toilet', icon: '🚽', cost: 9500, defaultColor: '#faf9f6' },
         { type: 'vanity_sink', name: 'Vanity Sink', icon: '🪞', cost: 11500, defaultColor: '#f2efe9', storage: 5 },
         { type: 'shower_area', name: 'Glass Shower Area', icon: '🚿', cost: 22000, defaultColor: '#e2e8f0' },
         { type: 'bath_shelf', name: 'Bath Shelf Unit', icon: '🧴', cost: 5400, defaultColor: '#dfd8cc', storage: 8 },
-        { type: 'towel_ladder', name: 'Towel Ladder', icon: '🧺', cost: 3200, defaultColor: '#c9b393', storage: 5, wallMount: true, mountY: 3.6 }
+        { type: 'towel_ladder', name: 'Towel Ladder', icon: '🧺', cost: 3200, defaultColor: '#c9b393', storage: 5, wallMount: true, mountY: 3.8 },
+        { type: 'bath_wall_cabinet', name: 'Wall Bath Cabinet', icon: '🪞', cost: 7800, defaultColor: '#f2efe9', storage: 6, wallMount: true, mountY: 5.8 }
       ],
       outdoor: [
         { type: 'bistro_chair', name: 'Bistro Chair', icon: '🪑', cost: 3800, defaultColor: '#dfd8cc' },
         { type: 'deck_table', name: 'Deck Table', icon: '☕', cost: 4500, defaultColor: '#f2efe9' },
         { type: 'planter_box', name: 'Planter Box', icon: '🌱', cost: 3200, defaultColor: '#8d9f87' },
-        { type: 'lantern', name: 'Deck Lantern', icon: '🏮', cost: 2600, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffcf8a', lightPower: 1.8 }
+        { type: 'lantern', name: 'Deck Lantern', icon: '🏮', cost: 2600, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffcf8a', lightPower: 1.8 },
+        { type: 'hanging_planter', name: 'Hanging Planter', icon: '🪴', cost: 1800, defaultColor: '#8d9f87', ceiling: true },
+        { type: 'wall_planter', name: 'Vertical Wall Planter', icon: '🌿', cost: 4200, defaultColor: '#8d9f87', wallMount: true, mountY: 5.0 }
       ],
       decor: [
         { type: 'monstera', name: 'Monstera', icon: '🌿', cost: 2200, defaultColor: '#8d9f87' },
         { type: 'palm', name: 'Potted Olive', icon: '🌳', cost: 3200, defaultColor: '#7b8f74' },
-        { type: 'wall_art', name: 'Canvas Art', icon: '🖼️', cost: 3800, defaultColor: '#b87c65', wallMount: true, mountY: 5.4 },
+        { type: 'wall_art', name: 'Canvas Art', icon: '🖼️', cost: 3800, defaultColor: '#b87c65', wallMount: true, mountY: 5.6 },
         { type: 'bookshelf', name: 'Bookshelf', icon: '📚', cost: 12000, defaultColor: '#6d523e', storage: 30 },
         { type: 'shelf_unit', name: 'Open Shelf Unit', icon: '🗄️', cost: 9800, defaultColor: '#6d523e', storage: 26 },
-        { type: 'wall_shelf', name: 'Wall Shelf', icon: '📐', cost: 4200, defaultColor: '#6d523e', storage: 12, wallMount: true, mountY: 5.2 },
-        { type: 'bean_bag', name: 'Pouf Chair', icon: '⚪', cost: 3500, defaultColor: '#dfd8cc' }
+        { type: 'tall_shelf', name: 'Tall Leaning Shelf', icon: '📚', cost: 11000, defaultColor: '#6d523e', storage: 24 },
+        { type: 'wall_shelf', name: 'Wall Shelf', icon: '📐', cost: 4200, defaultColor: '#6d523e', storage: 12, wallMount: true, mountY: 5.6 },
+        { type: 'floating_shelves', name: 'Floating Wall Shelves', icon: '📐', cost: 6800, defaultColor: '#6d523e', storage: 14, wallMount: true, mountY: 5.2 },
+        { type: 'corner_shelf', name: 'Corner Wall Shelf', icon: '📐', cost: 3600, defaultColor: '#6d523e', storage: 8, wallMount: true, mountY: 5.8 },
+        { type: 'vertical_garden', name: 'Living Wall Planter', icon: '🌿', cost: 8600, defaultColor: '#8d9f87', wallMount: true, mountY: 5.2 },
+        { type: 'coat_rack', name: 'Wall Coat Rack', icon: '🧥', cost: 2800, defaultColor: '#6d523e', wallMount: true, mountY: 5.4 },
+        { type: 'wall_clock', name: 'Wall Clock', icon: '🕰️', cost: 1800, defaultColor: '#6d523e', wallMount: true, mountY: 6.6 }
       ],
       lighting: [
         { type: 'pendant_light', name: 'Pendant Light', icon: '💡', cost: 5200, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffe2b0', lightPower: 2.2, ceiling: true },
+        { type: 'pendant_cluster', name: 'Cluster Pendant', icon: '✨', cost: 12500, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffe2b0', lightPower: 2.6, ceiling: true },
         { type: 'chandelier', name: 'Chandelier', icon: '✨', cost: 24000, defaultColor: '#d9c9a4', isLamp: true, lightColor: '#ffe8bf', lightPower: 3.4, ceiling: true },
         { type: 'track_light', name: 'Track Spotlights', icon: '🔦', cost: 8600, defaultColor: '#57534e', isLamp: true, lightColor: '#fff1d6', lightPower: 2.8, ceiling: true },
         { type: 'wall_sconce', name: 'Wall Sconce', icon: '🕯️', cost: 3200, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffd9a0', lightPower: 1.3, wallMount: true, mountY: 5.6 },
+        { type: 'wall_linear_light', name: 'Linear Wall Light', icon: '➖', cost: 4200, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffe6c2', lightPower: 1.8, wallMount: true, mountY: 6.4 },
         { type: 'led_strip', name: 'LED Cove Strip', icon: '➖', cost: 2800, defaultColor: '#e2e8f0', isLamp: true, lightColor: '#cfe6ff', lightPower: 1.6, wallMount: true, mountY: 7.6 },
         { type: 'table_lamp', name: 'Table Lamp', icon: '🛋️', cost: 2600, defaultColor: '#f2efe9', isLamp: true, lightColor: '#ffd9a0', lightPower: 1.4 }
       ],
@@ -558,132 +675,237 @@
     const ALL_CATALOG_ITEMS = Object.values(CATALOG).flat();
 
     // Three House Layout Modes — NO table near main entrance badge '02' (x:21.2, z:30.2) in any mode
+    // Three House Layout Modes — small second bedroom, cat balcony,
+    // wall-mounted + vertical storage wherever the room allows it.
+    // Nothing blocks the main entrance '02' (x:21.2, z:30.2) in any mode.
     const LAYOUT_MODES = {
       minimal: [
-        { type: 'queen_bed', x: 3.8, z: 5.0, rot: 0, color: '#f2efe9' },
-        { type: 'cat_perch', x: 1.1, z: 14.5, rot: 90, color: '#dfd8cc' },
-        { type: 'cat_bed', x: 5.5, z: 12.4, rot: 0, color: '#8d9f87' },
-        { type: 'litter_box', x: 8.2, z: 12.0, rot: 0, color: '#f2efe9' },
-        // Washrooms: showers at far end away from doors
-        { type: 'shower_area', x: 14.75, z: 1.5, rot: 0, color: '#e2e8f0' },
-        { type: 'wc_toilet', x: 15.8, z: 4.5, rot: -90, color: '#faf9f6' },
-        { type: 'vanity_sink', x: 15.8, z: 6.4, rot: -90, color: '#f2efe9' },
-        { type: 'shower_area', x: 14.75, z: 17.7, rot: 180, color: '#e2e8f0' },
-        { type: 'wc_toilet', x: 15.8, z: 14.9, rot: -90, color: '#faf9f6' },
-        { type: 'vanity_sink', x: 15.8, z: 13.0, rot: -90, color: '#f2efe9' },
-        // Airy living
+        // Master bedroom — bed, round side table, wall-hung cabinet
+        { type: 'queen_bed', x: 4.7, z: 4.6, rot: 0, color: '#f2efe9' },
+        { type: 'side_table_round', x: 8.5, z: 1.9, rot: 0, color: '#6d523e' },
+        { type: 'wall_cabinet_bed', x: 4.7, z: 0.6, rot: 0, color: '#f2efe9' },
+        { type: 'reading_lamp', x: 8.6, z: 2.8, rot: 0, color: '#f2efe9' },
+
+        // Second bedroom (small) — single bed under window, wall desk + tall wardrobe
+        { type: 'single_bed', x: 3.4, z: 12.1, rot: 90, color: '#748696' },
+        { type: 'wall_desk', x: 7.4, z: 18.8, rot: 180, color: '#6d523e' },
+        { type: 'wardrobe_sliding', x: 9.2, z: 16.0, rot: 270, color: '#dfd8cc' },
+        { type: 'wall_shelf', x: 4.8, z: 18.9, rot: 180, color: '#6d523e' },
+        { type: 'wall_art', x: 2.0, z: 10.4, rot: 0, color: '#b87c65' },
+
+        // Washrooms
+        { type: 'shower_area', x: 14.75, z: 1.6, rot: 0, color: '#e2e8f0' },
+        { type: 'wc_toilet', x: 15.9, z: 4.5, rot: 270, color: '#faf9f6' },
+        { type: 'vanity_sink', x: 15.9, z: 6.5, rot: 270, color: '#f2efe9' },
+        { type: 'shower_area', x: 14.75, z: 17.6, rot: 180, color: '#e2e8f0' },
+        { type: 'wc_toilet', x: 15.9, z: 14.9, rot: 270, color: '#faf9f6' },
+        { type: 'vanity_sink', x: 15.9, z: 13.0, rot: 270, color: '#f2efe9' },
+        { type: 'bath_wall_cabinet', x: 14.8, z: 12.2, rot: 0, color: '#f2efe9' },
+
+        // Living — sofa, coffee table, wall TV, sconce
         { type: 'sofa3', x: 5.8, z: 30.2, rot: 180, color: '#f2efe9' },
         { type: 'coffee_table', x: 5.8, z: 26.2, rot: 0, color: '#6d523e' },
-        // Kitchen essentials
-        { type: 'kitchen_counter', x: 22.8, z: 19.8, rot: 90, color: '#44403c' },
-        { type: 'fridge', x: 18.6, z: 22.4, rot: 0, color: '#e5e2dc' },
-        { type: 'washing_machine', x: 18.6, z: 14.6, rot: 0, color: '#f2efe9' },
-        // Comfort + light: an AC over the living room and the bedroom, a
-        // pendant over the table, a sconce by the bed.
-        { type: 'ac_split', x: 6.0, z: 28.5, rot: 0 },
-        { type: 'ac_split', x: 4.0, z: 6.0, rot: 0 },
-        { type: 'pendant_light', x: 17.0, z: 27.0, rot: 0 },
-        { type: 'wall_sconce', x: 11.6, z: 5.0, rot: -90 },
-        // Deck
-        { type: 'bistro_chair', x: -2.0, z: 25.0, rot: 0, color: '#dfd8cc' },
-        { type: 'deck_table', x: -2.0, z: 26.8, rot: 0, color: '#f2efe9' }
+        { type: 'tv_wall', x: 5.8, z: 19.6, rot: 0, color: '#1c1917' },
+        { type: 'wall_sconce', x: 0.6, z: 30.8, rot: 90, color: '#f2efe9' },
+
+        // Kitchen — single wall run + wall-hung storage; floor kept clear
+        { type: 'kitchen_counter', x: 22.9, z: 19.9, rot: 90, color: '#44403c' },
+        { type: 'stove_hob', x: 22.7, z: 18.2, rot: 90, color: '#3b3733' },
+        { type: 'kitchen_sink', x: 22.7, z: 21.8, rot: 90, color: '#d1d5db' },
+        { type: 'fridge', x: 18.4, z: 14.4, rot: 0, color: '#e5e2dc' },
+        { type: 'washing_machine', x: 21.4, z: 14.4, rot: 0, color: '#f2efe9' },
+        { type: 'wall_cabinet', x: 23.4, z: 18.6, rot: 90, color: '#f2efe9' },
+        { type: 'kitchen_wall_shelf', x: 17.5, z: 19.2, rot: 90, color: '#6d523e' },
+
+        // Dining
+        { type: 'dining_table', x: 17.5, z: 27.8, rot: 0, color: '#6d523e' },
+        { type: 'pendant_light', x: 17.5, z: 27.8, rot: 0, color: '#f2efe9' },
+
+        // Cat balcony — vertical condo + wall shelves + netting
+        { type: 'cat_condo', x: -2.3, z: 22.4, rot: 0, color: '#dfd8cc' },
+        { type: 'cat_wall_shelf', x: -3.8, z: 23.8, rot: 90, color: '#dfd8cc' },
+        { type: 'cat_wall_bridge', x: -3.8, z: 27.7, rot: 90, color: '#c9b393' },
+        { type: 'cat_bed', x: -2.0, z: 26.2, rot: 0, color: '#8d9f87' },
+        { type: 'cat_bowls', x: -1.3, z: 29.4, rot: 0, color: '#e5e2dc' },
+        { type: 'litter_box', x: -1.3, z: 24.6, rot: 0, color: '#f2efe9' },
+        { type: 'cat_net', x: -2.0, z: 30.6, rot: 0, color: '#57534e' },
+
+        // Comfort
+        { type: 'ac_split', x: 6.0, z: 19.8, rot: 0 },
+        { type: 'ac_split', x: 4.5, z: 0.6, rot: 0 }
       ],
       balanced: [
-        { type: 'queen_bed', x: 3.8, z: 5.0, rot: 0, color: '#dfd8cc' },
-        { type: 'side_table', x: 1.4, z: 1.8, rot: 0, color: '#6d523e' },
-        { type: 'wardrobe', x: 9.8, z: 1.2, rot: 0, color: '#dfd8cc' },
-        // Cat Home
-        { type: 'cat_perch', x: 1.1, z: 14.5, rot: 90, color: '#dfd8cc' },
-        { type: 'cat_tree', x: 2.2, z: 11.8, rot: 0, color: '#dfd8cc' },
-        { type: 'cat_bed', x: 5.5, z: 12.2, rot: 0, color: '#8d9f87' },
-        { type: 'scratching_post', x: 4.5, z: 16.5, rot: 0, color: '#c9b393' },
-        { type: 'litter_box', x: 8.2, z: 12.0, rot: 0, color: '#f2efe9' },
-        { type: 'cat_bowls', x: 7.5, z: 17.5, rot: 0, color: '#e5e2dc' },
-        // Washrooms: showers at far ends away from doors
-        { type: 'shower_area', x: 14.75, z: 1.5, rot: 0, color: '#e2e8f0' },
-        { type: 'wc_toilet', x: 15.8, z: 4.5, rot: -90, color: '#faf9f6' },
-        { type: 'vanity_sink', x: 15.8, z: 6.4, rot: -90, color: '#f2efe9' },
-        { type: 'shower_area', x: 14.75, z: 17.7, rot: 180, color: '#e2e8f0' },
-        { type: 'wc_toilet', x: 15.8, z: 14.9, rot: -90, color: '#faf9f6' },
-        { type: 'vanity_sink', x: 15.8, z: 13.0, rot: -90, color: '#f2efe9' },
-        // Living
+        // Master bedroom — king bed + nightstands, sliding wardrobe, desk, overhead cabinet
+        { type: 'king_bed', x: 4.7, z: 4.7, rot: 0, color: '#dfd8cc' },
+        { type: 'side_table', x: 0.9, z: 1.8, rot: 0, color: '#6d523e' },
+        { type: 'side_table', x: 8.5, z: 1.8, rot: 0, color: '#6d523e' },
+        { type: 'wardrobe_sliding', x: 11.8, z: 2.3, rot: 270, color: '#dfd8cc' },
+        { type: 'study_desk', x: 11.2, z: 6.9, rot: 270, color: '#6d523e' },
+        { type: 'wall_cabinet_bed', x: 4.7, z: 0.6, rot: 0, color: '#f2efe9' },
+        { type: 'wall_sconce', x: 8.3, z: 0.6, rot: 0, color: '#f2efe9' },
+        { type: 'reading_lamp', x: 8.6, z: 2.6, rot: 0, color: '#f2efe9' },
+
+        // Second bedroom (guest) — storage bed under window, floating desk + overhead cabinet,
+        // tall sliding wardrobe, rug, mirror, art
+        { type: 'area_rug', x: 4.6, z: 14.8, rot: 0, color: '#dfd8cc', scale: 0.95 },
+        { type: 'trundle_bed', x: 3.4, z: 12.1, rot: 90, color: '#dfd8cc' },
+        { type: 'wall_desk', x: 7.4, z: 18.8, rot: 180, color: '#6d523e' },
+        { type: 'wall_cabinet_bed', x: 7.4, z: 18.9, rot: 180, color: '#f2efe9' },
+        { type: 'wardrobe_sliding', x: 9.2, z: 16.2, rot: 270, color: '#dfd8cc' },
+        { type: 'side_table_round', x: 7.3, z: 11.2, rot: 0, color: '#6d523e' },
+        { type: 'wall_mirror', x: 1.6, z: 10.4, rot: 0, color: '#c9b393' },
+        { type: 'wall_art', x: 5.2, z: 10.4, rot: 0, color: '#8d9f87' },
+        { type: 'ac_split', x: 8.4, z: 10.4, rot: 0 },
+
+        // Washrooms — wall cabinets + towel ladders
+        { type: 'shower_area', x: 14.75, z: 1.6, rot: 0, color: '#e2e8f0' },
+        { type: 'wc_toilet', x: 15.9, z: 4.5, rot: 270, color: '#faf9f6' },
+        { type: 'vanity_sink', x: 15.9, z: 6.5, rot: 270, color: '#f2efe9' },
+        { type: 'bath_wall_cabinet', x: 14.8, z: 7.0, rot: 180, color: '#f2efe9' },
+        { type: 'towel_ladder', x: 12.9, z: 2.2, rot: 90, color: '#c9b393' },
+        { type: 'shower_area', x: 14.75, z: 17.6, rot: 180, color: '#e2e8f0' },
+        { type: 'wc_toilet', x: 15.9, z: 14.9, rot: 270, color: '#faf9f6' },
+        { type: 'vanity_sink', x: 15.9, z: 13.0, rot: 270, color: '#f2efe9' },
+        { type: 'bath_wall_cabinet', x: 14.8, z: 12.2, rot: 0, color: '#f2efe9' },
+
+        // Living — Chesterfield sofa, round coffee table, console + wall TV, artwork
         { type: 'area_rug', x: 5.8, z: 26.2, rot: 0, color: '#dfd8cc' },
-        { type: 'sofa3', x: 5.8, z: 30.2, rot: 180, color: '#f2efe9' },
-        { type: 'armchair', x: 2.2, z: 26.0, rot: 90, color: '#b87c65' },
-        { type: 'coffee_table', x: 5.8, z: 26.2, rot: 0, color: '#6d523e' },
-        { type: 'tv_console', x: 5.8, z: 20.6, rot: 0, color: '#6d523e' },
-        { type: 'floor_lamp', x: 1.5, z: 30.0, rot: 0, color: '#f2efe9' },
-        // Kitchen & Utility
-        { type: 'kitchen_counter', x: 22.8, z: 19.8, rot: 90, color: '#44403c' },
-        { type: 'stove_hob', x: 22.8, z: 18.0, rot: 90, color: '#3b3733' },
-        { type: 'kitchen_sink', x: 22.8, z: 21.6, rot: 90, color: '#d1d5db' },
-        { type: 'prep_island', x: 19.4, z: 18.2, rot: 0, color: '#f2efe9' },
-        { type: 'fridge', x: 18.6, z: 22.4, rot: 0, color: '#e5e2dc' },
-        { type: 'washing_machine', x: 18.6, z: 14.6, rot: 0, color: '#f2efe9' },
+        { type: 'sofa_chesterfield', x: 5.8, z: 30.2, rot: 180, color: '#6d523e' },
+        { type: 'armchair', x: 2.1, z: 26.2, rot: 90, color: '#b87c65' },
+        { type: 'coffee_round', x: 5.8, z: 26.2, rot: 0, color: '#6d523e' },
+        { type: 'tv_console', x: 5.6, z: 20.6, rot: 0, color: '#6d523e' },
+        { type: 'tv_wall', x: 5.6, z: 19.6, rot: 0, color: '#1c1917' },
+        { type: 'wall_art', x: 1.4, z: 19.7, rot: 0, color: '#b87c65' },
+        { type: 'floor_lamp', x: 1.4, z: 30.6, rot: 0, color: '#f2efe9' },
+        { type: 'monstera', x: 10.8, z: 30.8, rot: 0, color: '#8d9f87' },
+
+        // Kitchen & Utility — one clear wall run, everything else wall-hung / tall
+        { type: 'kitchen_counter', x: 22.9, z: 19.9, rot: 90, color: '#44403c' },
+        { type: 'stove_hob', x: 22.7, z: 18.2, rot: 90, color: '#3b3733' },
+        { type: 'kitchen_sink', x: 22.7, z: 21.8, rot: 90, color: '#d1d5db' },
+        { type: 'fridge', x: 18.4, z: 14.4, rot: 0, color: '#e5e2dc' },
+        { type: 'washing_machine', x: 21.4, z: 14.4, rot: 0, color: '#f2efe9' },
+        { type: 'tall_pantry', x: 19.9, z: 17.0, rot: 0, color: '#f2efe9' },
+        { type: 'wall_cabinet', x: 23.4, z: 18.2, rot: 90, color: '#f2efe9' },
+        { type: 'utensil_rack', x: 23.5, z: 21.8, rot: 90, color: '#cbd5e1' },
+        { type: 'kitchen_wall_shelf', x: 17.5, z: 19.6, rot: 90, color: '#6d523e' },
+        { type: 'spice_rack', x: 17.5, z: 17.2, rot: 90, color: '#6d523e' },
+        { type: 'wall_cabinet', x: 21.0, z: 13.6, rot: 0, color: '#f2efe9' },
+        { type: 'wall_drying_rack', x: 23.5, z: 14.4, rot: 90, color: '#57534e' },
+
+        // Dining — table, pendant, wall console + art
+        { type: 'dining_table', x: 17.5, z: 27.8, rot: 0, color: '#6d523e' },
+        { type: 'pendant_light', x: 17.5, z: 27.8, rot: 0, color: '#f2efe9' },
+        { type: 'console_table', x: 23.7, z: 29.4, rot: 270, color: '#6d523e' },
+        { type: 'wall_art', x: 23.8, z: 25.2, rot: 270, color: '#8d9f87' },
+        { type: 'wall_clock', x: 23.8, z: 31.6, rot: 270, color: '#6d523e' },
+
+        // Cat balcony — condo, tunnel, wall shelves + bridge + hammock, netting
+        { type: 'cat_condo', x: -2.3, z: 22.4, rot: 0, color: '#dfd8cc' },
+        { type: 'cat_wall_shelf', x: -3.8, z: 23.8, rot: 90, color: '#dfd8cc' },
+        { type: 'cat_tunnel', x: -2.6, z: 25.2, rot: 90, color: '#8d9f87' },
+        { type: 'cat_wall_bridge', x: -3.8, z: 27.7, rot: 90, color: '#c9b393' },
+        { type: 'cat_bed', x: -1.4, z: 27.2, rot: 0, color: '#8d9f87' },
+        { type: 'litter_box', x: -1.3, z: 24.5, rot: 0, color: '#f2efe9' },
+        { type: 'scratching_post', x: -2.8, z: 28.7, rot: 0, color: '#c9b393' },
+        { type: 'cat_bowls', x: -1.3, z: 29.6, rot: 0, color: '#e5e2dc' },
+        { type: 'cat_net', x: -2.0, z: 30.6, rot: 0, color: '#57534e' },
+        { type: 'hanging_planter', x: -1.1, z: 22.6, rot: 0, color: '#8d9f87' },
+
         // Comfort + light
-        { type: 'ac_split', x: 6.0, z: 28.5, rot: 0 },
-        { type: 'ac_split', x: 4.0, z: 6.0, rot: 0 },
-        { type: 'pendant_light', x: 17.0, z: 27.0, rot: 0 },
-        { type: 'wall_sconce', x: 11.6, z: 5.0, rot: -90 },
-        { type: 'utensil_rack', x: 22.8, z: 23.2, rot: -90 },
-        { type: 'kitchen_wall_shelf', x: 22.8, z: 16.2, rot: -90 },
-        { type: 'bath_shelf', x: 16.6, z: 6.6, rot: 0 },
-        { type: 'towel_ladder', x: 12.9, z: 2.2, rot: 90 },
-        // Deck Bistro Set
-        { type: 'planter_box', x: -2.0, z: 22.0, rot: 0, color: '#8d9f87' },
-        { type: 'bistro_chair', x: -2.0, z: 24.4, rot: 0, color: '#dfd8cc' },
-        { type: 'deck_table', x: -2.0, z: 26.2, rot: 0, color: '#f2efe9' },
-        { type: 'bistro_chair', x: -2.0, z: 28.0, rot: 180, color: '#dfd8cc' },
-        { type: 'lantern', x: -2.9, z: 29.8, rot: 0, color: '#f2efe9' }
+        { type: 'ac_split', x: 6.0, z: 19.8, rot: 0 },
+        { type: 'ac_split', x: 4.5, z: 0.6, rot: 0 },
+        { type: 'ceiling_fan', x: 8.8, z: 24.4, rot: 0, color: '#57534e' },
+        { type: 'wall_sconce', x: 0.6, z: 30.8, rot: 90, color: '#f2efe9' }
       ],
       plush: [
-        // Master Bedroom with King Bed (6.0 × 6.5 ft)
-        { type: 'king_bed', x: 4.1, z: 5.2, rot: 0, color: '#dfd8cc' },
-        { type: 'side_table', x: 0.9, z: 2.6, rot: 0, color: '#6d523e' },
-        { type: 'side_table', x: 7.4, z: 2.6, rot: 0, color: '#6d523e' },
-        { type: 'wardrobe', x: 10.0, z: 1.2, rot: 0, color: '#dfd8cc' },
-        { type: 'study_desk', x: 10.2, z: 7.6, rot: -90, color: '#6d523e' },
-        // Cat Home playroom
-        { type: 'cat_perch', x: 1.1, z: 14.5, rot: 90, color: '#dfd8cc' },
-        { type: 'cat_tree', x: 2.2, z: 11.8, rot: 0, color: '#dfd8cc' },
-        { type: 'cat_tree', x: 8.0, z: 16.5, rot: 180, color: '#c9b393', scale: 0.85 },
-        { type: 'cat_bed', x: 5.4, z: 12.2, rot: 0, color: '#8d9f87' },
-        { type: 'scratching_post', x: 4.5, z: 16.5, rot: 0, color: '#c9b393' },
-        { type: 'litter_box', x: 8.2, z: 12.0, rot: 0, color: '#f2efe9' },
-        { type: 'cat_bowls', x: 5.6, z: 17.8, rot: 0, color: '#e5e2dc' },
-        { type: 'bean_bag', x: 2.8, z: 17.2, rot: 0, color: '#dfd8cc' },
+        // Master Bedroom — king bed, wall-hung storage, desk
+        { type: 'area_rug', x: 4.7, z: 5.4, rot: 0, color: '#dfd8cc', scale: 1.15 },
+        { type: 'king_bed', x: 4.7, z: 4.7, rot: 0, color: '#dfd8cc' },
+        { type: 'side_table', x: 0.9, z: 1.8, rot: 0, color: '#6d523e' },
+        { type: 'side_table', x: 8.5, z: 1.8, rot: 0, color: '#6d523e' },
+        { type: 'wardrobe_sliding', x: 11.8, z: 2.3, rot: 270, color: '#dfd8cc' },
+        { type: 'study_desk', x: 11.2, z: 6.9, rot: 270, color: '#6d523e' },
+        { type: 'wall_cabinet_bed', x: 4.7, z: 0.6, rot: 0, color: '#f2efe9' },
+        { type: 'wall_linear_light', x: 4.7, z: 0.6, rot: 0, color: '#f2efe9' },
+        { type: 'reading_lamp', x: 8.6, z: 2.6, rot: 0, color: '#f2efe9' },
+        { type: 'palm', x: 1.6, z: 8.8, rot: 0, color: '#7b8f74' },
+
+        // Second bedroom (small) — loft bed with desk underneath (uses the height!)
+        { type: 'area_rug', x: 3.6, z: 15.0, rot: 0, color: '#dfd8cc', scale: 0.85 },
+        { type: 'loft_bed', x: 3.4, z: 12.2, rot: 90, color: '#dfd8cc' },
+        { type: 'wardrobe_sliding', x: 9.2, z: 16.2, rot: 270, color: '#dfd8cc' },
+        { type: 'wall_cabinet_bed', x: 7.4, z: 18.9, rot: 180, color: '#f2efe9' },
+        { type: 'floating_shelves', x: 4.6, z: 10.5, rot: 0, color: '#6d523e' },
+        { type: 'wall_mirror', x: 1.4, z: 10.4, rot: 0, color: '#c9b393' },
+        { type: 'wall_sconce', x: 5.2, z: 18.95, rot: 180, color: '#f2efe9' },
+        { type: 'ac_split', x: 7.0, z: 10.9, rot: 0 },
+
         // Washrooms
-        { type: 'shower_area', x: 14.75, z: 1.5, rot: 0, color: '#e2e8f0' },
-        { type: 'wc_toilet', x: 15.8, z: 4.5, rot: -90, color: '#faf9f6' },
-        { type: 'vanity_sink', x: 15.8, z: 6.4, rot: -90, color: '#f2efe9' },
-        { type: 'shower_area', x: 14.75, z: 17.7, rot: 180, color: '#e2e8f0' },
-        { type: 'wc_toilet', x: 15.8, z: 14.9, rot: -90, color: '#faf9f6' },
-        { type: 'vanity_sink', x: 15.8, z: 13.0, rot: -90, color: '#f2efe9' },
-        // Plush Living with larger L-Shape Sofa
+        { type: 'shower_area', x: 14.75, z: 1.6, rot: 0, color: '#e2e8f0' },
+        { type: 'wc_toilet', x: 15.9, z: 4.5, rot: 270, color: '#faf9f6' },
+        { type: 'vanity_sink', x: 15.9, z: 6.5, rot: 270, color: '#f2efe9' },
+        { type: 'bath_wall_cabinet', x: 14.8, z: 7.0, rot: 180, color: '#f2efe9' },
+        { type: 'towel_ladder', x: 12.9, z: 2.2, rot: 90, color: '#c9b393' },
+        { type: 'shower_area', x: 14.75, z: 17.6, rot: 180, color: '#e2e8f0' },
+        { type: 'wc_toilet', x: 15.9, z: 14.9, rot: 270, color: '#faf9f6' },
+        { type: 'vanity_sink', x: 15.9, z: 13.0, rot: 270, color: '#f2efe9' },
+        { type: 'bath_wall_cabinet', x: 14.8, z: 12.2, rot: 0, color: '#f2efe9' },
+
+        // Plush Living — L-shape sofa, armchairs, big coffee table
         { type: 'area_rug', x: 6.0, z: 26.2, rot: 0, color: '#dfd8cc', scale: 1.2 },
         { type: 'sofaL', x: 6.4, z: 28.8, rot: 180, color: '#f2efe9' },
         { type: 'armchair', x: 1.9, z: 25.0, rot: 90, color: '#b87c65' },
-        { type: 'armchair', x: 1.9, z: 28.0, rot: 90, color: '#8d9f87' },
-        { type: 'coffee_table', x: 5.8, z: 25.6, rot: 0, color: '#6d523e', scale: 1.15 },
-        { type: 'tv_console', x: 5.8, z: 20.6, rot: 0, color: '#6d523e' },
-        { type: 'bookshelf', x: 10.6, z: 21.0, rot: -90, color: '#6d523e' },
+        { type: 'armchair', x: 1.9, z: 28.2, rot: 90, color: '#8d9f87' },
+        { type: 'coffee_table', x: 5.8, z: 25.2, rot: 0, color: '#6d523e', scale: 1.1 },
+        { type: 'tv_console', x: 5.6, z: 20.6, rot: 0, color: '#6d523e' },
+        { type: 'tv_wall', x: 5.6, z: 19.6, rot: 0, color: '#1c1917' },
+        { type: 'wall_art', x: 1.4, z: 19.7, rot: 0, color: '#b87c65' },
         { type: 'floor_lamp', x: 1.4, z: 30.8, rot: 0, color: '#f2efe9' },
         { type: 'palm', x: 10.4, z: 30.6, rot: 0, color: '#7b8f74' },
-        { type: 'monstera', x: 1.6, z: 21.0, rot: 0, color: '#8d9f87' },
-        // Kitchen & Utility (entry near '02' remains open)
-        { type: 'kitchen_counter', x: 22.8, z: 19.8, rot: 90, color: '#44403c' },
-        { type: 'stove_hob', x: 22.8, z: 18.0, rot: 90, color: '#3b3733' },
-        { type: 'kitchen_sink', x: 22.8, z: 21.6, rot: 90, color: '#d1d5db' },
-        { type: 'prep_island', x: 19.4, z: 18.2, rot: 0, color: '#f2efe9' },
-        { type: 'fridge', x: 18.6, z: 22.4, rot: 0, color: '#e5e2dc' },
-        { type: 'washing_machine', x: 18.6, z: 14.6, rot: 0, color: '#f2efe9' },
-        // Deck
-        { type: 'planter_box', x: -2.0, z: 22.0, rot: 0, color: '#8d9f87' },
-        { type: 'bistro_chair', x: -2.0, z: 24.4, rot: 0, color: '#dfd8cc' },
-        { type: 'deck_table', x: -2.0, z: 26.2, rot: 0, color: '#f2efe9' },
-        { type: 'bistro_chair', x: -2.0, z: 28.0, rot: 180, color: '#dfd8cc' },
-        { type: 'lantern', x: -2.9, z: 29.8, rot: 0, color: '#f2efe9' },
-        { type: 'monstera', x: -1.2, z: 29.6, rot: 0, color: '#8d9f87', scale: 0.85 }
+        { type: 'monstera', x: 1.2, z: 21.0, rot: 0, color: '#8d9f87' },
+        { type: 'wall_sconce', x: 0.6, z: 30.8, rot: 90, color: '#f2efe9' },
+
+        // Dining — round table under chandelier, wall console, tall plant
+        { type: 'dining_round', x: 17.5, z: 27.8, rot: 0, color: '#6d523e' },
+        { type: 'chandelier', x: 17.5, z: 27.8, rot: 0, color: '#d9c9a4' },
+        { type: 'console_table', x: 23.7, z: 29.4, rot: 270, color: '#6d523e' },
+        { type: 'wall_art', x: 23.8, z: 25.2, rot: 270, color: '#8d9f87' },
+        { type: 'wall_clock', x: 23.8, z: 31.6, rot: 270, color: '#6d523e' },
+        { type: 'palm', x: 13.0, z: 31.4, rot: 0, color: '#7b8f74' },
+
+        // Kitchen & Utility — same clear single-wall run + wall storage, no floor island
+        { type: 'kitchen_counter', x: 22.9, z: 19.9, rot: 90, color: '#44403c' },
+        { type: 'stove_hob', x: 22.7, z: 18.2, rot: 90, color: '#3b3733' },
+        { type: 'kitchen_sink', x: 22.7, z: 21.8, rot: 90, color: '#d1d5db' },
+        { type: 'fridge', x: 18.4, z: 14.4, rot: 0, color: '#e5e2dc' },
+        { type: 'washing_machine', x: 21.4, z: 14.4, rot: 0, color: '#f2efe9' },
+        { type: 'tall_pantry', x: 19.9, z: 17.0, rot: 0, color: '#f2efe9' },
+        { type: 'wall_cabinet', x: 23.4, z: 18.2, rot: 90, color: '#f2efe9' },
+        { type: 'utensil_rack', x: 23.5, z: 21.8, rot: 90, color: '#cbd5e1' },
+        { type: 'kitchen_wall_shelf', x: 17.5, z: 19.6, rot: 90, color: '#6d523e' },
+        { type: 'spice_rack', x: 17.5, z: 17.2, rot: 90, color: '#6d523e' },
+        { type: 'wall_cabinet', x: 21.0, z: 13.6, rot: 0, color: '#f2efe9' },
+        { type: 'wall_drying_rack', x: 23.5, z: 14.4, rot: 90, color: '#57534e' },
+
+        // Cat balcony — full vertical playground: tree, condo, bridge, hammock, net
+        { type: 'cat_condo', x: -2.3, z: 22.4, rot: 0, color: '#dfd8cc' },
+        { type: 'cat_tree', x: -2.6, z: 24.6, rot: 0, color: '#c9b393', scale: 0.9 },
+        { type: 'cat_wall_shelf', x: -3.8, z: 23.8, rot: 90, color: '#dfd8cc' },
+        { type: 'cat_wall_bridge', x: -3.8, z: 27.7, rot: 90, color: '#c9b393' },
+        { type: 'cat_bed', x: -1.2, z: 26.8, rot: 0, color: '#8d9f87' },
+        { type: 'litter_box', x: -1.3, z: 23.6, rot: 0, color: '#f2efe9' },
+        { type: 'scratching_post', x: -2.8, z: 28.6, rot: 0, color: '#c9b393' },
+        { type: 'cat_bowls', x: -1.3, z: 29.7, rot: 0, color: '#e5e2dc' },
+        { type: 'cat_net', x: -2.0, z: 30.6, rot: 0, color: '#57534e' },
+        { type: 'hanging_planter', x: -1.1, z: 22.6, rot: 0, color: '#8d9f87' },
+        { type: 'wall_planter', x: -3.8, z: 21.8, rot: 270, color: '#8d9f87' },
+
+        // Comfort + light
+        { type: 'ac_split', x: 6.0, z: 19.8, rot: 0 },
+        { type: 'ac_split', x: 4.5, z: 0.6, rot: 0 },
+        { type: 'ceiling_fan', x: 8.8, z: 24.4, rot: 0, color: '#57534e' },
+        { type: 'kitchen_plate_rack', x: 23.6, z: 16.0, rot: 90, color: '#c9b393' }
       ]
     };
 
@@ -702,7 +924,7 @@
     const CUTAWAY_POS = new THREE.Vector3(16, 20, 36);
     camera.position.copy(ISO_POS);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(rootEl.clientWidth, rootEl.clientHeight);
     renderer.shadowMap.enabled = true;
@@ -1024,6 +1246,14 @@
     addBalconySegment(-4.0, 21.0, -4.0, 31.0);
     addBalconySegment(-4.0, 31.0, 0.0, 31.0);
 
+    // Invisible rail colliders so wall-mounted cat shelves, nets and planters
+    // can snap to the balcony's outer edge, and nobody walks through the glass.
+    WALL_COLLIDERS.push(
+      { x1: -4.35, z1: 21.0, x2: -4.05, z2: 31.0, outer: true },
+      { x1: -4.05, z1: 21.0, x2: 0.0, z2: 21.25, outer: true },
+      { x1: -4.05, z1: 30.75, x2: 0.0, z2: 31.0, outer: true }
+    );
+
     const slidingDoorGroup = new THREE.Group();
     const doorLen = 7.8, doorH = 7.2, doorCenterZ = 25.9 - CZ;
     const doorTop = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.2, doorLen + 0.3), railMetalMat);
@@ -1071,8 +1301,541 @@
         return m;
       };
 
+      const addCyl = (rt, rb, h, x, y, z, mat, rot = null, isPrimary = false) => {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 18), mat);
+        m.position.set(x, y, z);
+        if (rot) m.rotation.set(rot[0] || 0, rot[1] || 0, rot[2] || 0);
+        m.castShadow = true; m.receiveShadow = true;
+        if (isPrimary) m.userData.isPrimary = true;
+        g.add(m);
+        return m;
+      };
+      const addBall = (r, x, y, z, mat, isPrimary = false) => {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mat);
+        m.position.set(x, y, z); m.castShadow = true;
+        if (isPrimary) m.userData.isPrimary = true;
+        g.add(m);
+        return m;
+      };
+
       let lampLight = null;
       switch (type) {
+        /* ================= NEW VARIANTS — wall-first + height ================= */
+        case 'sofa_chesterfield': {
+          add(6.6, 1.0, 2.3, 0, 0.25, 0, primaryMat, true);
+          add(6.6, 1.7, 0.5, 0, 1.15, -0.95, primaryMat, true);
+          [-3.15, 3.15].forEach(ax => {
+            addCyl(0.55, 0.55, 2.5, ax, 1.55, 0.02, primaryMat, [Math.PI / 2, 0, 0], true);
+            add(0.9, 1.0, 2.4, ax, 0.25, 0.02, primaryMat, false);
+          });
+          for (let row = 0; row < 2; row++) for (let i = 0; i < 6; i++) {
+            addBall(0.075, -2.25 + i * 0.9 + (row ? 0.45 : 0), 1.5 + row * 0.65, -0.68, darkMat);
+          }
+          [-1.75, 0, 1.75].forEach(cx => add(1.65, 0.28, 1.7, cx, 1.05, 0.15, whiteMat));
+          [[-2.9, -0.9], [2.9, -0.9], [-2.9, 0.9], [2.9, 0.9]].forEach(([lx, lz]) => add(0.28, 0.3, 0.28, lx, 0, lz, darkMat));
+          break;
+        }
+        case 'sofa_loveseat': {
+          add(4.5, 1.0, 2.3, 0, 0.2, 0, primaryMat, true);
+          add(4.5, 1.45, 0.55, 0, 1.2, -0.88, primaryMat, true);
+          add(0.55, 0.95, 2.3, -2.0, 1.2, 0, primaryMat, true);
+          add(0.55, 0.95, 2.3, 2.0, 1.2, 0, primaryMat, true);
+          [-1.05, 1.05].forEach(cx => add(1.9, 0.3, 1.75, cx, 1.0, 0.12, whiteMat));
+          [[-1.9, -0.85], [1.9, -0.85], [-1.9, 0.85], [1.9, 0.85]].forEach(([lx, lz]) => add(0.24, 0.22, 0.24, lx, 0, lz, darkMat));
+          break;
+        }
+        case 'sofa_curved': {
+          for (let i = -1; i <= 1; i++) {
+            const seg = new THREE.Group();
+            const base = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.05, 2.35), primaryMat);
+            base.position.set(0, 0.72, 0); base.castShadow = true; base.receiveShadow = true;
+            base.userData.isPrimary = true; seg.add(base);
+            const back = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.55, 0.48), primaryMat);
+            back.position.set(0, 1.85, -0.95); back.castShadow = true; back.userData.isPrimary = true; seg.add(back);
+            const cush = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.28, 1.7), whiteMat);
+            cush.position.set(0, 1.34, 0.15); seg.add(cush);
+            seg.position.set(i * 1.85, 0, Math.abs(i) * 0.6);
+            seg.rotation.y = -i * 0.34;
+            g.add(seg);
+          }
+          break;
+        }
+        case 'sofa_futon': {
+          add(6.2, 0.5, 2.4, 0, 0.45, 0, primaryMat, true);
+          const back = add(6.2, 1.4, 0.5, 0, 1.0, -1.0, primaryMat, true);
+          back.rotation.x = -0.07;
+          add(0.42, 0.85, 2.4, -2.95, 0.85, 0, primaryMat, true);
+          add(0.42, 0.85, 2.4, 2.95, 0.85, 0, primaryMat, true);
+          add(5.6, 0.22, 2.1, 0, 0.95, 0.12, whiteMat);
+          [[-2.7, -0.9], [2.7, -0.9], [-2.7, 0.9], [2.7, 0.9]].forEach(([lx, lz]) => add(0.2, 0.45, 0.2, lx, 0, lz, woodMat));
+          break;
+        }
+        case 'coffee_round': {
+          addCyl(1.5, 1.5, 0.16, 0, 1.12, 0, primaryMat, null, true);
+          [[-0.85, -0.6], [0.85, -0.6], [-0.85, 0.6], [0.85, 0.6]].forEach(([lx, lz]) => add(0.16, 1.05, 0.16, lx, 0, lz, darkMat));
+          add(2.2, 0.08, 0.5, 0, 0.35, 0, woodMat);
+          break;
+        }
+        case 'coffee_nested': {
+          const mk = (r, x, z, h, mat) => {
+            addCyl(r, r, 0.12, x, h, z, mat, null, true);
+            [-1, 1].forEach(s => addCyl(0.05, 0.05, h, x + s * r * 0.55, h / 2, z, darkMat));
+          };
+          mk(1.25, -0.55, 0, 1.4, primaryMat);
+          mk(0.95, 0.95, 0.45, 1.05, whiteMat);
+          mk(0.75, 0.35, -0.8, 0.8, woodMat);
+          break;
+        }
+        case 'coffee_travertine':
+          add(3.5, 0.36, 2.3, 0, 0.82, 0, primaryMat, true);
+          add(2.1, 0.82, 1.25, 0, 0, 0, woodMat);
+          add(2.3, 0.5, 1.45, 0, 0, 0, darkMat);
+          break;
+        case 'coffee_glass': {
+          const glassTop = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.1, 2.0),
+            new THREE.MeshStandardMaterial({ color: '#cfe4ee', transparent: true, opacity: 0.38, roughness: 0.05, metalness: 0.1 }));
+          glassTop.position.y = 1.12; glassTop.castShadow = true; glassTop.userData.isPrimary = true; g.add(glassTop);
+          const brass = new THREE.MeshStandardMaterial({ color: '#b08d57', roughness: 0.32, metalness: 0.75 });
+          [[-1.45, -0.85], [1.45, -0.85], [-1.45, 0.85], [1.45, 0.85]].forEach(([lx, lz]) => add(0.1, 1.08, 0.1, lx, 0, lz, brass));
+          add(2.9, 0.06, 0.06, 0, 0.98, -0.85, brass);
+          add(2.9, 0.06, 0.06, 0, 0.98, 0.85, brass);
+          add(2.6, 0.08, 0.9, 0, 0.2, 0, brass);
+          break;
+        }
+        case 'side_table_round': {
+          addCyl(0.78, 0.78, 0.12, 0, 1.45, 0, primaryMat, null, true);
+          addCyl(0.12, 0.16, 1.35, 0, 0.73, 0, darkMat);
+          addCyl(0.5, 0.55, 0.08, 0, 0.04, 0, darkMat);
+          break;
+        }
+        case 'tv_wall_media': {
+          add(5.4, 3.15, 0.16, 0, 0.85, -0.2, darkMat, true);
+          const screenMat = new THREE.MeshStandardMaterial({ color: '#0e1116', roughness: 0.18, metalness: 0.1, emissive: '#16202e', emissiveIntensity: 0.55 });
+          add(5.05, 2.82, 0.06, 0, 1.0, -0.1, screenMat);
+          // floating media shelf below the screen
+          add(6.4, 0.22, 1.25, 0, -2.1, 0.4, primaryMat, true);
+          add(4.2, 0.1, 0.36, 0, -1.86, 0.45, darkMat);
+          add(0.55, 0.38, 0.36, 1.9, -1.86, 0.45, whiteMat);
+          add(0.75, 0.2, 0.45, -1.7, -1.86, 0.5, whiteMat);
+          break;
+        }
+        case 'console_table': {
+          add(4.4, 0.28, 1.1, 0, -0.35, 0, primaryMat, true);
+          add(4.1, 0.14, 0.9, 0, -1.3, 0, darkMat);
+          add(0.14, 1.0, 0.9, -1.8, -1.35, -0.05, darkMat);
+          add(0.14, 1.0, 0.9, 1.8, -1.35, -0.05, darkMat);
+          addCyl(0.16, 0.16, 0.62, -1.2, 0.18, 0.05, whiteMat);
+          addCyl(0.2, 0.2, 0.5, 1.1, 0.12, 0.05, primaryMat);
+          add(0.9, 0.42, 0.5, 0.2, 0.02, 0.05, woodMat);
+          break;
+        }
+        case 'wall_bookshelf': {
+          add(3.8, 3.4, 0.78, 0, 0, 0, primaryMat, true);
+          [-1.55, -0.5, 0.55, 1.55].forEach(sx => add(0.07, 3.1, 0.6, sx, 0.15, 0.1, darkMat));
+          [0.1, 1.25, 2.4].forEach(sy => add(3.34, 0.08, 0.55, 0, sy, 0.12, darkMat));
+          for (let i = 0; i < 9; i++) {
+            const h = 0.45 + (i % 3) * 0.14;
+            add(0.16, h, 0.45, -1.35 + (i % 5) * 0.45, (i < 5 ? 0.25 : 1.4), 0.12,
+              new THREE.MeshStandardMaterial({ color: ['#b87c65', '#8d9f87', '#748696', '#c9b393'][i % 4], roughness: 0.88 }));
+          }
+          add(0.38, 0.38, 0.4, 1.35, 2.55, 0.12, whiteMat);
+          break;
+        }
+        /* ---------------- bedroom: height + wall ---------------- */
+        case 'trundle_bed': {
+          add(3.4, 0.72, 6.2, 0, 0, 0, woodMat);
+          // two storage drawers in the base
+          add(1.45, 0.5, 0.08, -0.82, 0.1, 3.12, primaryMat, true);
+          add(1.45, 0.5, 0.08, 0.82, 0.1, 3.12, primaryMat, true);
+          add(0.28, 0.06, 0.05, -0.82, 0.3, 3.18, darkMat);
+          add(0.28, 0.06, 0.05, 0.82, 0.3, 3.18, darkMat);
+          add(3.1, 0.62, 5.9, 0, 0.72, 0, whiteMat);
+          add(3.4, 2.3, 0.32, 0, 0.72, -2.95, woodMat);
+          add(2.0, 0.32, 1.0, 0, 1.34, -2.05, whiteMat);
+          add(3.15, 0.14, 2.8, 0, 1.34, 1.35, primaryMat, true);
+          break;
+        }
+        case 'daybed': {
+          add(3.6, 0.72, 6.0, 0, 0.25, 0, woodMat);
+          add(3.3, 0.6, 5.7, 0, 0.97, 0, whiteMat);
+          add(0.5, 2.1, 6.0, -1.75, 0.95, 0, primaryMat, true);
+          add(3.0, 0.55, 2.6, 0, 1.55, -1.3, whiteMat);
+          add(3.0, 0.55, 2.5, 0, 1.55, 1.4, primaryMat, true);
+          add(0.2, 2.2, 0.2, 1.7, 0, 2.9, darkMat);
+          add(0.2, 2.2, 0.2, 1.7, 0, -2.9, darkMat);
+          break;
+        }
+        case 'loft_bed': {
+          // four posts, upper bunk, desk + drawer pedestal under it, ladder
+          [[-1.85, -3.15], [1.85, -3.15], [-1.85, 3.15], [1.85, 3.15]].forEach(([lx, lz]) =>
+            add(0.24, 6.5, 0.24, lx, 0, lz, woodMat));
+          add(3.9, 0.28, 6.5, 0, 4.35, 0, primaryMat, true);       // upper deck
+          add(3.5, 0.5, 6.0, 0, 4.63, 0, whiteMat);                 // mattress
+          add(3.5, 0.36, 1.0, 0, 5.13, -2.4, whiteMat);            // pillow
+          add(3.9, 0.95, 0.14, 0, 4.6, -3.2, primaryMat);          // head guard
+          add(3.9, 0.75, 0.12, 0, 4.6, 3.22, primaryMat);          // foot guard
+          add(3.6, 0.16, 2.0, 0, 2.5, -1.6, woodMat);              // desk top under loft
+          add(0.18, 1.45, 1.8, -1.72, 1.1, -1.6, darkMat);
+          add(0.18, 1.45, 1.8, 1.72, 1.1, -1.6, darkMat);
+          add(1.2, 1.2, 1.6, 1.0, 1.3, -1.6, primaryMat, true);    // drawer pedestal
+          add(0.2, 1.2, 0.2, 0, 2.5, 3.6, darkMat);
+          // ladder at the foot (right side)
+          add(0.12, 5.2, 0.12, 1.7, 0.4, 3.35, darkMat);
+          add(0.12, 5.2, 0.12, 2.35, 0.4, 3.35, darkMat);
+          for (let i = 0; i < 6; i++) add(0.7, 0.08, 0.12, 2.02, 0.9 + i * 0.78, 3.35, darkMat);
+          break;
+        }
+        case 'murphy_bed': {
+          // closed wall-fold bed: tall cabinet panel with handle + feet
+          add(4.0, 6.3, 0.95, 0, 0, 0, primaryMat, true);
+          add(0.07, 6.0, 0.04, 0, 0.15, 0.49, darkMat);
+          add(0.9, 0.12, 0.2, -1.1, 3.2, 0.58, darkMat);
+          add(0.9, 0.12, 0.2, 1.1, 3.2, 0.58, darkMat);
+          add(3.3, 1.3, 0.05, 0, 1.0, 0.49, new THREE.MeshStandardMaterial({ color: '#efeae1', roughness: 0.9 }));
+          add(3.3, 1.3, 0.05, 0, 3.2, 0.49, new THREE.MeshStandardMaterial({ color: '#efeae1', roughness: 0.9 }));
+          add(3.3, 1.3, 0.05, 0, 5.0, 0.49, new THREE.MeshStandardMaterial({ color: '#efeae1', roughness: 0.9 }));
+          break;
+        }
+        case 'wardrobe_sliding': {
+          add(4.2, 6.6, 1.2, 0, 0, 0, primaryMat, true);
+          add(2.12, 6.35, 0.08, -1.03, 0.12, 0.61, new THREE.MeshStandardMaterial({ color: '#e8e3da', roughness: 0.7 }));
+          add(2.12, 6.35, 0.08, 1.03, 0.12, 0.58, new THREE.MeshStandardMaterial({ color: '#dcd5c9', roughness: 0.7 }));
+          add(0.06, 2.2, 0.06, 0.08, 2.2, 0.66, darkMat);
+          add(0.06, 2.2, 0.06, -0.08, 2.2, 0.63, darkMat);
+          break;
+        }
+        case 'wall_cabinet_bed':
+        case 'wall_cabinet':
+        case 'bath_wall_cabinet': {
+          const wide = type === 'wall_cabinet';
+          const bath = type === 'bath_wall_cabinet';
+          const W = bath ? 2.2 : (wide ? 4.6 : 4.2);
+          const H = bath ? 2.4 : 2.3;
+          const D = bath ? 0.75 : 1.25;
+          add(W, H, D, 0, 0, 0, primaryMat, true);
+          // door seams + handles
+          const doors = wide ? 2 : 2;
+          for (let i = 1; i < doors; i++) add(0.05, H - 0.12, 0.04, -W / 2 + (W / doors) * i, 0.06, D / 2 + 0.01, darkMat);
+          add(0.35, 0.07, 0.09, -0.28, H / 2 - 0.25, D / 2 + 0.06, darkMat);
+          add(0.35, 0.07, 0.09, 0.28, H / 2 - 0.25, D / 2 + 0.06, darkMat);
+          if (bath) {
+            // mirrored front
+            add(W - 0.3, H - 0.3, 0.07, 0, 0.15, D / 2 + 0.04,
+              new THREE.MeshStandardMaterial({ color: '#cfe4f0', roughness: 0.08, metalness: 0.85 }));
+          } else {
+            // shallow under-cabinet light strip (visual only)
+            add(W - 0.5, 0.08, 0.1, 0, -0.12, D / 2 - 0.15,
+              new THREE.MeshStandardMaterial({ color: '#fff6e2', emissive: '#ffe2b0', emissiveIntensity: 0.5 }));
+          }
+          break;
+        }
+        case 'wall_desk': {
+          add(4.2, 0.18, 2.0, 0, -0.55, 0, primaryMat, true);
+          add(1.25, 0.72, 1.75, -1.35, -0.4, -0.05, whiteMat);
+          add(1.05, 0.04, 0.05, -1.35, -0.15, 0.83, darkMat);
+          // wall brackets
+          [-1.7, 1.7].forEach(bx => {
+            add(0.12, 0.12, 1.7, bx, -0.5, -0.1, darkMat);
+            add(0.12, 0.9, 0.12, bx, -1.4, -0.85, darkMat);
+          });
+          // upper floating shelf
+          add(4.0, 0.14, 0.85, 0, 0.95, -0.5, woodMat);
+          [-1.4, 1.4].forEach(bx => add(0.1, 0.12, 0.6, bx, 0.84, -0.45, darkMat));
+          // desk clutter: monitor, lamp, books
+          add(1.5, 0.9, 0.08, 0.2, 0.2, -0.55, darkMat);
+          add(0.35, 0.22, 0.28, 0.2, -0.37, -0.5, darkMat);
+          addCyl(0.1, 0.14, 0.7, -1.3, 0.5, -0.45, darkMat);
+          add(0.4, 0.06, 0.4, -1.3, 0.9, -0.35, whiteMat);
+          add(0.7, 0.2, 0.35, 1.5, 1.09, -0.55, new THREE.MeshStandardMaterial({ color: '#8d9f87', roughness: 0.85 }));
+          break;
+        }
+        case 'wall_mirror': {
+          const frame = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.18, 26), primaryMat);
+          frame.rotation.x = Math.PI / 2; frame.scale.set(1, 1, 1.35);
+          frame.position.set(0, 0, 0); frame.castShadow = true; frame.userData.isPrimary = true; g.add(frame);
+          const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.08, 26),
+            new THREE.MeshStandardMaterial({ color: '#d8e8f2', roughness: 0.08, metalness: 0.35 }));
+          glass.rotation.x = Math.PI / 2; glass.scale.set(1, 1, 1.35);
+          glass.position.set(0, 0, 0.1); g.add(glass);
+          break;
+        }
+        case 'pegboard': {
+          add(3.2, 3.6, 0.12, 0, 0, 0, primaryMat, true);
+          add(3.3, 0.12, 0.12, 0, 3.5, 0.06, darkMat);
+          add(3.3, 0.12, 0.12, 0, 0.02, 0.06, darkMat);
+          for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) {
+            addCyl(0.045, 0.045, 0.12, -1.35 + c * 0.45, 0.5 + r * 0.85, 0.1, darkMat, [Math.PI / 2, 0, 0]);
+          }
+          // a small hanging shelf + basket + tools
+          add(1.1, 0.12, 0.5, -0.65, 1.1, 0.35, woodMat);
+          add(0.8, 0.42, 0.38, 0.9, 1.6, 0.3, new THREE.MeshStandardMaterial({ color: '#c9b393', roughness: 0.9 }));
+          add(0.6, 0.5, 0.3, 0.8, 2.5, 0.35, whiteMat);
+          add(0.25, 0.75, 0.18, -1.1, 2.45, 0.2, darkMat);
+          break;
+        }
+        /* ---------------- cat: wall + vertical ---------------- */
+        case 'cat_condo': {
+          add(2.7, 0.22, 2.7, 0, 0, 0, primaryMat, true);
+          addCyl(0.18, 0.18, 3.0, -0.8, 1.6, -0.7, woodMat);
+          addCyl(0.18, 0.18, 4.8, 0.7, 2.6, 0.6, woodMat);
+          add(1.6, 1.3, 1.6, -0.9, 1.4, -0.6, primaryMat, true);   // lower house
+          add(0.8, 0.9, 0.05, -0.9, 1.55, 0.22, darkMat);          // door
+          add(1.6, 1.2, 1.6, 0.6, 3.1, 0.3, primaryMat, true);     // mid box
+          add(1.9, 0.22, 1.9, 0.6, 4.3, 0.3, primaryMat, true);    // top perch
+          add(1.5, 0.2, 1.5, -0.7, 2.75, -0.4, primaryMat, true);
+          addCyl(0.65, 0.65, 0.12, 0.6, 4.65, 0.3, whiteMat);      // top cushion
+          break;
+        }
+        case 'cat_wall_shelf': {
+          // stepped wall shelves with sisal pads
+          [[-0.55, 1.15, 2.2], [0.42, 0.15, 1.8], [1.42, -0.7, 1.4]].forEach(([sy, sx, sw], i) => {
+            add(sw, 0.14, 1.0, sx, sy, 0, primaryMat, true);
+            add(sw - 0.28, 0.09, 0.8, sx, sy + 0.14, 0.05, new THREE.MeshStandardMaterial({ color: i % 2 ? '#c9b393' : '#8d9f87', roughness: 0.95 }));
+            [-sw / 3, sw / 3].forEach(bx => add(0.1, 0.4, 0.1, sx + bx, sy - 0.4, -0.32, darkMat));
+          });
+          add(0.1, 1.9, 0.1, -0.35, -0.65, -0.38, woodMat);
+          break;
+        }
+        case 'cat_wall_bridge': {
+          add(2.8, 0.16, 0.95, 0, 0, 0, primaryMat, true);
+          add(0.9, 0.5, 0.9, 0, 0.14, 0, new THREE.MeshStandardMaterial({ color: '#c9b393', roughness: 0.95 })); // rope pad
+          [-1.1, 0, 1.1].forEach(bx => add(0.12, 0.45, 0.1, bx, -0.45, -0.3, darkMat));
+          // steps up from both ends
+          add(0.8, 0.14, 1.0, -1.7, -0.95, 0, primaryMat, true);
+          add(0.8, 0.14, 1.0, 1.7, 0.95, 0, primaryMat, true);
+          add(0.1, 0.42, 0.1, -1.95, -1.37, -0.3, darkMat);
+          add(0.1, 0.42, 0.1, 1.45, 0.53, -0.3, darkMat);
+          break;
+        }
+        case 'cat_hammock': {
+          add(3.0, 0.14, 0.16, 0, 0.55, -0.35, darkMat);
+          [-1.25, 1.25].forEach(sx => {
+            add(0.14, 0.85, 0.5, sx, -0.25, -0.1, darkMat);
+            addCyl(0.025, 0.025, 1.3, sx * 0.82, 0.05, 0.15, steelMat, [0.4, 0, sx > 0 ? -0.58 : 0.58]);
+          });
+          const sling = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.12, 1.0), primaryMat);
+          sling.position.set(0, -0.62, 0.32); sling.rotation.x = 0.18;
+          sling.castShadow = true; sling.userData.isPrimary = true; g.add(sling);
+          add(2.2, 0.16, 0.05, 0, -0.14, 0.63, primaryMat);
+          add(2.2, 0.16, 0.05, 0, -0.14, -0.02, primaryMat);
+          break;
+        }
+        case 'cat_tunnel': {
+          const m = addCyl(0.85, 0.85, 3.6, 0, 0.9, 0, primaryMat, [Math.PI / 2, 0, 0], true);
+          m.material = primaryMat;
+          [-1.5, -0.5, 0.5, 1.5].forEach(tz => addCyl(0.92, 0.92, 0.1, 0, 0.9, tz, darkMat, [Math.PI / 2, 0, 0]));
+          add(2.0, 0.1, 3.2, 0, 0.02, 0, new THREE.MeshStandardMaterial({ color: '#8d9f87', roughness: 0.95 }));
+          break;
+        }
+        case 'cat_net': {
+          // mesh panel with wire grid texture + frame
+          const c = document.createElement('canvas'); c.width = 256; c.height = 512;
+          const x = c.getContext('2d');
+          x.clearRect(0, 0, 256, 512);
+          x.strokeStyle = 'rgba(200,210,220,0.85)'; x.lineWidth = 2;
+          for (let i = -512; i < 512; i += 26) {
+            x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 512, 512); x.stroke();
+            x.beginPath(); x.moveTo(i + 512, 0); x.lineTo(i, 512); x.stroke();
+          }
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2);
+          const panel = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 5.8),
+            new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+          panel.position.set(0, 0, 0); panel.userData.isPrimary = true; g.add(panel);
+          add(3.2, 0.12, 0.1, 0, 2.86, 0, darkMat);
+          add(3.2, 0.12, 0.1, 0, -2.92, 0, darkMat);
+          add(0.1, 5.8, 0.12, -1.58, -2.9, 0, darkMat);
+          add(0.1, 5.8, 0.12, 1.58, -2.9, 0, darkMat);
+          break;
+        }
+        /* ---------------- dining/kitchen extra tables + wall storage ---------------- */
+        case 'dining_round': {
+          addCyl(2.25, 2.25, 0.18, 0, 2.3, 0, primaryMat, null, true);
+          addCyl(0.22, 0.3, 2.2, 0, 1.15, 0, darkMat);
+          addCyl(1.15, 1.2, 0.12, 0, 0.06, 0, darkMat);
+          const chairMat = new THREE.MeshStandardMaterial({ color: '#e5e0d7', roughness: 0.85 });
+          [0, 1, 2, 3].forEach(i => {
+            const a = i * Math.PI / 2 + Math.PI / 4;
+            const cx = Math.cos(a) * 2.9, cz = Math.sin(a) * 2.9;
+            add(1.1, 0.14, 1.1, cx, 1.45, cz, chairMat);
+            add(1.1, 1.1, 0.14, cx - Math.sin(a) * 0.5, 1.55, cz + Math.cos(a) * 0.5, chairMat);
+            [[-0.4, -0.4], [0.4, -0.4], [-0.4, 0.4], [0.4, 0.4]].forEach(([lx, lz]) => add(0.09, 1.45, 0.09, cx + lx, 0, cz + lz, darkMat));
+          });
+          break;
+        }
+        case 'dining_bar': {
+          add(4.8, 0.2, 1.8, 0, 3.25, 0, primaryMat, true);
+          [[-2.0, -0.7], [2.0, -0.7], [-2.0, 0.7], [2.0, 0.7]].forEach(([lx, lz]) => add(0.16, 3.25, 0.16, lx, 0, lz, darkMat));
+          [-1.4, 0, 1.4].forEach(sx => {
+            addCyl(0.55, 0.55, 0.16, sx, 2.2, 1.6, whiteMat);
+            addCyl(0.08, 0.1, 2.2, sx, 1.1, 1.6, darkMat);
+            addCyl(0.42, 0.46, 0.08, sx, 0.04, 1.6, darkMat);
+            add(1.0, 0.85, 0.12, sx, 2.36, 2.1, whiteMat);
+          });
+          break;
+        }
+        case 'dining_fold': {
+          add(4.4, 0.16, 2.2, 0, -0.1, 0, primaryMat, true);
+          [-1.8, 1.8].forEach(bx => {
+            add(0.14, 0.5, 0.14, bx, -0.55, -0.7, darkMat);
+            add(0.14, 0.12, 1.4, bx, -0.55, 0.05, darkMat);
+          });
+          add(2.6, 0.12, 0.5, 0, 1.2, -0.75, woodMat);
+          add(0.45, 0.65, 0.4, -1.4, 1.32, -0.75, whiteMat);
+          break;
+        }
+        case 'tall_pantry': {
+          add(2.2, 7.0, 1.6, 0, 0, 0, primaryMat, true);
+          add(2.0, 3.2, 0.1, 0, 0.2, 0.82, new THREE.MeshStandardMaterial({ color: '#e8e3da', roughness: 0.7 }));
+          add(2.0, 3.2, 0.1, 0, 3.6, 0.82, new THREE.MeshStandardMaterial({ color: '#dcd5c9', roughness: 0.7 }));
+          add(0.06, 0.6, 0.08, -0.45, 3.25, 0.9, darkMat);
+          add(0.06, 0.6, 0.08, 0.45, 3.25, 0.9, darkMat);
+          break;
+        }
+        case 'kitchen_plate_rack': {
+          add(4.0, 0.14, 0.9, 0, 1.2, 0, primaryMat, true);
+          add(4.0, 0.08, 0.08, 0, 0.7, 0.35, steelMat);
+          [-1.5, -0.5, 0.5, 1.5].forEach(px => {
+            add(0.16, 0.8, 0.7, px, 0, 0.1, new THREE.MeshStandardMaterial({ color: '#e8e2d6', roughness: 0.6 }));
+            addCyl(0.05, 0.07, 0.6, px + 1.0, 0.8, 0.2, whiteMat);
+          });
+          add(0.12, 0.5, 0.12, -1.5, 0.65, -0.35, darkMat);
+          add(0.12, 0.5, 0.12, 1.5, 0.65, -0.35, darkMat);
+          break;
+        }
+        case 'spice_rack': {
+          [0, 1, 2].forEach(level => {
+            add(2.2, 0.1, 0.55, 0, -0.9 + level * 0.85, 0, primaryMat, true);
+            add(2.2, 0.28, 0.06, 0, -0.55 + level * 0.85, 0.28, darkMat);
+            for (let i = 0; i < 5; i++) {
+              addCyl(0.1, 0.1, 0.34, -0.82 + i * 0.41, -0.6 + level * 0.85, 0.04,
+                new THREE.MeshStandardMaterial({ color: ['#b87c65', '#c99a4b', '#6b7a4f', '#d9a7a0', '#8d9f87'][(i + level) % 5], roughness: 0.7 }));
+            }
+          });
+          break;
+        }
+        case 'wall_drying_rack': {
+          [-0.38, -0.19, 0, 0.19, 0.38].forEach(zz => {
+            addCyl(0.035, 0.035, 4.2, 0, 0.18 + Math.abs(zz) * 0.5, zz, steelMat, [0, 0, Math.PI / 2]);
+          });
+          [-2.0, 0, 2.0].forEach(sx => add(0.1, 0.45, 0.9, sx, 0.22, -0.12, darkMat));
+          break;
+        }
+        /* ---------------- outdoor / decor / lighting ---------------- */
+        case 'hanging_planter': {
+          const chainMat = darkMat;
+          for (let i = 0; i < 3; i++) {
+            const a = i * Math.PI * 2 / 3;
+            addCyl(0.025, 0.025, 1.5, Math.cos(a) * 0.45, -0.75, Math.sin(a) * 0.45, chainMat);
+          }
+          addCyl(0.62, 0.46, 0.72, 0, -1.72, 0, primaryMat, null, true);
+          for (let i = 0; i < 4; i++) {
+            const a = i * Math.PI / 2;
+            addBall(0.42, Math.cos(a) * 0.35, -1.2, Math.sin(a) * 0.35, primaryMat, true);
+          }
+          for (let i = 0; i < 3; i++) {
+            addCyl(0.04, 0.04, 0.8, -0.4 + i * 0.4, -2.1, 0.3, primaryMat);
+          }
+          break;
+        }
+        case 'wall_planter': {
+          add(3.0, 4.4, 0.75, 0, 0, 0, primaryMat, true);
+          for (let row = 0; row < 4; row++) {
+            add(2.6, 0.42, 0.55, 0, 0.25 + row * 1.05, 0.2, woodMat);
+            for (let i = 0; i < 4; i++) {
+              addBall(0.34, -0.9 + i * 0.6, 0.72 + row * 1.05, 0.22,
+                new THREE.MeshStandardMaterial({ color: ['#8d9f87', '#6b7a4f', '#7b8f74', '#9bb08f'][(i + row) % 4], roughness: 0.9 }), true);
+            }
+          }
+          break;
+        }
+        case 'tall_shelf': {
+          // ladder-style tall shelving unit
+          [-1.05, 1.05].forEach(x => {
+            add(0.16, 6.4, 0.16, x, 0, -0.5, primaryMat, true);
+            add(0.16, 6.4, 0.16, x, 0, 0.5, primaryMat, true);
+          });
+          [0.2, 1.5, 2.8, 4.1, 5.4].forEach((sy, i) => {
+            const w = 2.25 + i * 0.05;
+            add(w, 0.14, 1.14, 0, sy, 0, primaryMat, true);
+          });
+          for (let i = 0; i < 8; i++) {
+            add(0.16, 0.5 + (i % 3) * 0.12, 0.6, -0.8 + (i % 4) * 0.5, 0.36 + Math.floor(i / 4) * 2.6, 0, woodMat);
+          }
+          break;
+        }
+        case 'floating_shelves': {
+          [[1.35, -0.45, 3.2], [0.05, 0.25, 2.8], [-1.2, 0.75, 2.4]].forEach(([sy, sx, sw], i) => {
+            add(sw, 0.16, 1.05, sx, sy, 0, primaryMat, true);
+            [-sw / 2 + 0.25, sw / 2 - 0.25].forEach(bx => add(0.1, 0.4, 0.1, sx + bx, sy - 0.4, -0.32, darkMat));
+          });
+          // small decor items
+          add(0.45, 0.55, 0.4, -1.2, 1.51, 0.05, whiteMat);
+          addCyl(0.16, 0.2, 0.55, 1.35, 0.21, 0.05, primaryMat);
+          add(0.6, 0.35, 0.45, -0.1, 0.2, 0.05, new THREE.MeshStandardMaterial({ color: '#8d9f87', roughness: 0.9 }));
+          addBall(0.22, 0.95, 1.58, 0.05, new THREE.MeshStandardMaterial({ color: '#b87c65', roughness: 0.8 }));
+          break;
+        }
+        case 'corner_shelf': {
+          add(1.9, 0.15, 1.9, 0, 0, 0, primaryMat, true);
+          add(1.9, 0.15, 1.9, 0, 1.4, 0, primaryMat, true);
+          add(1.9, 0.15, 1.9, 0, 2.8, 0, primaryMat, true);
+          add(0.15, 3.0, 1.9, -0.9, 0, 0, primaryMat, true);
+          add(1.9, 3.0, 0.15, 0, 0, -0.9, primaryMat, true);
+          add(0.4, 0.5, 0.4, 0.1, 0.15, 0.1, whiteMat);
+          add(0.35, 0.7, 0.35, 0.4, 1.55, 0.1, new THREE.MeshStandardMaterial({ color: '#8d9f87', roughness: 0.9 }));
+          add(0.5, 0.35, 0.5, 0.1, 2.95, 0.1, woodMat);
+          break;
+        }
+        case 'vertical_garden': {
+          add(3.4, 4.8, 0.4, 0, 0, 0, primaryMat, true);
+          for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+            add(0.9, 0.55, 0.42, -1.1 + c * 1.1, 0.3 + r * 1.55, 0.3, woodMat);
+            addBall(0.38, -1.1 + c * 1.1, 0.75 + r * 1.55, 0.34,
+              new THREE.MeshStandardMaterial({ color: ['#8d9f87', '#6b7a4f', '#9bb08f'][(r + c) % 3], roughness: 0.9 }), true);
+          }
+          break;
+        }
+        case 'coat_rack': {
+          add(4.0, 0.75, 0.16, 0, 0, 0, primaryMat, true);
+          [-1.5, -0.75, 0, 0.75, 1.5].forEach(hx => {
+            addCyl(0.05, 0.05, 0.45, hx, -0.15, 0.25, darkMat, [Math.PI / 3, 0, 0]);
+          });
+          // hanging coats
+          add(1.0, 1.9, 0.35, -0.75, -1.9, 0.25, new THREE.MeshStandardMaterial({ color: '#3f4a57', roughness: 0.92 }));
+          add(0.85, 1.6, 0.3, 0.75, -1.6, 0.25, new THREE.MeshStandardMaterial({ color: '#b87c65', roughness: 0.92 }));
+          add(0.5, 0.35, 0.3, 1.5, 0.2, 0.2, woodMat);
+          break;
+        }
+        case 'wall_clock': {
+          const rim = addCyl(0.7, 0.7, 0.12, 0, 0, 0, darkMat, [Math.PI / 2, 0, 0], true);
+          const face = addCyl(0.6, 0.6, 0.04, 0, 0, 0.07, whiteMat, [Math.PI / 2, 0, 0]);
+          add(0.05, 0.38, 0.02, 0, 0.16, 0.1, darkMat);
+          add(0.28, 0.05, 0.02, 0.12, 0, 0.1, darkMat);
+          break;
+        }
+        case 'pendant_cluster': {
+          const drops = [[0, 1.6, 0], [-0.95, 1.15, 0.25], [0.95, 1.3, -0.2], [-0.35, 0.85, -0.7], [0.4, 0.95, 0.7]];
+          drops.forEach(([px, py, pz], i) => {
+            addCyl(0.03, 0.03, py, px, 0, pz, darkMat, [0, 0, 0]);
+            const shade = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.7, 18, 1, true),
+              new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.6, side: THREE.DoubleSide }));
+            shade.position.set(px, -py / 2 - 0.35, pz); shade.castShadow = true; shade.userData.isPrimary = true; g.add(shade);
+            addBall(0.14, px, -py / 2 - 0.55, pz, new THREE.MeshStandardMaterial({ color: '#fff6e2', emissive: '#ffdfa8', emissiveIntensity: 1.4 }));
+          });
+          lampLight = new THREE.PointLight('#ffe2b0', 0, 24, 1.5);
+          lampLight.position.set(0, -1.0, 0); g.add(lampLight);
+          break;
+        }
+        case 'wall_linear_light': {
+          add(3.2, 0.18, 0.22, 0, 0, 0, darkMat, false);
+          const glow = add(3.0, 0.1, 0.12, 0, -0.04, 0.14,
+            new THREE.MeshStandardMaterial({ color: '#fff6e2', emissive: '#ffe2b0', emissiveIntensity: 1.5 }));
+          glow.userData.isPrimary = true;
+          lampLight = new THREE.PointLight('#ffe6c2', 0, 16, 1.6);
+          lampLight.position.set(0, -0.2, 0.6); g.add(lampLight);
+          break;
+        }
         case 'sofa3':
           add(6.4, 1.1, 2.4, 0, 0.2, 0, primaryMat, true);
           add(6.4, 1.5, 0.6, 0, 1.3, -0.9, primaryMat, true);
@@ -1791,12 +2554,16 @@
       if (spec.ceiling) return ceilingY() - box.max.y * s - 0.1;
       if (spec.wallMount) {
         const mid = (box.min.y + box.max.y) / 2;
+        const h = (box.max.y - box.min.y) * s;
         // The wall slider is a cutaway: at 45% the walls are 4.1 ft tall, so a
         // fixture hung at its real 5.2 ft would float above them. Scale the
-        // mounting height with the wall and keep the piece on it.
+        // mounting height with the wall, but never let a tall piece sink below
+        // the floor — keep its base on the ground and let it rise through the
+        // cut instead (the old clamp put TVs and towel ladders underground).
         const scale = currentWallPct / 100;
-        const want = Math.min((spec.mountY || 5.2) * scale,
-                              Math.max(1.6, ceilingY() - (box.max.y - box.min.y) * s / 2 - 0.15));
+        const floorMin = h / 2 + 0.12;
+        const ceilMax = Math.max(floorMin, ceilingY() - h / 2 - 0.12);
+        const want = Math.max(floorMin, Math.min((spec.mountY || 5.2) * scale, ceilMax));
         return want - mid * s - 0.1;
       }
       return 0;
@@ -2170,8 +2937,11 @@
       catalogStrip.innerHTML = '';
       CATALOG[catKey].forEach(item => {
         const card = document.createElement('button');
-        card.className = 'catalog-card px-3.5 py-2.5 flex flex-col items-center justify-center min-w-[116px] shrink-0';
+        card.className = 'catalog-card px-3.5 py-2.5 flex flex-col items-center justify-center min-w-[124px] shrink-0 relative';
+        const tag = item.wallMount ? '<span class="cat-tag wall">WALL</span>'
+          : (item.ceiling ? '<span class="cat-tag ceil">CEILING</span>' : '');
         card.innerHTML = `
+          ${tag}
           <div class="text-lg leading-none mb-1.5 opacity-90">${item.icon}</div>
           <div class="text-[11px] font-medium text-[#1c1917] leading-tight text-center">${item.name}</div>
           <div class="text-[10px] text-[#78716c] mt-0.5 tabular-nums">₹${(item.cost / 1000).toFixed(1)}k</div>
@@ -2222,36 +2992,44 @@
       });
     });
 
+    function setLightingMode(mode, keepBackground = false) {
+      lightingMode = mode === 'sunset' || mode === 'night' ? mode : 'day';
+      if (!keepBackground) {
+        scene.background.set(lightingMode === 'day' ? '#f4f2ee'
+          : lightingMode === 'sunset' ? '#2b2927' : '#161618');
+      }
+      if (lightingMode === 'day') {
+        ambientLight.intensity = 0.72; ambientLight.color.set('#faf8f5');
+        sunLight.intensity = 0.78; sunLight.color.set('#fffaf2');
+      } else if (lightingMode === 'sunset') {
+        ambientLight.intensity = 0.38; ambientLight.color.set('#f5d5b3');
+        sunLight.intensity = 0.55; sunLight.color.set('#e8a36c');
+      } else {
+        ambientLight.intensity = 0.22; ambientLight.color.set('#9ab3d4');
+        sunLight.intensity = 0.24; sunLight.color.set('#b8c7de');
+      }
+      placedItems.forEach(it => {
+        const light = it.group.userData.lampLight;
+        if (!light) return;
+        light.intensity = lightingMode === 'night' ? (it.group.userData.lampPower || 2.4)
+          : (lightingMode === 'sunset' ? 1.2 : 0);
+      });
+    }
     document.querySelectorAll('.light-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        lightingMode = btn.dataset.light;
         document.querySelectorAll('.light-btn').forEach(b => b.classList.toggle('active', b === btn));
-        if (lightingMode === 'day') {
-          scene.background.set('#f4f2ee');
-          ambientLight.intensity = 0.72; ambientLight.color.set('#faf8f5');
-          sunLight.intensity = 0.78; sunLight.color.set('#fffaf2');
-        } else if (lightingMode === 'sunset') {
-          scene.background.set('#2b2927');
-          ambientLight.intensity = 0.38; ambientLight.color.set('#f5d5b3');
-          sunLight.intensity = 0.55; sunLight.color.set('#e8a36c');
-        } else {
-          scene.background.set('#161618');
-          ambientLight.intensity = 0.22; ambientLight.color.set('#9ab3d4');
-          sunLight.intensity = 0.24; sunLight.color.set('#b8c7de');
-        }
-        placedItems.forEach(it => {
-          if (it.group.userData.lampLight) {
-            it.group.userData.lampLight.intensity = lightingMode === 'night' ? 2.4 : (lightingMode === 'sunset' ? 1.2 : 0);
-          }
-        });
+        setLightingMode(btn.dataset.light);
       });
     });
 
-    window.addEventListener('resize', () => {
-      camera.aspect = rootEl.clientWidth / rootEl.clientHeight;
+    function syncRendererSize() {
+      const w = rootEl.clientWidth, h = rootEl.clientHeight;
+      if (!w || !h) return;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(rootEl.clientWidth, rootEl.clientHeight);
-    });
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener('resize', syncRendererSize);
 
     highlightActiveRoom(null);
     loadStarterLayout('balanced');
@@ -2571,6 +3349,10 @@
       setBanner(VIEW_DEFS[name].label);
       if (modeInit[name]) modeInit[name]();
       refreshModeHud();
+      // walk-mode hides the header + catalog; the stage grows, so the canvas
+      // buffer has to follow or the view is letterboxed.
+      syncRendererSize();
+      requestAnimationFrame(syncRendererSize);
     }
 
     //: Per-view setup/teardown, filled in as each view is built below.
@@ -2599,8 +3381,8 @@
           : (lightingMode === 'sunset' ? power * 0.5 : 0);
       });
     }
-    document.querySelectorAll('.light-btn').forEach(btn =>
-      btn.addEventListener('click', () => setTimeout(applyLampLevels, 0)));
+    // Lamp levels are handled inside setLightingMode().
+
 
     // =========================================================================
     // 9. AIRFLOW — does the cold actually get where it is needed?
@@ -2851,8 +3633,9 @@
       [4.0, 3.6], [8.6, 4.2], [10.9, 7.4], [11.3, 11.0],
       // passage → living
       [11.2, 17.4], [10.4, 20.6], [7.4, 23.2],
-      // living → deck door
-      [2.2, 25.6], [-1.4, 26.0], [-2.6, 27.4],
+      // living → cat balcony (sliding door)
+      [2.2, 25.6], [-0.8, 25.9], [-2.3, 23.6], [-1.1, 25.2],
+      [-2.7, 26.8], [-1.2, 28.6], [-2.4, 30.0], [-2.2, 26.6],
       // back in, across the living room
       [1.6, 29.0], [6.4, 30.2], [9.6, 27.0],
       // dining corridor → dining
@@ -2861,8 +3644,8 @@
       [20.6, 24.6], [19.4, 20.6], [22.0, 17.8],
       // kitchen → foyer → living
       [16.2, 21.2], [13.2, 21.6], [11.4, 19.8],
-      // back up the passage → cat home
-      [11.2, 15.2], [10.6, 11.8], [7.6, 13.6], [4.2, 15.4], [2.6, 12.6]
+      // back up the passage, pause in the second bedroom
+      [11.2, 15.2], [10.6, 11.8], [7.0, 15.8], [4.2, 17.8], [2.6, 12.6]
     ];
 
     function buildCat() {
@@ -2955,11 +3738,13 @@
     function catPlanToWorld(x, z) { return new THREE.Vector3(x - CX, 0.1, z - CZ); }
 
     /** Would the cat be standing in a piece of furniture at this point? */
+    const CAT_WALKABLE_TYPES = ['cat_bed', 'cat_perch', 'cat_tree', 'cat_bowls', 'scratching_post',
+      'litter_box', 'cat_condo', 'cat_wall_shelf', 'cat_wall_bridge', 'cat_hammock', 'cat_tunnel'];
     function catBlockedAt(x, z) {
       for (const it of placedItems) {
         if (it.spec.type === 'area_rug') continue;
-        if (['cat_bed', 'cat_perch', 'cat_tree', 'cat_bowls', 'scratching_post', 'litter_box']
-            .includes(it.spec.type)) continue;
+        if (it.spec.wallMount || it.spec.ceiling) continue;
+        if (CAT_WALKABLE_TYPES.includes(it.spec.type)) continue;
         const a = itemPlanAABB(it);
         if (x > a.x1 - 0.25 && x < a.x2 + 0.25 && z > a.z1 - 0.25 && z < a.z2 + 0.25) return true;
       }
@@ -3088,8 +3873,8 @@
     function hudCat() {
       const room = floorAt(CAT_STATE.pos.x + CX, CAT_STATE.pos.z + CZ);
       const names = new Set();
-      placedItems.filter(i => ['cat_bed', 'cat_tree', 'cat_perch', 'cat_bowls', 'scratching_post']
-        .includes(i.spec.type)).forEach(i => names.add(i.spec.name));
+      placedItems.filter(i => CAT_WALKABLE_TYPES.includes(i.spec.type))
+        .forEach(i => names.add(i.spec.name));
       return hudPanel('The cat', `
         <div class="st-row"><span>Now in</span><b>${room ? room.id.replace(/_/g, ' ') : '—'}</b></div>
         <div class="st-row"><span>Route points</span><b>${catRoute.length}</b></div>
@@ -3144,9 +3929,10 @@
       const rooms = storageByRoom();
       const cap = rooms.reduce((n, r) => n + r.cap, 0);
       const utensilSlots = placedItems.reduce((n, it) => n + (it.spec.utensilSlots || 0), 0);
-      const bathCap = placedItems.filter(it => ['bath_shelf', 'towel_ladder', 'vanity_sink']
+      const bathCap = placedItems.filter(it => ['bath_shelf', 'towel_ladder', 'vanity_sink', 'bath_wall_cabinet']
         .includes(it.spec.type)).reduce((n, it) => n + (it.spec.storage || 0), 0);
-      const kitchenCap = placedItems.filter(it => ['kitchen_wall_shelf', 'utensil_rack', 'kitchen_counter', 'prep_island', 'fridge']
+      const kitchenCap = placedItems.filter(it => ['kitchen_wall_shelf', 'utensil_rack', 'kitchen_counter',
+        'prep_island', 'fridge', 'wall_cabinet', 'tall_pantry', 'kitchen_plate_rack', 'spice_rack']
         .includes(it.spec.type)).reduce((n, it) => n + (it.spec.storage || 0), 0);
       // Demand is a planning figure, not a measurement: ~1.6 cu ft per sq ft
       // of floor is what a furnished Indian 2-bed actually stores.
@@ -3327,7 +4113,9 @@
       yaw: Math.PI,
       //: Camera heading (what you look along). Independent, or strafing would
       //: spin the view and the pair read as jitter.
-      camYaw: Math.PI, camPitch: -0.10,
+      camYaw: Math.PI, camPitch: 0.24,
+      camDist: 7.8, boom: null, boomTarget: null,
+      dragLook: false,
       radius: 0.42,
       moving: false,
       bob: 0,
@@ -3481,12 +4269,15 @@
 
     const INTERACT_MAP = {
       king_bed: 'sleep', queen_bed: 'sleep', single_bed: 'sleep',
-      sofa3: 'sit', sofaL: 'sit', armchair: 'sit', recliner: 'sit', bean_bag: 'sit',
-      tv_wall: 'watch', tv_console: 'watch',
+      trundle_bed: 'sleep', daybed: 'sleep', loft_bed: 'sleep', murphy_bed: 'sleep',
+      sofa3: 'sit', sofaL: 'sit', sofa_chesterfield: 'sit', sofa_loveseat: 'sit',
+      sofa_curved: 'sit', sofa_futon: 'sit', armchair: 'sit', recliner: 'sit', bean_bag: 'sit',
+      tv_wall: 'watch', tv_console: 'watch', tv_wall_media: 'watch',
       stove_hob: 'cook', fridge: 'fridge',
       wc_toilet: 'toilet', vanity_sink: 'sink', kitchen_sink: 'sink',
-      shower_area: 'shower', dining_table: 'eat',
-      cat_bed: 'pet', cat_tree: 'pet', cat_perch: 'pet'
+      shower_area: 'shower', dining_table: 'eat', dining_round: 'eat', dining_bar: 'eat', dining_fold: 'eat',
+      cat_bed: 'pet', cat_tree: 'pet', cat_perch: 'pet', cat_condo: 'pet',
+      cat_wall_shelf: 'pet', cat_wall_bridge: 'pet', cat_hammock: 'pet', cat_tunnel: 'pet'
     };
 
     /** Where to stand and what to say for a given interaction. */
@@ -3610,13 +4401,14 @@
       // the walkthrough is for reading the flat, Play is for using it.
       PLAYER.pos.set(6 - CX, 0, 24 - CZ);
       PLAYER.yaw = Math.PI / 2;     // facing the deck, so the Sea Link is in shot
-      PLAYER.camYaw = Math.PI / 2; PLAYER.camPitch = -0.06;
+      PLAYER.camYaw = Math.PI / 2; PLAYER.camPitch = 0.22;
+      PLAYER.camDist = 7.8; PLAYER.boom = null; PLAYER.dragLook = false;
       PLAYER.locked = false;
       avatar.visible = true;
       clearPose();
       avatar.position.copy(PLAYER.pos);
       avatar.rotation.y = PLAYER.yaw;
-      camera.fov = 52;
+      camera.fov = 58;
       camera.updateProjectionMatrix();
       controls.enabled = false;
       PLAYER.action = null;
@@ -3642,15 +4434,16 @@
     }
 
     function startPlay() {
-      PLAYER.pos.set(6 - CX, 0, 26 - CZ);
+      PLAYER.pos.set(8.4 - CX, 0, 26.4 - CZ);
       PLAYER.yaw = Math.PI;
-      PLAYER.camYaw = Math.PI; PLAYER.camPitch = -0.10;
+      PLAYER.camYaw = Math.PI; PLAYER.camPitch = 0.24;
+      PLAYER.camDist = 7.8; PLAYER.boom = null; PLAYER.dragLook = false;
       PLAYER.locked = false;
       avatar.visible = true;
       clearPose();
       avatar.position.copy(PLAYER.pos);
       avatar.rotation.y = PLAYER.yaw;
-      camera.fov = 52;
+      camera.fov = 58;
       camera.updateProjectionMatrix();
       controls.enabled = false;
       PLAYER.action = null;
@@ -3674,37 +4467,46 @@
      * camera outside the south wall whenever the player stood near it, and the
      * frame came back empty.
      */
-    function playCamTarget() {
-      const baseY = 5.4 + Math.sin(PLAYER.camPitch) * 4.0;
-      // The camera must SEE her, not merely stand somewhere legal: the boom
-      // put it in the next room and we got a frame full of wall.
-      const clearLine = (x, z) => {
-        const px = PLAYER.pos.x + CX, pz = PLAYER.pos.z + CZ;
-        return !WALL_COLLIDERS.some(w => segmentHitsRect(px, pz, x + CX, z + CZ, w, -0.05));
-      };
-      const ok = (x, z) => pointOnFloor(x + CX, z + CZ)
-        && !circleHitsWall(x + CX, z + CZ, 0.75) && clearLine(x, z);
-      // Prefer far and behind, then swing round the shoulder, then the front.
-      // A single bearing put the camera outside the flat the moment she sat
-      // with her back to a wall, and the nearest fallback framed her head.
-      const angles = [0, 0.6, -0.6, 1.25, -1.25, Math.PI];
-      for (const d of [9.5, 8, 6.5, 5, 4, 3]) {
-        for (const a of angles) {
-          const ang = PLAYER.camYaw + a;
-          const x = PLAYER.pos.x + Math.sin(ang) * d;
-          const z = PLAYER.pos.z + Math.cos(ang) * d;
-          if (ok(x, z)) return new THREE.Vector3(x, d >= 6 ? baseY : 4.6, z);
+    function playCamTarget(dt = 0.016) {
+      const pivotY = 4.65;
+      const wantBoom = THREE.MathUtils.clamp(PLAYER.camDist || 7.8, 2.2, 14);
+      const cp = Math.cos(PLAYER.camPitch), sp = Math.sin(PLAYER.camPitch);
+      const dirX = Math.sin(PLAYER.camYaw), dirZ = Math.cos(PLAYER.camYaw);
+      const rightX = Math.cos(PLAYER.camYaw), rightZ = -Math.sin(PLAYER.camYaw);
+      const shoulder = 0.6;
+      const px = PLAYER.pos.x + CX, pz = PLAYER.pos.z + CZ;
+      const sx = px + rightX * shoulder, sz = pz + rightZ * shoulder;
+      const maxY = Math.max(3.0, ceilingY() - 0.35);
+
+      // Walk the boom in from far to near; the last clear step wins so the
+      // camera never sits behind a wall or outside the flat.
+      const clearAt = (t) => {
+        const x = sx + dirX * t * cp;
+        const z = sz + dirZ * t * cp;
+        const y = pivotY + sp * t;
+        if (y > maxY || y < 1.6) return false;
+        if (!pointOnFloor(x, z, -0.05)) return false;
+        if (circleHitsWall(x, z, 0.3)) return false;
+        for (const w of WALL_COLLIDERS) {
+          if (segmentHitsRect(px, pz, x, z, w, -0.08)) return false;
         }
+        return true;
+      };
+      let clear = 1.25;
+      const steps = 30;
+      for (let i = 1; i <= steps; i++) {
+        const t = 1.25 + (wantBoom - 1.25) * (i / steps);
+        if (clearAt(t)) clear = t; else break;
       }
-      const room = floorAt(PLAYER.pos.x + CX, PLAYER.pos.z + CZ);
-      if (room) {
-        const cw = room.x + room.w / 2 - CX, cd = room.z + room.d / 2 - CZ;
-        const vx = cw - PLAYER.pos.x, vz = cd - PLAYER.pos.z;
-        const len = Math.hypot(vx, vz) || 1;
-        return new THREE.Vector3(PLAYER.pos.x + (vx / len) * 4.5, 6.0,
-                                 PLAYER.pos.z + (vz / len) * 4.5);
-      }
-      return new THREE.Vector3(PLAYER.pos.x, 6.0, PLAYER.pos.z);
+      if (PLAYER.boom == null) PLAYER.boom = clear;
+      // Snap inward quickly when a wall intrudes, ease back out gently.
+      const rate = clear < PLAYER.boom ? 18 : 4.5;
+      PLAYER.boom += (clear - PLAYER.boom) * Math.min(1, dt * rate);
+      PLAYER.boomTarget = clear;
+      const t = PLAYER.boom;
+      const y = Math.min(maxY, pivotY + sp * t);
+      // sx/sz are plan coordinates; the scene is centred on (CX, CZ).
+      return new THREE.Vector3((sx - CX) + dirX * t * cp, y, (sz - CZ) + dirZ * t * cp);
     }
 
     function nearestInteraction() {
@@ -3783,17 +4585,12 @@
         avatar.rotation.y = PLAYER.yaw;
       }
 
-      // Third-person camera: BEHIND the avatar. Facing is (-sin, -cos), so
-      // behind is (+sin, +cos) — getting that sign wrong parked the camera
-      // inside her head.
-      const want = playCamTarget();
-      // Keep the camera out of walls: pull it in toward the player.
-      const wp = { x: want.x + CX, z: want.z + CZ };
-      if (circleHitsWall(wp.x, wp.z, 0.7)) {
-        want.copy(PLAYER.pos).setY(PLAYER.pos.y + 4.6);
-      }
-      camera.position.lerp(want, Math.min(1, dt * 6));
-      camera.lookAt(PLAYER.pos.x, 3.4, PLAYER.pos.z);
+      // Third-person over-the-shoulder camera: a wall-aware boom, raised
+      // above head height, looking slightly ahead of her.
+      const want = playCamTarget(dt);
+      camera.position.lerp(want, 1 - Math.exp(-dt * 14));
+      const fwdX = -Math.sin(PLAYER.camYaw), fwdZ = -Math.cos(PLAYER.camYaw);
+      camera.lookAt(PLAYER.pos.x + fwdX * 1.5, 4.15, PLAYER.pos.z + fwdZ * 1.5);
 
       // Interaction prompt — Play only; the Walk view is a walkthrough.
       const near = MODE.current === 'play' ? nearestInteraction() : null;
@@ -3842,10 +4639,13 @@
       if (k) KEYS.delete(k);
     });
 
-    // Pointer lock gives mouse-look without a drag, which is the whole point.
+    // Pointer lock gives mouse-look without a drag; dragging also works when
+    // lock is unavailable (or declined), so the view is never stuck.
     canvasEl.addEventListener('click', () => {
       if (MODE.current !== 'walk' && MODE.current !== 'play') return;
-      if (document.pointerLockElement !== canvasEl) canvasEl.requestPointerLock();
+      if (document.pointerLockElement !== canvasEl && canvasEl.requestPointerLock) {
+        try { canvasEl.requestPointerLock(); } catch (e) { /* drag-look covers it */ }
+      }
     });
 
     canvasEl.addEventListener('pointerdown', e => {
@@ -3869,22 +4669,37 @@
     });
 
     document.addEventListener('mousemove', e => {
-      if (!PLAYER.locked) return;
       if (MODE.current !== 'walk' && MODE.current !== 'play') return;
-      PLAYER.camYaw -= e.movementX * 0.0023;
+      if (!PLAYER.locked && !PLAYER.dragLook) return;
+      const mx = e.movementX || 0, my = e.movementY || 0;
+      PLAYER.camYaw -= mx * 0.0023;
       PLAYER.camPitch = THREE.MathUtils.clamp(
-        PLAYER.camPitch - e.movementY * 0.0016, -0.5, 0.8);
+        PLAYER.camPitch - my * 0.0016, -0.08, 0.85);
     });
+    canvasEl.addEventListener('pointerdown', e => {
+      if (MODE.current !== 'walk' && MODE.current !== 'play') return;
+      if (e.button === 0 || (e.pointerType && e.pointerType !== 'mouse')) {
+        PLAYER.dragLook = true;
+      }
+    });
+    window.addEventListener('pointerup', () => { PLAYER.dragLook = false; });
+    canvasEl.addEventListener('wheel', e => {
+      if (MODE.current !== 'walk' && MODE.current !== 'play') return;
+      PLAYER.camDist = THREE.MathUtils.clamp((PLAYER.camDist || 7.8) - e.deltaY * 0.012, 3.2, 12.5);
+      e.preventDefault();
+    }, { passive: false });
+
 
     function hudWalk() {
       return hudPanel('Third person', `
         <div class="st-row"><span>Move</span><b><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span></b></div>
         <div class="st-row"><span>Run</span><b><span class="keycap">Shift</span></b></div>
-        <div class="st-row"><span>Orbit / look</span><b>mouse</b></div>
+        <div class="st-row"><span>Look</span><b>click / drag mouse</b></div>
+        <div class="st-row"><span>Zoom</span><b>scroll</b></div>
         <div class="st-row"><span>Exit</span><b><span class="keycap">Esc</span></b></div>
         <div style="margin-top:7px;font-size:10px;color:#78716c;line-height:1.45;">
-          Walk the flat behind her — walls are solid, the camera pulls in when
-          she backs against one. Outside every west window: the Bandra–Worli
+          Over-the-shoulder walkthrough — the boom shortens smoothly near walls
+          instead of jumping. Outside every west window: the Bandra–Worli
           Sea Link. Use <b>Play</b> when you want to sit, cook or open things.</div>`);
     }
 
@@ -3980,6 +4795,198 @@
       }
     }
 
+
+    // =========================================================================
+    // 13. PHOTOS — rendered views of the house (static gallery + live captures)
+    // =========================================================================
+    const PHOTO_SHOTS = [
+      { key: '01-whole-flat', title: 'Whole flat · isometric',
+        sub: 'Balanced preset — master + small second bedroom, open living, single-wall kitchen, cat balcony',
+        cam: [-19, 30, 38], look: [-1, 0, 0.5], fov: 36, wall: 45, light: 'day', ext: false,
+        bg: '#f4f2ee' },
+      { key: '02-living', title: 'Living room',
+        sub: 'Chesterfield sofa, round coffee table, console + wall TV, art on the north wall',
+        cam: [1.4 - CX, 5.9, 19.9 - CZ], look: [6.2 - CX, 2.8, 27.6 - CZ], fov: 66,
+        wall: 100, light: 'day', ext: true },
+      { key: '03-kitchen', title: 'Kitchen · single-wall run',
+        sub: 'No floor island — clear middle, wall cabinets / open shelf / rail above the counter',
+        cam: [18.0 - CX, 5.7, 23.6 - CZ], look: [22.6 - CX, 2.5, 19.1 - CZ], fov: 70,
+        wall: 100, light: 'day', ext: false },
+      { key: '04-second-bedroom', title: 'Second bedroom · guest room',
+        sub: 'Storage bed under the window, floating desk + overhead cabinet, tall sliding wardrobe, rug and art',
+        cam: [1.15 - CX, 5.7, 17.9 - CZ], look: [5.4 - CX, 2.3, 13.2 - CZ], fov: 72,
+        wall: 100, light: 'day', ext: true },
+      { key: '05-master-bedroom', title: 'Master bedroom',
+        sub: 'King bed, sliding wardrobe, desk, overhead wall cabinet and a linear wall light',
+        cam: [0.7 - CX, 5.5, 9.2 - CZ], look: [6.8 - CX, 2.6, 4.0 - CZ], fov: 68,
+        wall: 100, light: 'day', ext: true },
+      { key: '06-cat-balcony', title: 'Cat balcony',
+        sub: 'Condo, tunnel, wall shelves + bridge, scratching post, bowls, cat netting',
+        cam: [4.2 - CX, 5.2, 26.0 - CZ], look: [-2.0 - CX, 2.4, 26.0 - CZ], fov: 72,
+        wall: 100, light: 'day', ext: true, hideGlass: true },
+      { key: '07-evening', title: 'Evening · lights on',
+        sub: 'Same flat at night — lamps and sconces carry the lighting',
+        cam: [-19, 30, 38], look: [-1, 0, 0.5], fov: 36, wall: 45, light: 'night', ext: false,
+        bg: '#161618' }
+    ];
+
+    function renderPhotoShot(shot, W = 1280, H = 800) {
+      currentWallPct = shot.wall;
+      applyWallHeight(shot.wall);
+      relayoutMountedItems();
+      // Hide selection / placement chrome for the still
+      const hadSel = selectedItem;
+      const ringVis = selRing.visible;
+      selRing.visible = false;
+      if (dimBadge) dimBadge.classList.add('hidden');
+      const ghostVis = ghostGroup ? ghostGroup.visible : false;
+      if (ghostGroup) ghostGroup.visible = false;
+
+      setLightingMode(shot.light || 'day', true);
+      exteriorGroup.visible = !!shot.ext;
+      // A clean view through the sliding door: hide the glass panes for the still.
+      slidingDoorGroup.visible = !shot.hideGlass;
+      scene.background = new THREE.Color(shot.ext ? '#0b1a2e' : (shot.bg || (shot.light === 'night' ? '#161618' : '#f4f2ee')));
+
+      const prevAspect = camera.aspect;
+      renderer.setPixelRatio(1);
+      renderer.setSize(W, H, false);
+      camera.aspect = W / H;
+      camera.position.set(...shot.cam);
+      camera.up.set(0, 1, 0);
+      camera.fov = shot.fov || 56;
+      camera.updateProjectionMatrix();
+      camera.lookAt(new THREE.Vector3(...shot.look));
+      renderer.render(scene, camera);
+      const url = renderer.domElement.toDataURL('image/jpeg', 0.9);
+
+      // restore chrome handled by caller after all shots
+      selRing.visible = ringVis;
+      if (ghostGroup) ghostGroup.visible = ghostVis;
+      if (hadSel && dimBadge) { /* badge updates itself next frame */ }
+      camera.aspect = prevAspect;
+      slidingDoorGroup.visible = true;
+      return url;
+    }
+
+    function capturePhotoSet(W = 1280, H = 800) {
+      // Save everything we touch; the modal can be opened from any design view.
+      const prev = {
+        wall: currentWallPct,
+        light: lightingMode,
+        bg: scene.background.clone ? scene.background.clone() : scene.background,
+        ext: exteriorGroup.visible,
+        camPos: camera.position.clone(),
+        camQuat: camera.quaternion.clone(),
+        camFov: camera.fov,
+        camAspect: camera.aspect,
+        target: controls.target.clone(),
+        dpr: renderer.getPixelRatio(),
+        w: rootEl.clientWidth, h: rootEl.clientHeight
+      };
+      // Hide overlays that are not part of the house
+      const overlays = [airflowGroup, catGroup, catPathGroup, storageGroup, ghostGroup].filter(Boolean);
+      const ovVis = overlays.map(o => o.visible);
+      const avatarVis = avatar.visible;
+      overlays.forEach(o => { o.visible = false; });
+      avatar.visible = false;
+
+      const out = [];
+      PHOTO_SHOTS.forEach(shot => {
+        out.push({ key: shot.key, title: shot.title, sub: shot.sub,
+                   url: renderPhotoShot(shot, W, H) });
+      });
+
+      // Restore
+      overlays.forEach((o, i) => { o.visible = ovVis[i]; });
+      avatar.visible = avatarVis;
+      currentWallPct = prev.wall;
+      applyWallHeight(prev.wall);
+      relayoutMountedItems();
+      setLightingMode(prev.light, true);
+      exteriorGroup.visible = prev.ext;
+      scene.background = prev.bg;
+      renderer.setPixelRatio(prev.dpr);
+      renderer.setSize(prev.w, prev.h, false);
+      camera.aspect = prev.camAspect;
+      camera.fov = prev.camFov;
+      camera.position.copy(prev.camPos);
+      camera.quaternion.copy(prev.camQuat);
+      camera.updateProjectionMatrix();
+      controls.target.copy(prev.target);
+      if (controls.enabled) controls.update();
+      return out;
+    }
+
+    // Expose for headless photo generation and verification.
+    window.__planner = {
+      capturePhotoSet, PHOTO_SHOTS, setView, loadStarterLayout,
+      get placedItems() { return placedItems; }, camera, scene, renderer,
+      openPhotos: () => openPhotosModal(), PLAYER, MODE
+    };
+
+    const photosModal = document.getElementById('photosModal');
+    const photosGrid = document.getElementById('photosGrid');
+    let livePhotos = null;
+
+    function photoCard(title, sub, src, downloadName) {
+      const card = document.createElement('div');
+      card.className = 'ph-card';
+      card.innerHTML = `
+        <img src="${src}" alt="${title}" loading="lazy" />
+        <div class="ph-meta">
+          <div class="ph-cap">${title}<span>${sub}</span></div>
+          <a class="ph-dl" download="${downloadName}" href="${src}">Download</a>
+        </div>`;
+      return card;
+    }
+
+    function paintPhotos() {
+      photosGrid.innerHTML = '';
+      if (livePhotos && livePhotos.length) {
+        livePhotos.forEach(p => photosGrid.appendChild(
+          photoCard(p.title, p.sub + ' · live capture', p.url, `wing-a-flat-02-${p.key}.jpg`)));
+        return;
+      }
+      PHOTO_SHOTS.forEach(shot => {
+        const src = `renders/${shot.key}.jpg`;
+        const card = photoCard(shot.title, shot.sub, src, `wing-a-flat-02-${shot.key}.jpg`);
+        // If static renders are not published yet, drop the card quietly.
+        card.querySelector('img').addEventListener('error', () => card.remove(), { once: true });
+        photosGrid.appendChild(card);
+      });
+    }
+
+    function openPhotosModal() {
+      photosModal.classList.add('open');
+      photosModal.setAttribute('aria-hidden', 'false');
+      paintPhotos();
+    }
+    function closePhotosModal() {
+      photosModal.classList.remove('open');
+      photosModal.setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('btnPhotos').addEventListener('click', openPhotosModal);
+    document.getElementById('btnPhotosClose').addEventListener('click', closePhotosModal);
+    photosModal.addEventListener('click', e => { if (e.target === photosModal) closePhotosModal(); });
+    document.getElementById('btnPhotosCapture').addEventListener('click', () => {
+      const btn = document.getElementById('btnPhotosCapture');
+      btn.textContent = 'Rendering…';
+      // Let the UI paint the label before the synchronous capture blocks.
+      setTimeout(() => {
+        try {
+          livePhotos = capturePhotoSet(1280, 800);
+          paintPhotos();
+          document.getElementById('photosNote').innerHTML =
+            '<b>Live capture</b> — seven views from the layout on screen right now. Download any image below.';
+        } catch (err) {
+          console.error(err);
+          showToast('Photo capture failed: ' + err.message);
+        }
+        btn.textContent = 'Capture current layout';
+      }, 30);
+    });
 
     // Boot: design is the view the page opens in, so its HUD must exist
     // before the first interaction.
