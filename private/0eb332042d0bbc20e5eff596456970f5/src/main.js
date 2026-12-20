@@ -3,25 +3,30 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildArena, ARENA_HALF, SPAWNS, LAYOUT_DEFS } from './arena.js';
-import { Bike } from './bike.js';
-import { aiThink } from './ai.js';
-import { Hud } from './hud.js';
-import { Sfx } from './audio.js';
-import { NetPlay } from './net.js';
+import { buildArena, ARENA_HALF, SPAWNS, LAYOUT_DEFS } from './arena.js?v=20261220b';
+import { Bike } from './bike.js?v=20261220b';
+import { aiThink } from './ai.js?v=20261220b';
+import { Hud } from './hud.js?v=20261220b';
+import { Sfx } from './audio.js?v=20261220b';
+import { NetPlay } from './net.js?v=20261220b';
 
 const RIDER_DEFS = [
   { name: 'SYNTH', color: 0x46f2ff, isPlayer: true },
   { name: 'VEX', color: 0xb6ff3c },
   { name: 'NULL', color: 0xff3cd8 },
   { name: 'RAZR', color: 0xff9a2e },
+  { name: 'KITE', color: 0x4d8cff },
+  { name: 'HEX', color: 0xffd23c },
+  { name: 'RUNE', color: 0x9d6bff },
+  { name: 'ECHO', color: 0xff4d6d },
 ];
 
 // ---------------------------------------------------------------- renderer
 const canvas = document.getElementById('gl');
 const IS_MOBILE = /Mobi|Android/i.test(navigator.userAgent) || window.innerWidth < 900;
-const DPR_CAP = IS_MOBILE ? 1.5 : 2;
+const DPR_CAP = IS_MOBILE ? 1.0 : 1.5;
 const renderer = new THREE.WebGLRenderer({
   canvas, antialias: !IS_MOBILE, powerPreference: 'high-performance',
   alpha: false, stencil: false, depth: true,
@@ -29,46 +34,181 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_CAP));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.98;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.sortObjects = true;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x03040a);
 
-const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.1, 1000);
+// Procedural HDR-ish studio/city environment so metal, carbon and glass on
+// the bikes pick up crisp neon reflections instead of flat diffuse shading.
+function buildEnvMap() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0.00, '#010206');
+  g.addColorStop(0.34, '#04101d');
+  g.addColorStop(0.48, '#0c2c44');
+  g.addColorStop(0.53, '#071522');
+  g.addColorStop(1.00, '#010206');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 1024, 512);
+
+  const glow = (x, y, r, color, alpha) => {
+    const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, color);
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  };
+  // Big softboxes and thin neon strips — these become the long crisp
+  // highlights sliding over the gloss paint as the bike leans.
+  glow(190, 160, 180, '#9fd4ff', 0.48);
+  glow(530, 200, 220, '#6fc9f2', 0.28);
+  glow(820, 170, 170, '#ff5fd8', 0.42);
+  glow(960, 230, 150, '#ffb35c', 0.30);
+  glow(360, 300, 210, '#2bb7ff', 0.26);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const [x, w, col, a] of [
+    [140, 10, '#bff4ff', 0.52], [330, 6, '#52d7ff', 0.46],
+    [470, 14, '#ffffff', 0.32], [690, 8, '#ff58d4', 0.48],
+    [790, 4, '#ffba6a', 0.42], [930, 12, '#62e8ff', 0.36],
+  ]) {
+    const gg = ctx.createLinearGradient(x - w, 0, x + w, 0);
+    gg.addColorStop(0, 'rgba(0,0,0,0)');
+    gg.addColorStop(0.5, col);
+    gg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = a;
+    ctx.fillStyle = gg;
+    ctx.fillRect(x - w, 40, w * 2, 300);
+  }
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const rt = pmrem.fromEquirectangular(tex);
+  tex.dispose();
+  pmrem.dispose();
+  return rt.texture;
+}
+scene.environment = buildEnvMap();
+scene.environmentIntensity = 0.56;
+
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 1000);
+scene.add(camera);
 
 // The composer renders into its own target; without samples the whole scene
 // was drawn with no anti-aliasing, which read as a pixelated image no matter
-// how high the pixel ratio went. Give both ping-pong targets 4× MSAA — they
-// are sized by the composer itself, so the drawing-buffer ratio stays right.
+// how high the pixel ratio went. 4× MSAA keeps the thin neon and silhouettes
+// razor sharp — no post blur needed to hide aliasing.
 const composer = new EffectComposer(renderer);
 composer.renderTarget1.samples = IS_MOBILE ? 0 : 2;
 composer.renderTarget2.samples = IS_MOBILE ? 0 : 2;
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  IS_MOBILE ? 0.32 : 0.40,
-  0.35,
-  0.52
+  IS_MOBILE ? 0.22 : 0.28,
+  0.44,
+  1.05
 );
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
+// Final display-space grade: no blur. Crisp chromatic edges, subtle horizontal
+// anamorphic highlight streak, filmic contrast + split tone, fine grain,
+// vignette and a hit tint. Cheap single pass, no stale frames.
+const GradeShader = {
+  name: 'DeadlineGradeShader',
+  uniforms: {
+    tDiffuse: { value: null },
+    uTime: { value: 0 },
+    uBoost: { value: 0 },
+    uHit: { value: 0 },
+    uRes: { value: new THREE.Vector2(1, 1) },
+  },
+  vertexShader: /* glsl */`
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tDiffuse;
+    uniform float uTime, uBoost, uHit;
+    uniform vec2 uRes;
+    varying vec2 vUv;
+
+    float hash(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7)) + uTime * 0.37) * 43758.5453);
+    }
+
+    void main() {
+      vec2 c = vUv - 0.5;
+      float r2 = dot(c, c);
+      float ca = 0.00045 + 0.0014 * r2 + uBoost * 0.0008 + uHit * 0.0035;
+      vec3 col;
+      col.r = texture2D(tDiffuse, vUv + c * ca).r;
+      col.g = texture2D(tDiffuse, vUv).g;
+      col.b = texture2D(tDiffuse, vUv - c * ca).b;
+
+      // Anamorphic streak — only very bright pixels bleed horizontally.
+      vec3 streak = vec3(0.0);
+      for (int i = 1; i <= 2; i++) {
+        float o = float(i) * 0.0032;
+        vec3 a = texture2D(tDiffuse, vUv + vec2(o, 0.0)).rgb;
+        vec3 b = texture2D(tDiffuse, vUv - vec2(o, 0.0)).rgb;
+        streak += max(a - 0.74, 0.0) + max(b - 0.74, 0.0);
+      }
+      col += streak * (0.030 + 0.018 * uBoost) * vec3(0.72, 0.9, 1.1);
+
+      // Filmic contrast + saturation.
+      float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      col = mix(vec3(luma), col, 1.10 + uBoost * 0.07);
+      col = (col - 0.5) * 1.055 + 0.5;
+
+      // Split tone: cool deep shadows, clean cyan-white highlights.
+      col += vec3(-0.010, 0.008, 0.022) * (1.0 - smoothstep(0.0, 0.55, luma));
+      col += vec3(0.018, 0.006, -0.004) * smoothstep(0.55, 1.0, luma);
+
+      // Fine film grain, not scanlines.
+      float n = hash(vUv * uRes + fract(uTime) * 51.0) - 0.5;
+      col += n * 0.012;
+
+      // Vignette.
+      col *= 1.0 - smoothstep(0.34, 0.95, r2 * 1.8) * 0.40;
+
+      // Damage / hit edge tint.
+      col += vec3(1.0, 0.14, 0.28) * uHit * 0.13 * smoothstep(0.06, 0.66, r2 * 2.0);
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }
+  `,
+};
+const gradePass = new ShaderPass(GradeShader);
+gradePass.renderToScreen = true;
+composer.addPass(gradePass);
+
 // ---------------------------------------------------------------- lighting
-scene.add(new THREE.AmbientLight(0x5a7a98, 0.85));
-const keyLight = new THREE.DirectionalLight(0xe8f6ff, 2.1);
-keyLight.position.set(40, 110, 30);
+scene.add(new THREE.HemisphereLight(0x9bdcff, 0x0a0f18, 0.42));
+const keyLight = new THREE.DirectionalLight(0xf2f8ff, 1.45);
+keyLight.position.set(45, 85, 38);
 scene.add(keyLight);
-const fill = new THREE.DirectionalLight(0x2a4060, 0.55);
-fill.position.set(-30, 40, -50);
+const fill = new THREE.DirectionalLight(0x5a82b8, 0.36);
+fill.position.set(-35, 35, -55);
 scene.add(fill);
 
-const rimA = new THREE.PointLight(0xff3cd8, 280, 220, 2);
-rimA.position.set(-90, 18, -65);
+const rimA = new THREE.PointLight(0xff3cd8, 170, 240, 2);
+rimA.position.set(-90, 16, -65);
 scene.add(rimA);
-const rimB = new THREE.PointLight(0x46f2ff, 280, 220, 2);
-rimB.position.set(90, 18, 65);
+const rimB = new THREE.PointLight(0x46f2ff, 170, 240, 2);
+rimB.position.set(90, 16, 65);
 scene.add(rimB);
 
 // ---------------------------------------------------------------- world
@@ -141,6 +281,13 @@ const state = {
   flash: 0,
   wasBoosting: false,
   winner: false,
+  score: 0,
+  nearMisses: 0,
+  hitstop: 0,
+  stunt: null,
+  sonic: 0.15,
+  sonicTime: 0,
+  sonicMax: 5.5,
   events: [],
   // solo | local2 | online
   mode: 'solo',
@@ -176,9 +323,9 @@ function updateModeNote() {
   const note = document.getElementById('modeNote');
   if (!note) return;
   if (state.mode === 'solo') {
-    note.textContent = 'SOLO — 3 AI RIVALS. WASD / ARROWS.';
+    note.textContent = 'SOLO — 7 AI RIVALS. WASD / ARROWS.';
   } else if (state.mode === 'local2') {
-    note.textContent = 'LOCAL 2P — P1: WASD · P2: ARROWS. 2 AI FILL.';
+    note.textContent = 'LOCAL 2P — P1: WASD · P2: ARROWS. 6 AI FILL.';
   } else {
     note.textContent = 'ONLINE — HOST A ROOM OR JOIN WITH A CODE (P2P).';
   }
@@ -249,6 +396,8 @@ const KILL_WORDS = {
          'FOUND THE WALL'],
   bike: ['TRADED PAINT', 'WENT HEAD-ON', 'MERGED BADLY', 'FOLDED METAL',
          'BUMPED LIGHTS'],
+  sonic: ['GOT SONIC-SHATTERED', 'VAPORISED IN THE WAKE', 'BLOWN OFF THE GRID',
+          'SHATTERED BY THE BOOM'],
   self: ['CROSSED THEIR OWN WIRE', 'ATE THEIR OWN LIGHT', 'LOOPED OUT',
          'SHORTED THEMSELVES'],
 };
@@ -364,7 +513,6 @@ function tryPower(id) {
     const tz = Math.max(-limit, Math.min(limit, player.pos.y + player.dir.y * dist));
     // departure blast
     spawnWave(player.pos.x, player.pos.y, 0xff9a2e, 6, 0.45);
-    if (player.spawnSpeedGhosts) player.spawnSpeedGhosts(1.0);
     player.pos.set(tx, tz);
     player.trail.reset();
     player.invuln = Math.max(player.invuln, 1.15);
@@ -372,7 +520,6 @@ function tryPower(id) {
     player.boostVisual = 1;
     player.speed = Math.max(player.speed, 42);
     player.syncTransform();
-    if (player.spawnSpeedGhosts) player.spawnSpeedGhosts(1.0);
     spawnWave(tx, tz, 0x46f2ff, 10, 0.55);
     spawnWave(tx, tz, 0xffffff, 4, 0.25);
     sfx.noise(0.55, 1100, 0.3, 'bandpass', 4200);
@@ -382,6 +529,31 @@ function tryPower(id) {
     hud.feed('WARP DASH', 0xff9a2e);
     hud.announce('WARP', 0xff9a2e);
   }
+}
+
+// ---------------------------------------------------------------- super sonic
+function trySonic() {
+  if (state.phase !== 'playing' || state.paused) return;
+  const p = localPlayer();
+  if (!p || !p.alive) return;
+  if (state.sonicTime > 0) return;
+  if (state.sonic < 1) {
+    hud.feed(`SUPER SONIC ${Math.floor(state.sonic * 100)}% — STILL CHARGING`, 0x7bdcff);
+    return;
+  }
+  state.sonic = 0;
+  state.sonicTime = state.sonicMax;
+  p.sonicTime = state.sonicMax;
+  p.speed = Math.max(p.speed, 46);
+  p.boostVisual = 1;
+  spawnWave(p.pos.x, p.pos.y, p.color, 24, 0.95);
+  spawnWave(p.pos.x, p.pos.y, 0xffffff, 11, 0.5);
+  sfx.boostWhoosh();
+  sfx.tone(220, 0.65, 0.16, 'sawtooth', 920);
+  state.shake = Math.max(state.shake, 0.35);
+  state.flash = Math.max(state.flash, 0.18);
+  hud.announce('SUPER SONIC', 0x9ff4ff);
+  hud.feed('SUPER SONIC ENGAGED — 5.5s', 0x9ff4ff);
 }
 
 // place riders on their pads for the menu backdrop
@@ -400,6 +572,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyQ') tryPower('shield');
   if (e.code === 'KeyE') tryPower('pulse');
   if (e.code === 'KeyF') tryPower('warp');
+  if (e.code === 'KeyR') trySonic();
   if (e.code === 'KeyT') {
     const at = THEME_ORDER.indexOf(arena.getTheme());
     applyTheme(THEME_ORDER[(at + 1) % THEME_ORDER.length], true);
@@ -449,7 +622,9 @@ function readPlayerInput(slot = 0) {
   }
   // Screen-right is world −x when the camera looks along +z, and heading
   // grows toward +x. So pressing right has to *decrease* the heading.
-  return { steer: (left ? 1 : 0) - (right ? 1 : 0), brake, boost };
+  const wheelie = slot === 0 && keys.has('KeyX');
+  const stoppie = slot === 0 && keys.has('KeyC');
+  return { steer: (left ? 1 : 0) - (right ? 1 : 0), brake, boost, wheelie, stoppie };
 }
 
 // ---------------------------------------------------------------- game flow
@@ -482,6 +657,15 @@ function startGame() {
   state.flash = 0;
   state.wasBoosting = false;
   state.winner = false;
+  state.score = 0;
+  state.nearMisses = 0;
+  state.hitstop = 0;
+  state.stunt = null;
+  state.sonic = 0.15;
+  state.sonicTime = 0;
+  for (const b of bikes) b.sonicTime = 0;
+  const cinemaEl = document.getElementById('cinemaBars');
+  if (cinemaEl) cinemaEl.classList.remove('on');
   state.events.length = 0;
   for (const p of Object.values(powers)) p.cd = 0;
   hud.updatePowers(powers);
@@ -513,6 +697,7 @@ function endRound(win) {
     { value: String(me.frags), label: 'DERESOLVES' },
     { value: state.elapsed.toFixed(1) + 's', label: 'SURVIVED' },
     { value: foesDown + '/' + foes.length, label: 'RIVALS DOWN' },
+    { value: String(state.score || 0), label: 'STYLE' },
   ]);
   sfx.silence();
   if (win) sfx.win(); else sfx.lose();
@@ -530,6 +715,32 @@ function blockedAt(x, z, self) {
     if (b.trail.hitTest(x, z, skip, 0.85)) return true;
   }
   return false;
+}
+
+// Near misses: shaving past a rival ribbon without touching it pays style
+// points and tops the boost meter up a little — the risk/reward loop.
+const NEAR = { cd: 0, lastFeed: -9 };
+function updateNearMiss(dt) {
+  NEAR.cd = Math.max(0, NEAR.cd - dt);
+  if (NEAR.cd > 0 || state.phase !== 'playing') return;
+  const me = localPlayer();
+  if (!me || !me.alive) return;
+  for (const b of bikes) {
+    if (b === me || !b.alive || b.trail.points.length < 3) continue;
+    const d2 = b.trail.minDistSq(me.pos.x, me.pos.y);
+    if (d2 < 2.6 * 2.6 && d2 > 1.15 * 1.15) {
+      state.score += 25;
+      state.nearMisses = (state.nearMisses || 0) + 1;
+      me.boostMeter = Math.min(1, me.boostMeter + 0.06);
+      state.sonic = Math.min(1, (state.sonic || 0) + 0.012);
+      NEAR.cd = 0.5;
+      if (state.time - NEAR.lastFeed > 0.9) {
+        NEAR.lastFeed = state.time;
+        hud.feed('NEAR MISS +25', me.color);
+      }
+      break;
+    }
+  }
 }
 
 function pickSpawn(bike) {
@@ -563,12 +774,23 @@ function killBike(victim, attacker, reason = 'trail') {
   victim.lives = Math.max(0, victim.lives - 1);
   spawnExplosion(x, z, victim.color);
 
-  if (attacker && attacker !== victim) attacker.frags++;
-
   const me = localPlayer();
-  if (victim.isPlayer) {
+  if (attacker && attacker !== victim) {
+    attacker.frags++;
+    attacker.streak = (attacker.streak || 0) + 1;
+    attacker.boostMeter = Math.min(1, attacker.boostMeter + 0.22); // kill pays boost
+    if (attacker === me) {
+      state.score += 100;
+      state.sonic = Math.min(1, (state.sonic || 0) + 0.05);
+      state.hitstop = Math.max(state.hitstop, 0.075);
+    }
+  }
+  if (victim === me) {
     state.shake = 1;
     state.flash = 0.45;
+    state.hitstop = Math.max(state.hitstop, 0.11);
+    state.sonicTime = 0;
+    state.sonic = Math.max(0, (state.sonic || 0) - 0.25);
   }
   sfx.crash();
 
@@ -603,6 +825,13 @@ function killBike(victim, attacker, reason = 'trail') {
     hud.announce(announcement, victim === me ? attacker.color : me.color);
     if (victim === me) state.shake = Math.max(state.shake, 0.6);
   }
+  if (attacker && attacker !== victim && victim !== me) {
+    const st = attacker.streak || 0;
+    if (st >= 2) {
+      hud.announce(`${attacker.name} // ${st} KILL STREAK`, attacker.color);
+      hud.feed(`${attacker.name} ${st} KILL STREAK — TARGETED`, attacker.color);
+    }
+  }
 
   if (victim.lives <= 0) {
     victim.eliminated = true;
@@ -613,13 +842,78 @@ function killBike(victim, attacker, reason = 'trail') {
   }
 }
 
+function bounceBike(b, nx, nz, depth) {
+  b.pos.x += nx * (depth + 0.05);
+  b.pos.y += nz * (depth + 0.05);
+  const dot = b.dir.x * nx + b.dir.y * nz;
+  if (dot < 0) {
+    b.dir.x -= 2 * dot * nx;
+    b.dir.y -= 2 * dot * nz;
+    const len = Math.hypot(b.dir.x, b.dir.y) || 1;
+    b.dir.set(b.dir.x / len, b.dir.y / len);
+    b.heading = Math.atan2(b.dir.x, b.dir.y);
+  }
+  b.speed *= 0.55;
+  b.syncTransform();
+  state.shake = Math.max(state.shake, 0.28);
+}
+
+function resolveOuterWall(b, lim) {
+  let nx = 0, nz = 0, hit = false;
+  if (Math.abs(b.pos.x) > lim) {
+    nx = -Math.sign(b.pos.x);
+    b.pos.x = Math.sign(b.pos.x) * lim;
+    hit = true;
+  }
+  if (Math.abs(b.pos.y) > lim) {
+    nz = -Math.sign(b.pos.y);
+    b.pos.y = Math.sign(b.pos.y) * lim;
+    hit = true;
+  }
+  if (!hit) return;
+  const dot = b.dir.x * nx + b.dir.y * nz;
+  if (dot < 0) {
+    b.dir.x -= 2 * dot * nx;
+    b.dir.y -= 2 * dot * nz;
+    const len = Math.hypot(b.dir.x, b.dir.y) || 1;
+    b.dir.set(b.dir.x / len, b.dir.y / len);
+    b.heading = Math.atan2(b.dir.x, b.dir.y);
+  }
+  b.speed *= 0.55;
+  b.syncTransform();
+  state.shake = Math.max(state.shake, 0.28);
+}
+
 function checkCollisions() {
+  const lim = ARENA_HALF - 1.1;
   for (const b of bikes) {
-    if (!b.alive || b.invuln > 0) continue;
-    if (Math.abs(b.pos.x) > ARENA_HALF - 0.9 || Math.abs(b.pos.y) > ARENA_HALF - 0.9) {
-      killBike(b, null, 'wall');
-      continue;
+    if (!b.alive) continue;
+
+    // Outer wall is ALWAYS solid — shield/invuln/sonic bounce instead of tunnelling.
+    if (Math.abs(b.pos.x) > lim || Math.abs(b.pos.y) > lim) {
+      if (b.invuln > 0 || b.shieldTime > 0 || b.sonicTime > 0) {
+        resolveOuterWall(b, lim);
+      } else {
+        killBike(b, null, 'wall');
+        continue;
+      }
     }
+
+    // Solid layout barrier blocks (fortress/spiral/dunes/stadium).
+    if (arena.barrierAt) {
+      const hit = arena.barrierAt(b.pos.x, b.pos.y, 0.78);
+      if (hit) {
+        if (b.invuln > 0 || b.shieldTime > 0 || b.sonicTime > 0) {
+          bounceBike(b, hit.nx, hit.nz, hit.depth);
+        } else {
+          killBike(b, null, 'wall');
+          continue;
+        }
+      }
+    }
+
+    if (b.invuln > 0) continue;
+    if (b.sonicTime > 0) continue;   // Super Sonic blasts through ribbons
     if (b.y > 1.1) continue; // jumping clears the light ribbons
     for (const owner of bikes) {
       if (owner.trail.points.length < 2) continue;
@@ -631,16 +925,21 @@ function checkCollisions() {
     }
   }
 
-  // bike-on-bike: both cycles come apart
+  // bike-on-bike: normal contact deresolves both; a Super Sonic bike rams through.
   for (let i = 0; i < bikes.length; i++) {
     const a = bikes[i];
-    if (!a.alive || a.invuln > 0) continue;
+    if (!a.alive) continue;
     for (let j = i + 1; j < bikes.length; j++) {
       const b = bikes[j];
-      if (!b.alive || b.invuln > 0) continue;
+      if (!b.alive) continue;
       if (Math.abs(a.y - b.y) > 1.4) continue;
       const d = (a.pos.x - b.pos.x) ** 2 + (a.pos.y - b.pos.y) ** 2;
       if (d < 1.7 * 1.7) {
+        const aS = a.sonicTime > 0, bS = b.sonicTime > 0;
+        if (aS && !bS) { killBike(b, a, 'sonic'); continue; }
+        if (bS && !aS) { killBike(a, b, 'sonic'); continue; }
+        if (aS && bS) continue;
+        if (a.invuln > 0 || b.invuln > 0) continue;
         killBike(a, b, 'bike');
         killBike(b, a, 'bike');
         break;
@@ -658,7 +957,12 @@ function handleRespawns(dt) {
 }
 
 function updateRiding(dt) {
-  const ctx = { bikes, wall: ARENA_HALF - 3.5, blocked: blockedAt };
+  const barrierFn = (x, z) => (arena.collidesBarrier ? arena.collidesBarrier(x, z, 1.1) : false);
+  const ctx = {
+    bikes,
+    wall: ARENA_HALF - 3.5,
+    blocked: (x, z, self) => blockedAt(x, z, self) || barrierFn(x, z),
+  };
   const guest = state.mode === 'online' && state.netRole === 'guest';
 
   // Guest does not simulate — it renders host snapshots.
@@ -666,6 +970,8 @@ function updateRiding(dt) {
     for (const b of bikes) if (b.alive) b.trail.rebuild();
     return;
   }
+
+  for (const b of bikes) if (b.isPlayer) b.sonicTime = state.sonicTime;
 
   let humanSlot = 0;
   for (const b of bikes) {
@@ -692,9 +998,18 @@ function updateRiding(dt) {
     }
   }
 
+  for (const b of bikes) {
+    if (!b.stuntStart) continue;
+    if (b.isPlayer && !(state.mode === 'online' && state.netRole === 'guest')) {
+      beginStunt(b.stuntStart, b.stunt ? b.stunt.side : 1);
+    }
+    b.stuntStart = null;
+  }
+
   for (const b of bikes) if (b.alive) b.trail.rebuild();
 
   checkCollisions();
+  updateNearMiss(dt);
   handleRespawns(dt);
 
   if (state.mode === 'online' && state.netRole === 'host') {
@@ -733,13 +1048,13 @@ function spawnExplosion(x, z, color) {
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
   });
   const parts = [];
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 26; i++) {
     const m = new THREE.Mesh(particleGeo, mat);
-    m.scale.setScalar(0.35 + Math.random() * 1.5);
+    m.scale.setScalar(0.25 + Math.random() * 1.35);
     group.add(m);
     const v = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.95 + 0.15, Math.random() - 0.5)
       .normalize()
-      .multiplyScalar(5 + Math.random() * 18);
+      .multiplyScalar(5 + Math.random() * 24);
     parts.push({ mesh: m, vel: v });
   }
 
@@ -752,11 +1067,27 @@ function spawnExplosion(x, z, color) {
   ring.position.y = 0.15;
   group.add(ring);
 
-  const light = new THREE.PointLight(color, 260, 44, 2);
+  // second slower shock ring
+  const ringMat2 = ringMat.clone();
+  const ring2 = new THREE.Mesh(new THREE.RingGeometry(1.8, 2.0, 64), ringMat2);
+  ring2.rotation.x = -Math.PI / 2;
+  ring2.position.y = 0.22;
+  group.add(ring2);
+
+  // vertical flash column
+  const pillarMat = new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity: 0.55,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  });
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 1.2, 18, 12, 1, true), pillarMat);
+  pillar.position.y = 9.0;
+  group.add(pillar);
+
+  const light = new THREE.PointLight(color, 300, 52, 2);
   light.position.set(x, 3.4, z);
   scene.add(light);
 
-  fxList.push({ group, parts, ring, mat, ringMat, light, t: 0, dur: 1.25 });
+  fxList.push({ group, parts, ring, ring2, ringMat, ringMat2, pillar, pillarMat, mat, light, t: 0, dur: 1.25 });
 }
 
 function updateFx(dt) {
@@ -769,7 +1100,11 @@ function updateFx(dt) {
       scene.remove(fx.light);
       fx.mat.dispose();
       fx.ringMat.dispose();
+      fx.ringMat2.dispose();
+      fx.pillarMat.dispose();
       fx.ring.geometry.dispose();
+      fx.ring2.geometry.dispose();
+      fx.pillar.geometry.dispose();
       fxList.splice(i, 1);
       continue;
     }
@@ -778,9 +1113,13 @@ function updateFx(dt) {
       p.mesh.position.addScaledVector(p.vel, dt);
     }
     fx.ring.scale.setScalar(1 + k * 6);
+    fx.ring2.scale.setScalar(1 + k * 4.2);
     fx.mat.opacity = 0.95 * (1 - k);
     fx.ringMat.opacity = 0.85 * (1 - k) * (1 - k);
-    fx.light.intensity = 260 * (1 - k) * (1 - k);
+    fx.ringMat2.opacity = 0.55 * (1 - k) * (1 - k);
+    fx.pillarMat.opacity = 0.55 * Math.pow(1 - k, 2.2);
+    fx.pillar.scale.set(1 + k * 0.8, 1 - k * 0.35, 1 + k * 0.8);
+    fx.light.intensity = 300 * (1 - k) * (1 - k);
   }
 
   if (state.flash > 0) {
@@ -794,6 +1133,93 @@ const camPosGoal = new THREE.Vector3();
 const camLookGoal = new THREE.Vector3();
 const camLook = new THREE.Vector3(0, 1.4, 0);
 
+// Camera-space streaks: crisp speed lines instead of full-screen blur.
+const SPEED_LINE_COUNT = 44;
+const speedPositions = new Float32Array(SPEED_LINE_COUNT * 6);
+const speedSeeds = [];
+for (let i = 0; i < SPEED_LINE_COUNT; i++) {
+  const a = Math.random() * Math.PI * 2;
+  const r = 5.0 + Math.random() * 5.5;
+  speedSeeds.push({
+    x: Math.cos(a) * r * 1.45,
+    y: Math.sin(a) * r * 0.78 + 0.7,
+    z: -1.5 - Math.random() * 10,
+    len: 0.55 + Math.random() * 1.05,
+    v: 0.7 + Math.random() * 0.7,
+  });
+}
+const speedGeo = new THREE.BufferGeometry();
+speedGeo.setAttribute('position', new THREE.BufferAttribute(speedPositions, 3).setUsage(THREE.DynamicDrawUsage));
+const speedMat = new THREE.LineBasicMaterial({
+  color: 0xa8e8ff, transparent: true, opacity: 0,
+  blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false,
+});
+const speedLines = new THREE.LineSegments(speedGeo, speedMat);
+speedLines.frustumCulled = false;
+speedLines.renderOrder = 20;
+speedLines.visible = false;
+camera.add(speedLines);
+const _speedTint = new THREE.Color();
+const _speedWhite = new THREE.Color(0xffffff);
+function updateSpeedLines(dt, p) {
+  const active = p && p.alive && state.phase === 'playing' && !state.paused;
+  if (!active) {
+    speedMat.opacity += (0 - speedMat.opacity) * Math.min(1, dt * 8);
+    if (speedMat.opacity < 0.01) { speedMat.opacity = 0; speedLines.visible = false; }
+    return;
+  }
+  const speedNorm = Math.min(1, (p.speed || 0) / 39);
+  const boost = p.boostVisual || 0;
+  const sonic = p.sonicTime > 0;
+  const target = Math.min(0.34, boost * 0.13 + (sonic ? 0.20 : 0));
+  speedMat.opacity += (target - speedMat.opacity) * Math.min(1, dt * 8);
+  if (speedMat.opacity < 0.01) { speedLines.visible = false; return; }
+  speedLines.visible = true;
+  _speedTint.setHex(p.color || 0x9fe8ff).lerp(_speedWhite, sonic ? 0.65 : 0.35);
+  speedMat.color.copy(_speedTint);
+  const travel = (34 + speedNorm * 46 + boost * 38 + (sonic ? 34 : 0)) * dt;
+  for (let i = 0; i < SPEED_LINE_COUNT; i++) {
+    const s = speedSeeds[i];
+    s.z += travel * s.v;
+    if (s.z > -0.6) {
+      s.z = -6 - Math.random() * 9;
+      const a = Math.random() * Math.PI * 2;
+      const r = 5.0 + Math.random() * 5.5;
+      s.x = Math.cos(a) * r * 1.45;
+      s.y = Math.sin(a) * r * 0.78 + 0.7;
+    }
+    const len = s.len * (0.55 + speedNorm * 0.45 + boost * 0.55);
+    const o = i * 6;
+    speedPositions[o] = s.x;
+    speedPositions[o + 1] = s.y;
+    speedPositions[o + 2] = s.z;
+    speedPositions[o + 3] = s.x;
+    speedPositions[o + 4] = s.y;
+    speedPositions[o + 5] = s.z - len;
+  }
+  speedGeo.attributes.position.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------- stunt cinema
+function beginStunt(type, side = 1) {
+  if (state.stunt || state.phase !== 'playing' || state.paused) return;
+  const dur = type === 'wheelie' ? 1.55 : 1.35;
+  state.stunt = { type, t: 0, dur, slowFor: 0.90, side: side || 1 };
+  const bars = document.getElementById('cinemaBars');
+  const lbl = document.getElementById('stuntLabel');
+  if (lbl) lbl.textContent = type === 'wheelie' ? 'WHEELIE // SLOW-MO' : 'STOPPIE // SLOW-MO';
+  if (bars) bars.classList.add('on');
+  const p = localPlayer();
+  if (p) hud.announce(type === 'wheelie' ? 'WHEELIE' : 'STOPPIE', p.color);
+  if (type === 'wheelie') sfx.boostWhoosh();
+}
+
+function endStunt() {
+  state.stunt = null;
+  const bars = document.getElementById('cinemaBars');
+  if (bars) bars.classList.remove('on');
+}
+
 function updateCamera(dt) {
   if (state.phase === 'menu' || state.phase === 'over') {
     const a = state.time * 0.075;
@@ -802,7 +1228,7 @@ function updateCamera(dt) {
     camera.position.lerp(camPosGoal, 1 - Math.exp(-dt * 2));
     camLook.lerp(camLookGoal, 1 - Math.exp(-dt * 3));
     camera.lookAt(camLook);
-    camera.fov += (64 - camera.fov) * Math.min(1, dt * 4);
+    camera.fov += (58 - camera.fov) * Math.min(1, dt * 4);
     camera.updateProjectionMatrix();
     return;
   }
@@ -842,22 +1268,71 @@ function updateCamera(dt) {
     return;
   }
 
+  // WHEELIE / STOPPIE cinema: low orbiting three-quarter shot that sweeps
+  // to the opposite side while the world drops into slow-motion.
+  if (state.stunt && p && p.alive) {
+    const s = state.stunt;
+    const k = THREE.MathUtils.clamp(s.t / s.dur, 0, 1);
+    const e = k * k * (3 - 2 * k);
+    const dx = p.dir.x, dz = p.dir.y;
+    const rx = -dz, rz = dx;                 // screen-right perpendicular
+    const side = s.side || 1;
+    let along, lat, h;
+    if (s.type === 'wheelie') {
+      // front three-quarter low → around to rear three-quarter
+      along = THREE.MathUtils.lerp(3.7, -2.6, e);
+      lat = THREE.MathUtils.lerp(2.1, 3.0, e);
+      h = THREE.MathUtils.lerp(0.78, 1.32, e);
+    } else {
+      // rear three-quarter low → around to front side
+      along = THREE.MathUtils.lerp(-3.5, 2.5, e);
+      lat = THREE.MathUtils.lerp(2.6, 2.3, e);
+      h = THREE.MathUtils.lerp(0.80, 1.15, e);
+    }
+    camPosGoal.set(
+      p.pos.x + dx * along + rx * lat * side,
+      h + (p.y || 0),
+      p.pos.y + dz * along + rz * lat * side
+    );
+    const lim = ARENA_HALF - 2.5;
+    camPosGoal.x = THREE.MathUtils.clamp(camPosGoal.x, -lim, lim);
+    camPosGoal.z = THREE.MathUtils.clamp(camPosGoal.z, -lim, lim);
+    camLookGoal.set(
+      p.pos.x + dx * along * 0.10,
+      0.92 + (p.y || 0) * 0.9 + (s.type === 'wheelie' ? 0.14 : 0.04),
+      p.pos.y + dz * along * 0.10
+    );
+    camera.position.lerp(camPosGoal, 1 - Math.exp(-dt * 5.5));
+    if (camera.position.y < 0.45) camera.position.y = 0.45;
+    camLook.lerp(camLookGoal, 1 - Math.exp(-dt * 9));
+    camera.lookAt(camLook);
+    camera.up.set(0, 1, 0);
+    const targetFov = 44;
+    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 4);
+    camera.updateProjectionMatrix();
+    return;
+  }
+
   if (p.alive) {
     const speedNorm = Math.min(1, p.speed / 39);
     const cinema = state.camMode === 'cinema';
-    const back = (cinema ? 8.5 : 5.6) + speedNorm * (cinema ? 2.2 : 1.4) + (p.airborne ? 1.2 : 0);
-    const height = (cinema ? 3.2 : 2.15) + speedNorm * 0.35 + (p.y || 0) * 0.85
-      + p.boostVisual * 0.35;
-    const side = (cinema ? 2.8 : 1.3) + p.steer * (0.8 + speedNorm * 0.8);
+    // Chase cam sits a little closer than old Tron-cycle framing so the
+    // compact sportbike + rider stay readable in the lower third.
+    const sonicOn = p.sonicTime > 0;
+    const back = (cinema ? 7.6 : 4.15) + speedNorm * (cinema ? 1.6 : 0.72)
+      + (p.airborne ? 0.9 : 0) + p.boostVisual * 0.28 + (sonicOn ? 0.45 : 0);
+    const height = (cinema ? 2.9 : 1.70) + speedNorm * 0.16 + (p.y || 0) * 0.85
+      + p.boostVisual * 0.10;
+    const side = (cinema ? 2.5 : 0.42) + p.steer * (0.30 + speedNorm * 0.50);
     camPosGoal.set(
       p.pos.x - p.dir.x * back - p.dir.y * side,
       height,
       p.pos.y - p.dir.y * back + p.dir.x * side
     );
-    const ahead = (cinema ? 12 : 8.5) + speedNorm * 5.0;
+    const ahead = (cinema ? 11.5 : 8.6) + speedNorm * 4.0;
     camLookGoal.set(
       p.pos.x + p.dir.x * ahead,
-      1.3 + (p.y || 0) * 0.9 + speedNorm * 0.25,
+      1.08 + (p.y || 0) * 0.9 + speedNorm * 0.12,
       p.pos.y + p.dir.y * ahead
     );
   } else {
@@ -877,16 +1352,16 @@ function updateCamera(dt) {
   }
   if (p.alive && p.boostVisual > 0.15) {
     const t = performance.now();
-    const amp = 0.03 * p.boostVisual;
+    const amp = 0.012 * p.boostVisual;
     camera.position.x += Math.sin(t * 0.06) * amp;
     camera.position.y += Math.cos(t * 0.075) * amp;
   }
-  camera.position.y = Math.max(1.0, camera.position.y);
+  camera.position.y = Math.max(0.9, camera.position.y);
   camera.lookAt(camLook);
-  if (p.alive) camera.rotateZ(-p.steer * 0.05 * Math.min(1, p.speed / 27));
+  if (p.alive) camera.rotateZ(-p.steer * 0.04 * Math.min(1, p.speed / 27));
 
-  const targetFov = 60 + (p.alive
-    ? p.boostVisual * 9 + Math.min(1, p.speed / 39) * 4
+  const targetFov = 56 + (p.alive
+    ? p.boostVisual * 3.5 + Math.min(1, p.speed / 39) * 1.5 + (p.sonicTime > 0 ? 4.5 : 0)
     : 0);
   camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5);
   camera.updateProjectionMatrix();
@@ -914,6 +1389,11 @@ function update(dt) {
       state.elapsed += dt;
       for (const p of Object.values(powers)) {
         if (p.cd > 0) p.cd = Math.max(0, p.cd - dt);
+      }
+      if (state.sonicTime > 0) {
+        state.sonicTime = Math.max(0, state.sonicTime - dt);
+      } else {
+        state.sonic = Math.min(1, (state.sonic || 0) + dt * 0.016);
       }
       updateRiding(dt);
       break;
@@ -965,10 +1445,28 @@ net.onPeerEvent = (e, msg) => {
   if (e === 'over' && state.netRole === 'guest') endRound(!!(msg && msg.win));
 };
 
+const _resVec = new THREE.Vector2();
 function frame() {
   requestAnimationFrame(frame);
-  const dt = Math.min(clock.getDelta(), 0.05);
-  state.time += dt;
+  const rawDt = Math.min(clock.getDelta(), 0.05);
+  let dt = rawDt;
+
+  // Dramatic slow-motion during a wheelie/stoppie; camera + bars run on real time.
+  if (state.stunt) {
+    state.stunt.t += rawDt;
+    const pNow = localPlayer();
+    if (state.stunt.t >= state.stunt.dur || !pNow || !pNow.alive || state.phase !== 'playing') {
+      endStunt();
+    } else if (state.stunt.t < state.stunt.slowFor) {
+      dt *= 0.34;
+    }
+  }
+
+  if (state.hitstop > 0) {
+    state.hitstop = Math.max(0, state.hitstop - rawDt);
+    dt = Math.min(dt, rawDt * 0.22);   // brief impact freeze on a deresolve
+  }
+  state.time += rawDt;
 
   if (state.mode === 'online' && state.netRole === 'guest' && state.phase === 'playing') {
     net.sendInput(readPlayerInput(0));
@@ -977,11 +1475,24 @@ function frame() {
   if (!state.paused) update(dt);
   updateFx(state.paused ? 0 : dt);
   updateWaves(state.paused ? 0 : dt);
-  updateCamera(dt);
+  updateCamera(rawDt);
 
   arena.tick(state.time);
+
+  // Post FX driving values
+  const p = localPlayer();
+  const sonicOn = !!(p && p.sonicTime > 0);
+  const boostV = p ? Math.max(p.boostVisual || 0, sonicOn ? 1 : 0) : 0;
+  updateSpeedLines(rawDt, state.phase === 'playing' ? p : null);
+  renderer.getDrawingBufferSize(_resVec);
+  gradePass.uniforms.uTime.value = state.time;
+  gradePass.uniforms.uBoost.value = state.paused ? 0 : boostV;
+  gradePass.uniforms.uHit.value = state.flash || 0;
+  gradePass.uniforms.uRes.value.copy(_resVec);
+
   hud.updatePowers(powers);
-  hud.update(bikes, localPlayer(), null);
+  hud.updateSonic(state.sonic, state.sonicTime > 0, state.sonicTime);
+  hud.update(bikes, localPlayer(), { score: state.score || 0 });
   composer.render();
 }
 
@@ -992,10 +1503,13 @@ window.addEventListener('resize', () => {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_CAP));
   renderer.setSize(w, h, false);
   composer.setSize(w, h);
+  renderer.getDrawingBufferSize(gradePass.uniforms.uRes.value);
 });
 
 frame();
 
 // debug/test handle (harmless in normal play)
 window.__dl = { state, bikes, player, localPlayer, startGame, togglePause, SPAWNS, ARENA_HALF,
-  powers, tryPower, arena, hud, killBike, applyTheme, applyLayout, net, setMode, camera, scene, renderer };
+  powers, tryPower, arena, hud, killBike, applyTheme, applyLayout, net, setMode, camera, scene, renderer,
+  composer, bloom, gradePass, updateCamera, updateSpeedLines, beginStunt, endStunt,
+  update, updateRiding, trySonic, checkCollisions };

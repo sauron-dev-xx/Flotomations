@@ -1,15 +1,17 @@
 // Arena: shader floor, perimeter wall, ramps, tunnels, pylons and skyline.
 import * as THREE from 'three';
 
-export const ARENA_HALF = 110;
-export const WALL_HEIGHT = 5.4;
+export const ARENA_HALF = 140;
+export const WALL_HEIGHT = 8.6;
 
-export const SPAWNS = [
-  { x: -62, z: 62, heading: (3 * Math.PI) / 4 },
-  { x: 62, z: 62, heading: (-3 * Math.PI) / 4 },
-  { x: 62, z: -62, heading: -Math.PI / 4 },
-  { x: -62, z: -62, heading: Math.PI / 4 },
-];
+// Eight spawn gates around the ring, all facing the centre.
+export const SPAWNS = Array.from({ length: 8 }, (_, i) => {
+  const a = (i / 8) * Math.PI * 2 + Math.PI / 4;
+  const r = ARENA_HALF * 0.58;
+  const x = Math.cos(a) * r;
+  const z = Math.sin(a) * r;
+  return { x, z, heading: Math.atan2(-x, -z) };
+});
 
 const SPAWN_COLORS = [0x46f2ff, 0xb6ff3c, 0xff3cd8, 0xff9a2e];
 
@@ -30,7 +32,7 @@ const THEMES = {
     bg: 0x03040a,
     skyTop: 0x02030a,
     skyBottom: 0x0b1a33,
-    bloom: 0.40,
+    bloom: 1.05,
   },
   bone: {
     label: 'BONE',
@@ -46,7 +48,7 @@ const THEMES = {
     bg: 0x747b84,
     skyTop: 0x4c535c,
     skyBottom: 0xb9c0c8,
-    bloom: 0.72,
+    bloom: 1.22,
   },
   dust: {
     label: 'DUST',
@@ -62,7 +64,7 @@ const THEMES = {
     bg: 0x120e09,
     skyTop: 0x0d0906,
     skyBottom: 0x3a2a1a,
-    bloom: 0.46,
+    bloom: 1.10,
   },
 };
 const THEME_KEYS = ['void', 'bone', 'dust'];
@@ -100,6 +102,7 @@ const FLOOR_FRAG = /* glsl */ `
   uniform vec3 uHub;
   uniform vec3 uDot;
   uniform vec3 uFog;
+  uniform float uHalf;
   varying vec3 vWorld;
 
   float hash21(vec2 p) {
@@ -137,20 +140,37 @@ const FLOOR_FRAG = /* glsl */ `
     col = mix(col, uBase * 1.35, blot * uDirt * 0.3);
 
     // ONE clean grid only (major) — no fine lattice / hex / diagonals clutter
-    col = mix(col, uGrid, grid(p, 16.0, 0.028) * 0.4);
-    col = mix(col, uMajor, grid(p, 40.0, 0.05) * 0.85);
+    col = mix(col, uGrid, grid(p, 16.0, 0.028) * 0.55);
+    col = mix(col, uMajor, grid(p, 40.0, 0.05) * 1.0);
 
     // single soft perimeter guide (no double rail, no dash noise)
     float m = max(abs(p.x), abs(p.y));
-    col = mix(col, uLane, lineAA(abs(m - 94.0), 0.9) * 0.55);
+    col = mix(col, uLane, lineAA(abs(m - (uHalf - 16.0)), 0.9) * 0.55);
 
     // one calm center ring
     col = mix(col, uHub, ring(r, 24.0, 0.08) * 0.55);
 
+    // Wet-night sheen: grazing reflections, slow puddle ripples and soft
+    // city-colour streaks make the grid read as rain-slick asphalt/concrete.
+    vec3 viewDir = normalize(cameraPosition - vWorld);
+    float grazing = pow(1.0 - clamp(viewDir.y, 0.0, 1.0), 3.0);
+    float puddle = 0.55 + 0.45 * sin(p.x * 0.13 + p.y * 0.09)
+                             * sin(p.y * 0.11 - p.x * 0.05);
+    float sheenMix = 0.5 + 0.5 * sin(p.x * 0.031 + sin(p.y * 0.037) * 1.6);
+    float ripple = sin(p.x * 0.35 + p.y * 0.22 + uTime * 0.55)
+                 * sin(p.y * 0.41 - uTime * 0.37);
+    vec3 sheenCol = mix(vec3(0.012, 0.045, 0.078),
+                        vec3(0.048, 0.022, 0.078),
+                        smoothstep(0.30, 0.80, sheenMix));
+    col += sheenCol * (grazing * (0.45 + puddle * 0.55)
+                     + ripple * 0.012 * (0.4 + grazing));
+    float streak = pow(max(0.0, sin(p.x * 0.04 + p.y * 0.018 + uTime * 0.025)), 24.0);
+    col += vec3(0.018, 0.065, 0.088) * streak * grazing * 0.65;
+
     // soft distance falloff
-    col = mix(col, uFog, smoothstep(98.0, 145.0, m) * 0.45);
+    col = mix(col, uFog, smoothstep(uHalf - 12.0, uHalf + 36.0, m) * 0.45);
     float camDist = distance(vWorld.xz, cameraPosition.xz);
-    col = mix(col, uFog, smoothstep(110.0, 250.0, camDist) * 0.65);
+    col = mix(col, uFog, smoothstep(uHalf, uHalf + 150.0, camDist) * 0.65);
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -159,20 +179,22 @@ const FLOOR_FRAG = /* glsl */ `
 // ---------------------------------------------------------------- ramps / tunnels
 
 const RAMPS = [
-  { x: -42, z: 4, w: 13, len: 20, h: 2.9, dir: 1 },
-  { x: 42, z: -4, w: 13, len: 20, h: 2.9, dir: -1 },
+  { x: -58, z: 6, w: 15, len: 24, h: 3.4, dir: 1 },
+  { x: 58, z: -6, w: 15, len: 24, h: 3.4, dir: -1 },
 ];
 
 // Climbable banked walls — quarter-pipe strips along the perimeter.
 // side: 'x'|'z', sign: which wall, along0/along1: range on the other axis,
 // depth: how far the bank extends inward, height: lip height.
 const BANKS = [
-  { side: 'x', sign: -1, along0: -55, along1: -10, depth: 14, height: 5.5 },
-  { side: 'x', sign: -1, along0: 10, along1: 55, depth: 14, height: 5.5 },
-  { side: 'x', sign: 1, along0: -55, along1: -10, depth: 14, height: 5.5 },
-  { side: 'x', sign: 1, along0: 10, along1: 55, depth: 14, height: 5.5 },
-  { side: 'z', sign: -1, along0: -40, along1: 40, depth: 16, height: 6.0 },
-  { side: 'z', sign: 1, along0: -40, along1: 40, depth: 16, height: 6.0 },
+  { side: 'x', sign: -1, along0: -88, along1: -18, depth: 16, height: 6.2 },
+  { side: 'x', sign: -1, along0: 18, along1: 88, depth: 16, height: 6.2 },
+  { side: 'x', sign: 1, along0: -88, along1: -18, depth: 16, height: 6.2 },
+  { side: 'x', sign: 1, along0: 18, along1: 88, depth: 16, height: 6.2 },
+  { side: 'z', sign: -1, along0: -90, along1: -22, depth: 18, height: 6.8 },
+  { side: 'z', sign: -1, along0: 22, along1: 90, depth: 18, height: 6.8 },
+  { side: 'z', sign: 1, along0: -90, along1: -22, depth: 18, height: 6.8 },
+  { side: 'z', sign: 1, along0: 22, along1: 90, depth: 18, height: 6.8 },
 ];
 
 function makeRampBody(w, len, h) {
@@ -250,6 +272,116 @@ function buildRamp(ramp) {
     group.add(back);
   }
 
+  return group;
+}
+
+/** Proper solid quarter-pipe bank: curved riding surface + neon curve lines. */
+function buildBank(bank) {
+  const group = new THREE.Group();
+  const len = bank.along1 - bank.along0;
+  const mid = (bank.along0 + bank.along1) * 0.5;
+  const depth = bank.depth;
+  const height = bank.height;
+
+  // Local X = inward from the floor seam to the wall, Y = up, Z = along.
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.lineTo(depth, 0);
+  shape.lineTo(depth, height);
+  const STEPS = 22;
+  for (let i = STEPS - 1; i >= 0; i--) {
+    const u = i / STEPS;
+    shape.lineTo(u * depth, u * u * height);
+  }
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: len,
+    steps: 1,
+    bevelEnabled: true,
+    bevelThickness: 0.10,
+    bevelSize: 0.06,
+    bevelSegments: 2,
+    curveSegments: 8,
+  });
+  geo.translate(0, 0, -len / 2);
+  geo.computeVertexNormals();
+
+  const bodyMat = new THREE.MeshPhysicalMaterial({
+    color: 0x223a52, metalness: 0.45, roughness: 0.42,
+    clearcoat: 0.4, clearcoatRoughness: 0.28, envMapIntensity: 1.1,
+    emissive: 0x081a28, emissiveIntensity: 0.55, side: THREE.DoubleSide,
+  });
+  group.add(new THREE.Mesh(geo, bodyMat));
+
+  // Two glowing lanes that follow the actual riding curve.
+  const curveMats = [0x46f2ff, 0xff3cd8].map((c) =>
+    new THREE.MeshStandardMaterial({
+      color: 0x040810, emissive: c, emissiveIntensity: 2.4,
+      metalness: 0.3, roughness: 0.35,
+    })
+  );
+  for (const [idx, zOff] of [[0, -len * 0.24], [1, len * 0.24]]) {
+    const pts = [];
+    for (let i = 0; i <= 20; i++) {
+      const u = i / 20;
+      pts.push(new THREE.Vector3(u * depth, u * u * height + 0.095, zOff));
+    }
+    const lane = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, 0.060, 6, false),
+      curveMats[idx]
+    );
+    group.add(lane);
+  }
+
+  // Steel panel seams across the curve so the quarter-pipe reads as built.
+  const seamMat = new THREE.MeshStandardMaterial({
+    color: 0x4b647f, metalness: 0.9, roughness: 0.38, envMapIntensity: 1.2,
+  });
+  for (const fract of [-0.36, -0.12, 0.12, 0.36]) {
+    const zOff = len * fract;
+    const seamPts = [];
+    for (let i = 0; i <= 18; i++) {
+      const u = i / 18;
+      seamPts.push(new THREE.Vector3(u * depth, u * u * height + 0.065, zOff));
+    }
+    const seam = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(seamPts), 24, 0.040, 6, false),
+      seamMat
+    );
+    group.add(seam);
+  }
+
+  // Bright lip along the wall edge.
+  const lipMat = new THREE.MeshStandardMaterial({
+    color: 0x040810, emissive: 0x9df4ff, emissiveIntensity: 2.3,
+    metalness: 0.3, roughness: 0.3,
+  });
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, len * 0.98), lipMat);
+  lip.position.set(depth - 0.04, height + 0.10, 0);
+  group.add(lip);
+
+  // Structural ribs under the curve at both ends.
+  const ribMat = new THREE.MeshStandardMaterial({
+    color: 0x131b28, metalness: 0.9, roughness: 0.4,
+  });
+  for (const zOff of [-len * 0.49, len * 0.49]) {
+    for (let k = 1; k <= 3; k++) {
+      const u = k / 4;
+      const h = u * u * height;
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.5, h, 0.45), ribMat);
+      rib.position.set(u * depth, h / 2, zOff);
+      group.add(rib);
+    }
+  }
+
+  if (bank.side === 'x') {
+    group.position.set(bank.sign * (ARENA_HALF - depth), 0, mid);
+    group.rotation.y = bank.sign > 0 ? 0 : Math.PI;
+  } else {
+    group.position.set(mid, 0, bank.sign * (ARENA_HALF - depth));
+    group.rotation.y = -bank.sign * Math.PI / 2;
+  }
   return group;
 }
 
@@ -337,6 +469,7 @@ function buildLayoutProps(name) {
   const box = (w, h, d, x, y, z, mat) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     m.position.set(x, y, z);
+    m.userData.collider = { x, z, hw: w / 2, hd: d / 2, rot: 0 };
     g.add(m);
     // top neon edge
     const edge = new THREE.Mesh(new THREE.BoxGeometry(w * 1.02, 0.08, d * 1.02), glow(mat.emissive?.getHex?.() || 0x46f2ff));
@@ -367,6 +500,7 @@ function buildLayoutProps(name) {
         const x = Math.cos(a0) * R, z = Math.sin(a0) * R;
         const m = box(14 - ring * 2, 3.2, 2.0, x, 1.6, z, ring % 2 ? matA : matB);
         m.rotation.y = -a0;
+        m.userData.collider.rot = -a0;
       }
     }
   } else if (name === 'dunes') {
@@ -389,6 +523,7 @@ function buildLayoutProps(name) {
       if (i % 4 === 0) continue; // gate gaps at cardinals
       const m = box(10, 2.8, 1.8, x, 1.4, z, matA);
       m.rotation.y = -a0;
+      m.userData.collider.rot = -a0;
     }
     // center podium
     box(10, 1.2, 10, 0, 0.6, 0, matB);
@@ -424,6 +559,7 @@ export function buildArena(scene) {
     uHub: { value: new THREE.Vector3() },
     uDot: { value: new THREE.Vector3() },
     uFog: { value: new THREE.Vector3() },
+    uHalf: { value: ARENA_HALF },
   };
   const shaderFloor = new THREE.Mesh(
     new THREE.PlaneGeometry(ARENA_HALF * 2, ARENA_HALF * 2),
@@ -474,7 +610,7 @@ export function buildArena(scene) {
   const pylonBody = new THREE.MeshStandardMaterial({ color: 0x0b1220, metalness: 0.9, roughness: 0.35 });
   const pylonGlowA = new THREE.MeshStandardMaterial({ color: 0x050a12, emissive: 0x46f2ff, emissiveIntensity: 3 });
   const pylonGlowB = new THREE.MeshStandardMaterial({ color: 0x050a12, emissive: 0xff3cd8, emissiveIntensity: 3 });
-  const pylonCount = 10;
+  const pylonCount = 16;
   for (let i = 0; i < pylonCount; i++) {
     const t = (i / pylonCount) * Math.PI * 2;
     const c = Math.cos(t), sn = Math.sin(t);
@@ -501,7 +637,7 @@ export function buildArena(scene) {
     const sx = i < 2 ? -1 : 1;
     const sz = i % 2 === 0 ? -1 : 1;
     const x = sx * (ARENA_HALF + 7), z = sz * (ARENA_HALF + 7);
-    const h = 26;
+    const h = 34;
     const mono = new THREE.Mesh(
       new THREE.BoxGeometry(9, h, 9),
       new THREE.MeshStandardMaterial({ color: 0x070b14, metalness: 0.9, roughness: 0.5 })
@@ -516,133 +652,207 @@ export function buildArena(scene) {
     group.add(glow);
   }
 
-  // ---------- floating hoops ----------
-  const hoops = [];
-  const hoopSpots = [
-    { x: -58, z: -14, color: 0x46f2ff, r: 8 },
-    { x: 58, z: 14, color: 0xff3cd8, r: 8 },
-    { x: 6, z: 62, color: 0xb6ff3c, r: 6 },
-    { x: -6, z: -62, color: 0xff9a2e, r: 6 },
-  ];
-  for (const s of hoopSpots) {
-    const mat = new THREE.MeshStandardMaterial({
-      color: 0x040810, metalness: 0.6, roughness: 0.4,
-      emissive: s.color, emissiveIntensity: 2.1,
-    });
-    const hoop = new THREE.Mesh(new THREE.TorusGeometry(s.r, 0.14, 6, 32), mat);
-    hoop.position.set(s.x, 17 + s.r * 0.2, s.z);
-    hoop.rotation.y = Math.random() * Math.PI;
-    group.add(hoop);
-    hoops.push({ mesh: hoop, speed: 0.15 + Math.random() * 0.2, phase: Math.random() * 6.28, baseY: hoop.position.y });
-  }
-
   // ---------- ramps ----------
   {
     for (const ramp of RAMPS) group.add(buildRamp(ramp));
 
-    // landing marks beyond each ramp: short amber chevrons, not hoops
-    const landingMat = new THREE.MeshBasicMaterial({
-      color: 0xffb347, transparent: true, opacity: 0.55,
-      blending: THREE.AdditiveBlending, depthWrite: false,
-    });
-    for (const ramp of RAMPS) {
-      const dirSign = ramp.dir > 0 ? 1 : -1;
-      for (let i = 0; i < 3; i++) {
-        const chev = new THREE.Mesh(
-          new THREE.BoxGeometry(ramp.w * 0.62, 0.03, 0.45), landingMat);
-        chev.position.set(ramp.x, 0.03,
-          ramp.z + dirSign * (ramp.len + 6 + i * 2.2));
-        group.add(chev);
-      }
-    }
-
     // ---------- tunnels on the perimeter lane ----------
+    const tunnelZ = ARENA_HALF - 24;
     const tunnelA = buildTunnel(28, 7.4);
     tunnelA.rotation.y = Math.PI / 2;
-    tunnelA.position.set(0, 0, 90);
+    tunnelA.position.set(0, 0, tunnelZ);
     group.add(tunnelA);
     const tunnelB = buildTunnel(28, 7.4);
     tunnelB.rotation.y = Math.PI / 2;
-    tunnelB.position.set(0, 0, -90);
+    tunnelB.position.set(0, 0, -tunnelZ);
     group.add(tunnelB);
   }
 
-  // ---------- climbable banked walls (visual) ----------
-  {
-    const bankMat = new THREE.MeshStandardMaterial({
-      color: 0x0a121c, metalness: 0.9, roughness: 0.35,
-      emissive: 0x123040, emissiveIntensity: 0.45,
+  // ---------- climbable banked walls (solid quarter-pipes) ----------
+  for (const bank of BANKS) group.add(buildBank(bank));
+
+
+  // ---------- starfield + drifting searchlight beams ----------
+  function softDotTexture() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 32;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(16, 16, 1, 16, 16, 15);
+    g.addColorStop(0.0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.45, 'rgba(255,255,255,0.55)');
+    g.addColorStop(1.0, 'rgba(255,255,255,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 32, 32);
+    return new THREE.CanvasTexture(c);
+  }
+  const dotTex = softDotTexture();
+
+  const starGeo = new THREE.BufferGeometry();
+  const STAR_COUNT = 900;
+  const starPos = new Float32Array(STAR_COUNT * 3);
+  for (let i = 0; i < STAR_COUNT; i++) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(1 - Math.random() * 0.68);
+    const r = 330 + Math.random() * 70;
+    starPos[i * 3] = Math.cos(theta) * Math.sin(phi) * r;
+    starPos[i * 3 + 1] = Math.cos(phi) * r * 0.85 + 24;
+    starPos[i * 3 + 2] = Math.sin(theta) * Math.sin(phi) * r;
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({
+    map: dotTex, color: 0xa8e0ff, size: 2.4, sizeAttenuation: true, transparent: true,
+    opacity: 0.72, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+  });
+  const stars = new THREE.Points(starGeo, starMat);
+  group.add(stars);
+
+  const beams = [];
+  const beamSpots = [
+    [-150, 140, -130, 0x46f2ff], [155, 150, -125, 0xff3cd8],
+    [140, 135, 155, 0x46f2ff], [-145, 150, 150, 0xff9a2e],
+  ];
+  for (const [bx, by, bz, bc] of beamSpots) {
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: bc, transparent: true, opacity: 0.020,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+      side: THREE.DoubleSide, fog: false,
     });
-    const lipMat = new THREE.MeshBasicMaterial({
-      color: 0x46f2ff, transparent: true, opacity: 0.7,
-      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
-    });
-    for (const bank of BANKS) {
-      // Approximate bank as a rotated slab (ramp toward the wall)
-      const len = bank.along1 - bank.along0;
-      const mid = (bank.along0 + bank.along1) * 0.5;
-      const slab = new THREE.Mesh(
-        new THREE.BoxGeometry(
-          bank.side === 'x' ? bank.depth : len,
-          0.35,
-          bank.side === 'x' ? len : bank.depth
-        ),
-        bankMat
-      );
-      // tilt up toward wall
-      const angle = Math.atan2(bank.height, bank.depth);
-      if (bank.side === 'x') {
-        const wallX = bank.sign * ARENA_HALF;
-        const inward = wallX - bank.sign * bank.depth * 0.5;
-        slab.position.set(inward, bank.height * 0.35, mid);
-        slab.rotation.z = -bank.sign * angle;
-      } else {
-        const wallZ = bank.sign * ARENA_HALF;
-        const inward = wallZ - bank.sign * bank.depth * 0.5;
-        slab.position.set(mid, bank.height * 0.35, inward);
-        slab.rotation.x = bank.sign * angle;
-      }
-      group.add(slab);
-      // neon lip at top of bank near wall
-      const lip = new THREE.Mesh(
-        new THREE.BoxGeometry(
-          bank.side === 'x' ? 0.2 : len * 0.98,
-          0.12,
-          bank.side === 'x' ? len * 0.98 : 0.2
-        ),
-        lipMat
-      );
-      if (bank.side === 'x') {
-        lip.position.set(bank.sign * (ARENA_HALF - 0.8), bank.height + 0.2, mid);
-      } else {
-        lip.position.set(mid, bank.height + 0.2, bank.sign * (ARENA_HALF - 0.8));
-      }
-      group.add(lip);
-    }
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(24, 280, 18, 1, true), beamMat);
+    beam.position.set(bx, 140, bz);
+    beam.rotation.x = Math.PI;   // apex up, wide foot on the ground
+    beam.renderOrder = -1;
+    group.add(beam);
+    beams.push({ mesh: beam, phase: Math.random() * Math.PI * 2, base: 0.020 });
   }
 
+  // ---------- distant neon city ----------
+  function cityWindowTexture(palette) {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 256;
+    const x = c.getContext('2d');
+    x.fillStyle = '#03060c';
+    x.fillRect(0, 0, 128, 256);
+    for (let r = 0; r < 32; r++) {
+      for (let c2 = 0; c2 < 12; c2++) {
+        if (Math.random() < 0.62) continue;
+        x.globalAlpha = 0.22 + Math.random() * 0.72;
+        x.fillStyle = palette[(Math.random() * palette.length) | 0];
+        x.fillRect(5 + c2 * 9.8, 5 + r * 7.7,
+                   3.4 + Math.random() * 2.0, 2.2 + Math.random() * 1.6);
+      }
+    }
+    x.globalAlpha = 1;
+    x.fillStyle = palette[0];
+    x.fillRect(0, 0, 2, 256);
+    x.fillRect(126, 0, 2, 256);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  const cityPalettes = [
+    ['#52d7ff', '#b9f5ff', '#ffcf8a'],
+    ['#ff57c8', '#ff9ae8', '#3ed8ff'],
+    ['#ffb35c', '#ffe2b0', '#54d6ff'],
+    ['#8fe9ff', '#d8fbff', '#b3ff6a'],
+  ];
+  const cityMats = cityPalettes.map((pal) => {
+    const tex = cityWindowTexture(pal);
+    return new THREE.MeshStandardMaterial({
+      map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 1.05,
+      color: 0x2a3647, metalness: 0.35, roughness: 0.74,
+    });
+  });
+  const cityNeonMats = [0x46f2ff, 0xff3cd8, 0xff9a2e, 0xb6ff3c].map((c) =>
+    new THREE.MeshStandardMaterial({
+      color: 0x040810, emissive: c, emissiveIntensity: 2.2,
+      metalness: 0.3, roughness: 0.35,
+    })
+  );
 
-  // ---------- distant city ----------
-  const cityMat = new THREE.MeshStandardMaterial({ color: 0x070a14, metalness: 0.55, roughness: 0.9 });
-  const cityGlow = new THREE.MeshBasicMaterial({ color: 0x2a8fb8, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending });
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 64) * Math.PI * 2 + Math.random() * 0.07;
-    const radius = 210 + Math.random() * 70;
-    const w = 10 + Math.random() * 22;
-    const d = 10 + Math.random() * 22;
-    const h = 18 + Math.random() * 90;
+  const BUILDING_COUNT = 52;
+  for (let i = 0; i < BUILDING_COUNT; i++) {
+    const a = (i / BUILDING_COUNT) * Math.PI * 2 + (Math.random() - 0.5) * 0.06;
+    const radius = 238 + Math.random() * 115;
+    const w = 10 + Math.random() * 20;
+    const d = 10 + Math.random() * 20;
+    const h = 22 + Math.pow(Math.random(), 1.65) * 118;
     const x = Math.cos(a) * radius, z = Math.sin(a) * radius;
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), cityMat);
+    const b = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, d),
+      cityMats[i % cityMats.length]
+    );
     b.position.set(x, h / 2 - 4, z);
     b.rotation.y = Math.random() * Math.PI;
     group.add(b);
+
     if (i % 3 === 0) {
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(w * 1.02, 0.5, d * 1.02), cityGlow);
-      cap.position.set(x, h - 3, z);
+      const neon = cityNeonMats[i % cityNeonMats.length];
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(w * 1.03, 0.55, d * 1.03), neon);
+      cap.position.set(x, h - 3.6, z);
       cap.rotation.y = b.rotation.y;
       group.add(cap);
+      // vertical light spine facing the arena
+      const spine = new THREE.Mesh(new THREE.BoxGeometry(0.45, h * 0.60, 0.45), neon);
+      spine.position.set(x * 0.93, h * 0.42, z * 0.93);
+      group.add(spine);
+    }
+    if (i % 8 === 0) {
+      const mast = new THREE.Mesh(new THREE.BoxGeometry(0.35, 16, 0.35),
+        cityNeonMats[(i + 1) % 4]);
+      mast.position.set(x, h + 3, z);
+      group.add(mast);
     }
   }
+
+  // Perimeter wall light bars (vertical neon slits).
+  const wallBarMats = [0x46f2ff, 0xff3cd8].map((c) =>
+    new THREE.MeshStandardMaterial({
+      color: 0x040810, emissive: c, emissiveIntensity: 2.0,
+      metalness: 0.3, roughness: 0.35,
+    })
+  );
+  const wallBarCount = 8;
+  for (let i = 0; i < wallBarCount; i++) {
+    const pos = (-0.76 + (i / (wallBarCount - 1)) * 1.52) * ARENA_HALF;
+    for (const s of [-1, 1]) {
+      const barX = new THREE.Mesh(new THREE.BoxGeometry(0.24, 4.1, 0.12), wallBarMats[i % 2]);
+      barX.position.set(pos, 2.35, s * (ARENA_HALF - 0.66));
+      group.add(barX);
+      const barZ = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.1, 0.24), wallBarMats[(i + 1) % 2]);
+      barZ.position.set(s * (ARENA_HALF - 0.66), 2.35, pos);
+      group.add(barZ);
+    }
+  }
+
+  // Floating dust / neon motes for depth.
+  const DUST_COUNT = 420;
+  const dustPos = new Float32Array(DUST_COUNT * 3);
+  const dustCol = new Float32Array(DUST_COUNT * 3);
+  const dustSeeds = [];
+  const dustPalette = [[0.35, 0.9, 1.0], [1.0, 0.35, 0.85], [1.0, 0.68, 0.32], [0.7, 1.0, 0.45]];
+  for (let i = 0; i < DUST_COUNT; i++) {
+    dustSeeds.push({
+      x: (Math.random() - 0.5) * 205,
+      z: (Math.random() - 0.5) * 205,
+      y0: Math.random() * 22,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.18 + Math.random() * 0.30,
+    });
+    const dc = dustPalette[i % dustPalette.length];
+    dustCol[i * 3] = dc[0] * 0.55;
+    dustCol[i * 3 + 1] = dc[1] * 0.55;
+    dustCol[i * 3 + 2] = dc[2] * 0.55;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3).setUsage(THREE.DynamicDrawUsage));
+  dustGeo.setAttribute('color', new THREE.BufferAttribute(dustCol, 3));
+  const dustMat = new THREE.PointsMaterial({
+    map: dotTex, vertexColors: true, size: 0.42, sizeAttenuation: true, transparent: true,
+    opacity: 0.42, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+  });
+  const dust = new THREE.Points(dustGeo, dustMat);
+  dust.frustumCulled = false;
+  group.add(dust);
 
   // ---------- sky dome ----------
   const skyGeo = new THREE.SphereGeometry(430, 32, 16);
@@ -660,7 +870,7 @@ export function buildArena(scene) {
   });
   group.add(new THREE.Mesh(skyGeo, skyMat));
 
-  scene.fog = new THREE.FogExp2(0x050810, 0.0042);
+  scene.fog = new THREE.FogExp2(0x050810, 0.0034);
 
   let themeName = 'void';
   function setTheme(name) {
@@ -756,7 +966,38 @@ export function buildArena(scene) {
   // layout props root (swapped by setLayout)
   let layoutName = 'classic';
   let layoutGroup = buildLayoutProps('classic');
+  let barrierColliders = [];
+  function collectBarriers(g) {
+    barrierColliders = [];
+    g.traverse((o) => {
+      if (o.userData && o.userData.collider) barrierColliders.push(o.userData.collider);
+    });
+  }
+  collectBarriers(layoutGroup);
   group.add(layoutGroup);
+
+  /** Solid obstacle hit test with push-out normal for layout barrier blocks. */
+  function barrierAt(x, z, radius = 0.75) {
+    for (const c of barrierColliders) {
+      const dx = x - c.x, dz = z - c.z;
+      const cos = Math.cos(c.rot), sin = Math.sin(c.rot);
+      const lx = dx * cos - dz * sin;
+      const lz = dx * sin + dz * cos;
+      if (Math.abs(lx) <= c.hw + radius && Math.abs(lz) <= c.hd + radius) {
+        const px = c.hw + radius - Math.abs(lx);
+        const pz = c.hd + radius - Math.abs(lz);
+        let nlx = 0, nlz = 0, depth = 0;
+        if (px < pz) { nlx = Math.sign(lx) || 1; depth = px; }
+        else { nlz = Math.sign(lz) || 1; depth = pz; }
+        return {
+          nx: nlx * cos + nlz * sin,
+          nz: -nlx * sin + nlz * cos,
+          depth,
+        };
+      }
+    }
+    return null;
+  }
 
   function setLayout(name) {
     if (!LAYOUT_DEFS[name]) name = 'classic';
@@ -772,6 +1013,7 @@ export function buildArena(scene) {
     }
     layoutName = name;
     layoutGroup = buildLayoutProps(name);
+    collectBarriers(layoutGroup);
     group.add(layoutGroup);
     return LAYOUT_DEFS[name];
   }
@@ -785,12 +1027,24 @@ export function buildArena(scene) {
     setLayout,
     getLayout: () => layoutName,
     layouts: LAYOUT_DEFS,
+    barrierAt,
+    collidesBarrier: (x, z, r = 0.75) => !!barrierAt(x, z, r),
     tick(t) {
       shaderUniforms.uTime.value = t;
-      // cheap hoop spin — no sin allocation thrash
-      for (const h of hoops) {
-        h.mesh.rotation.y += h.speed * 0.016;
-        h.mesh.position.y = h.baseY + Math.sin(t * 0.6 + h.phase) * 1.2;
+      stars.rotation.y = t * 0.0035;
+      for (let i = 0; i < DUST_COUNT; i++) {
+        const d = dustSeeds[i];
+        const o = i * 3;
+        dustPos[o] = d.x + Math.sin(t * 0.21 + d.phase) * 2.6;
+        dustPos[o + 1] = 0.8 + ((d.y0 + t * d.speed) % 22);
+        dustPos[o + 2] = d.z + Math.cos(t * 0.17 + d.phase) * 2.6;
+      }
+      dustGeo.attributes.position.needsUpdate = true;
+      for (const b of beams) {
+        const sway = Math.sin(t * 0.22 + b.phase);
+        b.mesh.rotation.z = sway * 0.26;
+        b.mesh.rotation.x = Math.PI + Math.cos(t * 0.17 + b.phase) * 0.16;
+        b.mesh.material.opacity = b.base + Math.sin(t * 0.5 + b.phase) * 0.012;
       }
     },
   };

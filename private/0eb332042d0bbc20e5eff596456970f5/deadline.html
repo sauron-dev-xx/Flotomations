@@ -47,6 +47,14 @@
   .rider .life.gone { opacity: .14; box-shadow: none; }
   .rider.dead .nm { color: rgba(120, 140, 155, .45); text-decoration: line-through; }
   .rider .frags { color: rgba(225, 250, 255, .5); margin-left: auto; font-size: 11px; }
+  .rider .streak {
+    font-size: 9px; letter-spacing: .12em; padding: 2px 5px; border-radius: 2px;
+    border: 1px solid rgba(255, 154, 46, .6); color: #ffd9a8;
+    background: rgba(255, 154, 46, .12); opacity: 0; transition: opacity .2s ease;
+  }
+  .rider .streak.on { opacity: 1; }
+  .rider .streak.hot { border-color: #ff5a6e; color: #ffe3e8; background: rgba(255, 60, 90, .22);
+    text-shadow: 0 0 8px rgba(255, 80, 110, .9); }
 
   /* speed + boost */
   #speedbox { position: absolute; left: 26px; bottom: 26px; }
@@ -55,6 +63,19 @@
   #speed small { font-size: 13px; letter-spacing: .2em; color: var(--dim); font-weight: 400; margin-left: 6px; }
   .meter { width: 220px; height: 5px; margin-top: 12px; background: rgba(70, 242, 255, .14); border-radius: 3px; overflow: hidden; }
   .meter i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, rgba(70,242,255,.55), #bdf9ff); box-shadow: 0 0 14px #46f2ff; transform-origin: left; }
+  .styleline { display: flex; align-items: baseline; justify-content: space-between; width: 220px;
+    margin-top: 9px; font-size: 10px; letter-spacing: .26em; color: var(--dim); }
+  .styleline b { font-size: 18px; letter-spacing: .04em; color: #f2fdff; text-shadow: 0 0 14px rgba(182,255,60,.55); font-variant-numeric: tabular-nums; }
+  #sonicbox { width: 220px; margin-top: 10px; }
+  .sonic-head { display: flex; align-items: baseline; justify-content: space-between;
+    font-size: 9px; letter-spacing: .28em; color: var(--dim); }
+  .sonic-head b { font-size: 11px; letter-spacing: .08em; color: #dff6ff; font-variant-numeric: tabular-nums; }
+  .meter.sonic { height: 6px; margin-top: 5px; background: rgba(123, 92, 255, .16); }
+  .meter.sonic i { background: linear-gradient(90deg, #7b5cff, #46f2ff 55%, #ffffff); box-shadow: 0 0 16px #7b5cff; }
+  #sonicbox.active .sonic-head span { color: #fff; text-shadow: 0 0 14px #7b5cff; }
+  #sonicbox.active .sonic-head b { color: #fff; text-shadow: 0 0 12px #46f2ff; }
+  #sonicbox.active .meter.sonic i { background: linear-gradient(90deg, #ffffff, #46f2ff 50%, #ff3cd8); }
+  #sonicbox.ready .sonic-head span { color: #eafcff; }
 
   /* minimap */
   #mapwrap { position: absolute; top: 24px; right: 24px; width: 190px; text-align: right; }
@@ -94,6 +115,29 @@
     12% { opacity: 1; transform: translate(-50%, 0) scale(1); }
     76% { opacity: 1; }
     100% { opacity: 0; transform: translate(-50%, -12px) scale(1.02); }
+  }
+
+  /* kill streak banner */
+  #streakBanner {
+    position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+    padding: 7px 16px; border: 1px solid rgba(255, 154, 46, .55);
+    background: rgba(16, 8, 4, .72); border-radius: 2px;
+    font-size: 11px; letter-spacing: .28em; color: #ffd9a8;
+    opacity: 0; transition: opacity .25s ease, box-shadow .25s ease;
+    text-shadow: 0 0 14px currentColor; white-space: nowrap;
+  }
+  #streakBanner.show { opacity: 1; box-shadow: 0 0 26px rgba(255, 120, 40, .25); }
+  #streakBanner.hot { border-color: #ff5a6e; box-shadow: 0 0 30px rgba(255, 70, 100, .35); }
+
+  /* dramatic wheelie/stoppie slow-mo bars */
+  #cinemaBars { position: fixed; inset: 0; pointer-events: none; z-index: 22; opacity: 0; transition: opacity .16s ease; }
+  #cinemaBars.on { opacity: 1; }
+  #cinemaBars .cb { position: absolute; left: 0; right: 0; height: 7vh; background: #02040a; }
+  #cinemaBars .cb.top { top: 0; border-bottom: 1px solid rgba(70, 242, 255, .3); }
+  #cinemaBars .cb.bot { bottom: 0; border-top: 1px solid rgba(70, 242, 255, .3); }
+  #stuntLabel {
+    position: absolute; bottom: calc(7vh + 14px); left: 50%; transform: translateX(-50%);
+    font-size: 11px; letter-spacing: .48em; color: #eafcff; text-shadow: 0 0 18px rgba(70,242,255,.8);
   }
 
   /* superpowers */
@@ -250,6 +294,11 @@
       <div class="lbl">VELOCITY</div>
       <div id="speed">0<small>KM/H</small></div>
       <div class="meter"><i id="boost"></i></div>
+      <div class="styleline"><span>STYLE</span><b id="score">0</b></div>
+      <div id="sonicbox">
+        <div class="sonic-head"><span>SUPER SONIC</span><b id="sonicPct">15%</b></div>
+        <div class="meter sonic"><i id="sonic"></i></div>
+      </div>
     </div>
 
     <div id="mapwrap">
@@ -258,6 +307,7 @@
     </div>
 
     <div id="feed"></div>
+    <div id="streakBanner"></div>
     <div id="announce"></div>
     <div id="center"><div id="centerMsg">3</div></div>
     <div id="powers">
@@ -267,16 +317,21 @@
     </div>
   </div>
 
+  <div id="cinemaBars">
+    <div class="cb top"></div><div class="cb bot"></div>
+    <div id="stuntLabel">WHEELIE</div>
+  </div>
+
   <div class="screen" id="menu">
     <div class="kicker">TRON CITY // ADVERSARY MODE</div>
     <h1>DEAD<em>LINE</em></h1>
-    <div class="sub">LIGHT CYCLE DUEL &mdash; RIDE FAST. LEAVE LIGHT. SURVIVE.</div>
+    <div class="sub">NEON CITY SPORTBIKE DUEL &mdash; RIDE FAST. LEAVE LIGHT. SURVIVE.</div>
     <div class="modes" id="modes">
       <button class="mode active" data-mode="solo" type="button">SOLO</button>
       <button class="mode" data-mode="local2" type="button">LOCAL 2P</button>
       <button class="mode" data-mode="online" type="button">ONLINE</button>
     </div>
-    <div id="modeNote">SOLO — 3 AI RIVALS. WASD / ARROWS.</div>
+    <div id="modeNote">SOLO — 7 AI RIVALS. WASD / ARROWS.</div>
     <div id="netBox">
       <div class="row">
         <button type="button" id="hostBtn">HOST ROOM</button>
@@ -290,7 +345,9 @@
       <div class="key"><kbd>A</kbd><kbd>D</kbd> P1 STEER</div>
       <div class="key"><kbd>←</kbd><kbd>→</kbd> P2 STEER</div>
       <div class="key"><kbd>W</kbd>/<kbd>↑</kbd> BOOST</div>
+      <div class="key"><kbd>X</kbd> WHEELIE <span style="opacity:.45">·</span> <kbd>C</kbd> STOPPIE</div>
       <div class="key"><kbd>Q</kbd><kbd>E</kbd><kbd>F</kbd> POWERS</div>
+      <div class="key"><kbd>R</kbd> SUPER SONIC</div>
       <div class="key"><kbd>ESC</kbd> PAUSE</div>
     </div>
     <div class="themes" id="themes">
@@ -313,7 +370,7 @@
       <div class="key"><kbd>T</kbd> FLOOR</div>
     </div>
     <div class="cta" id="startBtn">PRESS ENTER TO RIDE</div>
-    <div class="note">THINNER TRAIL · MOTION BLUR · BOOST JETS · TOP-DOWN CAM.</div>
+    <div class="note">NEAR MISSES + KILLS CHARGE SUPER SONIC (R) SLOWLY · STYLE SCORE · KILL STREAKS GET HUNTED · X/C STUNTS IN SLOW-MO.</div>
   </div>
 
   <div class="screen hidden" id="over">
@@ -331,6 +388,6 @@
     }
   }
   </script>
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/main.js?v=20261220b"></script>
 </body>
 </html>

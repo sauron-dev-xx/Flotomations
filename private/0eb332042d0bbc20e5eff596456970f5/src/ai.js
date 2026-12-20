@@ -32,17 +32,28 @@ function probeClearance(bike, heading, ctx, maxDist = 30) {
 export function aiThink(bike, ctx, dt) {
   if (!bike.alive) return { steer: 0, brake: false, boost: false };
 
-  // pick rival: the player is the bounty, otherwise the nearest opponent
+  // pick rival: a rider on a kill streak becomes everyone's shared target;
+  // otherwise prefer the player, then the nearest opponent.
   let target = null;
   let bestDist = Infinity;
+  let maxStreak = 0, maxFrags = 0;
+  for (const b of ctx.bikes) {
+    if (b === bike || !b.alive) continue;
+    maxStreak = Math.max(maxStreak, b.streak || 0);
+    maxFrags = Math.max(maxFrags, b.frags || 0);
+  }
   for (const b of ctx.bikes) {
     if (b === bike || !b.alive) continue;
     const d = (b.pos.x - bike.pos.x) ** 2 + (b.pos.y - bike.pos.y) ** 2;
-    // Prefer human riders, then the nearest body.
-    const score = d * (b.isPlayer ? 0.55 : 1);
+    let score = d;
+    if (b.isPlayer) score *= 0.62;
+    if ((b.streak || 0) >= 2) score *= 0.28;
+    if (maxStreak >= 2 && (b.streak || 0) === maxStreak) score *= 0.55;
+    if (maxFrags >= 2 && (b.frags || 0) === maxFrags) score *= 0.82;
     if (score < bestDist) { bestDist = score; target = b; }
   }
   const dist = Math.sqrt(bestDist);
+  const hunter = !!(target && (target.streak || 0) >= 2);
 
   // emergency: don't trade paint head-on with another cycle
   for (const o of ctx.bikes) {
@@ -74,8 +85,8 @@ export function aiThink(bike, ctx, dt) {
   // aim: chase when far, cut across the target's nose when close
   let aimX = 0, aimZ = 0;
   if (target) {
-    const lead = 14 + Math.min(dist, 30) * 0.2;
-    const spread = dist > 34 ? 9 : 5;
+    const lead = (hunter ? 10 : 14) + Math.min(dist, 30) * 0.2;
+    const spread = dist > 34 ? 9 : (hunter ? 3.5 : 5);
     const px = -target.dir.y * bike.aiSide * spread;
     const pz = target.dir.x * bike.aiSide * spread;
     aimX = target.pos.x + target.dir.x * lead + px;
@@ -120,7 +131,8 @@ export function aiThink(bike, ctx, dt) {
     return { steer: Math.sign(widestOff) * 1, brake: true, boost: false };
   }
 
-  const boost = !!target && dist > 30 && bestClear > 18 && bike.boostMeter > 0.7;
+  const boost = !!target && dist > (hunter ? 24 : 30) && bestClear > 16
+    && bike.boostMeter > (hunter ? 0.4 : 0.7);
   const steer = THREE.MathUtils.clamp(bestOffset * 2.4, -1, 1);
 
   return { steer, brake: bestClear <= 9 && Math.abs(bestOffset) > 0.7, boost };

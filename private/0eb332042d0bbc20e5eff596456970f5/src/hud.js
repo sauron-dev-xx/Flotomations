@@ -10,7 +10,9 @@ export class Hud {
       riders: document.getElementById('riders'),
       speed: document.getElementById('speed'),
       boost: document.getElementById('boost'),
+      score: document.getElementById('score'),
       feed: document.getElementById('feed'),
+      streak: document.getElementById('streakBanner'),
       center: document.getElementById('centerMsg'),
       announce: document.getElementById('announce'),
       map: document.getElementById('map'),
@@ -19,6 +21,9 @@ export class Hud {
       overTitle: document.getElementById('overTitle'),
       overKicker: document.getElementById('overKicker'),
       overStats: document.getElementById('overStats'),
+      sonicBox: document.getElementById('sonicbox'),
+      sonicBar: document.getElementById('sonic'),
+      sonicPct: document.getElementById('sonicPct'),
     };
     this.mapCtx = this.el.map.getContext('2d');
     this.rows = [];
@@ -29,6 +34,7 @@ export class Hud {
     };
     this.lastSpeed = -1;
     this.lastCenter = null;
+    this.lastStreak = '';
     this.centerVisible = false;
     this.buildRiders(bikes);
   }
@@ -54,13 +60,15 @@ export class Hud {
         lives.appendChild(p);
         pips.push(p);
       }
+      const streak = document.createElement('span');
+      streak.className = 'streak';
       const frags = document.createElement('span');
       frags.className = 'frags';
       frags.textContent = '0';
 
-      row.append(dot, nm, lives, frags);
+      row.append(dot, nm, lives, streak, frags);
       this.el.riders.appendChild(row);
-      return { row, pips, frags };
+      return { row, pips, frags, streak };
     });
   }
 
@@ -108,6 +116,22 @@ export class Hud {
     }
   }
 
+  updateSonic(charge, active, timeLeft) {
+    if (!this.el.sonicBar) return;
+    const frac = active
+      ? Math.max(0, Math.min(1, timeLeft / 5.5))
+      : Math.max(0, Math.min(1, charge));
+    this.el.sonicBar.style.transform = `scaleX(${frac.toFixed(3)})`;
+    if (this.el.sonicBox) {
+      this.el.sonicBox.classList.toggle('active', !!active);
+      this.el.sonicBox.classList.toggle('ready', !active && frac >= 1);
+    }
+    const txt = active ? `${Math.max(0, timeLeft).toFixed(1)}s` : `${Math.round(frac * 100)}%`;
+    if (this.el.sonicPct && this.el.sonicPct.textContent !== txt) {
+      this.el.sonicPct.textContent = txt;
+    }
+  }
+
   announce(text, colorHex) {
     const el = this.el.announce;
     el.textContent = text;
@@ -142,6 +166,32 @@ export class Hud {
       const fragStr = String(b.frags);
       if (row.frags.textContent !== fragStr) row.frags.textContent = fragStr;
       row.row.classList.toggle('dead', !b.alive && b.eliminated);
+      const st = b.streak || 0;
+      const stText = st >= 2 ? `x${st}` : '';
+      if (row.streak.textContent !== stText) row.streak.textContent = stText;
+      row.streak.classList.toggle('on', st >= 2);
+      row.streak.classList.toggle('hot', st >= 4);
+    }
+
+    // Persistent leader / player kill-streak banner.
+    if (this.el.streak) {
+      let hot = null;
+      for (const b of bikes) {
+        if ((b.streak || 0) >= 2 && !b.eliminated && (!hot || b.streak > hot.streak)) hot = b;
+      }
+      if (hot) {
+        const txt = `${hot.name} · ${hot.streak} KILL STREAK — TARGETED`;
+        if (this.lastStreak !== txt) {
+          this.el.streak.textContent = txt;
+          this.el.streak.style.color = cssColor(hot.color);
+          this.lastStreak = txt;
+        }
+        this.el.streak.classList.add('show');
+        this.el.streak.classList.toggle('hot', hot.streak >= 4);
+      } else if (this.lastStreak !== '') {
+        this.lastStreak = '';
+        this.el.streak.classList.remove('show', 'hot');
+      }
     }
 
     // speed + boost
@@ -151,6 +201,10 @@ export class Hud {
       this.el.speed.innerHTML = kmh + '<small>KM/H</small>';
     }
     this.el.boost.style.transform = `scaleX(${player.boostMeter.toFixed(3)})`;
+    if (opts && opts.score !== undefined && this.el.score) {
+      const s = String(opts.score);
+      if (this.el.score.textContent !== s) this.el.score.textContent = s;
+    }
 
     // center countdown
     if (opts && opts.center !== undefined) this.setCenter(opts.center, opts.centerOn);
