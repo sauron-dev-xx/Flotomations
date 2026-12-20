@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "generated_at": "2026-12-20T19:04:57",
+  "generated_at": "2026-12-20T19:40:33",
   "source": "refund_sheet",
   "counts": {
     "total": 90,
-    "with_refund_id": 34
+    "with_refund_id": 36
   },
   "rows": [
     {
@@ -394,6 +394,7 @@
       "palantirStage": "Snapmint · App ID mapped",
       "rail": "Snapmint",
       "appId": "105804742",
+      "refundStatus": "initiated",
       "agentNote": "https://rzp.io/rzp/6qghXbDZ",
       "amount": 13665.42,
       "agentEmail": "tanmay.mane@flomattress.com",
@@ -441,7 +442,11 @@
       "palantirStage": "Razorpay · pay_ mapped",
       "rail": "Razorpay",
       "paymentId": "pay_TswGFuVjzkOyXi",
+      "refundId": "rfnd_UEIz9eSFdSk5Ns",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-20",
       "agentNote": "Refund pending since 17th November",
+      "arn": "635434066075",
       "amount": 12185.45,
       "agentEmail": "returns.refunds@flomattress.com",
       "agentName": "Sarthak (Returns)"
@@ -488,7 +493,8 @@
       "palantirStage": "Snapmint · completed",
       "rail": "Snapmint",
       "appId": "86906817",
-      "refundStatus": "initiated",
+      "refundStatus": "completed",
+      "refundDate": "2026-12-20",
       "refundMarkedOn": "20-Dec-2026",
       "amount": 1208.0,
       "agentEmail": "asmita.pathkala@flomattress.com",
@@ -727,6 +733,9 @@
       "palantirStage": "Razorpay · pay_ mapped",
       "rail": "Razorpay",
       "paymentId": "pay_U2Mw8OKPYAWcOS",
+      "refundId": "rfnd_UEJ3eC4ldOTn2x",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-20",
       "amount": 9932.4,
       "agentEmail": "tejal.keni@flomattress.com",
       "agentName": "Tejal Keni"
@@ -1213,7 +1222,8 @@
       "palantirStage": "Snapmint · completed",
       "rail": "Snapmint",
       "appId": "74563032",
-      "refundStatus": "initiated",
+      "refundStatus": "completed",
+      "refundDate": "2026-12-20",
       "refundMarkedOn": "20-Dec-2026",
       "amount": 11908.71,
       "agentEmail": "diana.dsouza@flomattress.com",
