@@ -1,6 +1,6 @@
 // Sportbike + light ribbon trail.
 import * as THREE from 'three';
-import { makeBikeMesh } from './bike_model.js?v=20261220c';
+import { makeBikeMesh } from './bike_model.js?v=20261220d';
 
 const TRAIL_SPACING = 1.0;
 const MAX_POINTS = 48;          // ~60 m of live trail

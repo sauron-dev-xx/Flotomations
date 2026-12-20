@@ -466,16 +466,88 @@ function buildLayoutProps(name) {
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
   });
 
+  // Clean barrier kit: dark steel body, aligned cap, top seam and side ribs.
+  // Built as a Group so rotation moves body + cap + lights together.
+  const barrierBodyMat = new THREE.MeshStandardMaterial({
+    color: 0x1b2d42, metalness: 0.5, roughness: 0.48,
+    envMapIntensity: 1.1, emissive: 0x081826, emissiveIntensity: 0.45,
+  });
+  const barrierTrimMat = new THREE.MeshStandardMaterial({
+    color: 0x3e5b7c, metalness: 0.78, roughness: 0.34,
+    envMapIntensity: 1.2, emissive: 0x0a1a28, emissiveIntensity: 0.3,
+  });
+  const barrierLightMat = new THREE.MeshStandardMaterial({
+    color: 0x0a1624, emissive: 0x9fe8ff, emissiveIntensity: 1.9,
+    metalness: 0.3, roughness: 0.35,
+  });
+  const barrierWarmMat = new THREE.MeshStandardMaterial({
+    color: 0x141008, emissive: 0xffb454, emissiveIntensity: 1.35,
+    metalness: 0.3, roughness: 0.35,
+  });
+
   const box = (w, h, d, x, y, z, mat) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    m.position.set(x, y, z);
-    m.userData.collider = { x, z, hw: w / 2, hd: d / 2, rot: 0 };
-    g.add(m);
-    // top neon edge
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(w * 1.02, 0.08, d * 1.02), glow(mat.emissive?.getHex?.() || 0x46f2ff));
-    edge.position.set(x, y + h / 2, z);
-    g.add(edge);
-    return m;
+    const unit = new THREE.Group();
+    unit.position.set(x, y, z);
+
+    // Dark steel body.
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), barrierBodyMat);
+    unit.add(body);
+
+    // Base plinth.
+    const plinth = new THREE.Mesh(
+      new THREE.BoxGeometry(w + 0.20, 0.22, d + 0.20), barrierTrimMat);
+    plinth.position.y = -h / 2 + 0.11;
+    unit.add(plinth);
+
+    // Aligned top cap.
+    const cap = new THREE.Mesh(
+      new THREE.BoxGeometry(w + 0.16, 0.16, d + 0.16), barrierTrimMat);
+    cap.position.y = h / 2 + 0.08;
+    unit.add(cap);
+
+    // Aligned top light seam, inset inside the cap.
+    const longX = w >= d;
+    const topLight = new THREE.Mesh(
+      longX
+        ? new THREE.BoxGeometry(w * 0.92, 0.045, Math.min(0.16, d * 0.45))
+        : new THREE.BoxGeometry(Math.min(0.16, w * 0.45), 0.045, d * 0.92),
+      barrierLightMat
+    );
+    topLight.position.y = h / 2 + 0.18;
+    unit.add(topLight);
+
+    // Hazard accent near the base on both long faces.
+    const hy = -h / 2 + Math.min(0.55, h * 0.28);
+    for (const s of [-1, 1]) {
+      const strip = new THREE.Mesh(
+        longX
+          ? new THREE.BoxGeometry(w * 0.78, 0.035, 0.045)
+          : new THREE.BoxGeometry(0.045, 0.035, d * 0.78),
+        barrierWarmMat
+      );
+      if (longX) strip.position.set(0, hy, s * (d / 2 + 0.025));
+      else strip.position.set(s * (w / 2 + 0.025), hy, 0);
+      unit.add(strip);
+    }
+
+    // Panel ribs wrapping the body.
+    const ribs = Math.max(2, Math.round(Math.max(w, d) / 4.5));
+    for (let i = 0; i < ribs; i++) {
+      const t = (i + 0.5) / ribs - 0.5;
+      const rib = new THREE.Mesh(
+        longX
+          ? new THREE.BoxGeometry(0.16, h * 0.72, d + 0.08)
+          : new THREE.BoxGeometry(w + 0.08, h * 0.72, 0.16),
+        barrierTrimMat
+      );
+      if (longX) rib.position.set(t * w, 0.04, 0);
+      else rib.position.set(0, 0.04, t * d);
+      unit.add(rib);
+    }
+
+    unit.userData.collider = { x, z, hw: w / 2, hd: d / 2, rot: 0 };
+    g.add(unit);
+    return unit;
   };
 
   if (name === 'fortress') {
