@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-21T12:22:04+05:30",
-  "as_of": "2026-12-21T12:22:02",
+  "updated_at": "2026-12-21T12:45:10+05:30",
+  "as_of": "2026-12-21T12:45:07",
   "ok": true,
   "tabs": [
     {
@@ -40,25 +40,29 @@
     "consolidated": {
       "ok": true,
       "title": "Consolidated - CS → shared for next-day dispatch",
-      "rule": "Out before 14:00. 200 new today (cap 200, Talegaon + Medchal) + 247 still open from earlier mails.",
+      "rule": "Out before 14:00. 0 new today (cap 200, Talegaon + Medchal) + 447 still open from earlier mails.",
       "total": 447,
       "categories": {
-        "Standard": 93,
-        "Longtail": 80,
-        "Custom": 274
+        "Standard": 91,
+        "Longtail": 79,
+        "Custom": 277
       },
       "age_buckets": [
         {
+          "label": "0-1 days",
+          "count": 1
+        },
+        {
           "label": "2-4 days",
-          "count": 8
+          "count": 12
         },
         {
           "label": "5-7 days",
-          "count": 18
+          "count": 20
         },
         {
           "label": "8-14 days",
-          "count": 171
+          "count": 164
         },
         {
           "label": "15+ days",
@@ -73,28 +77,28 @@
         "15+ days"
       ],
       "escalations": {
-        "Silmaril": 31,
-        "Founder": 391,
+        "Silmaril": 33,
+        "Founder": 384,
         "Consumer Forum": 8
       },
       "by_facility": {
         "FLO VASAI": 38,
-        "FLO GURGAON 2": 106,
-        "FLO TALEGAON": 128,
+        "FLO GURGAON 2": 101,
+        "FLO TALEGAON": 129,
         "FLO MEDCHAL": 61,
         "FLO LUCKNOW": 75,
-        "FLO SAKINAKA": 34,
+        "FLO SAKINAKA": 38,
         "FLO TALEGAON WH": 4,
         "FLO BANGALORE": 1
       },
       "stages": [
         {
           "label": "CREATED",
-          "count": 211
+          "count": 214
         },
         {
           "label": "UNFULFILLABLE",
-          "count": 196
+          "count": 193
         },
         {
           "label": "READY_TO_SHIP",
@@ -106,7 +110,7 @@
         }
       ],
       "oldest_days": 55,
-      "avg_days": 15.8,
+      "avg_days": 15.6,
       "codes": [
         "17926494978210-0",
         "17938406703266",
@@ -514,21 +518,14 @@
         "FSO0113114-1",
         "FSO0113106-1",
         "FSO0113097-1",
-        "FSO0113084-1",
-        "FSO0113027-1",
-        "FSO0113025-1",
-        "FSO0113024-1",
-        "FSO0112986-1",
-        "FSO0112967-1",
-        "FSO0112966-1",
         "18177591181474",
         "18176228130978",
         "FSO0113347-1",
         "FSO0113343-1",
         "18173827612834",
         "18177475903650",
-        "18176708772002",
-        "18176628752546",
+        "FSO0113392-1",
+        "FSO0113393-1",
         "FSO0113711-1",
         "18187652366498",
         "FSO0113652-1",
@@ -549,12 +546,19 @@
         "18200776376482",
         "FSO0114339-1",
         "FSO0114373-1",
+        "FSO0114392-1",
+        "FSO0114402-1",
         "FSO0113889-1",
         "FSO0114610-1",
         "FSO0114447-1",
         "FSO0114903-1",
+        "FSO0114787-1",
         "FSO0115202-1",
-        "FSO0115317-1"
+        "FSO0115317-1",
+        "FSO0115211-1",
+        "FSO0114528-1",
+        "FSO0115321-1",
+        "FSO0114789-1"
       ],
       "rows": [
         {
@@ -8559,18 +8563,18 @@
         }
       ],
       "cap": 200,
-      "new_today": 200,
-      "carried_over": 247,
+      "new_today": 0,
+      "carried_over": 447,
       "working_facilities": [
         "Talegaon",
         "Medchal"
       ],
-      "from_sheet": 42,
-      "from_moria": 158,
+      "from_sheet": 51,
+      "from_moria": 149,
       "overflow": 0,
       "sheet_codes": 0,
       "sheet_reasons": {},
-      "shortfall": 0
+      "shortfall": 200
     },
     "sn_overlap": {
       "ok": true,
@@ -11850,7 +11854,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174051025058",
@@ -11870,7 +11874,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18176780730530",
@@ -11890,7 +11894,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18176872022178",
@@ -11910,7 +11914,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174101094562",
@@ -11930,7 +11934,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18175649579170",
@@ -11950,7 +11954,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174078976162",
@@ -11970,7 +11974,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18176775258274",
@@ -11990,7 +11994,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18175941968034",
@@ -12010,7 +12014,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18175104155810",
@@ -12030,7 +12034,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18177251606690",
@@ -12050,7 +12054,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18177384251554",
@@ -12070,7 +12074,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18176026181794-1",
@@ -12090,7 +12094,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18176026181794-0",
@@ -12110,7 +12114,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174138548386",
@@ -12130,7 +12134,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174138515618",
@@ -12150,7 +12154,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18175019843746",
@@ -12170,7 +12174,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18175895535778",
@@ -12190,7 +12194,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174056595618",
@@ -12210,7 +12214,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174158635170",
@@ -12230,7 +12234,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "FSO0113329-1",
@@ -12250,7 +12254,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174319886498",
@@ -12270,7 +12274,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174567579810",
@@ -12290,7 +12294,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174233870498",
@@ -12310,7 +12314,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18177306951842",
@@ -12330,7 +12334,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174684758178",
@@ -12350,7 +12354,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174030545058",
@@ -12370,7 +12374,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18175059329186",
@@ -12390,7 +12394,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174148575394",
@@ -12410,7 +12414,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18176540442786",
@@ -12430,7 +12434,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174400561314",
@@ -12450,7 +12454,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174447648930",
@@ -12470,7 +12474,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174393581730",
@@ -12490,7 +12494,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18175319048354",
@@ -12510,7 +12514,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18174270800034",
@@ -12530,7 +12534,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "FSO0113356-1",
@@ -12550,7 +12554,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "FSO0113300-1",
@@ -12570,7 +12574,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "FSO0113283-1",
@@ -12590,7 +12594,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "FSO0113282-1",
@@ -12610,7 +12614,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "FSO0113281-1",
@@ -12630,7 +12634,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "FSO0113254-1",
@@ -12650,7 +12654,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "FSO0113244-1",
@@ -12670,7 +12674,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "FSO0113213-1",
@@ -12690,7 +12694,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "FSO0113204-1",
@@ -12710,7 +12714,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "FSO0113202-1",
@@ -12730,7 +12734,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "FSO0113201-1",
@@ -12750,7 +12754,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18180445634722",
@@ -12770,7 +12774,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "FSO0113375-1",
@@ -12790,7 +12794,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18181920587938",
@@ -12810,7 +12814,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18182469779618",
@@ -12830,7 +12834,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18180975231138",
@@ -12850,7 +12854,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18182083346594",
@@ -12870,7 +12874,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         },
         {
           "item_code": "18179962831010",
@@ -12890,7 +12894,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
-          "picked_from": "Moria"
+          "picked_from": "Sheet"
         }
       ],
       "expected_dates": [
@@ -12908,55 +12912,58 @@
   "clearance": {
     "ok": true,
     "headline": {
-      "date": "2026-12-19",
-      "label": "Sat 19 Dec",
+      "date": "2026-12-21",
+      "label": "Mon 21 Dec",
       "sent": 200,
       "factory_sent": 200,
       "saki_sent": 0,
       "mailed": 447,
       "spillover": 247,
       "carried_in": 247,
-      "cleared": 54,
-      "cancelled": 11,
-      "open": 135,
-      "factory_cleared": 54,
-      "factory_cancelled": 11,
-      "factory_open": 135,
-      "due_later": false,
-      "pct": 27.0,
+      "cleared": 0,
+      "cancelled": 0,
+      "open": 200,
+      "factory_cleared": 0,
+      "factory_cancelled": 0,
+      "factory_open": 200,
+      "due_later": true,
+      "pct": 0.0,
       "facilities": [
         "Talegaon",
         "Medchal"
       ]
     },
     "summary": {
-      "sent": 1100,
+      "sent": 1300,
       "cleared": 809,
       "cancelled": 65,
-      "open": 226,
+      "open": 426,
       "factory_open": 226,
-      "factory_sent": 1100,
-      "pct": 73.5
+      "factory_sent": 1300,
+      "pct": 62.2
     },
     "days": [
       {
         "date": "2026-12-21",
         "label": "Mon 21 Dec",
-        "sent": 0,
-        "factory_sent": 0,
+        "sent": 200,
+        "factory_sent": 200,
         "saki_sent": 0,
-        "mailed": 0,
-        "spillover": 0,
-        "carried_in": 0,
+        "mailed": 447,
+        "spillover": 247,
+        "carried_in": 247,
         "cleared": 0,
         "cancelled": 0,
-        "open": 0,
+        "open": 200,
         "factory_cleared": 0,
         "factory_cancelled": 0,
-        "factory_open": 0,
+        "factory_open": 200,
         "due_later": true,
         "pct": 0.0,
-        "facilities": []
+        "facilities": [
+          "Talegaon",
+          "Medchal"
+        ]
       },
       {
         "date": "2026-12-20",
@@ -13151,9 +13158,9 @@
   "pendency": {
     "ok": true,
     "rule": "Next-day dispatch — open past 2 days is overdue. Saki naka lines are excluded (own 4-day clock).",
-    "on_time": 0,
+    "on_time": 73,
     "overdue": 121,
-    "total": 121,
+    "total": 194,
     "by_band": {
       "2-4 days": 101,
       "4-6 days": 9,
