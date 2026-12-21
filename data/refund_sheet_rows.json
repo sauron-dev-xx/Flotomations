@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-21T15:05:29",
+  "generated_at": "2026-12-21T15:23:44",
   "source": "refund_sheet",
   "counts": {
-    "total": 101,
+    "total": 102,
     "with_refund_id": 38
   },
   "rows": [
@@ -1554,11 +1554,24 @@
     },
     {
       "orderId": "974285",
-      "flobridgeStatus": "Verified",
-      "palantirStage": "Pending",
-      "amount": 10872.1,
+      "status": "Not refunded",
+      "flobridgeStatus": "Missing",
+      "palantirStage": "Gateway only · not on FloBridge",
+      "rail": "Snapmint",
+      "appId": "109053799",
+      "amount": 11266.68,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "971661",
+      "status": "Not refunded",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Manual · on FloBridge",
+      "rail": "Manual",
+      "amount": 4485.12,
+      "agentEmail": "returns.refunds@flomattress.com",
+      "agentName": "Sarthak (Returns)"
     }
   ]
 }

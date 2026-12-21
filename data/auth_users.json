@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "updated_at": "2026-12-18T19:06:31",
+  "updated_at": "2026-12-21T15:04:06",
   "source": "anduril_sqlite",
   "count": 42,
   "users": [
@@ -170,10 +170,10 @@
       "teamName": "",
       "managerEmail": "",
       "dept": "CX",
-      "lastIssuedPassword": "FloAmber467!",
+      "lastIssuedPassword": "FloKestrel844!",
       "photoDataUrl": "",
-      "updatedAt": "2026-12-15T11:55:49",
-      "updatedBy": "security rotation"
+      "updatedAt": "2026-12-21T15:04:06",
+      "updatedBy": "bhupesh.sahu@flomattress.com"
     },
     {
       "email": "diana.dsouza@flomattress.com",
