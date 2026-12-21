@@ -2899,9 +2899,14 @@
       setCheckResult(targetEl, 'free', 'Not on the list — Order <strong>#' + esc(oid) + '</strong> can be submitted.');
       return { ok: true, reason: 'free', orderId: oid };
     }
-    function checkDispatchSoic(code, targetEl) {
+    async function checkDispatchSoic(code, targetEl, opts) {
       const itemCode = String(code || '').trim().replace(/\s+/g, '');
       if (!itemCode) { setCheckResult(targetEl, 'muted', ''); return { ok: false, reason: 'empty' }; }
+      // Always load (or refresh) the workbook index before deciding. The Check
+      // button used to run against an empty cache, so codes already on Form
+      // Responses still showed "can be submitted".
+      const force = !!(opts && opts.force);
+      try { await loadDispatchKnown(force); } catch (e) {}
       const known = (dispatchKnown && dispatchKnown.codes) || {};
       const base = knownCodeKey(itemCode);
       let where = known[base] || known[itemCode] || known[String(itemCode).toUpperCase()];
@@ -2911,6 +2916,24 @@
           if (knownCodeKey(k) === base) { where = v; break; }
         }
       }
+      // Live Anduril check beats a stale snapshot when the local desk is up.
+      if (!where) {
+        try {
+          const live = await Promise.race([
+            fetch('http://127.0.0.1:8000/api/flotomations/dispatch/check?itemCode='
+              + encodeURIComponent(itemCode), { cache: 'no-store' })
+              .then((r) => r.json()),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000)),
+          ]);
+          if (live && live.ok && live.exists) {
+            where = {
+              tab: live.tab || 'dispatch sheet',
+              row: live.row || '',
+              code: live.code || itemCode,
+            };
+          }
+        } catch (e) { /* desk offline — snapshot + local list still apply */ }
+      }
       if (where) {
         setCheckResult(
           targetEl,
@@ -2919,7 +2942,7 @@
             (where.code && where.code !== itemCode ? ', as <strong>' + esc(where.code) + '</strong>' : '') +
             ') — <strong>' + esc(itemCode) + '</strong> cannot be escalated again. Nothing will be written.'
         );
-        return { ok: false, reason: 'exists', hit: { itemCode, strikeStatus: '', tab: where.tab, row: where.row } };
+        return { ok: false, reason: 'exists', hit: { itemCode, strikeStatus: '', tab: where.tab, row: where.row, code: where.code } };
       }
       const hit = findDispatchBySoic(itemCode);
       const sheetTab = worksheetForSoic(itemCode);
@@ -3613,12 +3636,24 @@ function renderRefunds() {
     // Responses, so a code ops had already moved onto Talegaon sailed through
     // and became a duplicate on a second tab.
     let dispatchKnown = null;
-    async function loadDispatchKnown() {
-      if (dispatchKnown) return dispatchKnown;
+    async function loadDispatchKnown(force) {
+      if (!force && dispatchKnown && dispatchKnown.ok !== false
+          && dispatchKnown.codes && Object.keys(dispatchKnown.codes).length) {
+        return dispatchKnown;
+      }
       try {
-        dispatchKnown = await (await fetch('/data/dispatch_known.json?t=' + Date.now())).json();
+        const data = await (await fetch('/data/dispatch_known.json?t=' + Date.now(), {
+          cache: 'no-store',
+        })).json();
+        // Never cache a failed/empty payload forever — that made every later
+        // Check say "can be submitted" even for codes already on the sheet.
+        if (data && data.codes && typeof data.codes === 'object') {
+          dispatchKnown = data;
+        } else if (!dispatchKnown) {
+          dispatchKnown = { ok: false, codes: {} };
+        }
       } catch (e) {
-        dispatchKnown = { ok: false, codes: {} };
+        if (!dispatchKnown) dispatchKnown = { ok: false, codes: {} };
       }
       return dispatchKnown;
     }
@@ -3853,7 +3888,7 @@ function renderRefunds() {
         if (name === 'refunds') { try { renderRefundTable && renderRefundTable(); } catch(e){} try { renderOverview && renderOverview(); } catch(e){} }
         if (name === 'refundPipeline') { try { renderRefundPipeline(); } catch(e){ console.warn(e); } }
         if (name === 'moria') { try { renderMoria(); } catch(e){ console.warn(e); } }
-        if (name === 'dispatch') { try { renderDispatchChart && renderDispatchChart(); } catch(e){} try { renderDispatchTable && renderDispatchTable(); } catch(e){} }
+        if (name === 'dispatch') { try { renderDispatchChart && renderDispatchChart(); } catch(e){} try { renderDispatch && renderDispatch(); } catch(e){} }
         if (name === 'admin') { try { renderAdmin(); } catch(e){ console.warn(e); } }
         if (name === 'people') { try { renderPeople && renderPeople(); } catch(e){} }
         if (name === 'team') { try { renderTeam(); } catch(e){ console.warn('team', e); } }
@@ -3868,7 +3903,7 @@ function renderRefunds() {
         if (name === 'lounge') renderLounge();
         if (name === 'people') renderPeople();
         if (name === 'admin') renderAdmin();
-        if (name === 'dispatch') { renderDispatchChart(); loadMoria().catch(()=>{}); }
+        if (name === 'dispatch') { renderDispatchChart(); renderDispatch(); loadMoria().catch(()=>{}); }
         if (name === 'overview') renderOverview(); try { paintHomePair(); try{setMithrilFirstName();}catch(e){} } catch(e) {}
       } catch (err) {
         console.error('view render failed', name, err);
@@ -3894,9 +3929,15 @@ function renderRefunds() {
         document.getElementById('refundCheckBtn')?.click();
       }
     });
-    document.getElementById('dispatchCheckBtn')?.addEventListener('click', () => {
+    document.getElementById('dispatchCheckBtn')?.addEventListener('click', async () => {
       const code = String(document.getElementById('dispatchItemCode')?.value || '').trim();
-      checkDispatchSoic(code, document.getElementById('dispatchCheckResult'));
+      const btn = document.getElementById('dispatchCheckBtn');
+      if (btn) btn.disabled = true;
+      try {
+        await checkDispatchSoic(code, document.getElementById('dispatchCheckResult'), { force: true });
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     });
     document.getElementById('dispatchItemCode')?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -4026,31 +4067,20 @@ function renderRefunds() {
       alert.textContent = '';
       const itemCode = String(document.getElementById('dispatchItemCode').value || '').trim().replace(/\s+/g, '');
       const checkEl = document.getElementById('dispatchCheckResult');
-      const checked = checkDispatchSoic(itemCode, checkEl);
       if (!itemCode) {
         alert.textContent = 'Sale Order Item Code is required.';
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
         return;
       }
+      // Force a fresh known index + live desk check before any write. The old
+      // path checked a possibly-empty cache first and only reloaded after, so
+      // a race still let duplicates through when GAS was slow.
+      const checked = await checkDispatchSoic(itemCode, checkEl, { force: true });
       if (checked.reason === 'exists') {
         const h = checked.hit || {};
         alert.innerHTML =
-          'Blocked — <strong>' + esc(h.itemCode || itemCode) + '</strong> is already on ' +
-          (h.tab ? '<strong>' + esc(h.tab) + '</strong> (row ' + h.row + ')' : 'the list') +
-          '. Nothing was written.';
-        alert.className = 'text-sm font-semibold mt-2 text-rose-600';
-        return;
-      }
-      // Re-read the index at the moment of the write: the snapshot was taken
-      // when the page opened and ops may have moved this code since.
-      dispatchKnown = null;
-      await loadDispatchKnown();
-      const fresh = checkDispatchSoic(itemCode, checkEl);
-      if (fresh.reason === 'exists') {
-        const h = fresh.hit || {};
-        alert.innerHTML =
-          'Blocked — <strong>' + esc(itemCode) + '</strong> is already on ' +
-          (h.tab ? '<strong>' + esc(h.tab) + '</strong> (row ' + h.row + ')' : 'the list') +
+          'Blocked — <strong>' + esc(h.code || h.itemCode || itemCode) + '</strong> is already on ' +
+          (h.tab ? '<strong>' + esc(h.tab) + '</strong>' + (h.row ? ' (row ' + h.row + ')' : '') : 'the list') +
           '. Nothing was written.';
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
         return;
@@ -5235,7 +5265,10 @@ function renderRefunds() {
           const localOnly = (dispatches || []).filter(
             (d) => d.synced === false && !seedKeys.has(keyOf(d)));
           const next = rows.concat(localOnly);
-          if (next.length !== (dispatches || []).length) {
+          // Refresh whenever codes/timestamps change — not only when the
+          // row count moves. Same-length stale lists made Check say free.
+          const sig = (arr) => (arr || []).map(keyOf).sort().join(',');
+          if (sig(next) !== sig(dispatches)) {
             dispatches = next;
             saveLS(LS_DISPATCH, dispatches);
             try { renderAll(); } catch (e) {}
