@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generated_at": "2026-12-21T04:08:55+05:30",
+  "generated_at": "2026-12-21T10:26:15+05:30",
   "window": {
     "days": 82,
     "start": "2026-10-01",
@@ -51,14 +51,14 @@
     }
   ],
   "escalations": {
-    "total": 58051,
-    "refund_type": 12319,
+    "total": 58139,
+    "refund_type": 12336,
     "refund_share_pct": 21.2,
     "linked_cancellation": 9733,
     "removed": 5210,
-    "after": 52841,
+    "after": 52929,
     "reduction_pct": 9.0,
-    "per_month": 21500.0
+    "per_month": 21533.0
   },
   "categories": [
     {
