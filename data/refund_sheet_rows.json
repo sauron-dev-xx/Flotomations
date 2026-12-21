@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "generated_at": "2026-12-21T20:42:09",
+  "generated_at": "2026-12-21T21:13:31",
   "source": "refund_sheet",
   "counts": {
     "total": 119,
-    "with_refund_id": 47
+    "with_refund_id": 48
   },
   "rows": [
     {
@@ -404,7 +404,8 @@
       "palantirStage": "Snapmint · initiated",
       "rail": "Snapmint",
       "appId": "105804742",
-      "refundStatus": "initiated",
+      "refundStatus": "completed",
+      "refundDate": "2026-12-20",
       "refundMarkedOn": "20-Dec-2026",
       "agentNote": "https://rzp.io/rzp/6qghXbDZ",
       "amount": 13665.42,
@@ -758,6 +759,7 @@
       "refundStatus": "processed",
       "refundDate": "2026-12-20",
       "refundMarkedOn": "20-Dec-2026",
+      "arn": "104746143798",
       "amount": 9932.4,
       "agentEmail": "tejal.keni@flomattress.com",
       "agentName": "Tejal Keni"
@@ -770,6 +772,8 @@
       "palantirStage": "Snapmint · App ID mapped",
       "rail": "Snapmint",
       "appId": "102414549",
+      "refundStatus": "completed",
+      "refundDate": "2026-12-21",
       "refundMarkedOn": "03-Dec-2026",
       "agentNote": "refund failed",
       "amount": 9639.72,
@@ -882,6 +886,8 @@
       "palantirStage": "Snapmint · App ID mapped",
       "rail": "Snapmint",
       "appId": "106041470",
+      "refundStatus": "completed",
+      "refundDate": "2026-12-21",
       "refundMarkedOn": "03-Dec-2026",
       "agentNote": "Refund not received",
       "amount": 11443.13,
@@ -969,9 +975,13 @@
       "palantirStage": "Razorpay · pay_ mapped",
       "rail": "Razorpay",
       "paymentId": "pay_TveY8X1io7U5QT",
+      "refundId": "rfnd_UEkHsG6nEDs0oI",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-21",
       "sharedWithSoniaOn": "20-Dec-2026",
       "sharedWithSoniaFirstOn": "20-Dec-2026",
       "sharedWithSoniaLastOn": "20-Dec-2026",
+      "arn": "635524085759",
       "amount": 12732.94,
       "agentEmail": "returns.refunds@flomattress.com",
       "agentName": "Sarthak (Returns)"
@@ -1785,11 +1795,11 @@
       "paymentId": "pay_TyVoSapm17zSqY",
       "refundId": "rfnd_UBT5eDPLilOcAp",
       "refundStatus": "processed",
-      "refundDate": "2026-12-13",
+      "refundDate": "2026-12-21",
       "sharedWithSoniaOn": "20-Dec-2026",
       "sharedWithSoniaFirstOn": "20-Dec-2026",
       "sharedWithSoniaLastOn": "20-Dec-2026",
-      "arn": "634743045564",
+      "arn": "635524084883",
       "amount": 11269.54,
       "agentEmail": "escalations@flomattress.com",
       "agentName": "Tejal (Escalations)"
