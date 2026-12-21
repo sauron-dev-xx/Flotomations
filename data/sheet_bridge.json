@@ -4,7 +4,7 @@
   "dispatch_sheet_id": "1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI",
   "dispatch_sheet_url": "https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954",
   "gas_web_app_url": "https://script.google.com/macros/s/AKfycbwD5IuYFB5bsXW-X3GgSlD97JInTskp0yK5SwTwvgKQN8ZMIjFfJJGe7H2dSMNlVWkg/exec",
-  "note": "Deploy as v4 · Rivendell: dispatch duplicates refused across every tab, and a SOIC's -1 line suffix is not a separate entry. Open the /exec URL and read the release field before reporting a problem.",
+  "note": "Deploy as v5 \u00b7 Caradhras: listRefunds is header-aware (no more 8-col Status mis-map). Open /exec and read the release field before reporting.",
   "auth_sheet_tab": "AuthUsers",
-  "release": "v4 · Rivendell"
+  "release": "v5 \u00b7 Caradhras"
 }

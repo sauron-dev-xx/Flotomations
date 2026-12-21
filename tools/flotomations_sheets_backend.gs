@@ -48,7 +48,7 @@ var RELEASES = [
   'Lothlorien', 'Amon Hen', 'Rohan', 'Fangorn', "Helm's Deep", 'Osgiliath',
   'Minas Tirith', 'Cirith Ungol', 'Mount Doom', 'Cormallen', 'The Grey Havens'
 ];
-var RELEASE_N = 4;                       // bump BOTH when you deploy
+var RELEASE_N = 5;                       // bump BOTH when you deploy
 var RELEASE_NAME = RELEASES[RELEASE_N - 1];
 var RELEASE = 'v' + RELEASE_N + ' · ' + RELEASE_NAME;
 
@@ -266,24 +266,13 @@ function submitRefund_(body) {
 }
 
 function listRefunds_(body) {
-  var sheet = _refundSheet();
-  var last = sheet.getLastRow();
-  if (last < 2) return _json({ ok: true, rows: [] });
-  var values = sheet.getRange(2, 1, last - 1, 8).getValues();
-  var rows = values.map(function (r) {
-    return {
-      timestamp: r[0],
-      orderId: String(r[1] || '').replace(/^'/, ''),
-      email: r[2],
-      agentName: r[3],
-      amount: r[4],
-      stage: r[5],
-      status: r[6],
-      note: r[7]
-    };
-  }).filter(function (r) { return r.orderId; });
-  return _json({ ok: true, rows: rows });
+  // Header-aware read of the live refund sheet. The old fixed 8-column slice
+  // mapped Palantir Stage → status and Status → note, so Mithril showed
+  // "Not refunded" / "Verified" after FloBridge and Razorpay had both moved
+  // on. Same shape as listRefundEnrichment_ so either endpoint is safe.
+  return listRefundEnrichment_(body || {});
 }
+
 
 function _dispatchSheet() {
   var ss = SpreadsheetApp.openById(DISPATCH_SHEET_ID);
@@ -727,6 +716,9 @@ function listRefundEnrichment_(body) {
   var cName = col('agent name', 'name');
   var cTs = col('timestamp');
   var cMarked = col('refund marked on', 'refund marked');
+  var cRefund = col('refund id');
+  var cAgentNote = col('agent note');
+  var cShared = col('shared with sonia on', 'shared with sonia');
   function markedOn(v) {
     if (!v) return '';
     if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'dd-MMM-yyyy');
@@ -740,20 +732,27 @@ function listRefundEnrichment_(body) {
     var oid = String(cell(cOid) || '').replace(/^'/, '').replace(/\D/g, '');
     if (oid.length > 6) oid = oid.slice(-6);
     if (!oid) continue;
+    var fb = String(cell(cFb) || '');
+    var st = String(cell(cStatus) || 'Pending');
     rows.push({
       orderId: oid,
-      status: String(cell(cStatus) || 'Pending'),
-      flobridgeStatus: String(cell(cFb) || ''),
+      // legacy aliases kept for older Mithril builds
+      stage: fb,
+      status: st,
+      note: String(cell(cNote) || ''),
+      flobridgeStatus: fb,
       palantirStage: String(cell(cPal) || ''),
       rail: String(cell(cRail) || ''),
       paymentId: String(cell(cPay) || ''),
       appId: String(cell(cApp) || ''),
       amount: Number(cell(cAmt)) || 0,
-      note: String(cell(cNote) || ''),
       email: String(cell(cEmail) || ''),
       agentName: String(cell(cName) || ''),
       timestamp: String(cell(cTs) || ''),
-      refundMarkedOn: markedOn(cell(cMarked))
+      refundMarkedOn: markedOn(cell(cMarked)),
+      refundId: String(cell(cRefund) || ''),
+      agentNote: String(cell(cAgentNote) || ''),
+      sharedWithSoniaOn: String(cell(cShared) || '')
     });
   }
   return _json({

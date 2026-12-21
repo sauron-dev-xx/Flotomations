@@ -3066,20 +3066,53 @@
     }
     // Single source of truth for a refund row's displayed state.
     // The table and the home card must never disagree.
+    // Rank money-status labels so a live gateway payout or FloBridge mark
+    // always beats a stale "Not refunded"/"Verified" left on an old cache.
+    function moneyStatusRank(st) {
+      const low = String(st || '').toLowerCase();
+      if (!low || low === 'no update') return 0;
+      if (low.includes('missing')) return 1;
+      if (low.includes('not refunded')) return 2;
+      if (low.includes('pending') || low.includes('verified') || low.includes('open')) return 3;
+      if (low.includes('not marked')) return 5;
+      if (low === 'refunded' || low.startsWith('refunded')) return 6;
+      return 4;
+    }
+    function preferMoneyStatus(a, b) {
+      return moneyStatusRank(a) >= moneyStatusRank(b) ? (a || b || '') : (b || a || '');
+    }
+    function deriveMoneyStatus(enr, fallback) {
+      const row = enr || {};
+      const fb = String(row.flobridgeStatus || '').trim().toLowerCase();
+      const fbMarked = fb === 'refunded' || fb === 'partial refund'
+        || (fb.startsWith('refund') && !fb.includes('pending') && !fb.includes("don't") && !fb.includes('do not'));
+      const gw = String(row.refundStatus || '').trim().toLowerCase();
+      const rid = String(row.refundId || '').trim();
+      const gwPaid = !!rid && (
+        !gw
+        || /processed|completed|refunded|success|approved|initiated/.test(gw)
+      );
+      // FloBridge's own mark wins. Then a gateway payout. Only then the
+      // label someone cached earlier — which is how #915022 kept saying
+      // "Not refunded" after Razorpay had already issued rfnd_… processed.
+      if (fbMarked) return 'Refunded';
+      if (gwPaid) return 'Refunded but not marked';
+      const raw = preferMoneyStatus(row.status, fallback);
+      const low = String(raw || '').toLowerCase();
+      if (low.includes('not marked')) return 'Refunded but not marked';
+      if (low === 'refunded' || low.startsWith('refunded')) return 'Refunded';
+      if (low.includes('missing')) return 'Order ID missing';
+      if (low.includes('not refunded')) return 'Not refunded';
+      return statusLabel(raw) || 'No update';
+    }
     function resolveRefundStatus(r) {
       const row = r || {};
       const enr = (typeof refundSheetIndex === 'object' && refundSheetIndex)
         ? (refundSheetIndex[String(row.orderId || '').replace(/\D/g, '').slice(-6)] || {})
         : {};
-      let st = statusLabel(row.status) || 'No update';
-      if (enr.status) st = enr.status;
-      const low = String(st).toLowerCase();
-      if (low.includes('not marked')) return 'Refunded but not marked';
-      if (low === 'refunded' || low.startsWith('refunded')) return 'Refunded';
-      if (low.includes('missing')) return 'Order ID missing';
-      if (low.includes('not refunded')) return 'Not refunded';
-      return statusLabel(st) || 'No update';
+      return deriveMoneyStatus(enr, row.status);
     }
+
 
     function isRefundClosed(statusText) {
       const t = String(statusText || '').toLowerCase();
@@ -3185,13 +3218,7 @@
       return (typeof refundSheetIndex !== 'undefined' && refundSheetIndex[id]) ? refundSheetIndex[id] : {};
     }
     function moneyStatusLabel(raw, enr) {
-      let st = (enr && enr.status) || statusLabel(raw) || 'Pending';
-      const low = String(st).toLowerCase();
-      if (low.includes('not marked')) return 'Refunded but not marked';
-      if (low === 'refunded' || low.startsWith('refunded')) return 'Refunded';
-      if (low.includes('missing')) return 'Order ID missing';
-      if (low.includes('not refunded')) return 'Not refunded';
-      return st;
+      return deriveMoneyStatus(enr || {}, raw);
     }
     function moneyStatusPill(st) {
       const low = String(st || '').toLowerCase();
@@ -3474,8 +3501,10 @@
           const id = String(row.orderId || '').replace(/\D/g, '').slice(-6);
           if (id) idx[id] = row;
         });
-        // GAS does not carry the gateway refund id yet — the deployed snapshot
-        // does. Fill the gaps so the Refund ID column is never empty by accident.
+        // GAS live rows + static snapshot. Snapshot carries gateway refund
+        // ids; GAS can still ship a stale Status from an old 8-col map.
+        // Never let a weaker GAS label wipe a stronger snapshot (or the
+        // other way round) — pick the more terminal money status.
         try {
           const snapRes = await fetch('/data/refund_sheet_rows.json?t=' + Date.now());
           if (snapRes.ok) {
@@ -3484,9 +3513,23 @@
               const id = String(row.orderId || '').replace(/\D/g, '').slice(-6);
               if (!id) return;
               const cur = idx[id] || {};
+              const status = preferMoneyStatus(cur.status, row.status);
+              const fb = preferMoneyStatus(cur.flobridgeStatus, row.flobridgeStatus);
+              // FloBridge mark labels are not money-status ranks when they
+              // say Verified — keep the one that is actually a FloBridge mark
+              // when the other is empty, else prefer Refunded wording.
+              let flobridgeStatus = cur.flobridgeStatus || row.flobridgeStatus || '';
+              const fbSnap = String(row.flobridgeStatus || '');
+              const fbGas = String(cur.flobridgeStatus || '');
+              if (/^refunded/i.test(fbSnap) && !/^refunded/i.test(fbGas)) flobridgeStatus = fbSnap;
+              else if (/^refunded/i.test(fbGas) && !/^refunded/i.test(fbSnap)) flobridgeStatus = fbGas;
+              else if (fbSnap && !fbGas) flobridgeStatus = fbSnap;
+              else if (fbGas) flobridgeStatus = fbGas;
               idx[id] = {
                 ...row,
                 ...cur,
+                status,
+                flobridgeStatus,
                 refundId: cur.refundId || row.refundId || '',
                 refundStatus: cur.refundStatus || row.refundStatus || '',
                 refundDate: cur.refundDate || row.refundDate || '',
@@ -3497,7 +3540,10 @@
                 agentNote: cur.agentNote || row.agentNote || '',
                 sharedWithSoniaOn: cur.sharedWithSoniaOn || row.sharedWithSoniaOn || '',
                 sharedWithSoniaLastOn: cur.sharedWithSoniaLastOn || row.sharedWithSoniaLastOn || '',
+                palantirStage: cur.palantirStage || row.palantirStage || '',
               };
+              // Final pass: gateway + FloBridge beat any leftover label.
+              idx[id].status = deriveMoneyStatus(idx[id], status);
             });
           }
         } catch (e) {}
