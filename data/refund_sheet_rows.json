@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-21T12:45:03",
+  "generated_at": "2026-12-21T14:35:31",
   "source": "refund_sheet",
   "counts": {
-    "total": 95,
+    "total": 98,
     "with_refund_id": 36
   },
   "rows": [
@@ -1458,6 +1458,38 @@
       "sharedWithSoniaFirstOn": "20-Dec-2026",
       "sharedWithSoniaLastOn": "20-Dec-2026",
       "amount": 1861.16,
+      "agentEmail": "escalations@flomattress.com",
+      "agentName": "Tejal (Escalations)"
+    },
+    {
+      "orderId": "948054",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "agentNote": "Pragma refund  (DN confirmed)",
+      "amount": 10261.0,
+      "agentEmail": "escalations@flomattress.com",
+      "agentName": "Tejal (Escalations)"
+    },
+    {
+      "orderId": "924019",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Pending",
+      "sharedWithSoniaOn": "20-Dec-2026",
+      "sharedWithSoniaFirstOn": "20-Dec-2026",
+      "sharedWithSoniaLastOn": "20-Dec-2026",
+      "amount": 11315.0,
+      "agentEmail": "asmita.pathkala@flomattress.com",
+      "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "948956",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "agentNote": "Urgent  refund -- Founder esc.",
+      "sharedWithSoniaOn": "20-Dec-2026",
+      "sharedWithSoniaFirstOn": "20-Dec-2026",
+      "sharedWithSoniaLastOn": "20-Dec-2026",
+      "amount": 10862.4,
       "agentEmail": "escalations@flomattress.com",
       "agentName": "Tejal (Escalations)"
     }
