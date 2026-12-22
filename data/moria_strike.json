@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-22T07:31:05+05:30",
-  "as_of": "2026-12-22T07:31:03",
+  "updated_at": "2026-12-22T13:27:34+05:30",
+  "as_of": "2026-12-22T13:27:27",
   "ok": true,
   "tabs": [
     {
@@ -40,29 +40,33 @@
     "consolidated": {
       "ok": true,
       "title": "Consolidated - CS → shared for next-day dispatch",
-      "rule": "Out before 14:00. 0 new today (cap 200, Talegaon + Medchal) + 447 still open from earlier mails.",
-      "total": 447,
+      "rule": "Out before 14:00. 200 new today (cap 200, Talegaon + Medchal) + 405 still open from earlier mails.",
+      "total": 605,
       "categories": {
-        "Standard": 91,
-        "Longtail": 79,
-        "Custom": 277
+        "Standard": 137,
+        "Longtail": 138,
+        "Custom": 330
       },
       "age_buckets": [
         {
+          "label": "0-1 days",
+          "count": 3
+        },
+        {
           "label": "2-4 days",
-          "count": 6
+          "count": 7
         },
         {
           "label": "5-7 days",
-          "count": 23
+          "count": 46
         },
         {
           "label": "8-14 days",
-          "count": 101
+          "count": 234
         },
         {
           "label": "15+ days",
-          "count": 317
+          "count": 315
         }
       ],
       "age_bucket_order": [
@@ -73,52 +77,40 @@
         "15+ days"
       ],
       "escalations": {
-        "Silmaril": 33,
-        "Founder": 384,
-        "Consumer Forum": 8
+        "Silmaril": 73,
+        "Founder": 480,
+        "Consumer Forum": 7
       },
       "by_facility": {
-        "FLO VASAI": 40,
-        "FLO GURGAON 2": 46,
-        "FLO TALEGAON": 136,
-        "FLO MEDCHAL": 121,
-        "FLO LUCKNOW": 75,
-        "FLO SAKINAKA": 16,
-        "FLO TALEGAON WH": 12,
-        "FLO BANGALORE": 1
+        "FLO VASAI": 44,
+        "FLO GURGAON 2": 107,
+        "FLO TALEGAON": 177,
+        "FLO MEDCHAL": 149,
+        "FLO LUCKNOW": 87,
+        "FLO SAKINAKA": 23,
+        "FLO TALEGAON WH": 15,
+        "FLO BANGALORE": 3
       },
       "stages": [
         {
           "label": "CREATED",
-          "count": 198
+          "count": 316
         },
         {
           "label": "UNFULFILLABLE",
-          "count": 124
+          "count": 200
         },
         {
           "label": "READY_TO_SHIP",
-          "count": 76
-        },
-        {
-          "label": "SHIPPED",
-          "count": 32
-        },
-        {
-          "label": "CANCELLED",
-          "count": 8
+          "count": 82
         },
         {
           "label": "PACKED",
           "count": 7
-        },
-        {
-          "label": "DISPATCHED",
-          "count": 2
         }
       ],
-      "oldest_days": 56,
-      "avg_days": 16.6,
+      "oldest_days": 76,
+      "avg_days": 15.8,
       "codes": [
         "17926494978210-0",
         "17938406703266",
@@ -156,13 +148,10 @@
         "18088796553378",
         "18086884835490",
         "18112836436130",
-        "18116046651554",
-        "18113087307938",
         "FSO0111415-1",
         "18120865579170",
         "18130684936354",
         "FSO0112984-1",
-        "FSO0113936-1",
         "18079896010914",
         "18082727133346",
         "18113619361954",
@@ -174,7 +163,6 @@
         "18145425129634",
         "18150443712674",
         "18161042915490",
-        "18174997201058",
         "18186704879778",
         "18190141063330",
         "18071226187938",
@@ -182,15 +170,12 @@
         "18092200132770",
         "18097380032674",
         "18107579957410",
-        "18108746662050",
         "18113983545506",
         "18113433829538",
         "18113114177698",
         "18114626846882-1",
-        "18114626846882-0",
         "FSO0111555-1",
         "18125059031202",
-        "18121928671394",
         "18135943544994",
         "18131042959522",
         "18143869698210",
@@ -255,32 +240,25 @@
         "18154045046946",
         "18155310186658",
         "18153789128866",
-        "18155420418210",
-        "18153090384034",
         "18155356324002",
         "18155199660194",
         "FSO0112556-1",
         "18153965846690",
         "18154132177058",
         "18154573660322",
-        "18154469785762",
         "18155547984034",
         "18154310762658",
         "18156068307106",
         "18155617714338",
-        "18155617812642",
-        "18154635657378",
         "18154334290082",
         "18153988063394",
         "18155400691874",
-        "18156108447906",
         "18153509126306",
         "18154843209890",
         "18154843242658",
         "18155851612322",
         "18155443585186",
         "18153569288354",
-        "18154632577186",
         "18151309115554",
         "18151309148322",
         "18152091746466",
@@ -295,28 +273,19 @@
         "18161145970850",
         "18158840447138",
         "18160194289826",
-        "18160139698338",
-        "18159254536354",
         "18160727982242",
         "18159869919394",
-        "18158883274914",
-        "18158883242146",
         "18156629754018",
         "18159229599906",
         "18160629874850",
         "18160133013666",
         "18160939565218",
-        "18157296877730",
         "18159572353186",
-        "18159538569378",
         "18160799482018",
         "18158202290338",
         "18159686975650",
-        "18159502098594",
-        "18159381479586",
         "18159650439330",
         "18159461433506",
-        "18158604681378",
         "18156261572770",
         "18159601320098",
         "18160110469282",
@@ -329,14 +298,11 @@
         "18160856236194",
         "18159192309922",
         "18158086422690",
-        "18159449702562",
         "18160513941666",
-        "18160228565154",
         "18158749843618",
         "18158772289698",
         "18158433468578",
         "18156876136610-0",
-        "18158846083234",
         "18166149841058",
         "18165477474466",
         "18163887014050",
@@ -357,12 +323,10 @@
         "18164961542306",
         "18164132774050",
         "18168907563170",
-        "18170420887714",
         "18171038761122",
         "FSO0113115-1",
         "FSO0113060-1",
         "18180967202978",
-        "18196237877410",
         "FSO0114432-1",
         "FSO0114463-1",
         "FSO0114450-1",
@@ -371,8 +335,6 @@
         "18059230052514",
         "18060108300450",
         "18075264450722",
-        "18096708485282",
-        "18114734882978",
         "18122493755554",
         "18136454430882",
         "18133460746402",
@@ -394,14 +356,12 @@
         "18150818447522",
         "18151331725474",
         "18155880841378",
-        "18154366173346",
         "18155754487970",
         "18154823319714",
         "18153481339042",
         "18151397032098",
         "18155373658274",
         "18153835135138",
-        "18154356867234",
         "18154356900002",
         "18154572054690",
         "18153670181026",
@@ -414,7 +374,6 @@
         "18156239552674",
         "18153890971810",
         "18155533992098",
-        "18155240652962",
         "18154431447202",
         "18153939009698",
         "18155014750370",
@@ -432,12 +391,10 @@
         "18160442278050",
         "18160484810914",
         "18160121577634",
-        "18160129867938",
         "18158987575458",
         "18158645969058",
         "18158756364450",
         "18160686366882",
-        "18158708785314",
         "18160837951650",
         "18163800473762",
         "18165392539810",
@@ -459,8 +416,6 @@
         "18164032176290",
         "18163798048930",
         "18164916158626",
-        "18165052080290",
-        "18164656079010",
         "18164293337250",
         "18166075261090",
         "18163823345826",
@@ -516,7 +471,6 @@
         "18168128831650",
         "18168815517858",
         "18168628510882",
-        "18169188253858",
         "18168557797538",
         "18168715083938",
         "18168571166882",
@@ -525,8 +479,6 @@
         "FSO0113155-1",
         "FSO0113114-1",
         "FSO0113106-1",
-        "FSO0113097-1",
-        "18177591181474",
         "18176228130978",
         "FSO0113347-1",
         "FSO0113343-1",
@@ -543,7 +495,6 @@
         "18187668488354",
         "18190339899554",
         "18190799896738",
-        "18191324545186",
         "18189744865442-0",
         "18189744865442-1",
         "18194890490018",
@@ -561,12 +512,211 @@
         "FSO0114447-1",
         "FSO0114903-1",
         "FSO0114787-1",
-        "FSO0115202-1",
         "FSO0115317-1",
         "FSO0115211-1",
         "FSO0114528-1",
         "FSO0115321-1",
-        "FSO0114789-1"
+        "FSO0114789-1",
+        "FSO0113176-1",
+        "FSO0113084-1",
+        "FSO0113027-1",
+        "FSO0113024-1",
+        "FSO0112986-1",
+        "FSO0112966-1",
+        "18176708772002",
+        "18176628752546",
+        "18179296198818",
+        "18180059037858",
+        "18182775373986",
+        "18182535774370",
+        "18180347166882",
+        "18180962975906",
+        "18181171839138",
+        "18180404707490",
+        "18179971940514",
+        "18180026040482",
+        "18182742802594",
+        "18182004277410",
+        "18182490554530",
+        "18181367398562",
+        "18181006786722",
+        "18181742133410",
+        "18182738608290",
+        "18182075777186",
+        "18181115871394",
+        "18180530864290",
+        "18179970039970",
+        "18181461016738",
+        "18180523032738",
+        "FSO0113400-1",
+        "18179771662498",
+        "FSO0113397-1",
+        "18180401332386",
+        "FSO0113426-1",
+        "FSO0113722-1",
+        "18187435868322",
+        "18186813931682",
+        "18182993248418",
+        "18187410866338",
+        "18185290612898",
+        "18186966204578",
+        "18187595841698",
+        "18186593501346",
+        "FSO0113634-1",
+        "FSO0113651-1",
+        "18185641951394",
+        "18187120771234",
+        "18186945724578",
+        "18185166356642",
+        "18185926639778",
+        "18184533606562",
+        "18185162719394",
+        "18186884677794",
+        "18186002530466",
+        "18185508421794",
+        "18185697231010",
+        "18184954380450",
+        "FSO0113721-1",
+        "FSO0113708-1",
+        "FSO0113690-1",
+        "FSO0113683-1",
+        "FSO0113681-1",
+        "FSO0113665-1",
+        "FSO0113656-1",
+        "FSO0113653-1",
+        "FSO0113621-1",
+        "FSO0113595-1",
+        "FSO0113578-1",
+        "FSO0113572-1",
+        "FSO0113567-1",
+        "FSO0113554-1",
+        "18190133231778",
+        "FSO0113906-1",
+        "18192376987810",
+        "18191277883554",
+        "18190691369122",
+        "18190884044962",
+        "18190112784546",
+        "18191234597026",
+        "18190529298594",
+        "18191948218530",
+        "18189926465698",
+        "18189638828194",
+        "18189556646050",
+        "18192053633186",
+        "FSO0113908-1",
+        "FSO0113905-1",
+        "FSO0113855-1",
+        "FSO0113824-1",
+        "FSO0113823-1",
+        "18197027356834",
+        "18195568885922",
+        "FSO0114019-1",
+        "18195515506850",
+        "18195719815330",
+        "FSO0114012-1",
+        "18195843285154",
+        "FSO0114040-1",
+        "18202331316386",
+        "18199852613794",
+        "18200295145634",
+        "FSO0114306-1",
+        "FSO0114298-1",
+        "FSO0114295-1",
+        "FSO0114241-1",
+        "FSO0114236-1",
+        "FSO0114235-1",
+        "FSO0114232-1",
+        "FSO0114134-1",
+        "FSO0114198-1",
+        "FSO0114188-1",
+        "FSO0114178-1",
+        "FSO0114144-1",
+        "FSO0114099-1",
+        "FSO0114063-1",
+        "18204965240994",
+        "FSO0114477-1",
+        "FSO0114434-1",
+        "FSO0114425-1",
+        "FSO0114420-1",
+        "FSO0114384-1",
+        "FSO0114381-1",
+        "FSO0114372-1",
+        "FSO0114754-1",
+        "FSO0114744-1",
+        "FSO0114719-1",
+        "FSO0114709-1",
+        "FSO0114706-1",
+        "FSO0114695-1",
+        "FSO0114673-1",
+        "17842860916898",
+        "17869865222306",
+        "17896847081634",
+        "17906633670818",
+        "17908431388834",
+        "17911940055202",
+        "17913148276898",
+        "17914121650338",
+        "FSO0104980-1",
+        "FSO0104467-1",
+        "17923097657506",
+        "17926385205410",
+        "17927603683490",
+        "17982513283234",
+        "18064655745186",
+        "18150068093090",
+        "18149491048610",
+        "18150804127906-0",
+        "18150804127906-1",
+        "18150804127906-2",
+        "18158784184482-0",
+        "18160369598626",
+        "18160876421282",
+        "18166073426082",
+        "18164910653602",
+        "18166043279522",
+        "18170991411362",
+        "18170660126882",
+        "18168903172258",
+        "18171566358690",
+        "18174503518370",
+        "18173884629154",
+        "18176670400674",
+        "FSO0113456-1",
+        "18181005639842",
+        "18180191748258",
+        "18177905918114",
+        "18185658138786",
+        "18186585374882",
+        "18190039613602",
+        "FSO0114400-1",
+        "FSO0115181-1",
+        "18151531085986",
+        "18154101244066",
+        "18153788768418",
+        "18154761519266",
+        "18151555661986",
+        "18168629592226",
+        "18176270467234",
+        "18179843227810",
+        "18187107172514",
+        "18187232247970",
+        "18187065655458",
+        "18194928730274",
+        "18200602837154",
+        "18200040702114",
+        "18201603408034",
+        "18205228073122",
+        "FSO0113341-1",
+        "18206749458594",
+        "18210646655138",
+        "18212058071202",
+        "18215628931234",
+        "18213850022050",
+        "18225048551586",
+        "FSO0115445-1",
+        "18232420761762",
+        "FSO0115005-1"
       ],
       "rows": [
         {
@@ -1290,46 +1440,6 @@
           "picked_from": "Carried over"
         },
         {
-          "item_code": "18116046651554",
-          "order_id": "974915",
-          "sku": "CUS_OK8484",
-          "sku_name": "Flo Ortho Mattress King 84x84x6 [OK8484]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-11-29",
-          "age_days": 23,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-13",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18113087307938",
-          "order_id": "973792",
-          "sku": "AGK7272",
-          "sku_name": "Flo Anti-Gravity Mattress King 72x72x6 [AGK7272]",
-          "facility": "FLO GURGAON 2",
-          "order_date": "2026-11-29",
-          "age_days": 23,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
-          "sale_order_status": "CANCELLED",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Standard",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-12",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
           "item_code": "FSO0111415-1",
           "order_id": "946253",
           "sku": "AGS7248",
@@ -1405,26 +1515,6 @@
           "category3": "Custom",
           "age_bucket": "8-14 days",
           "escalation": "Silmaril",
-          "added_on": "2026-12-15",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "FSO0113936-1",
-          "order_id": "934434",
-          "sku": "AGQ7860-7",
-          "sku_name": "Flo Antigravity Mattress Queen 78X60X7 [AGQ7860-7]",
-          "facility": "FLO SAKINAKA",
-          "order_date": "2026-12-14",
-          "age_days": 8,
-          "status": "CANCELLED",
-          "shipping_status": "",
-          "sale_order_status": "CANCELLED",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "",
-          "category3": "Standard",
-          "age_bucket": "8-14 days",
-          "escalation": "",
           "added_on": "2026-12-15",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -1650,26 +1740,6 @@
           "picked_from": "Carried over"
         },
         {
-          "item_code": "18174997201058",
-          "order_id": "990651",
-          "sku": "ES7236",
-          "sku_name": "Flo Ergo Mattress Single 72x36x6 [ES7236]",
-          "facility": "FLO GURGAON 2",
-          "order_date": "2026-12-09",
-          "age_days": 13,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Standard",
-          "age_bucket": "8-14 days",
-          "escalation": "",
-          "added_on": "2026-12-16",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
           "item_code": "18186704879778",
           "order_id": "993823",
           "sku": "EQ7860-8",
@@ -1810,26 +1880,6 @@
           "picked_from": "Carried over"
         },
         {
-          "item_code": "18108746662050",
-          "order_id": "973302",
-          "sku": "CUS_G_OK8472",
-          "sku_name": "Flo Ortho Mattress King 84x72x6 [G OK8472] (Grey)",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-11-28",
-          "age_days": 24,
-          "status": "CANCELLED",
-          "shipping_status": "",
-          "sale_order_status": "CANCELLED",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-18",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
           "item_code": "18113983545506",
           "order_id": "974161",
           "sku": "CUS_AGK8478-9",
@@ -1910,26 +1960,6 @@
           "picked_from": "Carried over"
         },
         {
-          "item_code": "18114626846882-0",
-          "order_id": "974437",
-          "sku": "CUS_AGQ7566",
-          "sku_name": "Flo Anti-Gravity Mattress Queen 75x66x6 [AGQ7566]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-11-29",
-          "age_days": 23,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-18",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
           "item_code": "FSO0111555-1",
           "order_id": "901259",
           "sku": "CUS_AGQ7566-5",
@@ -1962,26 +1992,6 @@
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-18",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18121928671394",
-          "order_id": "975810",
-          "sku": "CUS_AGQ7266-8",
-          "sku_name": "Flo Anti-Gravity Mattress Queen 72x66x8 [AGQ7266-8]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-11-30",
-          "age_days": 22,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "Founder",
@@ -3270,46 +3280,6 @@
           "picked_from": "Carried over"
         },
         {
-          "item_code": "18155420418210",
-          "order_id": "984754",
-          "sku": "CUS_AGK8478-7",
-          "sku_name": "Flo Antigravity Mattress King 84X78X7 [AGK8478-7]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-05",
-          "age_days": 17,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18153090384034",
-          "order_id": "983571",
-          "sku": "CUS_EK8472",
-          "sku_name": "Flo Ergo Mattress King 84x72x6 [EK8472]",
-          "facility": "FLO LUCKNOW",
-          "order_date": "2026-12-05",
-          "age_days": 17,
-          "status": "CANCELLED",
-          "shipping_status": "",
-          "sale_order_status": "CANCELLED",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
           "item_code": "18155356324002",
           "order_id": "984723",
           "sku": "CUS_G_EQ7560-5",
@@ -3430,26 +3400,6 @@
           "picked_from": "Carried over"
         },
         {
-          "item_code": "18154469785762",
-          "order_id": "984326",
-          "sku": "CUS_AGQ7866-8",
-          "sku_name": "Flo Anti-Gravity Mattress Queen 78x66x8 [AGQ7866-8]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-05",
-          "age_days": 17,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
           "item_code": "18155547984034",
           "order_id": "984798",
           "sku": "CUS_G_OQ7860-4",
@@ -3530,46 +3480,6 @@
           "picked_from": "Carried over"
         },
         {
-          "item_code": "18155617812642",
-          "order_id": "984814",
-          "sku": "CUS_AGK7872-8",
-          "sku_name": "Flo Anti-Gravity Mattress King 78x72x8 [AGK7872-8]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-05",
-          "age_days": 17,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18154635657378",
-          "order_id": "984412",
-          "sku": "CUS_G_OQ8460",
-          "sku_name": "Flo Ortho Mattress Queen 84x60x6 [G OQ8460] (Grey)",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-05",
-          "age_days": 17,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
           "item_code": "18154334290082",
           "order_id": "984229",
           "sku": "CUS_EK7872",
@@ -3622,26 +3532,6 @@
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "UNFULFILLABLE",
           "dispatch_date": "",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18156108447906",
-          "order_id": "984975",
-          "sku": "CUS_WQ7866-5",
-          "sku_name": "Flo Wave Mattress Queen 78x66x5 [WQ7866-5]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-05",
-          "age_days": 17,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "Founder",
@@ -3762,26 +3652,6 @@
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18154632577186",
-          "order_id": "984411",
-          "sku": "CUS_AGK7572-7",
-          "sku_name": "Flo Antigravity Mattress King 75X72X7 [AGK7572-7]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-05",
-          "age_days": 17,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "Founder",
@@ -4070,46 +3940,6 @@
           "picked_from": "Carried over"
         },
         {
-          "item_code": "18160139698338",
-          "order_id": "986275",
-          "sku": "CUS_G_OK8478-8",
-          "sku_name": "Flo Ortho Mattress King 84x78x8 [G OK8478-8] (Grey)",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-06",
-          "age_days": 16,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18159254536354",
-          "order_id": "985801",
-          "sku": "CUS_AGK7572-8",
-          "sku_name": "Flo Anti-Gravity Mattress King 75x72x8 [AGK7572-8]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-06",
-          "age_days": 16,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
           "item_code": "18160727982242",
           "order_id": "986548",
           "sku": "G_OQ7260-8",
@@ -4142,46 +3972,6 @@
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18158883274914",
-          "order_id": "985562",
-          "sku": "CUS_AGQ7866",
-          "sku_name": "Flo Anti-Gravity Mattress Queen 78x66x6 [AGQ7866]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-06",
-          "age_days": 16,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18158883242146",
-          "order_id": "985562",
-          "sku": "CUS_AGQ7566",
-          "sku_name": "Flo Anti-Gravity Mattress Queen 75x66x6 [AGQ7566]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-06",
-          "age_days": 16,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "Founder",
@@ -4290,26 +4080,6 @@
           "picked_from": "Carried over"
         },
         {
-          "item_code": "18157296877730",
-          "order_id": "985088",
-          "sku": "CUS_OQ7860-5",
-          "sku_name": "Flo Ortho Mattress Queen 78x60x5 [OQ7860-5]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-06",
-          "age_days": 16,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
           "item_code": "18159572353186",
           "order_id": "986003",
           "sku": "G_OQ7260-8",
@@ -4323,26 +4093,6 @@
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
           "category3": "Standard",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18159538569378",
-          "order_id": "985979",
-          "sku": "CUS_AGK8472",
-          "sku_name": "Flo Anti-Gravity Mattress King 84x72x6 [AGK8472]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-06",
-          "age_days": 16,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "Founder",
           "added_on": "2026-12-19",
@@ -4410,46 +4160,6 @@
           "picked_from": "Carried over"
         },
         {
-          "item_code": "18159502098594",
-          "order_id": "985957",
-          "sku": "CUS_G_OK8484",
-          "sku_name": "Flo Ortho Mattress King 84x84x6 [G OK8484] (Grey)",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-06",
-          "age_days": 16,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18159381479586",
-          "order_id": "985871",
-          "sku": "CUS_AGQ7566-8",
-          "sku_name": "Flo Anti-Gravity Mattress Queen 75x66x8 [AGQ7566-8]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-06",
-          "age_days": 16,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
           "item_code": "18159650439330",
           "order_id": "986037",
           "sku": "G_EQ7560-8",
@@ -4482,26 +4192,6 @@
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
-          "category3": "Standard",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18158604681378",
-          "order_id": "985368",
-          "sku": "OK7270-8",
-          "sku_name": "Flo Ortho Mattress King 72x70x8 [OK7270-8]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-06",
-          "age_days": 16,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
           "category3": "Standard",
           "age_bucket": "15+ days",
           "escalation": "Founder",
@@ -4750,26 +4440,6 @@
           "picked_from": "Carried over"
         },
         {
-          "item_code": "18159449702562",
-          "order_id": "985928",
-          "sku": "CUS_WK7872-5",
-          "sku_name": "Flo Wave Mattress King 78x72x5 [WK7872-5]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-06",
-          "age_days": 16,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
           "item_code": "18160513941666",
           "order_id": "986456",
           "sku": "G_OQ7260-8",
@@ -4783,26 +4453,6 @@
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
           "category3": "Standard",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18160228565154",
-          "order_id": "986332",
-          "sku": "CUS_AGK7872-8",
-          "sku_name": "Flo Anti-Gravity Mattress King 78x72x8 [AGK7872-8]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-06",
-          "age_days": 16,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "Founder",
           "added_on": "2026-12-19",
@@ -4882,26 +4532,6 @@
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18158846083234",
-          "order_id": "985538",
-          "sku": "CUS_OQ8460",
-          "sku_name": "Flo Ortho Mattress Queen 84x60x6 [OQ8460]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-06",
-          "age_days": 16,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": "Founder",
@@ -5310,26 +4940,6 @@
           "picked_from": "Carried over"
         },
         {
-          "item_code": "18170420887714",
-          "order_id": "989368",
-          "sku": "OK7272-10",
-          "sku_name": "Flo Ortho Mattress King 72x72x10 [OK7272-10]",
-          "facility": "FLO MEDCHAL",
-          "order_date": "2026-12-08",
-          "age_days": 14,
-          "status": "CANCELLED",
-          "shipping_status": "",
-          "sale_order_status": "CANCELLED",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "",
-          "category3": "Longtail",
-          "age_bucket": "8-14 days",
-          "escalation": "Consumer Forum",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
           "item_code": "18171038761122",
           "order_id": "989636",
           "sku": "G_OK7270-8",
@@ -5403,26 +5013,6 @@
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
           "category3": "Longtail",
-          "age_bucket": "8-14 days",
-          "escalation": "Founder",
-          "added_on": "2026-12-19",
-          "expected_date": "",
-          "picked_from": "Carried over"
-        },
-        {
-          "item_code": "18196237877410",
-          "order_id": "996970",
-          "sku": "CUS_OK7270-8",
-          "sku_name": "Flo Ortho Mattress King 72x70x8 [OK7270-8]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-13",
-          "age_days": 9,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
           "age_bucket": "8-14 days",
           "escalation": "Founder",
           "added_on": "2026-12-19",
@@ -5527,7 +5117,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18059230052514",
@@ -5547,7 +5137,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18060108300450",
@@ -5567,7 +5157,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18075264450722",
@@ -5587,47 +5177,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
-        },
-        {
-          "item_code": "18096708485282",
-          "order_id": "971583",
-          "sku": "CUS_AGK7272-5",
-          "sku_name": "Flo Antigravity Mattress King 72x72x5 [AGK7272-5]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-11-27",
-          "age_days": 25,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-21",
-          "expected_date": "",
-          "picked_from": "Moria"
-        },
-        {
-          "item_code": "18114734882978",
-          "order_id": "974486",
-          "sku": "CUS_AGK7272",
-          "sku_name": "Flo Anti-Gravity Mattress King 72x72x6 [AGK7272]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-11-29",
-          "age_days": 23,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-21",
-          "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18122493755554",
@@ -5647,7 +5197,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18136454430882",
@@ -5667,7 +5217,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18133460746402",
@@ -5687,7 +5237,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18140720365730",
@@ -5707,7 +5257,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18138677805218",
@@ -5727,7 +5277,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18139350401186",
@@ -5747,7 +5297,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18139998159010",
@@ -5767,7 +5317,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "FSO0112279-1",
@@ -5787,7 +5337,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Form"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18144794050722",
@@ -5807,7 +5357,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18144854933666",
@@ -5827,7 +5377,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18144854900898",
@@ -5847,7 +5397,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18145556725922",
@@ -5867,7 +5417,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18146245804194",
@@ -5887,7 +5437,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18145327120546",
@@ -5907,7 +5457,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18150136217762",
@@ -5927,7 +5477,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18149716951202-1",
@@ -5947,7 +5497,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18149716951202-0",
@@ -5967,7 +5517,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18149376426146",
@@ -5987,7 +5537,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18150818447522",
@@ -6007,7 +5557,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18151331725474",
@@ -6027,7 +5577,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Form"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18155880841378",
@@ -6047,27 +5597,7 @@
           "escalation": "Silmaril",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Form"
-        },
-        {
-          "item_code": "18154366173346",
-          "order_id": "984259",
-          "sku": "CUS_AGQ7866-8",
-          "sku_name": "Flo Anti-Gravity Mattress Queen 78x66x8 [AGQ7866-8]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-05",
-          "age_days": 17,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-21",
-          "expected_date": "",
-          "picked_from": "Form"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18155754487970",
@@ -6087,7 +5617,7 @@
           "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Form"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18154823319714",
@@ -6107,7 +5637,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18153481339042",
@@ -6127,7 +5657,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18151397032098",
@@ -6147,7 +5677,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18155373658274",
@@ -6167,7 +5697,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18153835135138",
@@ -6187,27 +5717,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
-        },
-        {
-          "item_code": "18154356867234",
-          "order_id": "984253",
-          "sku": "CUS_G_OK8478-8",
-          "sku_name": "Flo Ortho Mattress King 84x78x8 [G OK8478-8] (Grey)",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-05",
-          "age_days": 17,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-21",
-          "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18154356900002",
@@ -6227,7 +5737,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18154572054690",
@@ -6247,7 +5757,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18153670181026",
@@ -6267,7 +5777,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18154404151458",
@@ -6287,7 +5797,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18153802924194",
@@ -6307,7 +5817,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18155398791330",
@@ -6327,7 +5837,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18153537044642",
@@ -6347,7 +5857,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18155404296354",
@@ -6367,7 +5877,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18154123198626",
@@ -6387,7 +5897,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18156239552674",
@@ -6407,7 +5917,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18153890971810",
@@ -6427,7 +5937,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18155533992098",
@@ -6447,27 +5957,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
-        },
-        {
-          "item_code": "18155240652962",
-          "order_id": "984683",
-          "sku": "CUS_AGK8472-8",
-          "sku_name": "Flo Anti-Gravity Mattress King 84x72x8 [AGK8472-8]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-05",
-          "age_days": 17,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-21",
-          "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18154431447202",
@@ -6487,7 +5977,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18153939009698",
@@ -6507,7 +5997,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18155014750370",
@@ -6527,7 +6017,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18153811181730",
@@ -6547,7 +6037,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18155186421922",
@@ -6567,7 +6057,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18158348796066",
@@ -6587,7 +6077,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Form"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18158503854242",
@@ -6607,7 +6097,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18159260434594",
@@ -6627,7 +6117,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18159981592738-1",
@@ -6647,7 +6137,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18159981592738-0",
@@ -6667,7 +6157,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18159867658402",
@@ -6687,7 +6177,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18158413283490",
@@ -6707,7 +6197,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18158649213090",
@@ -6727,7 +6217,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18159877390498",
@@ -6747,7 +6237,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18160442278050",
@@ -6767,7 +6257,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18160484810914",
@@ -6787,7 +6277,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18160121577634",
@@ -6807,27 +6297,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
-        },
-        {
-          "item_code": "18160129867938",
-          "order_id": "986271",
-          "sku": "CUS_WS7848-5",
-          "sku_name": "Flo Wave Mattress Double 78x48x5 [WS7848-5]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-06",
-          "age_days": 16,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-21",
-          "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18158987575458",
@@ -6847,7 +6317,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18158645969058",
@@ -6867,7 +6337,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18158756364450",
@@ -6887,7 +6357,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18160686366882",
@@ -6907,27 +6377,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
-        },
-        {
-          "item_code": "18158708785314",
-          "order_id": "985434",
-          "sku": "CUS_AGS7548-9",
-          "sku_name": "Flo Antigravity Mattress Double 75X48X9 [AGS7548-9]",
-          "facility": "FLO TALEGAON",
-          "order_date": "2026-12-06",
-          "age_days": 16,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-21",
-          "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18160837951650",
@@ -6947,7 +6397,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18163800473762",
@@ -6967,7 +6417,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18165392539810",
@@ -6987,7 +6437,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18164845346978",
@@ -7007,7 +6457,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18165136130210",
@@ -7027,7 +6477,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18163325141154",
@@ -7047,7 +6497,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18163325173922",
@@ -7067,7 +6517,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18163945373858",
@@ -7087,7 +6537,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18164421689506",
@@ -7107,7 +6557,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18163414597794",
@@ -7127,7 +6577,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18163414565026",
@@ -7147,7 +6597,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18164578386082",
@@ -7167,7 +6617,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18166144663714",
@@ -7187,7 +6637,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18164563574946",
@@ -7207,7 +6657,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18164091191458",
@@ -7227,7 +6677,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18163738280098",
@@ -7247,7 +6697,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18163738247330",
@@ -7267,7 +6717,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18165062140066",
@@ -7287,7 +6737,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18164032176290",
@@ -7307,7 +6757,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18163798048930",
@@ -7327,7 +6777,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18164916158626",
@@ -7347,47 +6797,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
-        },
-        {
-          "item_code": "18165052080290",
-          "order_id": "987800",
-          "sku": "CUS_WS7248-3",
-          "sku_name": "Flo Wave Mattress Double 72x48x3 [WS7248-3]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-07",
-          "age_days": 15,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-21",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-21",
-          "expected_date": "",
-          "picked_from": "Moria"
-        },
-        {
-          "item_code": "18164656079010",
-          "order_id": "987619",
-          "sku": "CUS_OQ7860",
-          "sku_name": "Flo Ortho Mattress Queen 78x60x6 [OQ7860]",
-          "facility": "FLO LUCKNOW",
-          "order_date": "2026-12-07",
-          "age_days": 15,
-          "status": "CANCELLED",
-          "shipping_status": "",
-          "sale_order_status": "CANCELLED",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": "Founder",
-          "added_on": "2026-12-21",
-          "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18164293337250",
@@ -7407,7 +6817,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18166075261090",
@@ -7427,7 +6837,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18163823345826",
@@ -7447,7 +6857,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18163678576802",
@@ -7467,7 +6877,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18165246230690",
@@ -7487,7 +6897,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18165113421986",
@@ -7507,7 +6917,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18162546147490",
@@ -7527,7 +6937,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18165318779042",
@@ -7547,7 +6957,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18165156675746",
@@ -7567,7 +6977,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18165262188706",
@@ -7587,7 +6997,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18163966410914",
@@ -7607,7 +7017,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18165839069346",
@@ -7627,7 +7037,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18164986151074",
@@ -7647,7 +7057,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18165547597986",
@@ -7667,7 +7077,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18163799425186",
@@ -7687,7 +7097,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18163974308002",
@@ -7707,7 +7117,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "FSO0112934-1",
@@ -7727,7 +7137,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "FSO0112921-1",
@@ -7747,7 +7157,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "FSO0112868-1",
@@ -7767,7 +7177,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "FSO0112828-1",
@@ -7787,7 +7197,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "FSO0112797-1",
@@ -7807,7 +7217,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "FSO0112780-1",
@@ -7827,7 +7237,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18169899483298",
@@ -7847,7 +7257,7 @@
           "escalation": "Silmaril",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Form"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18170549502114-0",
@@ -7867,7 +7277,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Form"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18169074483362",
@@ -7887,7 +7297,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Form"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18171330265250",
@@ -7907,7 +7317,7 @@
           "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Form"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18170436681890",
@@ -7927,7 +7337,7 @@
           "escalation": "Consumer Forum",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18170110574754",
@@ -7947,7 +7357,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18170497826978",
@@ -7967,7 +7377,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18169152700578",
@@ -7987,7 +7397,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18170582204578",
@@ -8007,7 +7417,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "51061710586025",
@@ -8027,7 +7437,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18171030012066",
@@ -8047,7 +7457,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18168509169826",
@@ -8067,7 +7477,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18171463696546-1",
@@ -8087,7 +7497,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18171463696546-0",
@@ -8107,7 +7517,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18171475296418",
@@ -8127,7 +7537,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18170549502114-1",
@@ -8147,7 +7557,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18168482660514",
@@ -8167,7 +7577,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18169599197346",
@@ -8187,7 +7597,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18171421524130",
@@ -8207,7 +7617,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18166559539362",
@@ -8227,7 +7637,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18170496909474",
@@ -8247,7 +7657,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18169616990370",
@@ -8267,7 +7677,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18168881119394",
@@ -8287,7 +7697,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "FSO0113170-1",
@@ -8307,7 +7717,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18168367284386",
@@ -8327,7 +7737,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18168888623266",
@@ -8347,7 +7757,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18170582171810",
@@ -8367,7 +7777,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18169329254562",
@@ -8387,7 +7797,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18168635359394",
@@ -8407,7 +7817,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "FSO0113166-1",
@@ -8427,7 +7837,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18168128831650",
@@ -8447,7 +7857,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18168815517858",
@@ -8467,7 +7877,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18168628510882",
@@ -8487,27 +7897,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
-        },
-        {
-          "item_code": "18169188253858",
-          "order_id": "989028",
-          "sku": "G_OS7842",
-          "sku_name": "Flo Ortho Mattress Single 78x42x6 [G OS7842] (Grey)",
-          "facility": "FLO GURGAON 2",
-          "order_date": "2026-12-08",
-          "age_days": 14,
-          "status": "CANCELLED",
-          "shipping_status": "",
-          "sale_order_status": "CANCELLED",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "",
-          "category3": "Longtail",
-          "age_bucket": "8-14 days",
-          "escalation": "Founder",
-          "added_on": "2026-12-21",
-          "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18168557797538",
@@ -8527,7 +7917,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18168715083938",
@@ -8547,7 +7937,7 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
         },
         {
           "item_code": "18168571166882",
@@ -8567,22 +7957,790 @@
           "escalation": "Founder",
           "added_on": "2026-12-21",
           "expected_date": "",
-          "picked_from": "Moria"
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0112968-1",
+          "order_id": "974281",
+          "sku": "CUS_AGK7872",
+          "sku_name": "Flo Anti-Gravity Mattress King 78x72x6 [AGK7872]",
+          "facility": "FLO MEDCHAL",
+          "order_date": "2026-12-08",
+          "age_days": 14,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18168850743458",
+          "order_id": "988886",
+          "sku": "CUS_OK7272-5",
+          "sku_name": "Flo Ortho Mattress King 72x72x5 [OK7272-5]",
+          "facility": "FLO TALEGAON",
+          "order_date": "2026-12-08",
+          "age_days": 14,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0113155-1",
+          "order_id": "933852",
+          "sku": "AGK8472-8",
+          "sku_name": "Flo Anti-Gravity Mattress King 84x72x8 [AGK8472-8]",
+          "facility": "FLO MEDCHAL",
+          "order_date": "2026-12-08",
+          "age_days": 14,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Longtail",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0113114-1",
+          "order_id": "907432",
+          "sku": "CUS_G_OK8472-5",
+          "sku_name": "Flo Ortho Mattress King 84x72x5 [G OK8472-5] (Grey)",
+          "facility": "FLO MEDCHAL",
+          "order_date": "2026-12-08",
+          "age_days": 14,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0113106-1",
+          "order_id": "929864",
+          "sku": "CUS_G_OK7572-8",
+          "sku_name": "Flo Ortho Mattress King 75x72x8 [G OK7572-8] (Grey)",
+          "facility": "FLO LUCKNOW",
+          "order_date": "2026-12-08",
+          "age_days": 14,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18176228130978",
+          "order_id": "990920",
+          "sku": "CUS_ES7548",
+          "sku_name": "Flo Ergo Mattress Double 75x48x6 [ES7548]",
+          "facility": "FLO LUCKNOW",
+          "order_date": "2026-12-09",
+          "age_days": 13,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "8-14 days",
+          "escalation": "Consumer Forum",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0113347-1",
+          "order_id": "963808",
+          "sku": "AGQ7266-8",
+          "sku_name": "Flo Anti-Gravity Mattress Queen 72x66x8 [AGQ7266-8]",
+          "facility": "FLO TALEGAON WH",
+          "order_date": "2026-12-09",
+          "age_days": 13,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Longtail",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0113343-1",
+          "order_id": "954000",
+          "sku": "CUS_AGK7272",
+          "sku_name": "Flo Anti-Gravity Mattress King 72x72x6 [AGK7272]",
+          "facility": "FLO MEDCHAL",
+          "order_date": "2026-12-09",
+          "age_days": 13,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18173827612834",
+          "order_id": "990092",
+          "sku": "OK7270-8",
+          "sku_name": "Flo Ortho Mattress King 72x70x8 [OK7270-8]",
+          "facility": "FLO GURGAON 2",
+          "order_date": "2026-12-09",
+          "age_days": 13,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Standard",
+          "age_bucket": "8-14 days",
+          "escalation": "Silmaril",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18177475903650",
+          "order_id": "991244",
+          "sku": "CUS_G_EK7872",
+          "sku_name": "Flo Ergo Mattress King 78x72x6 [G EK7872] (Grey)",
+          "facility": "FLO LUCKNOW",
+          "order_date": "2026-12-09",
+          "age_days": 13,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "8-14 days",
+          "escalation": "Silmaril",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0113392-1",
+          "order_id": "920348",
+          "sku": "CUS_AGK7272",
+          "sku_name": "Flo Anti-Gravity Mattress King 72x72x6 [AGK7272]",
+          "facility": "FLO MEDCHAL",
+          "order_date": "2026-12-10",
+          "age_days": 12,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0113393-1",
+          "order_id": "920348",
+          "sku": "CUS_AGK7272",
+          "sku_name": "Flo Anti-Gravity Mattress King 72x72x6 [AGK7272]",
+          "facility": "FLO MEDCHAL",
+          "order_date": "2026-12-10",
+          "age_days": 12,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0113711-1",
+          "order_id": "993140",
+          "sku": "AGS7248",
+          "sku_name": "Flo Anti-Gravity Mattress Double 72x48x6 [AGS7248]",
+          "facility": "FLO TALEGAON",
+          "order_date": "2026-12-11",
+          "age_days": 11,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Standard",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18187652366498",
+          "order_id": "994183",
+          "sku": "CUS_G_OK8478",
+          "sku_name": "Flo Ortho Mattress King 84x78x6 [G OK8478] (Grey)",
+          "facility": "FLO MEDCHAL",
+          "order_date": "2026-12-11",
+          "age_days": 11,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "8-14 days",
+          "escalation": "",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0113652-1",
+          "order_id": "924495",
+          "sku": "G_OK7572-10",
+          "sku_name": "Flo Ortho Mattress King 75x72x10 [G OK7572-10] (Grey)",
+          "facility": "FLO GURGAON 2",
+          "order_date": "2026-12-11",
+          "age_days": 11,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Longtail",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18183650246818",
+          "order_id": "992828",
+          "sku": "OQ7866",
+          "sku_name": "Flo Ortho Mattress Queen 78x66x6 [OQ7866]",
+          "facility": "FLO TALEGAON",
+          "order_date": "2026-12-11",
+          "age_days": 11,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Longtail",
+          "age_bucket": "8-14 days",
+          "escalation": "Silmaril",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18186166501538",
+          "order_id": "993633",
+          "sku": "CUS_AGQ7860",
+          "sku_name": "Flo Anti-Gravity Mattress Queen 78x60x6 [AGQ7860]",
+          "facility": "FLO MEDCHAL",
+          "order_date": "2026-12-11",
+          "age_days": 11,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "8-14 days",
+          "escalation": "",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0113673-1",
+          "order_id": "959917",
+          "sku": "CUS_OK7872",
+          "sku_name": "Flo Ortho Mattress King 78x72x6 [OK7872]",
+          "facility": "FLO MEDCHAL",
+          "order_date": "2026-12-11",
+          "age_days": 11,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18187668488354",
+          "order_id": "994189",
+          "sku": "OQ7560-10",
+          "sku_name": "Flo Ortho Mattress Queen 75x60x10 [OQ7560-10]",
+          "facility": "FLO TALEGAON",
+          "order_date": "2026-12-11",
+          "age_days": 11,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Longtail",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18190339899554",
+          "order_id": "994824",
+          "sku": "AGS7548-9",
+          "sku_name": "Flo Antigravity Mattress Double 75X48X9 [AGS7548-9]",
+          "facility": "FLO GURGAON 2",
+          "order_date": "2026-12-12",
+          "age_days": 10,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Longtail",
+          "age_bucket": "8-14 days",
+          "escalation": "Silmaril",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18190799896738",
+          "order_id": "995100",
+          "sku": "OK8472-10",
+          "sku_name": "Flo Ortho Mattress King 84x72x10 [OK8472-10]",
+          "facility": "FLO TALEGAON",
+          "order_date": "2026-12-12",
+          "age_days": 10,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Longtail",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18189744865442-0",
+          "order_id": "994477",
+          "sku": "G_OK7572-8",
+          "sku_name": "Flo Ortho Mattress King 75x72x8 [G OK7572-8] (Grey)",
+          "facility": "FLO GURGAON 2",
+          "order_date": "2026-12-12",
+          "age_days": 10,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Standard",
+          "age_bucket": "8-14 days",
+          "escalation": "Silmaril",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18189744865442-1",
+          "order_id": "994477",
+          "sku": "G_OK7572-8",
+          "sku_name": "Flo Ortho Mattress King 75x72x8 [G OK7572-8] (Grey)",
+          "facility": "FLO GURGAON 2",
+          "order_date": "2026-12-12",
+          "age_days": 10,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Standard",
+          "age_bucket": "8-14 days",
+          "escalation": "Silmaril",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18194890490018",
+          "order_id": "996059",
+          "sku": "EK7572-8",
+          "sku_name": "Flo Ergo Mattress King 75x72x8 [EK7572-8]",
+          "facility": "FLO GURGAON 2",
+          "order_date": "2026-12-13",
+          "age_days": 9,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Standard",
+          "age_bucket": "8-14 days",
+          "escalation": "",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18196948811938",
+          "order_id": "997303",
+          "sku": "AGK7272-9",
+          "sku_name": "Flo Antigravity Mattress King 72X72X9 [AGK7272-9]",
+          "facility": "FLO TALEGAON WH",
+          "order_date": "2026-12-13",
+          "age_days": 9,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Standard",
+          "age_bucket": "8-14 days",
+          "escalation": "",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18196383367330",
+          "order_id": "997055",
+          "sku": "EQ7860-4",
+          "sku_name": "Flo Ergo Mattress Queen 78x60x4 [EQ7860-4]",
+          "facility": "FLO GURGAON 2",
+          "order_date": "2026-12-13",
+          "age_days": 9,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Longtail",
+          "age_bucket": "8-14 days",
+          "escalation": "",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18193584717986",
+          "order_id": "995846",
+          "sku": "G_OS7236-5",
+          "sku_name": "Flo Ortho Mattress Single 72x36x5 [G OS7236-5] (Grey)",
+          "facility": "FLO MEDCHAL",
+          "order_date": "2026-12-13",
+          "age_days": 9,
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Standard",
+          "age_bucket": "8-14 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18195721814178",
+          "order_id": "996643",
+          "sku": "G_OQ7866",
+          "sku_name": "Flo Ortho Mattress Queen 78x66x6 [G OQ7866] (Grey)",
+          "facility": "FLO GURGAON 2",
+          "order_date": "2026-12-13",
+          "age_days": 9,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Standard",
+          "age_bucket": "8-14 days",
+          "escalation": "",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "18200776376482",
+          "order_id": "998356",
+          "sku": "EK7272",
+          "sku_name": "Flo Ergo Mattress King 72x72x6 [EK7272]",
+          "facility": "FLO BANGALORE",
+          "order_date": "2026-12-14",
+          "age_days": 8,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Standard",
+          "age_bucket": "8-14 days",
+          "escalation": "",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0114339-1",
+          "order_id": "964817",
+          "sku": "G_EQ7866",
+          "sku_name": "Flo Ergo Mattress Queen 78x66x6 [G EQ7866] (Grey)",
+          "facility": "FLO GURGAON 2",
+          "order_date": "2026-12-14",
+          "age_days": 8,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Longtail",
+          "age_bucket": "8-14 days",
+          "escalation": "Silmaril",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0114373-1",
+          "order_id": "979540",
+          "sku": "WS7536-5",
+          "sku_name": "Flo Wave Mattress Single 75x36x5 [WS7536-5]",
+          "facility": "FLO TALEGAON",
+          "order_date": "2026-12-15",
+          "age_days": 7,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Longtail",
+          "age_bucket": "5-7 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0114392-1",
+          "order_id": "955603",
+          "sku": "AGQ7260-8",
+          "sku_name": "Flo Anti-Gravity Mattress Queen 72x60x8 [AGQ7260-8]",
+          "facility": "FLO MEDCHAL",
+          "order_date": "2026-12-15",
+          "age_days": 7,
+          "status": "CREATED",
+          "shipping_status": "",
+          "sale_order_status": "CREATED",
+          "sale_order_item_status": "CREATED",
+          "dispatch_date": "",
+          "category3": "Standard",
+          "age_bucket": "5-7 days",
+          "escalation": "",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0114402-1",
+          "order_id": "940259",
+          "sku": "CUS_OK7570",
+          "sku_name": "Flo Ortho Mattress King 75x70x6 [OK7570]",
+          "facility": "FLO VASAI",
+          "order_date": "2026-12-15",
+          "age_days": 7,
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "5-7 days",
+          "escalation": "Silmaril",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0113889-1",
+          "order_id": "965567",
+          "sku": "CUS_OQ7260",
+          "sku_name": "Flo Ortho Mattress Queen 72x60x6 [OQ7260]",
+          "facility": "FLO VASAI",
+          "order_date": "2026-12-16",
+          "age_days": 6,
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "5-7 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0114610-1",
+          "order_id": "932856",
+          "sku": "CUS_AGK7872-7",
+          "sku_name": "Flo Antigravity Mattress King 78X72X7 [AGK7872-7]",
+          "facility": "FLO SAKINAKA",
+          "order_date": "2026-12-16",
+          "age_days": 6,
+          "status": "UNFULFILLABLE",
+          "shipping_status": "",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "UNFULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "5-7 days",
+          "escalation": "Silmaril",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0114447-1",
+          "order_id": "979933",
+          "sku": "OS7242",
+          "sku_name": "Flo Ortho Mattress Single 72x42x6 [OS7242]",
+          "facility": "FLO VASAI",
+          "order_date": "2026-12-16",
+          "age_days": 6,
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Standard",
+          "age_bucket": "5-7 days",
+          "escalation": "Silmaril",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0114903-1",
+          "order_id": "977426",
+          "sku": "G_OK8472",
+          "sku_name": "Flo Ortho Mattress King 84x72x6 [G OK8472] (Grey)",
+          "facility": "FLO TALEGAON",
+          "order_date": "2026-12-17",
+          "age_days": 5,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Standard",
+          "age_bucket": "5-7 days",
+          "escalation": "Founder",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
+        },
+        {
+          "item_code": "FSO0114787-1",
+          "order_id": "931678",
+          "sku": "CUS_AGK8478-8",
+          "sku_name": "Flo Anti-Gravity Mattress King 84x78x8 [AGK8478-8]",
+          "facility": "FLO TALEGAON",
+          "order_date": "2026-12-17",
+          "age_days": 5,
+          "status": "CREATED",
+          "shipping_status": "CREATED",
+          "sale_order_status": "PROCESSING",
+          "sale_order_item_status": "FULFILLABLE",
+          "dispatch_date": "",
+          "category3": "Custom",
+          "age_bucket": "5-7 days",
+          "escalation": "Silmaril",
+          "added_on": "2026-12-21",
+          "expected_date": "",
+          "picked_from": "Carried over"
         }
       ],
       "cap": 200,
-      "new_today": 0,
-      "carried_over": 447,
+      "new_today": 200,
+      "carried_over": 405,
       "working_facilities": [
         "Talegaon",
         "Medchal"
       ],
-      "from_sheet": 51,
-      "from_moria": 149,
+      "from_sheet": 58,
+      "from_moria": 142,
       "overflow": 0,
-      "sheet_codes": 0,
-      "sheet_reasons": {},
-      "shortfall": 200
+      "sheet_codes": 125,
+      "sheet_reasons": {
+        "Duplicate entry": 51,
+        "Dispatched / closed - remove": 3,
+        "On consolidated": 56,
+        "Already on Planned - BS - remove": 2,
+        "Cancelled - remove": 3,
+        "Not a mattress - not eligible": 4,
+        "Newer than the Unicommerce sync - will retry": 6
+      },
+      "shortfall": 0
     },
     "sn_overlap": {
       "ok": true,
