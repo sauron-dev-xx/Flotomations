@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-22T17:14:35",
+  "generated_at": "2026-12-23T04:50:36",
   "source": "refund_sheet",
   "counts": {
-    "total": 141,
+    "total": 146,
     "with_refund_id": 58
   },
   "rows": [
@@ -2087,6 +2087,57 @@
       "flobridgeStatus": "Verified",
       "palantirStage": "Pending",
       "amount": 10677.28,
+      "agentEmail": "asmita.pathkala@flomattress.com",
+      "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "859649",
+      "status": "Refund not received case",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Pending",
+      "sharedWithSoniaOn": "20-Dec-2026",
+      "sharedWithSoniaFirstOn": "20-Dec-2026",
+      "sharedWithSoniaLastOn": "21-Dec-2026",
+      "amount": 19711.4,
+      "agentEmail": "asmita.pathkala@flomattress.com",
+      "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "859649",
+      "status": "Refund not received case",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Pending",
+      "sharedWithSoniaOn": "20-Dec-2026",
+      "sharedWithSoniaFirstOn": "20-Dec-2026",
+      "sharedWithSoniaLastOn": "21-Dec-2026",
+      "amount": 1406.33,
+      "agentEmail": "asmita.pathkala@flomattress.com",
+      "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "961396",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 9234.9,
+      "agentEmail": "samuel.dsouza@flomattress.com",
+      "agentName": "Samuel Dsouza"
+    },
+    {
+      "orderId": "829797",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Pending",
+      "amount": 10059.7,
+      "agentEmail": "asmita.pathkala@flomattress.com",
+      "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "900648",
+      "flobridgeStatus": "Verified",
+      "palantirStage": "Pending",
+      "sharedWithSoniaOn": "20-Dec-2026",
+      "sharedWithSoniaFirstOn": "20-Dec-2026",
+      "sharedWithSoniaLastOn": "20-Dec-2026",
+      "amount": 8068.2,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
     }
