@@ -998,6 +998,9 @@
     #mithrilRainCanvas, #mithrilSnowCanvas {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
     }
+    body.ui-mithril.weather-snow #mithrilSnowCanvas {
+      z-index: 1; display: block !important;
+    }
     /* Home pair */
     body.ui-mithril #view-overview {
       justify-content: center; align-items: center;
@@ -1817,60 +1820,28 @@
       to   { transform: translate3d(-6px,24px,0); }
     }
 
-    /* ===== Christmas snow (default overview vibe) ===== */
+    /* ===== Christmas snow atmosphere (flakes drawn on canvas) ===== */
     body.ui-mithril.weather-snow #mithrilWeather {
       background-image:
-        radial-gradient(ellipse 90% 55% at 50% -15%, rgba(120,160,220,.28), transparent 58%),
-        radial-gradient(ellipse 45% 35% at 15% 90%, rgba(80,120,180,.18), transparent 55%),
-        linear-gradient(180deg, #07101c 0%, #0a1524 45%, #060c16 100%);
+        radial-gradient(ellipse 100% 60% at 50% -20%, rgba(140,175,230,.22), transparent 58%),
+        radial-gradient(ellipse 50% 40% at 12% 100%, rgba(70,110,170,.16), transparent 55%),
+        radial-gradient(ellipse 40% 30% at 92% 85%, rgba(90,130,190,.12), transparent 50%),
+        linear-gradient(180deg, #050b14 0%, #0a1422 42%, #060d18 100%);
     }
     body.ui-mithril.weather-snow #mithrilWeather::before {
       content: "";
-      position: absolute; inset: -5%;
-      background-image:
-        radial-gradient(circle 1.5px at 8% 12%, rgba(255,255,255,.75) 99%, transparent 100%),
-        radial-gradient(circle 1px at 22% 38%, rgba(255,255,255,.55) 99%, transparent 100%),
-        radial-gradient(circle 2px at 41% 18%, rgba(255,255,255,.7) 99%, transparent 100%),
-        radial-gradient(circle 1px at 57% 52%, rgba(255,255,255,.5) 99%, transparent 100%),
-        radial-gradient(circle 1.5px at 73% 28%, rgba(255,255,255,.65) 99%, transparent 100%),
-        radial-gradient(circle 1px at 88% 64%, rgba(255,255,255,.45) 99%, transparent 100%),
-        radial-gradient(circle 2px at 15% 72%, rgba(255,255,255,.6) 99%, transparent 100%),
-        radial-gradient(circle 1px at 34% 86%, rgba(255,255,255,.4) 99%, transparent 100%),
-        radial-gradient(circle 1.5px at 62% 78%, rgba(255,255,255,.7) 99%, transparent 100%),
-        radial-gradient(circle 1px at 91% 22%, rgba(255,255,255,.55) 99%, transparent 100%),
-        radial-gradient(circle 2px at 48% 44%, rgba(255,255,255,.5) 99%, transparent 100%),
-        radial-gradient(circle 1px at 5% 48%, rgba(255,255,255,.45) 99%, transparent 100%);
-      background-size: 220px 280px;
-      animation: snowDrift 18s linear infinite;
-      opacity: .85;
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 35% at 50% 0%, rgba(180,210,255,.08), transparent 70%);
       pointer-events: none;
     }
-    body.ui-mithril.weather-snow #mithrilWeather::after {
-      content: "";
-      position: absolute; inset: -8%;
-      background-image:
-        radial-gradient(circle 2.5px at 12% 20%, rgba(255,255,255,.8) 99%, transparent 100%),
-        radial-gradient(circle 1.5px at 30% 55%, rgba(255,255,255,.55) 99%, transparent 100%),
-        radial-gradient(circle 3px at 55% 12%, rgba(255,255,255,.7) 99%, transparent 100%),
-        radial-gradient(circle 1.5px at 70% 68%, rgba(255,255,255,.5) 99%, transparent 100%),
-        radial-gradient(circle 2px at 85% 35%, rgba(255,255,255,.65) 99%, transparent 100%),
-        radial-gradient(circle 1.5px at 42% 82%, rgba(255,255,255,.45) 99%, transparent 100%),
-        radial-gradient(circle 2.5px at 18% 90%, rgba(255,255,255,.6) 99%, transparent 100%),
-        radial-gradient(circle 2px at 95% 75%, rgba(255,255,255,.5) 99%, transparent 100%);
-      background-size: 340px 400px;
-      animation: snowDrift 28s linear infinite reverse;
-      opacity: .7;
-      pointer-events: none;
+    body.ui-mithril.weather-snow #mithrilWeather::after { content: none; }
+    #mithrilSnowCanvas {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      display: block !important;
     }
-    @keyframes snowDrift {
-      from { transform: translate3d(0,-6%,0); }
-      to   { transform: translate3d(-4%, 8%, 0); }
-    }
-    body.ui-mithril.light.weather-snow #mithrilWeather::before,
-    body.ui-mithril.light.weather-snow #mithrilWeather::after {
-      opacity: .55;
-      filter: drop-shadow(0 0 1px rgba(100,140,200,.3));
-    }
+    body.ui-mithril.weather-rain #mithrilSnowCanvas { display: none !important; }
+
 
 
   
@@ -1975,75 +1946,98 @@
     body.ui-mithril.light .hg-stats dt { color: #6b7280; }
     body.ui-mithril.light .hg-stats dd { color: #111827; }
 
-    /* ---- Manager-only Deadline edge line (glow → Tron) ---- */
+    /* ---- Manager-only Deadline edge beam (glow → Tron) ---- */
     #deadlineWisp {
       position: fixed;
       z-index: 9998;
-      width: 56px;
-      height: 2px;
-      border-radius: 2px;
+      width: 96px;
+      height: 3px;
+      border-radius: 999px;
       pointer-events: none;
       opacity: 0;
       left: 0; top: 0;
       margin: 0;
-      transition: opacity .55s ease, filter .5s ease, background .5s ease, box-shadow .5s ease;
-      will-change: transform, opacity, left, top, width, height;
-      transform-origin: center center;
+      transition: opacity .6s ease;
+      will-change: left, top, width, height, opacity;
     }
-    #deadlineWisp.is-on { opacity: .38; }
-    body.ui-mithril.light #deadlineWisp.is-on { opacity: .32; }
+    #deadlineWisp.is-on { opacity: .55; }
+    body.ui-mithril.light #deadlineWisp.is-on { opacity: .45; }
     #deadlineWisp.is-gold {
-      opacity: .92;
+      opacity: 1;
       pointer-events: auto;
       cursor: pointer;
     }
     #deadlineWisp .dw-core {
+      position: relative;
       display: block;
       width: 100%;
       height: 100%;
       border-radius: inherit;
       background: linear-gradient(90deg,
         transparent 0%,
-        rgba(140,200,255,.15) 15%,
-        rgba(180,220,255,.75) 50%,
-        rgba(140,200,255,.15) 85%,
+        rgba(130,190,255,0) 8%,
+        rgba(160,210,255,.35) 28%,
+        rgba(220,240,255,.95) 50%,
+        rgba(160,210,255,.35) 72%,
+        rgba(130,190,255,0) 92%,
         transparent 100%);
       box-shadow:
-        0 0 6px 1px rgba(120,180,255,.35),
-        0 0 14px 3px rgba(80,150,255,.18);
+        0 0 4px 1px rgba(160,210,255,.45),
+        0 0 14px 4px rgba(100,170,255,.28),
+        0 0 28px 8px rgba(70,140,255,.12);
+    }
+    #deadlineWisp .dw-core::before {
+      content: "";
+      position: absolute; left: 50%; top: 50%;
+      width: 7px; height: 7px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0%, rgba(180,220,255,.8) 45%, transparent 70%);
+      box-shadow: 0 0 10px 3px rgba(180,220,255,.5);
+      opacity: .85;
     }
     #deadlineWisp.is-gold .dw-core {
       background: linear-gradient(90deg,
         transparent 0%,
-        rgba(255,200,80,.2) 12%,
-        rgba(255,230,140,.95) 50%,
-        rgba(255,200,80,.2) 88%,
+        rgba(255,190,60,0) 8%,
+        rgba(255,200,80,.45) 28%,
+        rgba(255,240,180,1) 50%,
+        rgba(255,200,80,.45) 72%,
+        rgba(255,190,60,0) 92%,
         transparent 100%);
       box-shadow:
-        0 0 8px 2px rgba(255,200,70,.55),
-        0 0 18px 5px rgba(255,170,40,.28);
+        0 0 5px 1px rgba(255,210,90,.7),
+        0 0 16px 5px rgba(255,180,50,.4),
+        0 0 32px 10px rgba(255,150,30,.18);
     }
-    #deadlineWisp.is-v {
-      width: 2px;
-      height: 56px;
+    #deadlineWisp.is-gold .dw-core::before {
+      width: 8px; height: 8px;
+      background: radial-gradient(circle, #fff 0%, #ffe566 40%, transparent 70%);
+      box-shadow: 0 0 12px 4px rgba(255,210,80,.75);
     }
+    #deadlineWisp.is-v { width: 3px; height: 96px; }
     #deadlineWisp.is-v .dw-core {
       background: linear-gradient(180deg,
         transparent 0%,
-        rgba(140,200,255,.15) 15%,
-        rgba(180,220,255,.75) 50%,
-        rgba(140,200,255,.15) 85%,
+        rgba(130,190,255,0) 8%,
+        rgba(160,210,255,.35) 28%,
+        rgba(220,240,255,.95) 50%,
+        rgba(160,210,255,.35) 72%,
+        rgba(130,190,255,0) 92%,
         transparent 100%);
     }
     #deadlineWisp.is-v.is-gold .dw-core {
       background: linear-gradient(180deg,
         transparent 0%,
-        rgba(255,200,80,.2) 12%,
-        rgba(255,230,140,.95) 50%,
-        rgba(255,200,80,.2) 88%,
+        rgba(255,190,60,0) 8%,
+        rgba(255,200,80,.45) 28%,
+        rgba(255,240,180,1) 50%,
+        rgba(255,200,80,.45) 72%,
+        rgba(255,190,60,0) 92%,
         transparent 100%);
     }
     #deadlineWisp .dw-hint { display: none !important; }
+
 
 
 
@@ -5051,7 +5045,7 @@ function renderRefunds() {
       }
     }
 
-    /** Managers only: thin edge glow crawls the frame; click when golden → Deadline. */
+    /** Managers only: soft edge beam crawls the frame; click when golden → Deadline. */
     function startDeadlineWisp() {
       const el = document.getElementById('deadlineWisp');
       if (!el || el.dataset.live === '1') return;
@@ -5063,16 +5057,14 @@ function renderRefunds() {
       el.classList.add('is-on');
 
       const GAME_URL = '/tron-deadline/index.html';
-      const CYCLE_MS = 12000;
-      const GOLD_MS = 3200;
-      const GOLD_AT = 0.62;
-      const EDGE_PAD = 3; // px from true edge
-      const SEG = 56; // line segment length
+      const CYCLE_MS = 14000;
+      const GOLD_MS = 3800;
+      const GOLD_AT = 0.58;
+      const EDGE_PAD = 2;
+      const SEG = 96;
 
-      // Perimeter progress 0→1 clockwise: top → right → bottom → left
       let progress = Math.random();
-      let speed = 0.018; // fraction of perimeter per second
-      let t0 = performance.now() - CYCLE_MS * 0.2;
+      let t0 = performance.now() - CYCLE_MS * GOLD_AT; // open golden so it's discoverable
       let gold = false;
       let last = performance.now();
 
@@ -5080,14 +5072,12 @@ function renderRefunds() {
         if (on === gold) return;
         gold = on;
         el.classList.toggle('is-gold', on);
-        el.title = '';
         el.removeAttribute('title');
         el.setAttribute('role', on ? 'button' : 'presentation');
         el.tabIndex = on ? 0 : -1;
       }
 
       function placeOnEdge(p) {
-        // p in [0,1) around perimeter
         const w = window.innerWidth;
         const h = window.innerHeight;
         const topL = Math.max(1, w - 2 * EDGE_PAD);
@@ -5097,44 +5087,43 @@ function renderRefunds() {
 
         let x, y, vertical = false;
         if (d < topL) {
-          // top edge, L→R
           x = EDGE_PAD + d - SEG / 2;
           y = EDGE_PAD;
         } else if ((d -= topL) < sideL) {
-          // right edge, T→B
-          x = w - EDGE_PAD - 2;
+          x = w - EDGE_PAD - 3;
           y = EDGE_PAD + d - SEG / 2;
           vertical = true;
         } else if ((d -= sideL) < topL) {
-          // bottom edge, R→L
           x = EDGE_PAD + (topL - d) - SEG / 2;
-          y = h - EDGE_PAD - 2;
+          y = h - EDGE_PAD - 3;
         } else {
           d -= topL;
-          // left edge, B→T
           x = EDGE_PAD;
           y = EDGE_PAD + (sideL - d) - SEG / 2;
           vertical = true;
         }
-        x = Math.max(0, Math.min(w - (vertical ? 4 : SEG), x));
-        y = Math.max(0, Math.min(h - (vertical ? SEG : 4), y));
+        x = Math.max(0, Math.min(w - (vertical ? 6 : SEG), x));
+        y = Math.max(0, Math.min(h - (vertical ? SEG : 6), y));
         el.classList.toggle('is-v', vertical);
-        el.style.width = vertical ? '2px' : SEG + 'px';
-        el.style.height = vertical ? SEG + 'px' : '2px';
+        el.style.width = vertical ? '3px' : SEG + 'px';
+        el.style.height = vertical ? SEG + 'px' : '3px';
         el.style.left = x + 'px';
         el.style.top = y + 'px';
-        el.style.transform = 'none';
       }
 
       function tick(now) {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
-        // gentle speed breathe
-        speed = 0.014 + 0.008 * (0.5 + 0.5 * Math.sin(now / 2800));
+        // smooth ease: slower on long edges, slight breathe
+        const breathe = 0.5 + 0.5 * Math.sin(now / 3200);
+        const speed = 0.011 + 0.006 * breathe;
         progress = (progress + speed * dt) % 1;
 
         const cyc = ((now - t0) % CYCLE_MS) / CYCLE_MS;
-        setGold(cyc >= GOLD_AT && cyc < GOLD_AT + GOLD_MS / CYCLE_MS);
+        // soft gold ramp near edges of gold window
+        const g0 = GOLD_AT;
+        const g1 = GOLD_AT + GOLD_MS / CYCLE_MS;
+        setGold(cyc >= g0 && cyc < g1);
         placeOnEdge(progress);
         requestAnimationFrame(tick);
       }
@@ -5150,6 +5139,7 @@ function renderRefunds() {
         if (ev.key === 'Enter' || ev.key === ' ') enter(ev);
       });
     }
+
 
 
 
@@ -6011,20 +6001,110 @@ function renderRefunds() {
       try { renderOverview && renderOverview(); paintHomePair(); try{setMithrilFirstName();}catch(e){} } catch (err) {}
     });
 
-    /* weather — Christmas snow on overview (no rain swap) */
+    /* Christmas snowfall — multi-depth canvas flakes (overview) */
     (function mithrilWeather() {
       const w = document.getElementById('mithrilWeather');
       const rain = document.getElementById('mithrilRainCanvas');
-      const snow = document.getElementById('mithrilSnowCanvas');
+      const canvas = document.getElementById('mithrilSnowCanvas');
       if (rain) rain.style.display = 'none';
-      if (snow) snow.style.display = 'none';
-      function setMode(m) {
-        document.body.classList.toggle('weather-rain', m === 'rain');
-        document.body.classList.toggle('weather-snow', m === 'snow');
-        if (w) w.className = m === 'snow' ? 'snow' : (m === 'rain' ? 'rain' : '');
+      document.body.classList.remove('weather-rain');
+      document.body.classList.add('weather-snow');
+      if (w) w.className = 'snow';
+      if (!canvas || !canvas.getContext) return;
+
+      const ctx = canvas.getContext('2d');
+      let dpr = 1, W = 0, H = 0, flakes = [], wind = 0, windT = 0;
+      let running = true, last = performance.now();
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const n = Math.min(160, Math.floor((W * H) / 14000) + 70);
+        flakes = [];
+        for (let i = 0; i < n; i++) flakes.push(spawn(true));
       }
-      setMode('snow');
+
+      function spawn(anywhere) {
+        const depth = Math.random(); // 0 far … 1 near
+        const size = 0.8 + depth * 3.6 + Math.random() * 0.8;
+        return {
+          x: Math.random() * (W + 40) - 20,
+          y: anywhere ? Math.random() * H : -10 - Math.random() * 40,
+          r: size,
+          depth,
+          vy: 18 + depth * 55 + Math.random() * 12,
+          vx: (Math.random() - 0.5) * (8 + depth * 18),
+          phase: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 1.2,
+          alpha: 0.25 + depth * 0.55 + Math.random() * 0.15,
+        };
+      }
+
+      function tick(now) {
+        if (!running) return;
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        windT += dt;
+        wind = Math.sin(windT * 0.35) * 22 + Math.sin(windT * 0.11) * 10;
+
+        ctx.clearRect(0, 0, W, H);
+        // soft ground haze
+        const g = ctx.createLinearGradient(0, H * 0.72, 0, H);
+        g.addColorStop(0, 'rgba(180,210,255,0)');
+        g.addColorStop(1, 'rgba(160,195,240,0.06)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, H * 0.72, W, H * 0.28);
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += dt * f.spin;
+          f.x += (f.vx + wind * (0.35 + f.depth * 0.65) + Math.sin(f.phase + now / 900) * (4 + f.depth * 10)) * dt;
+          f.y += f.vy * dt;
+          if (f.y > H + 12 || f.x < -30 || f.x > W + 30) {
+            flakes[i] = spawn(false);
+            continue;
+          }
+          const a = f.alpha * (0.85 + 0.15 * Math.sin(f.phase * 2));
+          ctx.beginPath();
+          if (f.r < 1.6) {
+            ctx.fillStyle = `rgba(235,245,255,${a})`;
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            const grd = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.8);
+            grd.addColorStop(0, `rgba(255,255,255,${Math.min(1, a + 0.15)})`);
+            grd.addColorStop(0.45, `rgba(220,235,255,${a * 0.7})`);
+            grd.addColorStop(1, 'rgba(180,210,255,0)');
+            ctx.fillStyle = grd;
+            ctx.arc(f.x, f.y, f.r * 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      resize();
+      window.addEventListener('resize', () => {
+        clearTimeout(window.__snowRz);
+        window.__snowRz = setTimeout(resize, 120);
+      });
+      // pause when tab hidden
+      document.addEventListener('visibilitychange', () => {
+        running = !document.hidden;
+        if (running) {
+          last = performance.now();
+          requestAnimationFrame(tick);
+        }
+      });
+      requestAnimationFrame(tick);
     })();
+
 
 
     /* typewriter feel: brief ghost trail on input */
