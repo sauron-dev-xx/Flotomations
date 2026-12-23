@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-23T05:46:09+05:30",
-  "as_of": "2026-12-23T05:46:05",
+  "updated_at": "2026-12-23T06:17:25+05:30",
+  "as_of": "2026-12-23T06:17:18",
   "ok": true,
   "tabs": [
     {
@@ -73,9 +73,9 @@
         "15+ days"
       ],
       "escalations": {
-        "Silmaril": 55,
-        "Founder": 476,
-        "Consumer Forum": 9
+        "Silmaril": 49,
+        "Founder": 359,
+        "Consumer Forum": 7
       },
       "by_facility": {
         "FLO VASAI": 51,
@@ -1982,7 +1982,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Consumer Forum",
+          "escalation": "",
           "added_on": "2026-12-18",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2022,7 +2022,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-18",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2042,7 +2042,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-18",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2062,7 +2062,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-18",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2082,7 +2082,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-18",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2102,7 +2102,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-18",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2222,7 +2222,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-18",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2242,7 +2242,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-18",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2342,7 +2342,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-18",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2462,7 +2462,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Consumer Forum",
+          "escalation": "",
           "added_on": "2026-12-18",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2522,7 +2522,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-18",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2562,7 +2562,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-18",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2682,7 +2682,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "5-7 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-18",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2862,7 +2862,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3022,7 +3022,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3042,7 +3042,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3082,7 +3082,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3102,7 +3102,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3122,7 +3122,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3142,7 +3142,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3162,7 +3162,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3242,7 +3242,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3362,7 +3362,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3422,7 +3422,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3562,7 +3562,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3642,7 +3642,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3682,7 +3682,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3722,7 +3722,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3762,7 +3762,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3882,7 +3882,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3962,7 +3962,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3982,7 +3982,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4002,7 +4002,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4042,7 +4042,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4082,7 +4082,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4102,7 +4102,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4202,7 +4202,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4222,7 +4222,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4342,7 +4342,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4382,7 +4382,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4462,7 +4462,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4522,7 +4522,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4582,7 +4582,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4602,7 +4602,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4662,7 +4662,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4782,7 +4782,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4822,7 +4822,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4882,7 +4882,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4942,7 +4942,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4982,7 +4982,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -5022,7 +5022,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -5042,7 +5042,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -5202,7 +5202,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -5222,7 +5222,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -5362,7 +5362,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -5542,7 +5542,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -5562,7 +5562,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -5682,7 +5682,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -5782,7 +5782,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -6382,7 +6382,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -6422,7 +6422,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -6562,7 +6562,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -6822,7 +6822,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -6842,7 +6842,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -6882,7 +6882,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -6982,7 +6982,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7022,7 +7022,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7162,7 +7162,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7242,7 +7242,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7282,7 +7282,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7302,7 +7302,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7382,7 +7382,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7582,7 +7582,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7662,7 +7662,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7682,7 +7682,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7722,7 +7722,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7742,7 +7742,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7762,7 +7762,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7782,7 +7782,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7822,7 +7822,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7842,7 +7842,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7982,7 +7982,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -8122,7 +8122,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -8182,7 +8182,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -8202,7 +8202,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -8322,7 +8322,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -8801,9 +8801,7 @@
         "8-14 days",
         "15+ days"
       ],
-      "escalations": {
-        "Silmaril": 4
-      },
+      "escalations": {},
       "by_facility": {
         "FLO VASAI": 41
       },
@@ -9129,7 +9127,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril"
+          "escalation": ""
         },
         {
           "item_code": "18199832068258",
@@ -9180,7 +9178,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril"
+          "escalation": ""
         },
         {
           "item_code": "18195119866018",
@@ -9231,7 +9229,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril"
+          "escalation": ""
         },
         {
           "item_code": "18196708819106",
@@ -9367,7 +9365,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril"
+          "escalation": ""
         },
         {
           "item_code": "18182242893986",
@@ -9590,7 +9588,7 @@
       "escalations": {
         "Silmaril": 67,
         "Consumer Forum": 3,
-        "Founder": 89
+        "Founder": 64
       },
       "by_facility": {
         "FLO TALEGAON": 138,
@@ -10387,7 +10385,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "Silmaril",
           "added_on": "2026-12-08",
           "expected_date": "2026-12-12",
           "picked_from": "Sheet"
@@ -10507,7 +10505,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-08",
           "expected_date": "2026-12-12",
           "picked_from": "Sheet"
@@ -11267,7 +11265,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-10",
           "expected_date": "2026-12-14",
           "picked_from": "Sheet"
@@ -12447,7 +12445,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -12467,7 +12465,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -12487,7 +12485,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -12527,7 +12525,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -12567,7 +12565,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -12647,7 +12645,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -12687,7 +12685,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -12707,7 +12705,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -12787,7 +12785,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -12807,7 +12805,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -12847,7 +12845,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -12967,7 +12965,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -12987,7 +12985,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -13007,7 +13005,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -13107,7 +13105,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -13127,7 +13125,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -13287,7 +13285,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -13307,7 +13305,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -13347,7 +13345,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -13387,7 +13385,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -13407,7 +13405,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -13447,7 +13445,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
@@ -13467,7 +13465,7 @@
           "dispatch_date": "2026-12-22",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "2026-12-25",
           "picked_from": "Sheet"
