@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-23T14:36:05",
+  "generated_at": "2026-12-23T14:58:47",
   "source": "refund_sheet",
   "counts": {
-    "total": 151,
+    "total": 152,
     "with_refund_id": 80
   },
   "rows": [
@@ -2388,6 +2388,14 @@
       "amount": 8910.02,
       "agentEmail": "escalations@flomattress.com",
       "agentName": "Tejal (Escalations)"
+    },
+    {
+      "orderId": "967763",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 11587.79,
+      "agentEmail": "samuel.dsouza@flomattress.com",
+      "agentName": "Samuel Dsouza"
     }
   ]
 }
