@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-23T12:33:42+05:30",
-  "as_of": "2026-12-23T12:33:05",
+  "updated_at": "2026-12-23T13:05:52+05:30",
+  "as_of": "2026-12-23T13:04:46",
   "ok": true,
   "tabs": [
     {
@@ -40,7 +40,7 @@
     "consolidated": {
       "ok": true,
       "title": "Consolidated - CS → shared for next-day dispatch",
-      "rule": "Out before 14:00. 200 new today (cap 200, Talegaon + Medchal) + 439 still open from earlier mails.",
+      "rule": "Out before 14:00. 0 new today (cap 200, Talegaon + Medchal) + 639 still open from earlier mails.",
       "total": 639,
       "categories": {
         "Standard": 135,
@@ -8755,8 +8755,8 @@
         }
       ],
       "cap": 200,
-      "new_today": 200,
-      "carried_over": 439,
+      "new_today": 0,
+      "carried_over": 639,
       "working_facilities": [
         "Talegaon",
         "Medchal"
@@ -8766,7 +8766,7 @@
       "overflow": 0,
       "sheet_codes": 0,
       "sheet_reasons": {},
-      "shortfall": 0
+      "shortfall": 200
     },
     "sn_overlap": {
       "ok": true,
@@ -13862,55 +13862,58 @@
   "clearance": {
     "ok": true,
     "headline": {
-      "date": "2026-12-22",
-      "label": "Tue 22 Dec",
+      "date": "2026-12-23",
+      "label": "Wed 23 Dec",
       "sent": 200,
       "factory_sent": 200,
       "saki_sent": 0,
-      "mailed": 605,
-      "spillover": 405,
-      "carried_in": 405,
-      "cleared": 37,
-      "cancelled": 5,
-      "open": 158,
-      "factory_cleared": 37,
-      "factory_cancelled": 5,
-      "factory_open": 158,
+      "mailed": 639,
+      "spillover": 439,
+      "carried_in": 439,
+      "cleared": 0,
+      "cancelled": 0,
+      "open": 200,
+      "factory_cleared": 0,
+      "factory_cancelled": 0,
+      "factory_open": 200,
       "due_later": true,
-      "pct": 18.5,
+      "pct": 0.0,
       "facilities": [
         "Talegaon",
         "Medchal"
       ]
     },
     "summary": {
-      "sent": 1400,
+      "sent": 1600,
       "cleared": 895,
       "cancelled": 90,
-      "open": 415,
+      "open": 615,
       "factory_open": 257,
-      "factory_sent": 1400,
-      "pct": 63.9
+      "factory_sent": 1600,
+      "pct": 55.9
     },
     "days": [
       {
         "date": "2026-12-23",
         "label": "Wed 23 Dec",
-        "sent": 0,
-        "factory_sent": 0,
+        "sent": 200,
+        "factory_sent": 200,
         "saki_sent": 0,
-        "mailed": 0,
-        "spillover": 0,
-        "carried_in": 0,
+        "mailed": 639,
+        "spillover": 439,
+        "carried_in": 439,
         "cleared": 0,
         "cancelled": 0,
-        "open": 0,
+        "open": 200,
         "factory_cleared": 0,
         "factory_cancelled": 0,
-        "factory_open": 0,
+        "factory_open": 200,
         "due_later": true,
         "pct": 0.0,
-        "facilities": []
+        "facilities": [
+          "Talegaon",
+          "Medchal"
+        ]
       },
       {
         "date": "2026-12-22",
@@ -14109,9 +14112,9 @@
   "pendency": {
     "ok": true,
     "rule": "Next-day dispatch — open past 2 days is overdue. Saki naka lines are excluded (own 4-day clock).",
-    "on_time": 88,
+    "on_time": 176,
     "overdue": 165,
-    "total": 253,
+    "total": 341,
     "by_band": {
       "2-4 days": 97,
       "4-6 days": 54,
