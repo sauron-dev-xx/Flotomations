@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-23T15:10:32+05:30",
-  "as_of": "2026-12-23T15:10:26",
+  "updated_at": "2026-12-23T15:41:53+05:30",
+  "as_of": "2026-12-23T15:41:46",
   "ok": true,
   "tabs": [
     {
@@ -102,11 +102,11 @@
         },
         {
           "label": "READY_TO_SHIP",
-          "count": 99
+          "count": 98
         },
         {
           "label": "DISPATCHED",
-          "count": 32
+          "count": 33
         },
         {
           "label": "CANCELLED",
@@ -6309,11 +6309,11 @@
           "facility": "FLO VASAI",
           "order_date": "2026-12-19",
           "age_days": 4,
-          "status": "READY_TO_SHIP",
-          "shipping_status": "READY_TO_SHIP",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
-          "dispatch_date": "",
+          "status": "DISPATCHED",
+          "shipping_status": "DISPATCHED",
+          "sale_order_status": "COMPLETE",
+          "sale_order_item_status": "DISPATCHED",
+          "dispatch_date": "2026-12-23",
           "category3": "Longtail",
           "age_bucket": "2-4 days",
           "escalation": "",
@@ -13897,12 +13897,12 @@
     },
     "summary": {
       "sent": 1600,
-      "cleared": 927,
+      "cleared": 928,
       "cancelled": 98,
-      "open": 575,
-      "factory_open": 240,
+      "open": 574,
+      "factory_open": 239,
       "factory_sent": 1600,
-      "pct": 57.9
+      "pct": 58.0
     },
     "days": [
       {
@@ -13958,14 +13958,14 @@
         "mailed": 447,
         "spillover": 247,
         "carried_in": 247,
-        "cleared": 57,
+        "cleared": 58,
         "cancelled": 15,
-        "open": 128,
-        "factory_cleared": 57,
+        "open": 127,
+        "factory_cleared": 58,
         "factory_cancelled": 15,
-        "factory_open": 128,
+        "factory_open": 127,
         "due_later": false,
-        "pct": 28.5,
+        "pct": 29.0,
         "facilities": [
           "Talegaon",
           "Medchal"
