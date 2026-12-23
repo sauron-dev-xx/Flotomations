@@ -1817,6 +1817,62 @@
       to   { transform: translate3d(-6px,24px,0); }
     }
 
+    /* ===== Christmas snow (default overview vibe) ===== */
+    body.ui-mithril.weather-snow #mithrilWeather {
+      background-image:
+        radial-gradient(ellipse 90% 55% at 50% -15%, rgba(120,160,220,.28), transparent 58%),
+        radial-gradient(ellipse 45% 35% at 15% 90%, rgba(80,120,180,.18), transparent 55%),
+        linear-gradient(180deg, #07101c 0%, #0a1524 45%, #060c16 100%);
+    }
+    body.ui-mithril.weather-snow #mithrilWeather::before {
+      content: "";
+      position: absolute; inset: -5%;
+      background-image:
+        radial-gradient(circle 1.5px at 8% 12%, rgba(255,255,255,.75) 99%, transparent 100%),
+        radial-gradient(circle 1px at 22% 38%, rgba(255,255,255,.55) 99%, transparent 100%),
+        radial-gradient(circle 2px at 41% 18%, rgba(255,255,255,.7) 99%, transparent 100%),
+        radial-gradient(circle 1px at 57% 52%, rgba(255,255,255,.5) 99%, transparent 100%),
+        radial-gradient(circle 1.5px at 73% 28%, rgba(255,255,255,.65) 99%, transparent 100%),
+        radial-gradient(circle 1px at 88% 64%, rgba(255,255,255,.45) 99%, transparent 100%),
+        radial-gradient(circle 2px at 15% 72%, rgba(255,255,255,.6) 99%, transparent 100%),
+        radial-gradient(circle 1px at 34% 86%, rgba(255,255,255,.4) 99%, transparent 100%),
+        radial-gradient(circle 1.5px at 62% 78%, rgba(255,255,255,.7) 99%, transparent 100%),
+        radial-gradient(circle 1px at 91% 22%, rgba(255,255,255,.55) 99%, transparent 100%),
+        radial-gradient(circle 2px at 48% 44%, rgba(255,255,255,.5) 99%, transparent 100%),
+        radial-gradient(circle 1px at 5% 48%, rgba(255,255,255,.45) 99%, transparent 100%);
+      background-size: 220px 280px;
+      animation: snowDrift 18s linear infinite;
+      opacity: .85;
+      pointer-events: none;
+    }
+    body.ui-mithril.weather-snow #mithrilWeather::after {
+      content: "";
+      position: absolute; inset: -8%;
+      background-image:
+        radial-gradient(circle 2.5px at 12% 20%, rgba(255,255,255,.8) 99%, transparent 100%),
+        radial-gradient(circle 1.5px at 30% 55%, rgba(255,255,255,.55) 99%, transparent 100%),
+        radial-gradient(circle 3px at 55% 12%, rgba(255,255,255,.7) 99%, transparent 100%),
+        radial-gradient(circle 1.5px at 70% 68%, rgba(255,255,255,.5) 99%, transparent 100%),
+        radial-gradient(circle 2px at 85% 35%, rgba(255,255,255,.65) 99%, transparent 100%),
+        radial-gradient(circle 1.5px at 42% 82%, rgba(255,255,255,.45) 99%, transparent 100%),
+        radial-gradient(circle 2.5px at 18% 90%, rgba(255,255,255,.6) 99%, transparent 100%),
+        radial-gradient(circle 2px at 95% 75%, rgba(255,255,255,.5) 99%, transparent 100%);
+      background-size: 340px 400px;
+      animation: snowDrift 28s linear infinite reverse;
+      opacity: .7;
+      pointer-events: none;
+    }
+    @keyframes snowDrift {
+      from { transform: translate3d(0,-6%,0); }
+      to   { transform: translate3d(-4%, 8%, 0); }
+    }
+    body.ui-mithril.light.weather-snow #mithrilWeather::before,
+    body.ui-mithril.light.weather-snow #mithrilWeather::after {
+      opacity: .55;
+      filter: drop-shadow(0 0 1px rgba(100,140,200,.3));
+    }
+
+
   
     /* ---- placeholders: quieter than typed text ---- */
     body.ui-mithril .field::placeholder,
@@ -1919,6 +1975,70 @@
     body.ui-mithril.light .hg-stats dt { color: #6b7280; }
     body.ui-mithril.light .hg-stats dd { color: #111827; }
 
+    /* ---- Manager-only Deadline wisp (corner glow → Tron arena) ---- */
+    #deadlineWisp {
+      position: fixed;
+      z-index: 9998;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .4s ease, transform .25s ease, filter .35s ease;
+      will-change: transform, opacity, filter;
+      left: 24px; top: 24px;
+    }
+    #deadlineWisp.is-on { opacity: .78; }
+    body.ui-mithril.light #deadlineWisp.is-on { opacity: .7; }
+    #deadlineWisp.is-gold {
+      opacity: 1;
+      pointer-events: auto;
+      cursor: pointer;
+      filter: drop-shadow(0 0 12px rgba(255,190,40,.55));
+    }
+    #deadlineWisp.is-gold:hover { transform: scale(1.4); }
+    #deadlineWisp .dw-core {
+      display: block; width: 100%; height: 100%; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%,
+        rgba(255,255,255,.98) 0%,
+        rgba(140,210,255,.9) 26%,
+        rgba(70,150,255,.45) 52%,
+        transparent 72%);
+      box-shadow:
+        0 0 14px 5px rgba(100,190,255,.55),
+        0 0 36px 14px rgba(80,150,255,.28);
+    }
+    #deadlineWisp.is-gold .dw-core {
+      background: radial-gradient(circle at 35% 30%,
+        #fffef5 0%,
+        #ffe566 20%,
+        #f0b429 46%,
+        rgba(200,130,20,.35) 66%,
+        transparent 78%);
+      box-shadow:
+        0 0 16px 6px rgba(255,200,60,.85),
+        0 0 40px 18px rgba(255,170,40,.45),
+        0 0 60px 28px rgba(255,140,20,.2);
+      animation: dw-gold-pulse 1.1s ease-in-out infinite;
+    }
+    @keyframes dw-gold-pulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.3); }
+    }
+    #deadlineWisp .dw-hint {
+      position: absolute; left: 50%; bottom: calc(100% + 10px);
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+      font-weight: 800; color: #ffd56a;
+      opacity: 0; pointer-events: none;
+      text-shadow: 0 0 10px rgba(255,200,80,.7), 0 1px 2px rgba(0,0,0,.5);
+      transition: opacity .25s ease;
+    }
+    #deadlineWisp.is-gold .dw-hint { opacity: .85; }
+    #deadlineWisp.is-gold:hover .dw-hint { opacity: 1; }
+
+
   </style>
 </head>
 <body class="page-theme-overview min-h-screen ui-mithril">
@@ -1926,6 +2046,10 @@
   <div id="mithrilWeather" aria-hidden="true"></div>
   <canvas id="mithrilRainCanvas"></canvas>
   <canvas id="mithrilSnowCanvas"></canvas>
+  <div id="deadlineWisp" hidden aria-hidden="true" title="">
+    <span class="dw-core"></span>
+    <span class="dw-hint">DEADLINE</span>
+  </div>
   <div id="mithrilNameRail"><span id="mithrilFirstName">—</span></div>
 
     <div id="mithrilScreensaver" aria-hidden="true">
@@ -4920,6 +5044,84 @@ function renderRefunds() {
       }
     }
 
+    /** Managers only: corner orb drifts; click only while golden → Deadline. */
+    function startDeadlineWisp() {
+      const el = document.getElementById('deadlineWisp');
+      if (!el || el.dataset.live === '1') return;
+      el.dataset.live = '1';
+      el.hidden = false;
+      el.removeAttribute('hidden');
+      el.style.display = 'block';
+      el.setAttribute('aria-hidden', 'false');
+      el.classList.add('is-on');
+
+      const GAME_URL = '/tron-deadline/';
+      // Cool most of the time; golden windows are longer so managers can catch it.
+      const CYCLE_MS = 10000;
+      const GOLD_MS = 4000;
+      const GOLD_AT = 0.55;
+
+      let t0 = performance.now() - CYCLE_MS * GOLD_AT; // start golden so it's findable
+      let gold = false;
+
+      const pockets = [
+        { x: 0.88, y: 0.82 },
+        { x: 0.08, y: 0.84 },
+        { x: 0.90, y: 0.14 },
+        { x: 0.08, y: 0.16 },
+      ];
+      let pocket = pockets[0]; // start bottom-right where eyes go
+      let nextHop = t0 + 14000 + Math.random() * 10000;
+      let phase = Math.random() * Math.PI * 2;
+
+      function place(now) {
+        if (now > nextHop) {
+          pocket = pockets[Math.floor(Math.random() * pockets.length)];
+          nextHop = now + 12000 + Math.random() * 12000;
+          phase = Math.random() * Math.PI * 2;
+        }
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const ampX = Math.min(110, w * 0.08);
+        const ampY = Math.min(80, h * 0.07);
+        const t = now / 1000;
+        const x = pocket.x * w + Math.sin(t * 0.4 + phase) * ampX;
+        const y = pocket.y * h + Math.cos(t * 0.32 + phase * 1.2) * ampY;
+        el.style.left = Math.max(12, Math.min(w - 56, x)) + 'px';
+        el.style.top = Math.max(12, Math.min(h - 56, y)) + 'px';
+      }
+
+      function setGold(on) {
+        if (on === gold) return;
+        gold = on;
+        el.classList.toggle('is-gold', on);
+        el.title = on ? 'DEADLINE — enter the arena' : 'Watch for gold…';
+        el.setAttribute('role', on ? 'button' : 'presentation');
+        el.tabIndex = on ? 0 : -1;
+      }
+
+      function tick(now) {
+        const cyc = ((now - t0) % CYCLE_MS) / CYCLE_MS;
+        const inGold = cyc >= GOLD_AT && cyc < GOLD_AT + GOLD_MS / CYCLE_MS;
+        setGold(inGold);
+        place(now);
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      const enter = (ev) => {
+        if (!gold) return;
+        ev.preventDefault();
+        window.location.href = GAME_URL;
+      };
+      el.addEventListener('click', enter);
+      el.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') enter(ev);
+      });
+    }
+
+
+
     async function boot() {
       try { /* snow off for perf */ } catch(e) {} // initAppSnow();
       user = await FlotoAuth.requireAuth({ next: '/app' });
@@ -5204,7 +5406,9 @@ function renderRefunds() {
       const open = sessionStorage.getItem('floto_open_view');
       if (open) { sessionStorage.removeItem('floto_open_view'); showView(open); }
       else { showView('overview'); }
+      try { if (isManager) startDeadlineWisp(); } catch (e) { console.warn('deadline wisp', e); }
     }
+
 
 
     /* Pull the shared request list so counts work on any browser/origin.
@@ -5775,25 +5979,21 @@ function renderRefunds() {
       try { renderOverview && renderOverview(); paintHomePair(); try{setMithrilFirstName();}catch(e){} } catch (err) {}
     });
 
-    /* weather rain / snow */
+    /* weather — Christmas snow on overview (no rain swap) */
     (function mithrilWeather() {
-      // Lightweight: CSS class only — no canvas rAF (was killing scroll/login feel)
       const w = document.getElementById('mithrilWeather');
       const rain = document.getElementById('mithrilRainCanvas');
       const snow = document.getElementById('mithrilSnowCanvas');
       if (rain) rain.style.display = 'none';
       if (snow) snow.style.display = 'none';
-      let mode = 'rain';
       function setMode(m) {
-        mode = m;
         document.body.classList.toggle('weather-rain', m === 'rain');
         document.body.classList.toggle('weather-snow', m === 'snow');
-        if (w) w.className = m === 'rain' ? 'rain' : '';
+        if (w) w.className = m === 'snow' ? 'snow' : (m === 'rain' ? 'rain' : '');
       }
-      setMode('rain');
-      // rare swap, no animation cost
-      setInterval(() => setMode(mode === 'rain' ? 'snow' : 'rain'), 180000);
+      setMode('snow');
     })();
+
 
     /* typewriter feel: brief ghost trail on input */
     document.addEventListener('input', (e) => {
