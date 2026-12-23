@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-23T08:07:05+05:30",
-  "as_of": "2026-12-23T08:07:03",
+  "updated_at": "2026-12-23T08:39:25+05:30",
+  "as_of": "2026-12-23T08:39:24",
   "ok": true,
   "tabs": [
     {
@@ -90,7 +90,7 @@
       "stages": [
         {
           "label": "CREATED",
-          "count": 220
+          "count": 213
         },
         {
           "label": "UNFULFILLABLE",
@@ -98,19 +98,19 @@
         },
         {
           "label": "SHIPPED",
-          "count": 121
+          "count": 126
         },
         {
           "label": "READY_TO_SHIP",
-          "count": 86
-        },
-        {
-          "label": "DISPATCHED",
-          "count": 22
+          "count": 93
         },
         {
           "label": "CANCELLED",
           "count": 18
+        },
+        {
+          "label": "DISPATCHED",
+          "count": 17
         },
         {
           "label": "PACKED",
@@ -3775,8 +3775,8 @@
           "facility": "FLO MEDCHAL",
           "order_date": "2026-12-05",
           "age_days": 18,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
+          "status": "SHIPPED",
+          "shipping_status": "SHIPPED",
           "sale_order_status": "COMPLETE",
           "sale_order_item_status": "DISPATCHED",
           "dispatch_date": "2026-12-22",
@@ -6375,8 +6375,8 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-06",
           "age_days": 17,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
+          "status": "SHIPPED",
+          "shipping_status": "SHIPPED",
           "sale_order_status": "COMPLETE",
           "sale_order_item_status": "DISPATCHED",
           "dispatch_date": "2026-12-22",
@@ -9602,11 +9602,11 @@
       "stages": [
         {
           "label": "CREATED",
-          "count": 137
+          "count": 135
         },
         {
           "label": "SHIPPED",
-          "count": 26
+          "count": 27
         },
         {
           "label": "UNFULFILLABLE",
@@ -9614,15 +9614,11 @@
         },
         {
           "label": "READY_TO_SHIP",
-          "count": 12
+          "count": 14
         },
         {
           "label": "CANCELLED",
           "count": 5
-        },
-        {
-          "label": "DISPATCHED",
-          "count": 1
         }
       ],
       "oldest_days": 254,
@@ -12858,8 +12854,8 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-09",
           "age_days": 14,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -13258,8 +13254,8 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-09",
           "age_days": 14,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -13398,8 +13394,8 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-10",
           "age_days": 13,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
+          "status": "SHIPPED",
+          "shipping_status": "SHIPPED",
           "sale_order_status": "COMPLETE",
           "sale_order_item_status": "DISPATCHED",
           "dispatch_date": "2026-12-22",
