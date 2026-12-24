@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-24T14:23:51",
+  "generated_at": "2026-12-24T14:54:47",
   "source": "refund_sheet",
   "counts": {
-    "total": 164,
+    "total": 165,
     "with_refund_id": 82
   },
   "rows": [
@@ -2549,6 +2549,15 @@
       "amount": 10122.1,
       "agentEmail": "escalations@flomattress.com",
       "agentName": "Tejal (Escalations)"
+    },
+    {
+      "orderId": "933524",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "agentNote": "Pragma failed refund",
+      "amount": 11199.59,
+      "agentEmail": "tanmay.mane@flomattress.com",
+      "agentName": "Tanmay Mane"
     }
   ]
 }
