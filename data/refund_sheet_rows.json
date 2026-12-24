@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "generated_at": "2026-12-24T06:21:10",
+  "generated_at": "2026-12-24T06:51:59",
   "source": "refund_sheet",
   "counts": {
     "total": 157,
-    "with_refund_id": 80
+    "with_refund_id": 82
   },
   "rows": [
     {
@@ -724,6 +724,9 @@
       "palantirStage": "Razorpay · pay_ mapped",
       "rail": "Razorpay",
       "paymentId": "pay_TevVW1ZZhBTZua",
+      "refundId": "rfnd_UFNf97SWSdAp3Y",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-23",
       "refundMarkedOn": "28-Nov-2026",
       "agentNote": "Pragma failed refund",
       "amount": 8100.1,
@@ -1502,14 +1505,18 @@
     },
     {
       "orderId": "916164",
-      "status": "Not refunded",
+      "status": "Refunded but not marked",
       "flobridgeStatus": "Verified",
       "palantirStage": "Razorpay · pay_ mapped",
       "rail": "Razorpay",
       "paymentId": "pay_TtEdtA5tcIBn1g",
+      "refundId": "rfnd_UFQcw0JlowX5dE",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-23",
       "sharedWithSoniaOn": "20-Dec-2026",
       "sharedWithSoniaFirstOn": "20-Dec-2026",
       "sharedWithSoniaLastOn": "23-Dec-2026",
+      "arn": "104763464296",
       "amount": 17652.0,
       "agentEmail": "escalations@flomattress.com",
       "agentName": "Tejal (Escalations)"
@@ -1559,6 +1566,8 @@
       "palantirStage": "Gateway only · not on FloBridge",
       "rail": "Snapmint",
       "appId": "104343391",
+      "refundStatus": "completed",
+      "refundDate": "2026-12-23",
       "agentNote": "Pragma refund  (DN confirmed)",
       "amount": 10261.0,
       "agentEmail": "escalations@flomattress.com",
