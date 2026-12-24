@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-24T17:35:23+05:30",
-  "as_of": "2026-12-24T17:35:22",
+  "updated_at": "2026-12-24T21:19:20+05:30",
+  "as_of": "2026-12-24T21:01:47",
   "ok": true,
   "tabs": [
     {
@@ -8599,24 +8599,24 @@
       "ok": true,
       "title": "Vasai — custom clean-up check",
       "rule": "Dispatched in the last 24h, custom size, and 6+ days old when it shipped.",
-      "total": 43,
+      "total": 29,
       "categories": {
         "Standard": 0,
         "Longtail": 0,
-        "Custom": 43
+        "Custom": 29
       },
       "age_buckets": [
         {
           "label": "5-7 days",
-          "count": 13
+          "count": 9
         },
         {
           "label": "8-14 days",
-          "count": 19
+          "count": 14
         },
         {
           "label": "15+ days",
-          "count": 11
+          "count": 6
         }
       ],
       "age_bucket_order": [
@@ -8630,20 +8630,20 @@
         "Founder": 3
       },
       "by_facility": {
-        "FLO VASAI": 43
+        "FLO VASAI": 29
       },
       "stages": [
         {
           "label": "SHIPPED",
-          "count": 32
+          "count": 26
         },
         {
           "label": "DISPATCHED",
-          "count": 11
+          "count": 3
         }
       ],
       "oldest_days": 34,
-      "avg_days": 12.8,
+      "avg_days": 12.3,
       "codes": [
         "FSO0109553-1",
         "FSO0109553-2",
@@ -8651,20 +8651,14 @@
         "18217054929058-0",
         "18217054929058-1",
         "FSO0114930-1",
-        "FSO0114938-1",
         "FSO0115010-1",
         "18214896894114",
         "18215215988898",
         "18216157806754",
-        "FSO0113889-1",
-        "18209048625314",
         "18209987592354",
-        "18211268133026",
         "18212304879778",
-        "FSO0114402-1",
         "18205075538082",
         "18205075570850",
-        "FSO0114255-1",
         "18201561366690",
         "18193237639330",
         "18195768213666",
@@ -8675,19 +8669,11 @@
         "18185128804514",
         "18185642180770",
         "18185973301410",
-        "18186744987810",
         "18187152982178",
         "18180633493666",
-        "18180844683426",
-        "18171633336482",
         "18168319377570",
         "18160520954018",
-        "18160541892770",
-        "FSO0112442-1",
-        "18150246318242",
-        "18136177148066",
-        "18106340540578-0",
-        "18089184624802"
+        "18160541892770"
       ],
       "rows": [
         {
@@ -8793,23 +8779,6 @@
           "escalation": ""
         },
         {
-          "item_code": "FSO0114938-1",
-          "order_id": "872779",
-          "sku": "CUS_G_OK7272",
-          "sku_name": "Flo Ortho Mattress King 72x72x6 [G OK7272] (Grey)",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-17",
-          "age_days": 6,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
-          "sale_order_status": "CANCELLED",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "2026-12-23",
-          "category3": "Custom",
-          "age_bucket": "5-7 days",
-          "escalation": ""
-        },
-        {
           "item_code": "FSO0115010-1",
           "order_id": "837628",
           "sku": "CUS_OK7872-5",
@@ -8878,40 +8847,6 @@
           "escalation": ""
         },
         {
-          "item_code": "FSO0113889-1",
-          "order_id": "965567",
-          "sku": "CUS_OQ7260",
-          "sku_name": "Flo Ortho Mattress Queen 72x60x6 [OQ7260]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-16",
-          "age_days": 7,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-23",
-          "category3": "Custom",
-          "age_bucket": "5-7 days",
-          "escalation": ""
-        },
-        {
-          "item_code": "18209048625314",
-          "order_id": "1001005",
-          "sku": "CUS_OK7872",
-          "sku_name": "Flo Ortho Mattress King 78x72x6 [OK7872]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-16",
-          "age_days": 7,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-23",
-          "category3": "Custom",
-          "age_bucket": "5-7 days",
-          "escalation": ""
-        },
-        {
           "item_code": "18209987592354",
           "order_id": "1001387",
           "sku": "CUS_AGK7272",
@@ -8923,23 +8858,6 @@
           "shipping_status": "SHIPPED",
           "sale_order_status": "COMPLETE",
           "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-23",
-          "category3": "Custom",
-          "age_bucket": "5-7 days",
-          "escalation": ""
-        },
-        {
-          "item_code": "18211268133026",
-          "order_id": "1002067",
-          "sku": "CUS_ES7248-5",
-          "sku_name": "Flo Ergo Mattress Double 72x48x5 [ES7248-5]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-16",
-          "age_days": 7,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
-          "sale_order_status": "CANCELLED",
-          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "2026-12-23",
           "category3": "Custom",
           "age_bucket": "5-7 days",
@@ -8960,23 +8878,6 @@
           "dispatch_date": "2026-12-23",
           "category3": "Custom",
           "age_bucket": "5-7 days",
-          "escalation": ""
-        },
-        {
-          "item_code": "FSO0114402-1",
-          "order_id": "940259",
-          "sku": "CUS_OK7570",
-          "sku_name": "Flo Ortho Mattress King 75x70x6 [OK7570]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-15",
-          "age_days": 8,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-23",
-          "category3": "Custom",
-          "age_bucket": "8-14 days",
           "escalation": ""
         },
         {
@@ -9004,23 +8905,6 @@
           "facility": "FLO VASAI",
           "order_date": "2026-12-15",
           "age_days": 8,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-23",
-          "category3": "Custom",
-          "age_bucket": "8-14 days",
-          "escalation": ""
-        },
-        {
-          "item_code": "FSO0114255-1",
-          "order_id": "891932",
-          "sku": "CUS_AGS7248",
-          "sku_name": "Flo Anti-Gravity Mattress Double 72x48x6 [AGS7248]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-14",
-          "age_days": 9,
           "status": "SHIPPED",
           "shipping_status": "SHIPPED",
           "sale_order_status": "COMPLETE",
@@ -9201,23 +9085,6 @@
           "escalation": ""
         },
         {
-          "item_code": "18186744987810",
-          "order_id": "993841",
-          "sku": "CUS_WS7248-5",
-          "sku_name": "Flo Wave Mattress Double 72x48x5 [WS7248-5]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-11",
-          "age_days": 12,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-23",
-          "category3": "Custom",
-          "age_bucket": "8-14 days",
-          "escalation": ""
-        },
-        {
           "item_code": "18187152982178",
           "order_id": "993997",
           "sku": "CUS_G_OK7872",
@@ -9242,40 +9109,6 @@
           "facility": "FLO VASAI",
           "order_date": "2026-12-10",
           "age_days": 13,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-23",
-          "category3": "Custom",
-          "age_bucket": "8-14 days",
-          "escalation": ""
-        },
-        {
-          "item_code": "18180844683426",
-          "order_id": "991968",
-          "sku": "CUS_OQ7860-4",
-          "sku_name": "Flo Ortho Mattress Queen 78x60x4 [OQ7860-4]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-10",
-          "age_days": 13,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-23",
-          "category3": "Custom",
-          "age_bucket": "8-14 days",
-          "escalation": ""
-        },
-        {
-          "item_code": "18171633336482",
-          "order_id": "989825",
-          "sku": "CUS_WS7836-5",
-          "sku_name": "Flo Wave Mattress Single 78x36x5 [WS7836-5]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-09",
-          "age_days": 14,
           "status": "SHIPPED",
           "shipping_status": "SHIPPED",
           "sale_order_status": "COMPLETE",
@@ -9335,95 +9168,10 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": ""
-        },
-        {
-          "item_code": "FSO0112442-1",
-          "order_id": "931758",
-          "sku": "CUS_OK7270-4",
-          "sku_name": "Flo Ortho Mattress King 72x70x4 [OK7270-4]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-04",
-          "age_days": 19,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
-          "sale_order_status": "CANCELLED",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "2026-12-23",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
-        },
-        {
-          "item_code": "18150246318242",
-          "order_id": "982993",
-          "sku": "CUS_G_OS7230",
-          "sku_name": "Flo Ortho Mattress Single 72x30x6 [G OS7230] (Grey)",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-04",
-          "age_days": 19,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
-          "sale_order_status": "CANCELLED",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "2026-12-23",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
-        },
-        {
-          "item_code": "18136177148066",
-          "order_id": "978436",
-          "sku": "CUS_EQ7860",
-          "sku_name": "Flo Ergo Mattress Queen 78x60x6 [EQ7860]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-01",
-          "age_days": 22,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
-          "sale_order_status": "CANCELLED",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "2026-12-23",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
-        },
-        {
-          "item_code": "18106340540578-0",
-          "order_id": "972635",
-          "sku": "CUS_OS7242",
-          "sku_name": "Flo Ortho Mattress Single 72x42x6 [OS7242]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-11-28",
-          "age_days": 25,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "2026-12-23",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
-        },
-        {
-          "item_code": "18089184624802",
-          "order_id": "970249",
-          "sku": "CUS_G_OS7248-5",
-          "sku_name": "Flo Ortho Mattress Double 72x48x5 [G OS7248-5] (Grey)",
-          "facility": "FLO VASAI",
-          "order_date": "2026-11-27",
-          "age_days": 26,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "CANCELLED",
-          "dispatch_date": "2026-12-23",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
         }
       ],
       "window_hours": 24,
-      "dispatched": 43
+      "dispatched": 29
     },
     "planned": {
       "ok": true,
