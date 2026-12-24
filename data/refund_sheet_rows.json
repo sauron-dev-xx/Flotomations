@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-24T10:36:17",
+  "generated_at": "2026-12-24T10:58:15",
   "source": "refund_sheet",
   "counts": {
-    "total": 157,
+    "total": 158,
     "with_refund_id": 82
   },
   "rows": [
@@ -2481,6 +2481,18 @@
       "amount": 12706.28,
       "agentEmail": "tanmay.mane@flomattress.com",
       "agentName": "Tanmay Mane"
+    },
+    {
+      "orderId": "976859",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "agentNote": "Urgent refund - Founder esc.",
+      "sharedWithSoniaOn": "23-Dec-2026",
+      "sharedWithSoniaFirstOn": "23-Dec-2026",
+      "sharedWithSoniaLastOn": "23-Dec-2026",
+      "amount": 17249.0,
+      "agentEmail": "escalations@flomattress.com",
+      "agentName": "Tejal (Escalations)"
     }
   ]
 }
