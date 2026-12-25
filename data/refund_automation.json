@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "generated_at": "2026-12-24T12:25:55+05:30",
+  "generated_at": "2026-12-25T09:04:04+05:30",
   "window": {
-    "days": 85,
+    "days": 86,
     "start": "2026-10-01",
-    "end": "2026-12-24"
+    "end": "2026-12-25"
   },
   "totals": {
     "refund_requests": 18801,
@@ -51,14 +51,14 @@
     }
   ],
   "escalations": {
-    "total": 60477,
-    "refund_type": 12889,
-    "refund_share_pct": 21.3,
-    "linked_cancellation": 9795,
-    "removed": 5237,
-    "after": 55240,
-    "reduction_pct": 8.7,
-    "per_month": 21599.0
+    "total": 61045,
+    "refund_type": 13072,
+    "refund_share_pct": 21.4,
+    "linked_cancellation": 9807,
+    "removed": 5247,
+    "after": 55798,
+    "reduction_pct": 8.6,
+    "per_month": 21545.0
   },
   "categories": [
     {
