@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-26T12:33:42",
+  "generated_at": "2026-12-26T17:03:01",
   "source": "refund_sheet",
   "counts": {
-    "total": 173,
+    "total": 176,
     "with_refund_id": 100
   },
   "rows": [
@@ -2827,6 +2827,32 @@
       "amount": 10388.05,
       "agentEmail": "tanmay.mane@flomattress.com",
       "agentName": "Tanmay Mane"
+    },
+    {
+      "orderId": "008744",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "agentNote": "stuck in verified HUSH",
+      "amount": 22599.0,
+      "agentEmail": "tanmay.mane@flomattress.com",
+      "agentName": "Tanmay Mane"
+    },
+    {
+      "orderId": "969000",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "agentNote": "stuck in verified",
+      "amount": 13529.64,
+      "agentEmail": "tanmay.mane@flomattress.com",
+      "agentName": "Tanmay Mane"
+    },
+    {
+      "orderId": "998019",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 7531.91,
+      "agentEmail": "asmita.pathkala@flomattress.com",
+      "agentName": "Asmita Pathkala"
     }
   ]
 }
