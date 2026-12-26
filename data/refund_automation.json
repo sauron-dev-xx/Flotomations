@@ -1,29 +1,29 @@
 {
   "ok": true,
-  "generated_at": "2026-12-26T08:05:35+05:30",
+  "generated_at": "2026-12-26T16:10:57+05:30",
   "window": {
     "days": 87,
     "start": "2026-10-01",
     "end": "2026-12-26"
   },
   "totals": {
-    "refund_requests": 19008,
-    "refund_amount": 147842456.93,
-    "cancellation_refunds": 7991,
-    "cancellation_amount": 61199426.37,
+    "refund_requests": 19038,
+    "refund_amount": 148010001.89,
+    "cancellation_refunds": 7992,
+    "cancellation_amount": 61200209.74,
     "cancellation_share_pct": 42.0,
-    "manual_after": 11017,
+    "manual_after": 11046,
     "reduction_pct": 42.0,
-    "cancellations": 28460
+    "cancellations": 28494
   },
   "queue": [
     {
       "key": "cancellation",
       "label": "Cancellations",
-      "requests": 10975,
-      "amount": 87053242.03,
+      "requests": 11004,
+      "amount": 87220646.15,
       "median_days": 5.0,
-      "share_pct": 57.7
+      "share_pct": 57.8
     },
     {
       "key": "return",
@@ -31,13 +31,13 @@
       "requests": 5734,
       "amount": 49806233.86,
       "median_days": 4.0,
-      "share_pct": 30.2
+      "share_pct": 30.1
     },
     {
       "key": "modification",
       "label": "Modifications",
-      "requests": 840,
-      "amount": 1606416.81,
+      "requests": 841,
+      "amount": 1606557.65,
       "median_days": 5.0,
       "share_pct": 4.4
     },
@@ -51,20 +51,20 @@
     }
   ],
   "escalations": {
-    "total": 61045,
-    "refund_type": 13072,
+    "total": 61129,
+    "refund_type": 13109,
     "refund_share_pct": 21.4,
-    "linked_cancellation": 9807,
+    "linked_cancellation": 9815,
     "removed": 5247,
-    "after": 55798,
+    "after": 55882,
     "reduction_pct": 8.6,
-    "per_month": 21295.0
+    "per_month": 21324.0
   },
   "categories": [
     {
       "key": "direct",
       "label": "Direct",
-      "cancellations": 19787,
+      "cancellations": 19791,
       "refund_requests": 4946,
       "amount": 38721743.61,
       "avg_days": 5.0,
@@ -81,9 +81,9 @@
     {
       "key": "packed",
       "label": "Packed",
-      "cancellations": 1287,
-      "refund_requests": 279,
-      "amount": 1467200.91,
+      "cancellations": 1308,
+      "refund_requests": 280,
+      "amount": 1467984.28,
       "avg_days": 7.0,
       "request_lag_days": 4.6,
       "after_minutes": 4,
@@ -115,7 +115,7 @@
     {
       "key": "rto",
       "label": "RTO",
-      "cancellations": 6608,
+      "cancellations": 6617,
       "refund_requests": 2259,
       "amount": 17101566.39,
       "avg_days": 6.0,

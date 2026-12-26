@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-26T12:11:34",
+  "generated_at": "2026-12-26T12:33:42",
   "source": "refund_sheet",
   "counts": {
-    "total": 172,
+    "total": 173,
     "with_refund_id": 100
   },
   "rows": [
@@ -2818,6 +2818,15 @@
       "amount": 13621.76,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
+    },
+    {
+      "orderId": "971664",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "agentNote": "stuck in verified",
+      "amount": 10388.05,
+      "agentEmail": "tanmay.mane@flomattress.com",
+      "agentName": "Tanmay Mane"
     }
   ]
 }
