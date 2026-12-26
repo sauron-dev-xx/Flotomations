@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-26T08:06:34+05:30",
-  "as_of": "2026-12-26T08:06:31",
+  "updated_at": "2026-12-26T08:50:09+05:30",
+  "as_of": "2026-12-26T08:48:53",
   "ok": true,
   "tabs": [
     {
@@ -73,8 +73,8 @@
         "15+ days"
       ],
       "escalations": {
-        "Silmaril": 72,
-        "Founder": 122,
+        "Silmaril": 77,
+        "Founder": 120,
         "Consumer Forum": 2
       },
       "by_facility": {
@@ -651,7 +651,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "Silmaril",
           "added_on": "2026-12-08",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -1831,7 +1831,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "Silmaril",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -8663,22 +8663,22 @@
         "15+ days"
       ],
       "escalations": {
-        "Silmaril": 198,
+        "Silmaril": 377,
         "Consumer Forum": 4,
-        "Founder": 165
+        "Founder": 164
       },
       "by_facility": {
         "FLO TALEGAON": 985,
-        "FLO GURGAON 2": 17,
+        "FLO GURGAON 2": 16,
         "FLO VASAI": 19,
         "FLO TALEGAON WH": 2,
-        "FLO MEDCHAL": 17,
-        "FLO SAKINAKA": 4
+        "FLO MEDCHAL": 19,
+        "FLO SAKINAKA": 3
       },
       "stages": [
         {
           "label": "CREATED",
-          "count": 902
+          "count": 903
         },
         {
           "label": "SHIPPED",
@@ -8690,7 +8690,7 @@
         },
         {
           "label": "UNFULFILLABLE",
-          "count": 10
+          "count": 9
         },
         {
           "label": "CANCELLED",
@@ -10213,7 +10213,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "Silmaril",
           "added_on": "2026-12-07",
           "expected_date": "2026-12-11",
           "picked_from": "Sheet"
@@ -10313,7 +10313,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "Silmaril",
           "added_on": "2026-12-08",
           "expected_date": "2026-12-12",
           "picked_from": "Sheet"
@@ -10333,7 +10333,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "Silmaril",
           "added_on": "2026-12-08",
           "expected_date": "2026-12-12",
           "picked_from": "Sheet"
@@ -12943,13 +12943,13 @@
           "order_id": "997477",
           "sku": "G_EK7872-5",
           "sku_name": "Flo Ergo Mattress King 78x72x5 [G EK7872-5] (Grey)",
-          "facility": "FLO SAKINAKA",
+          "facility": "FLO MEDCHAL",
           "order_date": "2026-12-13",
           "age_days": 13,
-          "status": "UNFULFILLABLE",
-          "shipping_status": "",
+          "status": "CREATED",
+          "shipping_status": "CREATED",
           "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "UNFULFILLABLE",
+          "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
@@ -13123,7 +13123,7 @@
           "order_id": "998327",
           "sku": "EQ7866",
           "sku_name": "Flo Ergo Mattress Queen 78x66x6 [EQ7866]",
-          "facility": "FLO GURGAON 2",
+          "facility": "FLO MEDCHAL",
           "order_date": "2026-12-14",
           "age_days": 12,
           "status": "UNFULFILLABLE",
@@ -14893,7 +14893,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -14953,7 +14953,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -15573,7 +15573,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -15653,7 +15653,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -15673,7 +15673,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16253,7 +16253,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16333,7 +16333,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16473,7 +16473,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16573,7 +16573,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16793,7 +16793,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16833,7 +16833,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16913,7 +16913,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -17433,7 +17433,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -17473,7 +17473,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -17493,7 +17493,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -17513,7 +17513,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -17533,7 +17533,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
