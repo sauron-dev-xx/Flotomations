@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-26T03:38:16+05:30",
-  "as_of": "2026-12-26T03:38:15",
+  "updated_at": "2026-12-26T08:06:34+05:30",
+  "as_of": "2026-12-26T08:06:31",
   "ok": true,
   "tabs": [
     {
@@ -89,15 +89,15 @@
       "stages": [
         {
           "label": "SHIPPED",
-          "count": 188
+          "count": 189
         },
         {
           "label": "CREATED",
-          "count": 141
+          "count": 138
         },
         {
           "label": "READY_TO_SHIP",
-          "count": 42
+          "count": 44
         },
         {
           "label": "UNFULFILLABLE",
@@ -109,11 +109,11 @@
         },
         {
           "label": "DISPATCHED",
-          "count": 15
+          "count": 14
         },
         {
           "label": "PACKED",
-          "count": 7
+          "count": 8
         },
         {
           "label": "CANCELLED",
@@ -3624,8 +3624,8 @@
           "facility": "FLO BANGALORE",
           "order_date": "2026-12-05",
           "age_days": 21,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "PACKED",
+          "shipping_status": "PACKED",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -5984,8 +5984,8 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-12",
           "age_days": 14,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
+          "status": "SHIPPED",
+          "shipping_status": "SHIPPED",
           "sale_order_status": "COMPLETE",
           "sale_order_item_status": "DISPATCHED",
           "dispatch_date": "2026-12-24",
@@ -6884,8 +6884,8 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-17",
           "age_days": 9,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
