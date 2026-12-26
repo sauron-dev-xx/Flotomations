@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-26T18:08:05",
+  "generated_at": "2026-12-26T18:40:05",
   "source": "refund_sheet",
   "counts": {
-    "total": 177,
+    "total": 178,
     "with_refund_id": 100
   },
   "rows": [
@@ -2860,6 +2860,18 @@
       "flobridgeStatus": "Verified",
       "agentNote": "Pragma refund pending",
       "amount": 13472.89,
+      "agentEmail": "tanmay.mane@flomattress.com",
+      "agentName": "Tanmay Mane"
+    },
+    {
+      "orderId": "835303",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "agentNote": "stuck in verified",
+      "sharedWithSoniaOn": "23-Dec-2026",
+      "sharedWithSoniaFirstOn": "23-Dec-2026",
+      "sharedWithSoniaLastOn": "26-Dec-2026",
+      "amount": 12507.0,
       "agentEmail": "tanmay.mane@flomattress.com",
       "agentName": "Tanmay Mane"
     }
