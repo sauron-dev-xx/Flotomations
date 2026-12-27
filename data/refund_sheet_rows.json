@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "generated_at": "2026-12-27T19:41:33",
+  "generated_at": "2026-12-27T20:15:17",
   "source": "refund_sheet",
   "counts": {
     "total": 180,
-    "with_refund_id": 102
+    "with_refund_id": 103
   },
   "rows": [
     {
@@ -852,6 +852,7 @@
       "sharedWithSoniaOn": "20-Dec-2026",
       "sharedWithSoniaFirstOn": "20-Dec-2026",
       "sharedWithSoniaLastOn": "23-Dec-2026",
+      "arn": "104779345505",
       "amount": 11313.92,
       "agentEmail": "tanmay.mane@flomattress.com",
       "agentName": "Tanmay Mane"
@@ -1642,6 +1643,7 @@
       "sharedWithSoniaOn": "23-Dec-2026",
       "sharedWithSoniaFirstOn": "23-Dec-2026",
       "sharedWithSoniaLastOn": "23-Dec-2026",
+      "arn": "104779341438",
       "amount": 7001.9,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
@@ -2537,6 +2539,7 @@
       "sharedWithSoniaOn": "20-Dec-2026",
       "sharedWithSoniaFirstOn": "20-Dec-2026",
       "sharedWithSoniaLastOn": "26-Dec-2026",
+      "arn": "104779347985",
       "amount": 1084.38,
       "agentEmail": "reena.rodrigues1@flomattress.com",
       "agentName": "Reena Rodrigues"
@@ -2588,6 +2591,7 @@
       "sharedWithSoniaOn": "23-Dec-2026",
       "sharedWithSoniaFirstOn": "23-Dec-2026",
       "sharedWithSoniaLastOn": "23-Dec-2026",
+      "arn": "104779341736",
       "amount": 6667.76,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
@@ -2878,7 +2882,11 @@
       "palantirStage": "Razorpay · pay_ mapped",
       "rail": "Razorpay",
       "paymentId": "pay_UBpt5khmEgOubz",
+      "refundId": "rfnd_UGd3YYclTPSyyq",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-26",
       "refundMarkedOn": "26-Dec-2026",
+      "arn": "636035029472",
       "amount": 7531.91,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
