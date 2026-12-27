@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-27T21:51:06+05:30",
-  "as_of": "2026-12-27T21:51:04",
+  "updated_at": "2026-12-27T22:22:48+05:30",
+  "as_of": "2026-12-27T22:22:46",
   "ok": true,
   "tabs": [
     {
@@ -8576,11 +8576,11 @@
       "ok": true,
       "title": "Vasai — custom clean-up check",
       "rule": "Dispatched in the last 24h, custom size, and 6+ days old when it shipped.",
-      "total": 35,
+      "total": 34,
       "categories": {
         "Standard": 0,
         "Longtail": 0,
-        "Custom": 35
+        "Custom": 34
       },
       "age_buckets": [
         {
@@ -8590,10 +8590,6 @@
         {
           "label": "8-14 days",
           "count": 16
-        },
-        {
-          "label": "15+ days",
-          "count": 1
         }
       ],
       "age_bucket_order": [
@@ -8605,16 +8601,16 @@
       ],
       "escalations": {},
       "by_facility": {
-        "FLO VASAI": 35
+        "FLO VASAI": 34
       },
       "stages": [
         {
           "label": "SHIPPED",
-          "count": 35
+          "count": 34
         }
       ],
-      "oldest_days": 35,
-      "avg_days": 8.3,
+      "oldest_days": 12,
+      "avg_days": 7.5,
       "codes": [
         "18228066746530",
         "18228091879586",
@@ -8649,8 +8645,7 @@
         "18209414381730",
         "18206353227938",
         "18207188451490",
-        "18200121311394",
-        "18060108300450"
+        "18200121311394"
       ],
       "rows": [
         {
@@ -9230,27 +9225,10 @@
           "category3": "Custom",
           "age_bucket": "8-14 days",
           "escalation": ""
-        },
-        {
-          "item_code": "18060108300450",
-          "order_id": "961594",
-          "sku": "CUS_ES7548-8",
-          "sku_name": "Flo Ergo Mattress Double 75x48x8 [ES7548-8]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-11-21",
-          "age_days": 35,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-26",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
         }
       ],
       "window_hours": 24,
-      "dispatched": 35
+      "dispatched": 34
     },
     "planned": {
       "ok": true,
