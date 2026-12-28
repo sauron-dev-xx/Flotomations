@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-28T08:09:15+05:30",
-  "as_of": "2026-12-28T08:09:12",
+  "updated_at": "2026-12-28T08:44:09+05:30",
+  "as_of": "2026-12-28T08:43:50",
   "ok": true,
   "tabs": [
     {
@@ -73,7 +73,7 @@
         "15+ days"
       ],
       "escalations": {
-        "Silmaril": 97,
+        "Silmaril": 87,
         "Founder": 121,
         "Consumer Forum": 2
       },
@@ -89,27 +89,27 @@
       "stages": [
         {
           "label": "SHIPPED",
-          "count": 169
+          "count": 171
         },
         {
           "label": "CREATED",
-          "count": 147
+          "count": 139
         },
         {
           "label": "READY_TO_SHIP",
-          "count": 41
+          "count": 39
         },
         {
           "label": "UNFULFILLABLE",
-          "count": 27
+          "count": 25
+        },
+        {
+          "label": "CANCELLED",
+          "count": 20
         },
         {
           "label": "PACKED",
           "count": 13
-        },
-        {
-          "label": "CANCELLED",
-          "count": 10
         },
         {
           "label": "DISPATCHED",
@@ -1237,14 +1237,14 @@
           "facility": "FLO MEDCHAL",
           "order_date": "2026-12-06",
           "age_days": 22,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
+          "status": "CANCELLED",
+          "shipping_status": "",
+          "sale_order_status": "CANCELLED",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -1417,14 +1417,14 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-05",
           "age_days": 23,
-          "status": "READY_TO_SHIP",
-          "shipping_status": "READY_TO_SHIP",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
-          "dispatch_date": "",
+          "status": "SHIPPED",
+          "shipping_status": "SHIPPED",
+          "sale_order_status": "COMPLETE",
+          "sale_order_item_status": "DISPATCHED",
+          "dispatch_date": "2026-12-27",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-21",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2457,14 +2457,14 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-11-27",
           "age_days": 31,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
+          "status": "CANCELLED",
+          "shipping_status": "",
+          "sale_order_status": "CANCELLED",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2644,7 +2644,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3777,14 +3777,14 @@
           "facility": "FLO MEDCHAL",
           "order_date": "2026-12-14",
           "age_days": 14,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
+          "status": "CANCELLED",
+          "shipping_status": "",
+          "sale_order_status": "COMPLETE",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4644,7 +4644,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "5-7 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -5157,14 +5157,14 @@
           "facility": "FLO BANGALORE",
           "order_date": "2026-12-13",
           "age_days": 15,
-          "status": "UNFULFILLABLE",
+          "status": "CANCELLED",
           "shipping_status": "",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "UNFULFILLABLE",
+          "sale_order_status": "CANCELLED",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5297,14 +5297,14 @@
           "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-14",
           "age_days": 14,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
+          "status": "CANCELLED",
+          "shipping_status": "",
+          "sale_order_status": "CANCELLED",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5477,14 +5477,14 @@
           "facility": "FLO MEDCHAL",
           "order_date": "2026-12-15",
           "age_days": 13,
-          "status": "UNFULFILLABLE",
+          "status": "CANCELLED",
           "shipping_status": "",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "UNFULFILLABLE",
+          "sale_order_status": "CANCELLED",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5897,14 +5897,14 @@
           "facility": "FLO MEDCHAL",
           "order_date": "2026-12-18",
           "age_days": 10,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
+          "status": "CANCELLED",
+          "shipping_status": "",
+          "sale_order_status": "COMPLETE",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6544,7 +6544,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6684,7 +6684,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6977,14 +6977,14 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-09",
           "age_days": 19,
-          "status": "READY_TO_SHIP",
-          "shipping_status": "READY_TO_SHIP",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
-          "dispatch_date": "",
+          "status": "SHIPPED",
+          "shipping_status": "SHIPPED",
+          "sale_order_status": "COMPLETE",
+          "sale_order_item_status": "DISPATCHED",
+          "dispatch_date": "2026-12-27",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7277,14 +7277,14 @@
           "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-10",
           "age_days": 18,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
+          "status": "CANCELLED",
+          "shipping_status": "",
+          "sale_order_status": "CANCELLED",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7357,14 +7357,14 @@
           "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-10",
           "age_days": 18,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
+          "status": "CANCELLED",
+          "shipping_status": "",
+          "sale_order_status": "CANCELLED",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7424,7 +7424,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7464,7 +7464,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Moria"
@@ -8636,8 +8636,8 @@
         "15+ days"
       ],
       "escalations": {
-        "Silmaril": 335,
-        "Founder": 114,
+        "Silmaril": 289,
+        "Founder": 160,
         "Consumer Forum": 2
       },
       "by_facility": {
@@ -8651,11 +8651,11 @@
       "stages": [
         {
           "label": "CREATED",
-          "count": 699
+          "count": 693
         },
         {
           "label": "SHIPPED",
-          "count": 187
+          "count": 184
         },
         {
           "label": "READY_TO_SHIP",
@@ -8666,12 +8666,20 @@
           "count": 13
         },
         {
+          "label": "CANCELLED",
+          "count": 7
+        },
+        {
           "label": "UNFULFILLABLE",
           "count": 4
         },
         {
-          "label": "CANCELLED",
-          "count": 2
+          "label": "DELIVERED",
+          "count": 3
+        },
+        {
+          "label": "DISPATCHED",
+          "count": 1
         }
       ],
       "oldest_days": 259,
@@ -10139,14 +10147,14 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-11-17",
           "age_days": 41,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
+          "status": "CANCELLED",
+          "shipping_status": "",
+          "sale_order_status": "CANCELLED",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-08",
           "expected_date": "2026-12-12",
           "picked_from": "Sheet"
@@ -10539,10 +10547,10 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-11-24",
           "age_days": 34,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
+          "status": "DELIVERED",
+          "shipping_status": "DELIVERED",
           "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
+          "sale_order_item_status": "DELIVERED",
           "dispatch_date": "2026-12-26",
           "category3": "Custom",
           "age_bucket": "15+ days",
@@ -11686,7 +11694,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-22",
           "expected_date": "2026-12-26",
           "picked_from": "Sheet"
@@ -11999,14 +12007,14 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-14",
           "age_days": 14,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "DISPATCHED",
+          "shipping_status": "DISPATCHED",
           "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
-          "dispatch_date": "",
+          "sale_order_item_status": "DISPATCHED",
+          "dispatch_date": "2026-12-27",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-23",
           "expected_date": "2026-12-27",
           "picked_from": "Sheet"
@@ -12679,10 +12687,10 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-12-03",
           "age_days": 25,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
+          "status": "DELIVERED",
+          "shipping_status": "DELIVERED",
           "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
+          "sale_order_item_status": "DELIVERED",
           "dispatch_date": "2026-12-26",
           "category3": "Custom",
           "age_bucket": "15+ days",
@@ -14586,7 +14594,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -14646,7 +14654,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -15046,7 +15054,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -15626,7 +15634,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16066,7 +16074,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16306,7 +16314,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16346,7 +16354,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16646,7 +16654,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16826,7 +16834,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16846,7 +16854,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -17638,14 +17646,14 @@
       "mailed": 408,
       "spillover": 208,
       "carried_in": 208,
-      "cleared": 97,
-      "cancelled": 3,
-      "open": 100,
-      "factory_cleared": 97,
-      "factory_cancelled": 3,
-      "factory_open": 100,
+      "cleared": 98,
+      "cancelled": 10,
+      "open": 92,
+      "factory_cleared": 98,
+      "factory_cancelled": 10,
+      "factory_open": 92,
       "due_later": false,
-      "pct": 48.5,
+      "pct": 49.0,
       "facilities": [
         "Talegaon",
         "Medchal"
@@ -17653,12 +17661,12 @@
     },
     "summary": {
       "sent": 1200,
-      "cleared": 929,
-      "cancelled": 60,
-      "open": 211,
-      "factory_open": 200,
+      "cleared": 931,
+      "cancelled": 70,
+      "open": 199,
+      "factory_open": 188,
       "factory_sent": 1122,
-      "pct": 77.4
+      "pct": 77.6
     },
     "days": [
       {
@@ -17708,14 +17716,14 @@
         "mailed": 408,
         "spillover": 208,
         "carried_in": 208,
-        "cleared": 97,
-        "cancelled": 3,
-        "open": 100,
-        "factory_cleared": 97,
-        "factory_cancelled": 3,
-        "factory_open": 100,
+        "cleared": 98,
+        "cancelled": 10,
+        "open": 92,
+        "factory_cleared": 98,
+        "factory_cancelled": 10,
+        "factory_open": 92,
         "due_later": false,
-        "pct": 48.5,
+        "pct": 49.0,
         "facilities": [
           "Talegaon",
           "Medchal"
@@ -17750,11 +17758,11 @@
         "spillover": 231,
         "carried_in": 231,
         "cleared": 136,
-        "cancelled": 6,
-        "open": 58,
+        "cancelled": 8,
+        "open": 56,
         "factory_cleared": 136,
-        "factory_cancelled": 6,
-        "factory_open": 58,
+        "factory_cancelled": 8,
+        "factory_open": 56,
         "due_later": false,
         "pct": 68.0,
         "facilities": [
@@ -17815,14 +17823,14 @@
         "mailed": 447,
         "spillover": 247,
         "carried_in": 247,
-        "cleared": 176,
+        "cleared": 177,
         "cancelled": 18,
-        "open": 6,
-        "factory_cleared": 158,
+        "open": 5,
+        "factory_cleared": 159,
         "factory_cancelled": 18,
-        "factory_open": 6,
+        "factory_open": 5,
         "due_later": false,
-        "pct": 88.0,
+        "pct": 88.5,
         "facilities": [
           "Talegaon",
           "Medchal"
@@ -17857,11 +17865,11 @@
         "spillover": 247,
         "carried_in": 247,
         "cleared": 176,
-        "cancelled": 18,
-        "open": 6,
+        "cancelled": 19,
+        "open": 5,
         "factory_cleared": 172,
-        "factory_cancelled": 18,
-        "factory_open": 5,
+        "factory_cancelled": 19,
+        "factory_open": 4,
         "due_later": false,
         "pct": 88.0,
         "facilities": [
@@ -17875,22 +17883,22 @@
     "ok": true,
     "rule": "Next-day dispatch — open past 2 days is overdue. Saki naka lines are excluded (own 4-day clock).",
     "on_time": 0,
-    "overdue": 167,
-    "total": 167,
+    "overdue": 158,
+    "total": 158,
     "by_band": {
-      "2-4 days": 87,
-      "4-6 days": 43,
-      "6+ days": 37
+      "2-4 days": 81,
+      "4-6 days": 41,
+      "6+ days": 36
     },
     "by_category": {
-      "Custom": 68,
-      "Longtail": 50,
-      "Standard": 49
+      "Custom": 67,
+      "Longtail": 47,
+      "Standard": 44
     },
     "by_facility": {
-      "FLO TALEGAON": 34,
-      "FLO MEDCHAL": 119,
-      "FLO TALEGAON WH": 14
+      "FLO TALEGAON": 33,
+      "FLO MEDCHAL": 115,
+      "FLO TALEGAON WH": 10
     },
     "stages": {
       "READY_TO_SHIP": 129,
