@@ -62,7 +62,7 @@ var DISPATCH_GID = 401818954;
 // agent's note into Status and 'Pending' into Palantir Stage.
 var REFUND_HEADERS = [
   'Timestamp',
-  'Order ID (6-Digit)',
+  'Order ID',
   'Agent Email',
   'Agent Name',
   'Amount',
@@ -196,8 +196,8 @@ function _ensureRefundHeaders(sheet) {
 
 function submitRefund_(body) {
   var orderId = String(body.orderId || '').trim();
-  if (!/^\d{6}$/.test(orderId)) {
-    return _json({ ok: false, message: 'Order ID must be exactly 6 digits' });
+  if (!/^\d{6,7}$/.test(orderId)) {
+    return _json({ ok: false, message: 'Order ID must be 6 or 7 digits' });
   }
   var amount = Number(body.amount) || 0;
   if (!(amount > 0)) {
@@ -245,7 +245,15 @@ function submitRefund_(body) {
     }
   }
   put('Timestamp', body.timestamp || new Date().toISOString());
-  put('Order ID (6-Digit)', "'" + orderId); // keep leading zeros
+  var orderColSet = false;
+  for (var k = 0; k < header.length; k++) {
+    if (String(header[k] || '').trim().toLowerCase().indexOf('order id') >= 0) {
+      line[k] = "'" + orderId; // keep leading zeros
+      orderColSet = true;
+      break;
+    }
+  }
+  if (!orderColSet) line[1] = "'" + orderId;
   put('Agent Email', body.email || '');
   put('Agent Name', body.agentName || body.name || '');
   put('Amount', amount);
@@ -452,7 +460,7 @@ function bulkUpsertRefunds_(body) {
   var last = sheet.getLastRow();
   var lastCol = Math.max(sheet.getLastColumn(), REFUND_HEADERS.length);
   var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
-  var colOrder = _refundColIndex(headers, 'order id (6-digit)');
+  var colOrder = _refundColIndex(headers, 'order id');
   if (colOrder < 0) colOrder = 1; // B
   var colStatus = _refundColIndex(headers, 'status');
   if (colStatus < 0) colStatus = 6;
@@ -478,7 +486,7 @@ function bulkUpsertRefunds_(body) {
   if (last >= 2) {
     var existing = sheet.getRange(2, 1, last - 1, lastCol).getValues();
     for (var i = 0; i < existing.length; i++) {
-      var oid = String(existing[i][colOrder] || '').replace(/^'/, '').trim();
+      var oid = String(existing[i][colOrder] || '').replace(/\D/g, '');
       if (oid) index[oid] = i + 2;
     }
   }
@@ -487,7 +495,6 @@ function bulkUpsertRefunds_(body) {
   for (var r = 0; r < rows.length; r++) {
     var row = rows[r] || {};
     var orderId = String(row.orderId || row.order || '').replace(/\D/g, '');
-    if (orderId.length > 6) orderId = orderId.slice(-6);
     if (!orderId) { skipped++; continue; }
 
     var paymentId = String(row.paymentId || row.payment_id || '');
@@ -703,7 +710,7 @@ function listRefundEnrichment_(body) {
     }
     return -1;
   }
-  var cOid = col('order id (6-digit)', 'order id', 'order');
+  var cOid = col('order id', 'order id (6-digit)', 'order');
   var cStatus = col('status');
   var cFb = col('flobridge status', 'flobridge stage');
   var cPal = col('palantir stage');
@@ -730,7 +737,6 @@ function listRefundEnrichment_(body) {
     var row = values[r];
     function cell(i) { return i >= 0 ? row[i] : ''; }
     var oid = String(cell(cOid) || '').replace(/^'/, '').replace(/\D/g, '');
-    if (oid.length > 6) oid = oid.slice(-6);
     if (!oid) continue;
     var fb = String(cell(cFb) || '');
     var st = String(cell(cStatus) || 'Pending');

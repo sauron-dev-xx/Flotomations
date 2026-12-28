@@ -2264,9 +2264,9 @@
                 <span class="pill st-pending">Session</span>
               </div>
               <div>
-                <label class="text-xs font-bold uppercase text-slate-500">6-digit Order ID *</label>
+                <label class="text-xs font-bold uppercase text-slate-500">Order ID (6–7 digits) *</label>
                 <div class="flex gap-2 mt-1">
-                  <input id="refundOrderId" class="field !mt-0" inputmode="numeric" maxlength="6" placeholder="482910" required />
+                  <input id="refundOrderId" class="field !mt-0" inputmode="numeric" maxlength="7" placeholder="1234567" required />
                   <button type="button" id="refundCheckBtn" class="btn btn-ghost shrink-0">Check</button>
                 </div>
                 <p id="refundCheckResult" class="text-xs font-semibold mt-1.5 min-h-[1.1rem] check-result"></p>
@@ -2940,11 +2940,14 @@
       return dispatches.find(d => soicKey(d.itemCode) === key) || null;
     }
     function normalizeOrderId(id) {
-      return String(id || '').replace(/\D/g, '').slice(0, 6);
+      return String(id || '').replace(/\D/g, '');
+    }
+    function isValidOrderId(id) {
+      return /^\d{6,7}$/.test(String(id || ''));
     }
     function refundsForOrder(id) {
       const oid = normalizeOrderId(id);
-      if (!/^\d{6}$/.test(oid)) return [];
+      if (!isValidOrderId(oid)) return [];
       return refunds.filter(r => normalizeOrderId(r.orderId) === oid);
     }
     function samePaise(a, b) {
@@ -2986,8 +2989,8 @@
     function checkRefundOrder(orderId, targetEl, amount) {
       const oid = normalizeOrderId(orderId);
       if (!oid) { setCheckResult(targetEl, 'muted', ''); return { ok: false, reason: 'empty' }; }
-      if (!/^\d{6}$/.test(oid)) {
-        setCheckResult(targetEl, 'warn', 'Enter a full 6-digit Order ID to check.');
+      if (!isValidOrderId(oid)) {
+        setCheckResult(targetEl, 'warn', 'Enter a full 6 or 7-digit Order ID to check.');
         return { ok: false, reason: 'invalid' };
       }
       const rows = refundsForOrder(oid);
@@ -3233,7 +3236,7 @@
     function resolveRefundStatus(r) {
       const row = r || {};
       const enr = (typeof refundSheetIndex === 'object' && refundSheetIndex)
-        ? (refundSheetIndex[String(row.orderId || '').replace(/\D/g, '').slice(-6)] || {})
+        ? (refundSheetIndex[String(row.orderId || '').replace(/\D/g, '')] || {})
         : {};
       return deriveMoneyStatus(enr, row.status);
     }
@@ -3320,7 +3323,7 @@
         const text = String(u.text || '');
         let type = 'Update';
         let ref = '—';
-        const orderM = text.match(/#(\d{6})/);
+        const orderM = text.match(/#(\d{6,7})\b/);
         const soicM = text.match(/\b(FSO\d[\w-]*|\d{10,})\b/i);
         if (/refund/i.test(text) || orderM) { type = 'Refund'; if (orderM) ref = '#' + orderM[1]; }
         if (/dispatch/i.test(text) || /soic/i.test(text)) { type = 'Dispatch'; if (soicM) ref = soicM[1]; }
@@ -3339,7 +3342,7 @@
 
     
     function enrichForOrder(orderId) {
-      const id = String(orderId || '').replace(/\D/g, '').slice(-6);
+      const id = String(orderId || '').replace(/\D/g, '');
       return (typeof refundSheetIndex !== 'undefined' && refundSheetIndex[id]) ? refundSheetIndex[id] : {};
     }
     function moneyStatusLabel(raw, enr) {
@@ -3511,7 +3514,7 @@
         //   note   = Status  (e.g. "Refunded but not marked")
         function normalizeEnrichRows(rawRows, from) {
           return (rawRows || []).map(r => {
-            const orderId = String(r.orderId || r.order || '').replace(/\D/g, '').slice(-6);
+            const orderId = String(r.orderId || r.order || '').replace(/\D/g, '');
             let status = r.status || '';
             let flobridgeStatus = r.flobridgeStatus || r.stage || '';
             let palantirStage = r.palantirStage || '';
@@ -3623,7 +3626,7 @@
 
         const idx = {};
         (data.rows || []).forEach(row => {
-          const id = String(row.orderId || '').replace(/\D/g, '').slice(-6);
+          const id = String(row.orderId || '').replace(/\D/g, '');
           if (id) idx[id] = row;
         });
         // GAS live rows + static snapshot. Snapshot carries gateway refund
@@ -3635,7 +3638,7 @@
           if (snapRes.ok) {
             const snap = await snapRes.json();
             (snap.rows || []).forEach((row) => {
-              const id = String(row.orderId || '').replace(/\D/g, '').slice(-6);
+              const id = String(row.orderId || '').replace(/\D/g, '');
               if (!id) return;
               const cur = idx[id] || {};
               const status = preferMoneyStatus(cur.status, row.status);
@@ -3717,7 +3720,7 @@ function renderRefunds() {
         return String(r.orderId).includes(q) || String(r.email).toLowerCase().includes(q);
       });
       document.getElementById('refundTableBody').innerHTML = rows.length ? rows.map(r => {
-        const enr = refundSheetIndex[String(r.orderId).replace(/\D/g, '').slice(-6)] || {};
+        const enr = refundSheetIndex[String(r.orderId).replace(/\D/g, '')] || {};
         const st = resolveRefundStatus(r);
         const railRaw = String(enr.rail || '').toLowerCase();
         const rail = railRaw.includes('razorpay') ? 'Razorpay'
@@ -4125,8 +4128,8 @@ function renderRefunds() {
       const amount = Number(document.getElementById('refundAmount').value);
       const note = document.getElementById('refundNote').value.trim();
       const checkEl = document.getElementById('refundCheckResult');
-      if (!/^\d{6}$/.test(orderId)) {
-        alert.textContent = 'Order ID must be 6 digits.';
+      if (!isValidOrderId(orderId)) {
+        alert.textContent = 'Order ID must be 6 or 7 digits.';
         alert.className = 'text-sm font-semibold mt-2 text-rose-600';
         return;
       }
@@ -5454,7 +5457,7 @@ function renderRefunds() {
         } catch (e) { return null; }
       };
 
-      const norm = (v) => String(v == null ? '' : v).replace(/[^0-9]/g, '').slice(-6);
+      const norm = (v) => String(v == null ? '' : v).replace(/[^0-9]/g, '');
 
       // Enrichment decides the displayed status; fetch it alongside the list
       // instead of waiting for one then the other (Apps Script is slow).
@@ -5925,7 +5928,7 @@ function renderRefunds() {
       // refunds: processed / completed = resolved
       const rClosed = mineR.filter((r) => isRefundClosed(resolveRefundStatus(r)));
       const rDays = rClosed.map((r) => {
-        const enr = refundSheetIndex[String(r.orderId || '').replace(/\D/g, '').slice(-6)] || {};
+        const enr = refundSheetIndex[String(r.orderId || '').replace(/\D/g, '')] || {};
         return daysBetween(r.timestamp, enr.refundDate || '');
       }).filter((n) => n !== null);
 
