@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "generated_at": "2026-12-28T08:43:31",
+  "generated_at": "2026-12-28T09:17:51",
   "source": "refund_sheet",
   "counts": {
     "total": 180,
-    "with_refund_id": 103
+    "with_refund_id": 104
   },
   "rows": [
     {
@@ -2879,7 +2879,7 @@
       "orderId": "998019",
       "status": "Refunded",
       "flobridgeStatus": "Refunded",
-      "palantirStage": "Razorpay · pay_ mapped",
+      "palantirStage": "Razorpay · processed",
       "rail": "Razorpay",
       "paymentId": "pay_UBpt5khmEgOubz",
       "refundId": "rfnd_UGd3YYclTPSyyq",
@@ -2940,11 +2940,19 @@
     },
     {
       "orderId": "939053",
-      "status": "Pending",
-      "flobridgeStatus": "Verified",
+      "status": "Refunded",
+      "flobridgeStatus": "Refunded",
+      "palantirStage": "Razorpay · processed",
+      "rail": "Razorpay",
+      "paymentId": "pay_TyAAUpUxa5kWZB",
+      "refundId": "rfnd_UEu3yXldtt1Mz2",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-22",
+      "refundMarkedOn": "22-Dec-2026",
       "sharedWithSoniaOn": "20-Dec-2026",
       "sharedWithSoniaFirstOn": "20-Dec-2026",
       "sharedWithSoniaLastOn": "21-Dec-2026",
+      "arn": "635623004290",
       "amount": 6250.86,
       "agentEmail": "samuel.dsouza@flomattress.com",
       "agentName": "Samuel Dsouza"
