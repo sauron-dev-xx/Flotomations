@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generated_at": "2026-12-28T15:38:20",
+  "generated_at": "2026-12-28T16:13:25",
   "source": "refund_sheet",
   "counts": {
-    "total": 187,
+    "total": 189,
     "with_refund_id": 106
   },
   "rows": [
@@ -3028,6 +3028,23 @@
       "amount": 15220.39,
       "agentEmail": "mansi.revagade@flomattress.com",
       "agentName": "Mansi"
+    },
+    {
+      "orderId": "867477",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "amount": 14012.38,
+      "agentEmail": "sarah.zamindar@flomattress.com",
+      "agentName": "Sarah Zameendar"
+    },
+    {
+      "orderId": "854616",
+      "status": "Pending",
+      "flobridgeStatus": "Verified",
+      "agentNote": "Refund not received to snapmint",
+      "amount": 2936.61,
+      "agentEmail": "samuel.dsouza@flomattress.com",
+      "agentName": "Samuel Dsouza"
     }
   ]
 }
