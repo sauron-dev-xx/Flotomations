@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30T08:49:12+05:30",
-  "as_of": "2026-12-30T08:49:07",
+  "updated_at": "2026-12-30T09:17:03+05:30",
+  "as_of": "2026-12-30T09:17:01",
   "ok": true,
   "tabs": [
     {
@@ -81,16 +81,16 @@
         "FLO VASAI": 29,
         "FLO GURGAON 2": 36,
         "FLO TALEGAON": 40,
-        "FLO MEDCHAL": 185,
-        "FLO TALEGAON WH": 55,
-        "FLO BANGALORE": 24,
-        "FLO SAKINAKA": 12,
+        "FLO MEDCHAL": 174,
+        "FLO TALEGAON WH": 66,
+        "FLO BANGALORE": 26,
+        "FLO SAKINAKA": 10,
         "FLO LUCKNOW": 1
       },
       "stages": [
         {
           "label": "CREATED",
-          "count": 150
+          "count": 152
         },
         {
           "label": "SHIPPED",
@@ -106,7 +106,7 @@
         },
         {
           "label": "UNFULFILLABLE",
-          "count": 15
+          "count": 13
         },
         {
           "label": "CANCELLED",
@@ -4109,7 +4109,7 @@
           "order_id": "952302",
           "sku": "G_EQ7860-5",
           "sku_name": "Flo Ergo Mattress Queen 78x60x5 [G EQ7860-5] (Grey)",
-          "facility": "FLO MEDCHAL",
+          "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-26",
           "age_days": 4,
           "status": "CREATED",
@@ -4169,7 +4169,7 @@
           "order_id": "1003928",
           "sku": "G_OK7572",
           "sku_name": "Flo Ortho Mattress King 75x72x6 [G OK7572] (Grey)",
-          "facility": "FLO MEDCHAL",
+          "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-17",
           "age_days": 13,
           "status": "CREATED",
@@ -4509,7 +4509,7 @@
           "order_id": "1008618",
           "sku": "G_OK7272-10",
           "sku_name": "Flo Ortho Mattress King 72x72x10 [G OK7272-10] (Grey)",
-          "facility": "FLO MEDCHAL",
+          "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-20",
           "age_days": 10,
           "status": "CREATED",
@@ -4849,7 +4849,7 @@
           "order_id": "1012869",
           "sku": "G_EQ7860-5",
           "sku_name": "Flo Ergo Mattress Queen 78x60x5 [G EQ7860-5] (Grey)",
-          "facility": "FLO MEDCHAL",
+          "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-23",
           "age_days": 7,
           "status": "CREATED",
@@ -6189,7 +6189,7 @@
           "order_id": "1005202",
           "sku": "G_EQ7860-10",
           "sku_name": "Flo Ergo Mattress Queen 78x60x10 [G EQ7860-10] (Grey)",
-          "facility": "FLO MEDCHAL",
+          "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-18",
           "age_days": 12,
           "status": "CREATED",
@@ -6449,7 +6449,7 @@
           "order_id": "1006991",
           "sku": "G_OK7572",
           "sku_name": "Flo Ortho Mattress King 75x72x6 [G OK7572] (Grey)",
-          "facility": "FLO MEDCHAL",
+          "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-19",
           "age_days": 11,
           "status": "CREATED",
@@ -6569,7 +6569,7 @@
           "order_id": "1006500",
           "sku": "G_ES7248-10",
           "sku_name": "Flo Ergo Mattress Double 72x48x10 [G ES7248-10] (Grey)",
-          "facility": "FLO MEDCHAL",
+          "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-19",
           "age_days": 11,
           "status": "CREATED",
@@ -6589,7 +6589,7 @@
           "order_id": "1006247",
           "sku": "G_OK7572",
           "sku_name": "Flo Ortho Mattress King 75x72x6 [G OK7572] (Grey)",
-          "facility": "FLO MEDCHAL",
+          "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-19",
           "age_days": 11,
           "status": "CREATED",
@@ -6729,7 +6729,7 @@
           "order_id": "1006078",
           "sku": "G_OQ7260-10",
           "sku_name": "Flo Ortho Mattress Queen 72x60x10 [G OQ7260-10] (Grey)",
-          "facility": "FLO MEDCHAL",
+          "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-19",
           "age_days": 11,
           "status": "CREATED",
@@ -6829,7 +6829,7 @@
           "order_id": "1005531",
           "sku": "G_OK7272-10",
           "sku_name": "Flo Ortho Mattress King 72x72x10 [G OK7272-10] (Grey)",
-          "facility": "FLO MEDCHAL",
+          "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-19",
           "age_days": 11,
           "status": "CREATED",
@@ -6889,7 +6889,7 @@
           "order_id": "1005612",
           "sku": "G_ES7548",
           "sku_name": "Flo Ergo Mattress Double 75x48x6 [G ES7548] (Grey)",
-          "facility": "FLO MEDCHAL",
+          "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-19",
           "age_days": 11,
           "status": "CREATED",
@@ -7989,13 +7989,13 @@
           "order_id": "948268",
           "sku": "FK7872-8",
           "sku_name": "Flo Float Mattress King 78X72X8 [FK7872-8]",
-          "facility": "FLO SAKINAKA",
+          "facility": "FLO BANGALORE",
           "order_date": "2026-12-28",
           "age_days": 2,
-          "status": "UNFULFILLABLE",
-          "shipping_status": "",
+          "status": "CREATED",
+          "shipping_status": "CREATED",
           "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "UNFULFILLABLE",
+          "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "2-4 days",
@@ -8129,13 +8129,13 @@
           "order_id": "947147",
           "sku": "FK7572",
           "sku_name": "Flo Float Mattress King 75X72X6 [FK7572]",
-          "facility": "FLO SAKINAKA",
+          "facility": "FLO BANGALORE",
           "order_date": "2026-12-28",
           "age_days": 2,
-          "status": "UNFULFILLABLE",
-          "shipping_status": "",
+          "status": "CREATED",
+          "shipping_status": "CREATED",
           "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "UNFULFILLABLE",
+          "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "2-4 days",
@@ -8191,20 +8191,20 @@
       "ok": true,
       "title": "Vasai — custom clean-up check",
       "rule": "Dispatched in the last 24h, custom size, and 6+ days old when it shipped.",
-      "total": 55,
+      "total": 57,
       "categories": {
         "Standard": 0,
         "Longtail": 0,
-        "Custom": 55
+        "Custom": 57
       },
       "age_buckets": [
         {
           "label": "5-7 days",
-          "count": 27
+          "count": 28
         },
         {
           "label": "8-14 days",
-          "count": 26
+          "count": 27
         },
         {
           "label": "15+ days",
@@ -8220,17 +8220,23 @@
       ],
       "escalations": {},
       "by_facility": {
-        "FLO VASAI": 55
+        "FLO VASAI": 57
       },
       "stages": [
         {
           "label": "SHIPPED",
           "count": 55
+        },
+        {
+          "label": "DISPATCHED",
+          "count": 2
         }
       ],
       "oldest_days": 34,
       "avg_days": 8.4,
       "codes": [
+        "18245314183330",
+        "18231720444066",
         "FSO0115954-1",
         "18240521273506",
         "18240559186082",
@@ -8288,6 +8294,40 @@
         "18081856684194"
       ],
       "rows": [
+        {
+          "item_code": "18245314183330",
+          "order_id": "1015024",
+          "sku": "CUS_EQ7566",
+          "sku_name": "Flo Ergo Mattress Queen 75x66x6 [EQ7566]",
+          "facility": "FLO VASAI",
+          "order_date": "2026-12-24",
+          "age_days": 6,
+          "status": "DISPATCHED",
+          "shipping_status": "DISPATCHED",
+          "sale_order_status": "COMPLETE",
+          "sale_order_item_status": "DISPATCHED",
+          "dispatch_date": "2026-12-30",
+          "category3": "Custom",
+          "age_bucket": "5-7 days",
+          "escalation": ""
+        },
+        {
+          "item_code": "18231720444066",
+          "order_id": "1009074",
+          "sku": "CUS_AGK8472-8",
+          "sku_name": "Flo Anti-Gravity Mattress King 84x72x8 [AGK8472-8]",
+          "facility": "FLO VASAI",
+          "order_date": "2026-12-21",
+          "age_days": 9,
+          "status": "DISPATCHED",
+          "shipping_status": "DISPATCHED",
+          "sale_order_status": "COMPLETE",
+          "sale_order_item_status": "DISPATCHED",
+          "dispatch_date": "2026-12-30",
+          "category3": "Custom",
+          "age_bucket": "8-14 days",
+          "escalation": ""
+        },
         {
           "item_code": "FSO0115954-1",
           "order_id": "FSO0115954",
@@ -9225,7 +9265,7 @@
         }
       ],
       "window_hours": 24,
-      "dispatched": 55
+      "dispatched": 57
     },
     "planned": {
       "ok": true,
@@ -18458,8 +18498,8 @@
     },
     "by_facility": {
       "FLO TALEGAON": 26,
-      "FLO MEDCHAL": 15,
-      "FLO TALEGAON WH": 18
+      "FLO MEDCHAL": 14,
+      "FLO TALEGAON WH": 19
     },
     "stages": {
       "READY_TO_SHIP": 129,
@@ -18484,7 +18524,7 @@
       {
         "date": "2026-12-30",
         "label": "Wed 30 Dec",
-        "count": 0
+        "count": 2
       },
       {
         "date": "2026-12-29",
@@ -18532,7 +18572,7 @@
         "count": 39
       }
     ],
-    "total": 318,
+    "total": 320,
     "best": 62
   },
   "soic_tabs": {
