@@ -3,7 +3,7 @@
   "refund_sheet_url": "https://docs.google.com/spreadsheets/d/1VGW2uXpMmB1HQ4jGGkM9aqE8tvnlZMsns4Nq7_ILkCQ/edit?gid=0#gid=0",
   "dispatch_sheet_id": "1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI",
   "dispatch_sheet_url": "https://docs.google.com/spreadsheets/d/1Pk6DqcqBZPxVsF-GkJirpruCypsIHAxJ4Qoyz8PnbcI/edit#gid=401818954",
-  "gas_web_app_url": "https://script.google.com/macros/s/AKfycbwD5IuYFB5bsXW-X3GgSlD97JInTskp0yK5SwTwvgKQN8ZMIjFfJJGe7H2dSMNlVWkg/exec",
+  "gas_web_app_url": "https://script.google.com/macros/s/AKfycby4lepsTH9wxZzLWgWFZiDUUxxOLTOf9TA-oYOTr2j8oh6qhuMNJ1nQS_E05tFQszwc/exec",
   "note": "Deploy as v5 \u00b7 Caradhras: listRefunds is header-aware (no more 8-col Status mis-map). Open /exec and read the release field before reporting.",
   "auth_sheet_tab": "AuthUsers",
   "release": "v5 \u00b7 Caradhras"
