@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30T11:45:21+05:30",
-  "as_of": "2026-12-30T11:45:19",
+  "updated_at": "2026-12-30T12:17:12+05:30",
+  "as_of": "2026-12-30T12:17:11",
   "ok": true,
   "tabs": [
     {
@@ -90,7 +90,7 @@
       "stages": [
         {
           "label": "CREATED",
-          "count": 152
+          "count": 143
         },
         {
           "label": "SHIPPED",
@@ -98,18 +98,18 @@
         },
         {
           "label": "READY_TO_SHIP",
-          "count": 49
+          "count": 57
         },
         {
           "label": "PACKED",
           "count": 18
         },
         {
-          "label": "UNFULFILLABLE",
-          "count": 13
+          "label": "CANCELLED",
+          "count": 14
         },
         {
-          "label": "CANCELLED",
+          "label": "UNFULFILLABLE",
           "count": 12
         },
         {
@@ -4272,10 +4272,10 @@
           "facility": "FLO MEDCHAL",
           "order_date": "2026-12-18",
           "age_days": 12,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
+          "status": "CANCELLED",
+          "shipping_status": "",
+          "sale_order_status": "CANCELLED",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
@@ -4472,10 +4472,10 @@
           "facility": "FLO BANGALORE",
           "order_date": "2026-12-20",
           "age_days": 10,
-          "status": "UNFULFILLABLE",
+          "status": "CANCELLED",
           "shipping_status": "",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "UNFULFILLABLE",
+          "sale_order_status": "CANCELLED",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
@@ -4592,8 +4592,8 @@
           "facility": "FLO SAKINAKA",
           "order_date": "2026-12-21",
           "age_days": 9,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -6632,8 +6632,8 @@
           "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-19",
           "age_days": 11,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -7352,8 +7352,8 @@
           "facility": "FLO TALEGAON WH",
           "order_date": "2026-12-20",
           "age_days": 10,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -7992,8 +7992,8 @@
           "facility": "FLO BANGALORE",
           "order_date": "2026-12-28",
           "age_days": 2,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -8012,8 +8012,8 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-12-18",
           "age_days": 12,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -8072,8 +8072,8 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-12-22",
           "age_days": 8,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -8112,8 +8112,8 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-12-28",
           "age_days": 2,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -8132,8 +8132,8 @@
           "facility": "FLO BANGALORE",
           "order_date": "2026-12-28",
           "age_days": 2,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -9318,7 +9318,7 @@
       "stages": [
         {
           "label": "CREATED",
-          "count": 618
+          "count": 608
         },
         {
           "label": "SHIPPED",
@@ -9326,15 +9326,15 @@
         },
         {
           "label": "READY_TO_SHIP",
-          "count": 15
+          "count": 22
+        },
+        {
+          "label": "CANCELLED",
+          "count": 11
         },
         {
           "label": "PACKED",
           "count": 9
-        },
-        {
-          "label": "CANCELLED",
-          "count": 8
         },
         {
           "label": "DISPATCHED",
@@ -12426,8 +12426,8 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-12-07",
           "age_days": 23,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -12586,10 +12586,10 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-12-07",
           "age_days": 23,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
+          "status": "CANCELLED",
+          "shipping_status": "",
+          "sale_order_status": "CANCELLED",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
@@ -12806,10 +12806,10 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-12-08",
           "age_days": 22,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
+          "status": "CANCELLED",
+          "shipping_status": "",
+          "sale_order_status": "COMPLETE",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
@@ -12846,8 +12846,8 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-12-08",
           "age_days": 22,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -12906,8 +12906,8 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-12-08",
           "age_days": 22,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -13026,8 +13026,8 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-12-08",
           "age_days": 22,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -16446,8 +16446,8 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-12-15",
           "age_days": 15,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -18245,11 +18245,11 @@
       "spillover": 182,
       "carried_in": 182,
       "cleared": 84,
-      "cancelled": 7,
-      "open": 109,
+      "cancelled": 9,
+      "open": 107,
       "factory_cleared": 84,
-      "factory_cancelled": 7,
-      "factory_open": 109,
+      "factory_cancelled": 9,
+      "factory_open": 107,
       "due_later": true,
       "pct": 42.0,
       "facilities": [
@@ -18260,8 +18260,8 @@
     "summary": {
       "sent": 1400,
       "cleared": 1110,
-      "cancelled": 88,
-      "open": 202,
+      "cancelled": 90,
+      "open": 200,
       "factory_open": 85,
       "factory_sent": 1327,
       "pct": 79.3
@@ -18296,11 +18296,11 @@
         "spillover": 182,
         "carried_in": 182,
         "cleared": 84,
-        "cancelled": 7,
-        "open": 109,
+        "cancelled": 9,
+        "open": 107,
         "factory_cleared": 84,
-        "factory_cancelled": 7,
-        "factory_open": 109,
+        "factory_cancelled": 9,
+        "factory_open": 107,
         "due_later": true,
         "pct": 42.0,
         "facilities": [
@@ -18483,9 +18483,9 @@
   "pendency": {
     "ok": true,
     "rule": "Next-day dispatch — open past 2 days is overdue. Saki naka lines are excluded (own 4-day clock).",
-    "on_time": 96,
+    "on_time": 95,
     "overdue": 59,
-    "total": 155,
+    "total": 154,
     "by_band": {
       "2-4 days": 23,
       "4-6 days": 5,
