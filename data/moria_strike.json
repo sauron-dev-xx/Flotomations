@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30T08:31:30+05:30",
-  "as_of": "2026-12-30T08:31:23",
+  "updated_at": "2026-12-30T08:43:17+05:30",
+  "as_of": "2026-12-30T08:43:14",
   "ok": true,
   "tabs": [
     {
@@ -90,7 +90,7 @@
       "stages": [
         {
           "label": "CREATED",
-          "count": 156
+          "count": 150
         },
         {
           "label": "SHIPPED",
@@ -98,11 +98,11 @@
         },
         {
           "label": "READY_TO_SHIP",
-          "count": 42
+          "count": 49
         },
         {
           "label": "PACKED",
-          "count": 19
+          "count": 18
         },
         {
           "label": "UNFULFILLABLE",
@@ -1492,8 +1492,8 @@
           "facility": "FLO BANGALORE",
           "order_date": "2026-12-05",
           "age_days": 25,
-          "status": "PACKED",
-          "shipping_status": "PACKED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -1552,8 +1552,8 @@
           "facility": "FLO BANGALORE",
           "order_date": "2026-12-07",
           "age_days": 23,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -1652,8 +1652,8 @@
           "facility": "FLO BANGALORE",
           "order_date": "2026-12-14",
           "age_days": 16,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -2412,8 +2412,8 @@
           "facility": "FLO BANGALORE",
           "order_date": "2026-12-09",
           "age_days": 21,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -2452,8 +2452,8 @@
           "facility": "FLO BANGALORE",
           "order_date": "2026-12-10",
           "age_days": 20,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -2992,8 +2992,8 @@
           "facility": "FLO BANGALORE",
           "order_date": "2026-12-13",
           "age_days": 17,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -5692,8 +5692,8 @@
           "facility": "FLO BANGALORE",
           "order_date": "2026-12-17",
           "age_days": 13,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
