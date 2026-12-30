@@ -1,51 +1,51 @@
 {
   "ok": true,
-  "generated_at": "2026-12-29T13:17:28+05:30",
+  "generated_at": "2026-12-30T07:03:04+05:30",
   "window": {
-    "days": 90,
+    "days": 91,
     "start": "2026-10-01",
-    "end": "2026-12-29"
+    "end": "2026-12-30"
   },
   "totals": {
-    "refund_requests": 19702,
-    "refund_amount": 153089523.91,
-    "cancellation_refunds": 8013,
-    "cancellation_amount": 61354954.83,
-    "cancellation_share_pct": 40.7,
-    "manual_after": 11689,
-    "reduction_pct": 40.7,
+    "refund_requests": 19846,
+    "refund_amount": 154235694.35,
+    "cancellation_refunds": 8018,
+    "cancellation_amount": 61392337.78,
+    "cancellation_share_pct": 40.4,
+    "manual_after": 11828,
+    "reduction_pct": 40.4,
     "cancellations": 28580
   },
   "queue": [
     {
       "key": "cancellation",
       "label": "Cancellations",
-      "requests": 11393,
-      "amount": 90175102.44,
+      "requests": 11511,
+      "amount": 91179244.82,
       "median_days": 5.0,
-      "share_pct": 57.8
+      "share_pct": 58.0
     },
     {
       "key": "return",
       "label": "Returns",
-      "requests": 5945,
-      "amount": 51708426.19,
+      "requests": 5962,
+      "amount": 51842133.02,
       "median_days": 4.0,
-      "share_pct": 30.2
+      "share_pct": 30.0
     },
     {
       "key": "modification",
       "label": "Modifications",
-      "requests": 882,
-      "amount": 1647281.33,
+      "requests": 890,
+      "amount": 1653660.47,
       "median_days": 5.0,
       "share_pct": 4.5
     },
     {
       "key": "manual",
       "label": "Manual entries",
-      "requests": 1482,
-      "amount": 9558713.95,
+      "requests": 1483,
+      "amount": 9560656.04,
       "median_days": 4.0,
       "share_pct": 7.5
     }
@@ -58,7 +58,7 @@
     "removed": 5259,
     "after": 57756,
     "reduction_pct": 8.3,
-    "per_month": 21241.0
+    "per_month": 21005.0
   },
   "categories": [
     {
@@ -116,8 +116,8 @@
       "key": "rto",
       "label": "RTO",
       "cancellations": 6687,
-      "refund_requests": 2274,
-      "amount": 17231374.22,
+      "refund_requests": 2279,
+      "amount": 17268757.17,
       "avg_days": 6.0,
       "request_lag_days": 4.1,
       "after_minutes": 4,
