@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-31T12:10:02+05:30",
-  "as_of": "2026-12-31T12:09:48",
+  "updated_at": "2026-12-31T12:42:07+05:30",
+  "as_of": "2026-12-31T12:42:06",
   "ok": true,
   "tabs": [
     {
@@ -114,7 +114,11 @@
         },
         {
           "label": "DISPATCHED",
-          "count": 2
+          "count": 1
+        },
+        {
+          "label": "SHIPPED",
+          "count": 1
         }
       ],
       "oldest_days": 223,
@@ -3092,8 +3096,8 @@
           "facility": "FLO SAKINAKA",
           "order_date": "2026-12-21",
           "age_days": 10,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
+          "status": "SHIPPED",
+          "shipping_status": "SHIPPED",
           "sale_order_status": "COMPLETE",
           "sale_order_item_status": "DISPATCHED",
           "dispatch_date": "2026-12-31",
@@ -7771,24 +7775,24 @@
       "ok": true,
       "title": "Vasai — custom clean-up check",
       "rule": "Dispatched in the last 24h, custom size, and 6+ days old when it shipped.",
-      "total": 20,
+      "total": 16,
       "categories": {
         "Standard": 0,
         "Longtail": 0,
-        "Custom": 20
+        "Custom": 16
       },
       "age_buckets": [
         {
           "label": "5-7 days",
-          "count": 10
+          "count": 9
         },
         {
           "label": "8-14 days",
-          "count": 7
+          "count": 6
         },
         {
           "label": "15+ days",
-          "count": 3
+          "count": 1
         }
       ],
       "age_bucket_order": [
@@ -7800,20 +7804,20 @@
       ],
       "escalations": {},
       "by_facility": {
-        "FLO VASAI": 20
+        "FLO VASAI": 16
       },
       "stages": [
         {
           "label": "SHIPPED",
-          "count": 19
+          "count": 15
         },
         {
           "label": "DELIVERED",
           "count": 1
         }
       ],
-      "oldest_days": 61,
-      "avg_days": 11.4,
+      "oldest_days": 15,
+      "avg_days": 8.0,
       "codes": [
         "18245115019426",
         "18245346656418",
@@ -7823,18 +7827,14 @@
         "18240840073378",
         "18241156645026",
         "18241446019234",
-        "18241468137634",
         "18241506803874",
         "18237579133090",
         "18237644505250",
         "18237924868258",
         "18232910250146-1",
-        "18228172587170",
         "18228882636962",
         "18225873879202",
-        "18206386323618",
-        "FSO0113119-1",
-        "17938406703266"
+        "18206386323618"
       ],
       "rows": [
         {
@@ -7930,10 +7930,10 @@
           "facility": "FLO VASAI",
           "order_date": "2026-12-23",
           "age_days": 7,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
+          "status": "DELIVERED",
+          "shipping_status": "DELIVERED",
           "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
+          "sale_order_item_status": "DELIVERED",
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "5-7 days",
@@ -7961,23 +7961,6 @@
           "order_id": "1013243",
           "sku": "CUS_WQ7260-5",
           "sku_name": "Flo Wave Mattress Queen 72x60x5 [WQ7260-5]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-23",
-          "age_days": 7,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-30",
-          "category3": "Custom",
-          "age_bucket": "5-7 days",
-          "escalation": ""
-        },
-        {
-          "item_code": "18241468137634",
-          "order_id": "1013259",
-          "sku": "CUS_G_OS7548-4",
-          "sku_name": "Flo Ortho Mattress Double 75x48x4 [G OS7548-4] (Grey)",
           "facility": "FLO VASAI",
           "order_date": "2026-12-23",
           "age_days": 7,
@@ -8076,23 +8059,6 @@
           "escalation": ""
         },
         {
-          "item_code": "18228172587170",
-          "order_id": "1007514",
-          "sku": "CUS_AGS7248-5",
-          "sku_name": "Flo Antigravity Mattress Double 72x48x5 [AGS7248-5]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-20",
-          "age_days": 10,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-30",
-          "category3": "Custom",
-          "age_bucket": "8-14 days",
-          "escalation": ""
-        },
-        {
           "item_code": "18228882636962",
           "order_id": "1008088",
           "sku": "CUS_AGQ7860",
@@ -8142,44 +8108,10 @@
           "category3": "Custom",
           "age_bucket": "15+ days",
           "escalation": ""
-        },
-        {
-          "item_code": "FSO0113119-1",
-          "order_id": "FSO0113119",
-          "sku": "CUS_AGQ7560",
-          "sku_name": "Flo Anti-Gravity Mattress Queen 75x60x6 [AGQ7560]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-08",
-          "age_days": 22,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-30",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
-        },
-        {
-          "item_code": "17938406703266",
-          "order_id": "920593",
-          "sku": "CUS_AGK7272-9",
-          "sku_name": "Flo Antigravity Mattress King 72X72X9 [AGK7272-9]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-10-30",
-          "age_days": 61,
-          "status": "DELIVERED",
-          "shipping_status": "DELIVERED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DELIVERED",
-          "dispatch_date": "2026-12-30",
-          "category3": "Custom",
-          "age_bucket": "15+ days",
-          "escalation": ""
         }
       ],
       "window_hours": 24,
-      "dispatched": 20
+      "dispatched": 16
     },
     "planned": {
       "ok": true,
@@ -8243,7 +8175,7 @@
           "count": 7
         },
         {
-          "label": "DISPATCHED",
+          "label": "SHIPPED",
           "count": 1
         },
         {
@@ -9491,8 +9423,8 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-11-12",
           "age_days": 49,
-          "status": "DISPATCHED",
-          "shipping_status": "DISPATCHED",
+          "status": "SHIPPED",
+          "shipping_status": "SHIPPED",
           "sale_order_status": "COMPLETE",
           "sale_order_item_status": "DISPATCHED",
           "dispatch_date": "2026-12-31",
