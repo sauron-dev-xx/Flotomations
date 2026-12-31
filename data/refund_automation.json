@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "generated_at": "2026-12-31T15:06:29+05:30",
+  "generated_at": "2027-01-01T00:12:18+05:30",
   "window": {
-    "days": 92,
+    "days": 93,
     "start": "2026-10-01",
-    "end": "2026-12-31"
+    "end": "2027-01-01"
   },
   "totals": {
     "refund_requests": 20132,
@@ -58,7 +58,7 @@
     "removed": 5273,
     "after": 59168,
     "reduction_pct": 8.2,
-    "per_month": 21244.0
+    "per_month": 21013.0
   },
   "categories": [
     {
