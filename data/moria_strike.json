@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-31T08:22:56+05:30",
-  "as_of": "2026-12-31T08:17:18",
+  "updated_at": "2026-12-31T09:03:28+05:30",
+  "as_of": "2026-12-31T09:03:22",
   "ok": true,
   "tabs": [
     {
@@ -77,8 +77,8 @@
         "15+ days"
       ],
       "escalations": {
-        "Silmaril": 256,
-        "Founder": 125,
+        "Silmaril": 120,
+        "Founder": 116,
         "Consumer Forum": 2
       },
       "by_facility": {
@@ -94,19 +94,19 @@
       "stages": [
         {
           "label": "CREATED",
-          "count": 174
+          "count": 166
         },
         {
           "label": "SHIPPED",
           "count": 152
         },
         {
-          "label": "UNFULFILLABLE",
-          "count": 31
+          "label": "READY_TO_SHIP",
+          "count": 36
         },
         {
-          "label": "READY_TO_SHIP",
-          "count": 28
+          "label": "UNFULFILLABLE",
+          "count": 31
         },
         {
           "label": "PACKED",
@@ -579,7 +579,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-05",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -639,7 +639,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-08",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -679,7 +679,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "Silmaril",
           "added_on": "2026-12-12",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -979,7 +979,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-19",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -1159,7 +1159,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "Silmaril",
           "added_on": "2026-12-22",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -1339,7 +1339,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-23",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -1359,7 +1359,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-23",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -1379,7 +1379,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-23",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -1539,7 +1539,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -1739,7 +1739,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -1759,7 +1759,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -1772,8 +1772,8 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-08",
           "age_days": 23,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -1799,7 +1799,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -1819,7 +1819,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -1859,7 +1859,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-26",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2139,7 +2139,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-28",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2239,7 +2239,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-28",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2339,7 +2339,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-28",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2352,8 +2352,8 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-15",
           "age_days": 16,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "PACKED",
+          "shipping_status": "PACKED",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -2599,7 +2599,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-28",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2619,7 +2619,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-28",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2659,7 +2659,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "5-7 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-28",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2799,7 +2799,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2819,7 +2819,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2839,7 +2839,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2859,7 +2859,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2879,7 +2879,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2899,7 +2899,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2919,7 +2919,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2939,7 +2939,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2959,7 +2959,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2979,7 +2979,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -2999,7 +2999,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3079,7 +3079,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3099,7 +3099,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3159,7 +3159,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3199,7 +3199,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3239,7 +3239,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3259,7 +3259,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3279,7 +3279,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3319,7 +3319,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3339,7 +3339,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3399,7 +3399,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3439,7 +3439,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3459,7 +3459,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3499,7 +3499,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3519,7 +3519,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3539,7 +3539,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3579,7 +3579,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3599,7 +3599,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3639,7 +3639,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3659,7 +3659,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3679,7 +3679,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3699,7 +3699,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3739,7 +3739,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3859,7 +3859,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3919,7 +3919,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3939,7 +3939,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3959,7 +3959,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3979,7 +3979,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -3999,7 +3999,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4012,14 +4012,14 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-20",
           "age_days": 11,
-          "status": "PACKED",
-          "shipping_status": "PACKED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4039,7 +4039,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4079,7 +4079,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4159,7 +4159,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4179,7 +4179,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4259,7 +4259,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4299,7 +4299,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4339,7 +4339,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4359,7 +4359,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4379,7 +4379,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4399,7 +4399,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4459,7 +4459,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4519,7 +4519,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4539,7 +4539,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4559,7 +4559,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-29",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -4879,7 +4879,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -4899,7 +4899,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -4919,7 +4919,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Form"
@@ -4939,7 +4939,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -4959,7 +4959,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -4999,7 +4999,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5019,7 +5019,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5039,7 +5039,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5099,7 +5099,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5139,7 +5139,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "5-7 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5179,7 +5179,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "5-7 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5199,7 +5199,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "5-7 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5279,7 +5279,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "2-4 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5299,7 +5299,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "2-4 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5412,8 +5412,8 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-14",
           "age_days": 17,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -5459,7 +5459,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5479,7 +5479,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5499,7 +5499,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5539,7 +5539,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5579,7 +5579,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Form"
@@ -5599,7 +5599,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5639,7 +5639,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5659,7 +5659,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5679,7 +5679,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5759,7 +5759,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5779,7 +5779,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5799,7 +5799,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5819,7 +5819,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5859,7 +5859,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5919,7 +5919,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5939,7 +5939,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5959,7 +5959,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -5999,7 +5999,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6019,7 +6019,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6039,7 +6039,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6059,7 +6059,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6072,8 +6072,8 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-20",
           "age_days": 11,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -6099,7 +6099,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6119,7 +6119,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6139,7 +6139,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6159,7 +6159,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6179,7 +6179,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6199,7 +6199,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6239,7 +6239,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6259,7 +6259,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6279,7 +6279,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6299,7 +6299,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6319,7 +6319,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6339,7 +6339,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6359,7 +6359,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6379,7 +6379,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Form"
@@ -6419,7 +6419,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6432,8 +6432,8 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-22",
           "age_days": 9,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -6459,7 +6459,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6479,7 +6479,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6499,7 +6499,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6519,7 +6519,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6539,7 +6539,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6552,8 +6552,8 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-22",
           "age_days": 9,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -6619,7 +6619,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6639,7 +6639,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6659,7 +6659,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6679,7 +6679,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6699,7 +6699,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6759,7 +6759,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6779,7 +6779,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6819,7 +6819,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6839,7 +6839,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6879,7 +6879,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6899,7 +6899,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6959,7 +6959,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -6999,7 +6999,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7019,7 +7019,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7059,7 +7059,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7099,7 +7099,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7119,7 +7119,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7159,7 +7159,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7179,7 +7179,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7199,7 +7199,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7219,7 +7219,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7239,7 +7239,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7259,7 +7259,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7279,7 +7279,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7319,7 +7319,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Form"
@@ -7392,14 +7392,14 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-23",
           "age_days": 8,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7419,7 +7419,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7439,7 +7439,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7539,7 +7539,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7559,7 +7559,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7579,7 +7579,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7619,7 +7619,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7659,7 +7659,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7759,7 +7759,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7899,7 +7899,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7919,7 +7919,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -7999,7 +7999,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -8039,7 +8039,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -8079,7 +8079,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -8099,7 +8099,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "5-7 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Form"
@@ -8159,7 +8159,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "5-7 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -8179,7 +8179,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "5-7 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -8279,7 +8279,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "5-7 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -8299,7 +8299,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "5-7 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -8332,8 +8332,8 @@
           "facility": "FLO GURGAON 2",
           "order_date": "2026-12-25",
           "age_days": 6,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -8379,7 +8379,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "5-7 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -8419,7 +8419,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "5-7 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -8439,7 +8439,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "5-7 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -8459,7 +8459,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "5-7 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -8479,7 +8479,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "5-7 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Moria"
@@ -8618,10 +8618,7 @@
         "8-14 days",
         "15+ days"
       ],
-      "escalations": {
-        "Silmaril": 2,
-        "Founder": 1
-      },
+      "escalations": {},
       "by_facility": {
         "FLO VASAI": 20
       },
@@ -8743,7 +8740,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "5-7 days",
-          "escalation": "Silmaril"
+          "escalation": ""
         },
         {
           "item_code": "18240840073378",
@@ -8981,7 +8978,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder"
+          "escalation": ""
         },
         {
           "item_code": "17938406703266",
@@ -8998,7 +8995,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril"
+          "escalation": ""
         }
       ],
       "window_hours": 24,
@@ -9040,8 +9037,8 @@
         "15+ days"
       ],
       "escalations": {
-        "Silmaril": 135,
-        "Founder": 105,
+        "Silmaril": 200,
+        "Founder": 114,
         "Consumer Forum": 1
       },
       "by_facility": {
@@ -9063,11 +9060,11 @@
         },
         {
           "label": "READY_TO_SHIP",
-          "count": 10
+          "count": 11
         },
         {
           "label": "PACKED",
-          "count": 8
+          "count": 7
         },
         {
           "label": "CANCELLED",
@@ -9875,7 +9872,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-10",
           "expected_date": "2026-12-14",
           "picked_from": "Sheet"
@@ -9928,8 +9925,8 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-11-23",
           "age_days": 38,
-          "status": "PACKED",
-          "shipping_status": "PACKED",
+          "status": "READY_TO_SHIP",
+          "shipping_status": "READY_TO_SHIP",
           "sale_order_status": "PROCESSING",
           "sale_order_item_status": "FULFILLABLE",
           "dispatch_date": "",
@@ -10715,7 +10712,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-22",
           "expected_date": "2026-12-26",
           "picked_from": "Sheet"
@@ -10735,7 +10732,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-22",
           "expected_date": "2026-12-26",
           "picked_from": "Sheet"
@@ -11195,7 +11192,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -11255,7 +11252,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -11295,7 +11292,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -11375,7 +11372,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -11455,7 +11452,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -11575,7 +11572,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -11835,7 +11832,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -11995,7 +11992,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -12035,7 +12032,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -12215,7 +12212,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -12235,7 +12232,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -12315,7 +12312,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -12435,7 +12432,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -12615,7 +12612,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -12815,7 +12812,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -12955,7 +12952,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -12975,7 +12972,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -13155,7 +13152,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -13195,7 +13192,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -13475,7 +13472,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -13515,7 +13512,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -13595,7 +13592,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -13675,7 +13672,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -13715,7 +13712,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -13835,7 +13832,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -13895,7 +13892,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -14055,7 +14052,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -14075,7 +14072,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -14115,7 +14112,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -14415,7 +14412,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -14595,7 +14592,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -14935,7 +14932,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -14955,7 +14952,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -15215,7 +15212,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -15355,7 +15352,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -15415,7 +15412,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -15475,7 +15472,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -15575,7 +15572,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -15735,7 +15732,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -15755,7 +15752,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -15895,7 +15892,7 @@
           "dispatch_date": "2026-12-30",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -15935,7 +15932,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16155,7 +16152,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16335,7 +16332,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16395,7 +16392,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16455,7 +16452,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -16515,7 +16512,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -16535,7 +16532,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -16555,7 +16552,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -16575,7 +16572,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -16595,7 +16592,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -16615,7 +16612,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -16755,7 +16752,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Founder",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -16815,7 +16812,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -17035,7 +17032,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -17155,7 +17152,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -17275,7 +17272,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -17335,7 +17332,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -17375,7 +17372,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -17475,7 +17472,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -17515,7 +17512,7 @@
           "dispatch_date": "",
           "category3": "Longtail",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -17635,7 +17632,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -17715,7 +17712,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
