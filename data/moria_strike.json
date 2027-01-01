@@ -1,6 +1,6 @@
 {
-  "updated_at": "2027-01-01T20:56:19+05:30",
-  "as_of": "2027-01-01T20:56:17",
+  "updated_at": "2027-01-01T21:28:54+05:30",
+  "as_of": "2027-01-01T21:28:52",
   "ok": true,
   "tabs": [
     {
@@ -7771,18 +7771,13 @@
       "ok": true,
       "title": "Vasai — custom clean-up check",
       "rule": "Dispatched in the last 24h, custom size, and 6+ days old when it shipped.",
-      "total": 2,
+      "total": 0,
       "categories": {
         "Standard": 0,
         "Longtail": 0,
-        "Custom": 2
+        "Custom": 0
       },
-      "age_buckets": [
-        {
-          "label": "8-14 days",
-          "count": 2
-        }
-      ],
+      "age_buckets": [],
       "age_bucket_order": [
         "0-1 days",
         "2-4 days",
@@ -7791,59 +7786,14 @@
         "15+ days"
       ],
       "escalations": {},
-      "by_facility": {
-        "FLO VASAI": 2
-      },
-      "stages": [
-        {
-          "label": "SHIPPED",
-          "count": 2
-        }
-      ],
-      "oldest_days": 8,
-      "avg_days": 8.0,
-      "codes": [
-        "FSO0115910-1",
-        "18240782139554"
-      ],
-      "rows": [
-        {
-          "item_code": "FSO0115910-1",
-          "order_id": "902787",
-          "sku": "CUS_AGK7572-8",
-          "sku_name": "Flo Anti-Gravity Mattress King 75x72x8 [AGK7572-8]",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-23",
-          "age_days": 8,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-31",
-          "category3": "Custom",
-          "age_bucket": "8-14 days",
-          "escalation": ""
-        },
-        {
-          "item_code": "18240782139554",
-          "order_id": "1012738",
-          "sku": "CUS_G_OQ7260-8",
-          "sku_name": "Flo Ortho Mattress Queen 72x60x8 [G OQ7260-8] (Grey)",
-          "facility": "FLO VASAI",
-          "order_date": "2026-12-23",
-          "age_days": 8,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
-          "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
-          "dispatch_date": "2026-12-31",
-          "category3": "Custom",
-          "age_bucket": "8-14 days",
-          "escalation": ""
-        }
-      ],
+      "by_facility": {},
+      "stages": [],
+      "oldest_days": 0,
+      "avg_days": 0,
+      "codes": [],
+      "rows": [],
       "window_hours": 24,
-      "dispatched": 2
+      "dispatched": 0
     },
     "planned": {
       "ok": true,
