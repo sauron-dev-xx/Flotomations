@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "generated_at": "2027-01-02T00:08:40",
+  "generated_at": "2027-01-02T00:40:25",
   "source": "refund_sheet",
   "counts": {
     "total": 207,
-    "with_refund_id": 108
+    "with_refund_id": 111
   },
   "rows": [
     {
@@ -816,6 +816,7 @@
       "refundDate": "2026-12-28",
       "refundMarkedOn": "28-Dec-2026",
       "agentNote": "Pragma failed refund",
+      "arn": "74110756363039666497043",
       "amount": 6022.25,
       "agentEmail": "tanmay.mane@flomattress.com",
       "agentName": "Tanmay Mane"
@@ -2750,12 +2751,16 @@
     {
       "timestamp": "2027-12-24",
       "orderId": "949615",
-      "status": "Not refunded",
+      "status": "Refunded but not marked",
       "flobridgeStatus": "Missing",
       "palantirStage": "Gateway only · not on FloBridge",
       "rail": "Razorpay",
       "paymentId": "pay_U0N7cyrCba2ROv",
+      "refundId": "rfnd_UIYF6GGh1IL2hF",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-31",
       "agentNote": "Pragma refund pending",
+      "arn": "104812350881",
       "amount": 10591.44,
       "agentEmail": "tanmay.mane@flomattress.com",
       "agentName": "Tanmay Mane"
@@ -2850,11 +2855,14 @@
     {
       "timestamp": "2027-12-26",
       "orderId": "972947",
-      "status": "Not refunded",
+      "status": "Refunded but not marked",
       "flobridgeStatus": "Verified",
       "palantirStage": "Razorpay · pay_ mapped",
       "rail": "Razorpay",
       "paymentId": "pay_U5clRu9cxLX6OA",
+      "refundId": "rfnd_UId1VEpowVDxX0",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-31",
       "amount": 13621.76,
       "agentEmail": "asmita.pathkala@flomattress.com",
       "agentName": "Asmita Pathkala"
@@ -3114,6 +3122,8 @@
       "palantirStage": "Snapmint · App ID mapped",
       "rail": "Snapmint",
       "appId": "102431194",
+      "refundStatus": "completed",
+      "refundDate": "2026-12-31",
       "agentNote": "Urgent refund - Founder esc.",
       "sharedWithSoniaOn": "30-Dec-2026",
       "sharedWithSoniaFirstOn": "30-Dec-2026",
@@ -3215,14 +3225,18 @@
     },
     {
       "orderId": "1007988",
-      "status": "Not refunded",
+      "status": "Refunded but not marked",
       "flobridgeStatus": "Verified",
       "palantirStage": "Razorpay · pay_ mapped",
       "rail": "Razorpay",
       "paymentId": "pay_UEG2cAOxtWphvV",
+      "refundId": "rfnd_UIYdwS8NRld8g3",
+      "refundStatus": "processed",
+      "refundDate": "2026-12-31",
       "sharedWithSoniaOn": "29-Dec-2026",
       "sharedWithSoniaFirstOn": "29-Dec-2026",
       "sharedWithSoniaLastOn": "31-Dec-2026",
+      "arn": "636512127977",
       "amount": 9003.64,
       "agentEmail": "rocky.mekwan@flomattress.com",
       "agentName": "Rocky Mekwan"
