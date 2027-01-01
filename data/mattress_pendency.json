@@ -1,0 +1,151 @@
+{
+ "total": 6784,
+ "escalated": 959,
+ "oldest": {
+  "order": "881945",
+  "date": "2026-10-07"
+ },
+ "segments": [
+  {
+   "segment": "Standard TOP-SKUs",
+   "count": 3522,
+   "ageing": {
+    "0-2": 123,
+    "2-4": 1909,
+    "4-6": 617,
+    "6+": 873
+   },
+   "escalated": 376,
+   "oldest": {
+    "order": "OD338857867309324100",
+    "date": "2026-10-11"
+   }
+  },
+  {
+   "segment": "Longtail",
+   "count": 1212,
+   "ageing": {
+    "0-2": 26,
+    "2-4": 459,
+    "4-6": 209,
+    "6+": 518
+   },
+   "escalated": 204,
+   "oldest": {
+    "order": "908126",
+    "date": "2026-10-23"
+   }
+  },
+  {
+   "segment": "Custom",
+   "count": 2050,
+   "ageing": {
+    "0-2": 27,
+    "2-4": 554,
+    "4-6": 408,
+    "6+": 1061
+   },
+   "escalated": 379,
+   "oldest": {
+    "order": "881945",
+    "date": "2026-10-07"
+   }
+  }
+ ],
+ "facilities": [
+  {
+   "facility": "FLO GURGAON 2",
+   "count": 2019,
+   "over_6": 503,
+   "escalated": 171
+  },
+  {
+   "facility": "FLO MEDCHAL",
+   "count": 1497,
+   "over_6": 393,
+   "escalated": 98
+  },
+  {
+   "facility": "FLO TALEGAON",
+   "count": 1109,
+   "over_6": 1097,
+   "escalated": 445
+  },
+  {
+   "facility": "FLO TALEGAON WH",
+   "count": 760,
+   "over_6": 163,
+   "escalated": 75
+  },
+  {
+   "facility": "FLO VASAI",
+   "count": 708,
+   "over_6": 128,
+   "escalated": 46
+  },
+  {
+   "facility": "FLO BANGALORE",
+   "count": 390,
+   "over_6": 75,
+   "escalated": 37
+  },
+  {
+   "facility": "FLO SAKINAKA",
+   "count": 300,
+   "over_6": 93,
+   "escalated": 87
+  },
+  {
+   "facility": "Unassigned",
+   "count": 1,
+   "over_6": 0,
+   "escalated": 0
+  }
+ ],
+ "top_skus": [
+  {
+   "sku": "AGK7872",
+   "count": 186
+  },
+  {
+   "sku": "OK7872",
+   "count": 134
+  },
+  {
+   "sku": "OQ7260",
+   "count": 112
+  },
+  {
+   "sku": "OS7248",
+   "count": 110
+  },
+  {
+   "sku": "OQ7260-8",
+   "count": 100
+  },
+  {
+   "sku": "OK7270",
+   "count": 97
+  },
+  {
+   "sku": "OQ7860-8",
+   "count": 90
+  },
+  {
+   "sku": "OK7872-8",
+   "count": 78
+  },
+  {
+   "sku": "OS7230",
+   "count": 70
+  },
+  {
+   "sku": "WS7248-5",
+   "count": 65
+  }
+ ],
+ "start_date": "2026-10-05",
+ "end_date": "2027-01-02",
+ "orders_through": "2027-01-01T08:12:18",
+ "updated_at": "2027-01-02T00:49:29+05:30"
+}
