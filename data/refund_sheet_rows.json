@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generated_at": "2027-01-02T18:21:03",
+  "generated_at": "2027-01-02T18:45:13",
   "source": "refund_sheet",
   "counts": {
     "total": 210,
@@ -2409,6 +2409,8 @@
       "palantirStage": "Snapmint · App ID mapped",
       "rail": "Snapmint",
       "appId": "106517932",
+      "refundStatus": "completed",
+      "refundDate": "2027-01-02",
       "amount": 9234.9,
       "agentEmail": "samuel.dsouza@flomattress.com",
       "agentName": "Samuel Dsouza"
@@ -3138,6 +3140,9 @@
       "flobridgeStatus": "Verified",
       "palantirStage": "Not recorded · on FloBridge",
       "rail": "Not recorded",
+      "sharedWithSoniaOn": "02-Jan-2027",
+      "sharedWithSoniaFirstOn": "02-Jan-2027",
+      "sharedWithSoniaLastOn": "02-Jan-2027",
       "amount": 9639.72,
       "agentEmail": "escalations@flomattress.com",
       "agentName": "Tejal (Escalations)"
@@ -3257,6 +3262,9 @@
       "flobridgeStatus": "Verified",
       "palantirStage": "Not recorded · on FloBridge",
       "rail": "Not recorded",
+      "sharedWithSoniaOn": "02-Jan-2027",
+      "sharedWithSoniaFirstOn": "02-Jan-2027",
+      "sharedWithSoniaLastOn": "02-Jan-2027",
       "amount": 11579.52,
       "agentEmail": "tanmay.mane@flomattress.com",
       "agentName": "Tanmay Mane"
@@ -3303,6 +3311,9 @@
       "orderId": "991525",
       "status": "Pending",
       "flobridgeStatus": "Verified",
+      "sharedWithSoniaOn": "02-Jan-2027",
+      "sharedWithSoniaFirstOn": "02-Jan-2027",
+      "sharedWithSoniaLastOn": "02-Jan-2027",
       "amount": 11680.0,
       "agentEmail": "tanmay.mane@flomattress.com",
       "agentName": "Tanmay Mane"
