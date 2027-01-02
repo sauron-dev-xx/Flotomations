@@ -1,6 +1,9 @@
 {
- "total": 6784,
- "escalated": 959,
+ "total": 8616,
+ "marketplace": {
+  "count": 756
+ },
+ "escalated": 964,
  "oldest": {
   "order": "881945",
   "date": "2026-10-07"
@@ -8,12 +11,12 @@
  "segments": [
   {
    "segment": "Standard TOP-SKUs",
-   "count": 3522,
+   "count": 4903,
    "ageing": {
-    "0-2": 123,
-    "2-4": 1909,
+    "0-2": 1509,
+    "2-4": 1898,
     "4-6": 617,
-    "6+": 873
+    "6+": 879
    },
    "escalated": 376,
    "oldest": {
@@ -23,10 +26,10 @@
   },
   {
    "segment": "Longtail",
-   "count": 1212,
+   "count": 1457,
    "ageing": {
-    "0-2": 26,
-    "2-4": 459,
+    "0-2": 272,
+    "2-4": 458,
     "4-6": 209,
     "6+": 518
    },
@@ -38,14 +41,14 @@
   },
   {
    "segment": "Custom",
-   "count": 2050,
+   "count": 2256,
    "ageing": {
-    "0-2": 27,
+    "0-2": 234,
     "2-4": 554,
     "4-6": 408,
-    "6+": 1061
+    "6+": 1060
    },
-   "escalated": 379,
+   "escalated": 384,
    "oldest": {
     "order": "881945",
     "date": "2026-10-07"
@@ -55,45 +58,45 @@
  "facilities": [
   {
    "facility": "FLO GURGAON 2",
-   "count": 2019,
-   "over_6": 503,
+   "count": 2778,
+   "over_6": 504,
    "escalated": 171
   },
   {
    "facility": "FLO MEDCHAL",
-   "count": 1497,
-   "over_6": 393,
+   "count": 1864,
+   "over_6": 397,
    "escalated": 98
   },
   {
    "facility": "FLO TALEGAON",
-   "count": 1109,
-   "over_6": 1097,
-   "escalated": 445
+   "count": 1108,
+   "over_6": 1096,
+   "escalated": 447
   },
   {
    "facility": "FLO TALEGAON WH",
-   "count": 760,
+   "count": 998,
    "over_6": 163,
    "escalated": 75
   },
   {
    "facility": "FLO VASAI",
-   "count": 708,
+   "count": 900,
    "over_6": 128,
    "escalated": 46
   },
   {
    "facility": "FLO BANGALORE",
-   "count": 390,
-   "over_6": 75,
+   "count": 641,
+   "over_6": 76,
    "escalated": 37
   },
   {
    "facility": "FLO SAKINAKA",
-   "count": 300,
+   "count": 326,
    "over_6": 93,
-   "escalated": 87
+   "escalated": 90
   },
   {
    "facility": "Unassigned",
@@ -105,47 +108,47 @@
  "top_skus": [
   {
    "sku": "AGK7872",
-   "count": 186
-  },
-  {
-   "sku": "OK7872",
-   "count": 134
-  },
-  {
-   "sku": "OQ7260",
-   "count": 112
+   "count": 202
   },
   {
    "sku": "OS7248",
-   "count": 110
+   "count": 192
   },
   {
-   "sku": "OQ7260-8",
-   "count": 100
+   "sku": "OK7872",
+   "count": 187
+  },
+  {
+   "sku": "OQ7260",
+   "count": 159
   },
   {
    "sku": "OK7270",
-   "count": 97
+   "count": 136
+  },
+  {
+   "sku": "OQ7260-8",
+   "count": 119
   },
   {
    "sku": "OQ7860-8",
-   "count": 90
-  },
-  {
-   "sku": "OK7872-8",
-   "count": 78
+   "count": 103
   },
   {
    "sku": "OS7230",
-   "count": 70
+   "count": 101
   },
   {
-   "sku": "WS7248-5",
-   "count": 65
+   "sku": "OK7872-8",
+   "count": 101
+  },
+  {
+   "sku": "OK7272",
+   "count": 99
   }
  ],
  "start_date": "2026-10-05",
  "end_date": "2027-01-02",
- "orders_through": "2027-01-01T08:12:18",
- "updated_at": "2027-01-02T02:00:29+05:30"
+ "orders_through": "2027-01-02T08:00:10",
+ "updated_at": "2027-01-02T08:26:06+05:30"
 }

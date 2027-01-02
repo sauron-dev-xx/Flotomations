@@ -1,6 +1,6 @@
 {
-  "updated_at": "2027-01-02T08:00:14+05:30",
-  "as_of": "2027-01-02T08:00:10",
+  "updated_at": "2027-01-02T08:34:00+05:30",
+  "as_of": "2027-01-02T08:33:51",
   "ok": true,
   "tabs": [
     {
@@ -74,7 +74,7 @@
       ],
       "escalations": {
         "Silmaril": 99,
-        "Founder": 96,
+        "Founder": 98,
         "Consumer Forum": 2
       },
       "by_facility": {
@@ -90,7 +90,7 @@
       "stages": [
         {
           "label": "SHIPPED",
-          "count": 133
+          "count": 132
         },
         {
           "label": "CREATED",
@@ -115,6 +115,10 @@
         {
           "label": "DISPATCHED",
           "count": 4
+        },
+        {
+          "label": "DELIVERED",
+          "count": 1
         }
       ],
       "oldest_days": 225,
@@ -4179,7 +4183,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -5159,7 +5163,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -5499,7 +5503,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "2-4 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-30",
           "expected_date": "",
           "picked_from": "Carried over"
@@ -7212,10 +7216,10 @@
           "facility": "FLO VASAI",
           "order_date": "2026-12-26",
           "age_days": 7,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
+          "status": "DELIVERED",
+          "shipping_status": "DELIVERED",
           "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
+          "sale_order_item_status": "DELIVERED",
           "dispatch_date": "2026-12-31",
           "category3": "Standard",
           "age_bucket": "5-7 days",
@@ -7699,7 +7703,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "5-7 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-31",
           "expected_date": "",
           "picked_from": "Form"
@@ -7827,8 +7831,8 @@
         "15+ days"
       ],
       "escalations": {
-        "Silmaril": 154,
-        "Founder": 106,
+        "Silmaril": 164,
+        "Founder": 111,
         "Consumer Forum": 1
       },
       "by_facility": {
@@ -7842,11 +7846,11 @@
       "stages": [
         {
           "label": "CREATED",
-          "count": 429
+          "count": 428
         },
         {
           "label": "SHIPPED",
-          "count": 141
+          "count": 140
         },
         {
           "label": "PACKED",
@@ -7858,10 +7862,14 @@
         },
         {
           "label": "CANCELLED",
-          "count": 6
+          "count": 7
         },
         {
           "label": "UNFULFILLABLE",
+          "count": 1
+        },
+        {
+          "label": "DELIVERED",
           "count": 1
         }
       ],
@@ -8652,7 +8660,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Founder",
+          "escalation": "Silmaril",
           "added_on": "2026-12-10",
           "expected_date": "2026-12-14",
           "picked_from": "Sheet"
@@ -10112,7 +10120,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -10732,7 +10740,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -11612,7 +11620,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -11812,7 +11820,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -13912,7 +13920,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -13985,14 +13993,14 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-12-19",
           "age_days": 14,
-          "status": "CREATED",
-          "shipping_status": "CREATED",
-          "sale_order_status": "PROCESSING",
-          "sale_order_item_status": "FULFILLABLE",
+          "status": "CANCELLED",
+          "shipping_status": "",
+          "sale_order_status": "CANCELLED",
+          "sale_order_item_status": "CANCELLED",
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "Founder",
+          "escalation": "",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -14492,7 +14500,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-24",
           "expected_date": "2026-12-28",
           "picked_from": "Sheet"
@@ -14865,10 +14873,10 @@
           "facility": "FLO TALEGAON",
           "order_date": "2026-12-18",
           "age_days": 15,
-          "status": "SHIPPED",
-          "shipping_status": "SHIPPED",
+          "status": "DELIVERED",
+          "shipping_status": "DELIVERED",
           "sale_order_status": "COMPLETE",
-          "sale_order_item_status": "DISPATCHED",
+          "sale_order_item_status": "DELIVERED",
           "dispatch_date": "2026-12-31",
           "category3": "Custom",
           "age_bucket": "15+ days",
@@ -15312,7 +15320,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "Silmaril",
+          "escalation": "Founder",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -15372,7 +15380,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "15+ days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -15492,7 +15500,7 @@
           "dispatch_date": "",
           "category3": "Custom",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Founder",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -15672,7 +15680,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -15872,7 +15880,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -15932,7 +15940,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -16032,7 +16040,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
@@ -16052,7 +16060,7 @@
           "dispatch_date": "",
           "category3": "Standard",
           "age_bucket": "8-14 days",
-          "escalation": "",
+          "escalation": "Silmaril",
           "added_on": "2026-12-29",
           "expected_date": "2027-01-02",
           "picked_from": "Sheet"
