@@ -3,7 +3,7 @@
  "marketplace": {
   "count": 756
  },
- "escalated": 964,
+ "escalated": 1217,
  "oldest": {
   "order": "881945",
   "date": "2026-10-07"
@@ -18,7 +18,7 @@
     "4-6": 617,
     "6+": 879
    },
-   "escalated": 376,
+   "escalated": 474,
    "oldest": {
     "order": "OD338857867309324100",
     "date": "2026-10-11"
@@ -33,7 +33,7 @@
     "4-6": 209,
     "6+": 518
    },
-   "escalated": 204,
+   "escalated": 257,
    "oldest": {
     "order": "908126",
     "date": "2026-10-23"
@@ -48,7 +48,7 @@
     "4-6": 408,
     "6+": 1060
    },
-   "escalated": 384,
+   "escalated": 486,
    "oldest": {
     "order": "881945",
     "date": "2026-10-07"
@@ -60,43 +60,43 @@
    "facility": "FLO GURGAON 2",
    "count": 2778,
    "over_6": 504,
-   "escalated": 171
+   "escalated": 236
   },
   {
    "facility": "FLO MEDCHAL",
    "count": 1864,
    "over_6": 397,
-   "escalated": 98
+   "escalated": 148
   },
   {
    "facility": "FLO TALEGAON",
    "count": 1108,
    "over_6": 1096,
-   "escalated": 447
+   "escalated": 520
   },
   {
    "facility": "FLO TALEGAON WH",
    "count": 998,
    "over_6": 163,
-   "escalated": 75
+   "escalated": 101
   },
   {
    "facility": "FLO VASAI",
    "count": 900,
    "over_6": 128,
-   "escalated": 46
+   "escalated": 54
   },
   {
    "facility": "FLO BANGALORE",
    "count": 641,
    "over_6": 76,
-   "escalated": 37
+   "escalated": 49
   },
   {
    "facility": "FLO SAKINAKA",
    "count": 326,
    "over_6": 93,
-   "escalated": 90
+   "escalated": 109
   },
   {
    "facility": "Unassigned",
@@ -150,5 +150,5 @@
  "start_date": "2026-10-05",
  "end_date": "2027-01-02",
  "orders_through": "2027-01-02T08:00:10",
- "updated_at": "2027-01-02T16:20:51+05:30"
+ "updated_at": "2027-01-02T18:04:17+05:30"
 }
